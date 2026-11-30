@@ -58,90 +58,624 @@
 @forward "animations";
 ```
 
-### variables.scss
+### animations.scss
 
 ```scss
-/* ==========================================================================
-   BIẾN HỆ THỐNG TOÀN CỤC (GLOBAL VARIABLES)
-   ========================================================================== */
+// scss/abstracts/_animations.scss
+// Tuân thủ đúng nguyên tắc main.scss: Tầng Abstracts chỉ chứa Placeholders, không tự sinh ra CSS nếu không được @extend
 
-// 1. TYPOGRAPHY (Kiểu Chữ)
-$base-font-size: 62.5% !default; // Thiết lập 1rem = 10px
-$body-font-size: 1.6rem !default;
-$body-font-family:
-    Plus Jakarta Sans,
-    sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    "Open Sans",
-    "Helvetica Neue" !default;
+// ==========================================
+// 1. TRANSITION PLACEHOLDERS (Chuyển tiếp trạng thái khi tương tác)
+// ==========================================
 
-// 2. GRID SYSTEM (Hệ Thống Lưới & Điểm Ngắt Desktop-First: max-width)
-$grid-breakpoints: (
-    xxl: 1400px,
-    xl: 1200px,
-    lg: 992px,
-    md: 768px,
-    sm: 576px,
-) !default;
+// Chuyển màu mượt theo Theme Ngũ hành (Dùng cho Link, Button, Khung viền)
+%transTheme {
+    transition: var(--theme-transition);
+}
 
-// Chiều rộng tối đa của .container theo từng điểm ngắt Desktop-First
-$container-max-widths: (
-    xxl: 1240px,
-    xl: 1024px,
-    lg: 100%,
-    md: 100%,
-    sm: 100%,
-) !default;
+// Chuyển màu Theme kết hợp nhấc nhẹ nút khi Hover (Dùng cho Icon, Button, Ô lịch)
+%transInteractive {
+    transition:
+        var(--theme-transition),
+        transform 0.2s ease;
+}
 
-$grid-columns: 12 !default;
-$grid-gutter-width: 30px !default;
-$container-max-width-custom: 1370px !default;
-$container-padding-sm: 16px !default;
+// Hiệu ứng đổ bóng, đổi viền và thu gọn chiều cao cho Sticky Header khi cuộn trang
+%transHeaderScroll {
+    transition:
+        var(--theme-transition),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        height 0.25s ease;
+}
 
-$gutters: (
-    0: 0,
-    1: 0.25,
-    2: 0.5,
-    3: 1,
-    4: 1.5,
-    5: 3,
-) !default;
+// Hiệu ứng trượt ngăn kéo Sidebar (Drawer) trên Mobile & đổi màu Theme
+%transSidebarDrawer {
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        var(--theme-transition);
+}
 
-// 3. COLORS (Màu Sắc Mặc Định)
-$color-bg-main-light: #ffffff !default;
-$color-bg-surface-light: #f3f4f6 !default;
-$color-text-main-light: #1f2937 !default;
-$color-text-muted-light: #6b7280 !default;
-$color-primary-light: #3b82f6 !default;
+// Hiệu ứng bật/tắt nhãn Tooltip bên phải Icon của Sidebar
+%transTooltip {
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        visibility 0.2s ease;
+}
 
-$color-bg-main-dark: #111827 !default;
-$color-bg-surface-dark: #1f2937 !default;
-$color-text-main-dark: #f9fafb !default;
-$color-text-muted-dark: #9ca3af !default;
-$color-primary-dark: #60a5fa !default;
+// Hiệu ứng bật/tắt Bento Tooltip 3 tầng (Tắt ngay 0s khi rời chuột, trễ 0.14s khi dừng chuột)
+%transBentoTooltip {
+    transition:
+        opacity 0.2s ease 0s,
+        transform 0.2s ease 0s,
+        visibility 0.2s ease 0s;
+}
 
-$theme-transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease,
-    fill 0.3s ease;
+// Hiệu ứng phóng nhẹ và làm rõ bóng chìm Watermark ở góc dưới thẻ Bento khi Hover
+%transWatermark {
+    transition:
+        transform 0.35s ease,
+        opacity 0.35s ease;
+}
 
-// 4. DISPLAY VALUES & HEADER DIMENSIONS
-$display-values: block, flex, grid, none !default;
+// Hiệu ứng chuyển đổi độ sáng & độ nảy của 5 đỉnh Ngũ Hành trong biểu đồ SVG
+%transWuXingNode {
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
 
-$header-top-offset: 30px !default;
-$header-height-mobile: 60px !default;
-$header-height-pc: 100px !default;
+// Hiệu ứng xoay 3 thanh ngang của nút Hamburger thành dấu X & mũi tên Dropdown
+%transBurgerBar {
+    transition:
+        transform 0.25s ease,
+        opacity 0.25s ease;
+}
 
-$gap-header-main: 30px !default;
-$gap-section-default: 60px !default;
+// Hiệu ứng ẩn/hiện lớp phủ mờ (Backdrop) khi mở Mobile Menu
+%transBackdrop {
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+// ==========================================
+// 2. ANIMATION PLACEHOLDERS (Chạy theo @keyframes từ base/_keyframes.scss)
+// ==========================================
+
+// Hiệu ứng xuất hiện mượt cho Dropdown Ngôn ngữ, Theme & Tháng/Năm
+%animDropdownFadeIn {
+    animation: fadeIn 0.2s ease-out forwards;
+}
+
+%animFloat {
+    animation: float 3s ease-in-out infinite;
+}
+
+%animPulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+%animShake {
+    animation: shake 0.35s ease-in-out;
+}
+
+// Vòng tròn Ngũ Hành Tứ Trụ
+%animWuXingSpin {
+    animation: wuxingCycleSpin 24s linear infinite;
+}
+
+%animWuXingPulse {
+    animation: pulse 2.4s ease-in-out infinite;
+}
+
+// 6 Cung Khổng Minh Lục Diệu (Dùng chung cho Lưới 12 ô Tầng 1 & Badge Cột 3 Bảng 12 Giờ)
+%animLucDieuDaiAn {
+    animation: lucdieuCloverBreathe 3.2s ease-in-out infinite;
+}
+
+%animLucDieuLuuNien {
+    animation: lucdieuHourglass 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+%animLucDieuTocHy {
+    animation: lucdieuShootingStar 2.4s ease-in-out infinite;
+}
+
+%animLucDieuXichKhau {
+    animation: lucdieuThunderFlash 2.8s ease-in-out infinite;
+}
+
+%animLucDieuTieuCat {
+    transform-origin: bottom center;
+    animation: lucdieuCloverSway 2.8s ease-in-out infinite;
+}
+
+%animLucDieuKhongVong {
+    animation: lucdieuRingSpin 12s linear infinite;
+}
+
+// 6 Nhóm Thời Tiết của 24 Tiết Khí
+%animTermWind {
+    animation: termWindBreeze 3s ease-in-out infinite;
+}
+
+%animTermRain {
+    animation: termRainDrop 2.4s ease-in-out infinite;
+}
+
+%animTermSun {
+    animation: termSunRadiate 3s ease-in-out infinite;
+}
+
+%animTermThunder {
+    animation: termThunderBolt 2.6s ease-in-out infinite;
+}
+
+%animTermSprout {
+    transform-origin: bottom center;
+    animation: termSproutSway 2.8s ease-in-out infinite;
+}
+
+%animTermSnow {
+    animation: termSnowFloat 3.2s ease-in-out infinite;
+}
+
+// 2 Trạng thái Giờ Hoàng Đạo & Giờ Hắc Đạo
+%animHoangDaoSun {
+    animation: daoSunSpin 16s linear infinite;
+}
+
+%animHacDaoMoon {
+    animation: daoMoonRock 3.2s ease-in-out infinite;
+}
+```
+
+### css-grid.scss
+
+```scss
+// abstracts/placeholders/_css-grid.scss
+
+// ==========================================
+// 1. CSS GRID CONTAINERS (Kích hoạt & Bố cục)
+// ==========================================
+
+// Kích hoạt Grid
+%grid {
+    display: grid;
+}
+
+// Căn giữa tuyệt đối mọi thứ CHỈ VỚI 2 DÒNG
+%gridCenter {
+    display: grid;
+    place-items: center;
+}
+
+// Đẩy các phần tử con lên mép trên cùng của ô lưới (giữ nguyên chiều cao tự nhiên, không tự kéo giãn)
+%gridStart {
+    display: grid;
+    align-items: start;
+}
+
+// Căn giữa các phần tử con theo chiều dọc của ô lưới (chiều ngang vẫn tự giãn hết cột)
+%gridItemCenter {
+    display: grid;
+    align-items: center;
+}
+
+// Chia cột đều nhau (Equal Columns)
+%gridCols2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+%gridCols3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+%gridCols4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+%gridCols5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+// Lưới Tự Động Responsive (Tự rớt dòng không cần Media Query)
+%gridAutoSm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+%gridAutoMd {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+%gridAutoLg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+}
+
+// ==========================================
+// 2. MACRO LAYOUTS (Bố cục Tổng thể)
+// ==========================================
+
+// Layout có Sidebar cố định bên trái (250px), nội dung bên phải tự co giãn
+%gridSidebarLeft {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+}
+
+// Layout có Sidebar cố định bên phải (250px), nội dung bên trái tự co giãn
+%gridSidebarRight {
+    display: grid;
+    grid-template-columns: 1fr 250px;
+}
+
+// Layout Sidebar tự động ôm nội dung, phần còn lại co giãn
+%gridSidebarAuto {
+    display: grid;
+    grid-template-columns: auto 1fr;
+}
+
+// Cấu trúc Kinh điển: Header - Main - Footer (Main luôn đẩy Footer xuống đáy)
+%gridHolyGrail {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+// ==========================================
+// 3. GRID ITEMS (Dành cho thẻ con trong Lưới)
+// ==========================================
+
+// Phóng to phần tử con chiếm toàn bộ chiều ngang của Grid
+%gridColFull {
+    grid-column: 1 / -1;
+}
+
+// Chiếm nhiều cột
+%gridColSpan2 {
+    grid-column: span 2;
+}
+%gridColSpan3 {
+    grid-column: span 3;
+}
+
+// Chiếm nhiều hàng dọc
+%gridRowSpan2 {
+    grid-row: span 2;
+}
+%gridRowSpan3 {
+    grid-row: span 3;
+}
+```
+
+### flex-box.scss
+
+```scss
+// abstracts/placeholders/_flex-box.scss
+
+// 1. FLEXBOX CONTAINERS (Dành cho thẻ cha)
+
+// Flex căn giữa cả 2 chiều
+%flexCenter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// Căn giữa an toàn (Chống mất chữ khi cuộn trên màn hình nhỏ)
+%flexCenterSafe {
+    display: flex;
+    justify-content: safe center;
+    align-items: safe center;
+}
+
+// Chỉ căn giữa trục dọc (Đẩy sang lề phải)
+%flexYCenterRight {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+// Chỉ căn giữa trục dọc (Giữ nguyên lề trái)
+%flexYCenterLeft {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+// Căn góc trên / dưới
+%flexTopLeft {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+%flexTopCenter {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+%flexTopRight {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+%flexBottomLeft {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+%flexBottomCenter {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+%flexBottomRight {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+
+// Xếp cột dọc
+%flexColumn {
+    display: flex;
+    flex-direction: column;
+}
+
+// Xếp cột dọc và căn giữa theo trục dọc
+%flexColumnCenter {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+// Xếp cột dọc và căn giữa tuyệt đối cả 2 trục
+%flexColumnCenterAll {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+// Flex chỉ căn giữa trục dọc (thường dùng cho các item xếp ngang)
+%flexItemCenter {
+    display: flex;
+    align-items: center;
+}
+
+// Căn giữa trục dọc, đẩy 2 bên ra xa (Thường dùng cho Header, Navbar)
+%flexBetween {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+// Dàn đều 2 bên, các thẻ con dãn hết chiều cao
+%flexBetweenStretch {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+}
+
+// Dàn đều xung quanh
+%flexAround {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+%flexEvenly {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+// Xếp cột dọc, nằm sát trên, căn giữa ngang
+%flexColTopCenter {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+// Xếp cột dọc, các thẻ con tự dãn hết chiều ngang
+%flexColStretch {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+// List rớt dòng lề trái, item dãn chiều dọc (Card list)
+%flexWrapStart {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+// Wrap kết hợp khoảng cách (Tags, Chips)
+%flexWrapGap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px; // Thay bằng var(--gap) hoặc biến $gap nếu có
+    align-items: center;
+}
+
+// Nút bấm có Icon (Inline flex)
+%inlineFlexCenter {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    vertical-align: middle;
+}
+
+// Đảo ngược
+%flexRowReverse {
+    display: flex;
+    flex-direction: row-reverse;
+}
+%flexColReverse {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+// Khung cuộn ngang (Carousel)
+%flexScrollX {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+// Khung cuộn dọc (Chat, list dài)
+%flexScrollY {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+// 2. FLEXBOX ITEMS (Dành riêng cho thẻ con)
+// Nuốt trọn không gian trống (Dùng cho nội dung chính)
+%flexItemFluid {
+    flex: 1 1 0%;
+    min-width: 0; // Chống tràn text vỡ layout
+}
+
+// Co giãn tự nhiên theo chữ
+%flexItemAuto {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+// Cố định kích thước, cấm bóp méo (Avatar, Icon)
+%flexItemFixed {
+    flex: 0 0 auto;
+}
+
+// Vũ khí Margin Auto trong Flex
+%flexPushRight {
+    margin-left: auto;
+} // Đẩy dạt sang phải
+
+%flexPushBottom {
+    margin-top: auto;
+} // Đẩy cắm xuống đáy
+
+// Lưới giả (Fake Grid) dành cho thẻ con (Đi kèm thẻ cha %flexWrapStart)
+%flexCol50 {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+%flexCol33 {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+}
+%flexCol25 {
+    flex: 0 0 25%;
+    max-width: 25%;
+}
+```
+
+### images.scss
+
+```scss
+@use "positioning";
+// ==========================================
+// 5. IMAGES & BACKGROUNDS (Hình ảnh)
+// ==========================================
+
+// --- BACKGROUNDS ---
+// Hình nền: Phủ kín khung, tự cắt phần thừa, không méo[cite: 3]
+%bgCover {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+// Hình nền: Hiển thị trọn vẹn hình ảnh, không cắt xén, căn giữa
+%bgContain {
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+// Lớp phủ đen mờ trên ảnh nền (Dùng cho Header, Banner có chữ trắng)
+%bgOverlay {
+    position: relative;
+    z-index: 1;
+
+    &::before {
+        content: "";
+        @extend %absCover; // Kế thừa từ phần POSITIONING
+        background-color: rgba(#000, 0.4); // Có thể thay bằng biến $color-black
+        z-index: -1;
+    }
+}
+
+// --- IMAGES ---
+// Thẻ <img>: Phủ kín khung cha, tự động cắt phần thừa, không méo
+%imgCover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+// Thẻ <img>: Thu nhỏ để vừa vặn hoàn toàn, không méo, không cắt
+%imgContain {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+// Thẻ <img>: Hình ảnh tự động co giãn theo chiều ngang màn hình, không bị vỡ tỷ lệ
+%imgResponsive {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+```
+
+### mixins.scss
+
+```scss
+// scscss/abstracts/_mixins.scss
+@use "sass:map";
+@use "sass:math";
+@use "sass:string";
+@use "variables" as vars;
+
+// 1. Mixin để xử lý Media Query (Dùng cho @content)
+@mixin screen($key) {
+    $breakpoint: map.get(vars.$grid-breakpoints, $key);
+
+    @if ($breakpoint == 0) {
+        @content;
+    } @else {
+        @media (max-width: ($breakpoint - 0.02px)) {
+            @content;
+        }
+    }
+}
+
+// 2. Function để tạo chuỗi infix (Dùng để tạo class: .col-sm-12)
+// Function trả về giá trị, Mixin thực hiện hành động.
+@function get-infix($key) {
+    $breakpoint: map.get(vars.$grid-breakpoints, $key);
+
+    // Kiểm tra: Nếu breakpoint tồn tại và khác 0, trả về "-key", ngược lại trả về ""
+    @if $breakpoint != null and $breakpoint != 0 {
+        @return string.unquote("-" + $key);
+    } @else {
+        @return "";
+    }
+}
 ```
 
 ### palette.scss
@@ -700,6 +1234,111 @@ $feng-shui-themes: (
 );
 ```
 
+### positioning.scss
+
+```scss
+// abstracts/placeholders/_position.scss
+
+// ==========================================
+// POSITIONING PLACEHOLDERS
+// ==========================================
+
+// 1. CĂN GIỮA TUYỆT ĐỐI
+// Căn giữa 2 trục (Modal, Popup, Icon giữa khung hình)
+%absCenter {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+// Căn giữa dọc (Icon input, Nút mũi tên Slider)
+%absCenterY {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+// Căn giữa ngang (Tooltip, Badge nổi)
+%absCenterX {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+// 2. PHỦ KÍN KHÔNG GIAN (COVER)
+// Phủ kín phần tử cha (Overlay hình ảnh, Lớp phủ thẻ)
+%absCover {
+    position: absolute;
+    inset: 0;
+}
+
+// Phủ kín toàn bộ màn hình trình duyệt (Modal Backdrop, Loading Screen)
+%fixedCover {
+    position: fixed;
+    inset: 0;
+}
+
+// ==========================================
+// BỔ SUNG TỪ KINH NGHIỆM THỰC CHIẾN
+// ==========================================
+
+// 3. PSEUDO-ELEMENTS (Tiết kiệm code khi viết ::before, ::after)
+%absPseudo {
+    content: "";
+    position: absolute;
+    display: block;
+}
+
+// 4. STICKY (Cố định khi cuộn)
+// Dành cho Header, Table Head, hoặc Sidebar bám dính khi user cuộn trang
+%stickyTop {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+```
+
+### reset-placeholders.scss
+
+```scss
+// abstracts/placeholders/_resets.scss
+// dùng cho reactjs
+// ==========================================
+// RESETS (Module tĩnh triệt tiêu style mặc định)
+// ==========================================
+
+// Triệt tiêu style mặc định của thẻ ul, ol
+%listReset {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+// Triệt tiêu style mặc định của thẻ a
+%linkReset {
+    text-decoration: none;
+    color: inherit;
+}
+
+// Triệt tiêu style mặc định của thẻ button
+%buttonReset {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+}
+
+// Triệt tiêu style mặc định của thẻ input
+%inputReset {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+}
+```
+
 ### theme-engine.scss
 
 ```scss
@@ -840,42 +1479,6 @@ $zodiac-active-filters: (
 }
 ```
 
-### mixins.scss
-
-```scss
-// scscss/abstracts/_mixins.scss
-@use "sass:map";
-@use "sass:math";
-@use "sass:string";
-@use "variables" as vars;
-
-// 1. Mixin để xử lý Media Query (Dùng cho @content)
-@mixin screen($key) {
-    $breakpoint: map.get(vars.$grid-breakpoints, $key);
-
-    @if ($breakpoint == 0) {
-        @content;
-    } @else {
-        @media (max-width: ($breakpoint - 0.02px)) {
-            @content;
-        }
-    }
-}
-
-// 2. Function để tạo chuỗi infix (Dùng để tạo class: .col-sm-12)
-// Function trả về giá trị, Mixin thực hiện hành động.
-@function get-infix($key) {
-    $breakpoint: map.get(vars.$grid-breakpoints, $key);
-
-    // Kiểm tra: Nếu breakpoint tồn tại và khác 0, trả về "-key", ngược lại trả về ""
-    @if $breakpoint != null and $breakpoint != 0 {
-        @return string.unquote("-" + $key);
-    } @else {
-        @return "";
-    }
-}
-```
-
 ### typography.scss
 
 ```scss
@@ -967,680 +1570,90 @@ $zodiac-active-filters: (
 }
 ```
 
-### reset-placeholders.scss
+### variables.scss
 
 ```scss
-// abstracts/placeholders/_resets.scss
-// dùng cho reactjs
-// ==========================================
-// RESETS (Module tĩnh triệt tiêu style mặc định)
-// ==========================================
-
-// Triệt tiêu style mặc định của thẻ ul, ol
-%listReset {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-// Triệt tiêu style mặc định của thẻ a
-%linkReset {
-    text-decoration: none;
-    color: inherit;
-}
-
-// Triệt tiêu style mặc định của thẻ button
-%buttonReset {
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-    outline: none;
-}
-
-// Triệt tiêu style mặc định của thẻ input
-%inputReset {
-    border: none;
-    outline: none;
-    background: transparent;
-    width: 100%;
-}
-```
-
-### positioning.scss
-
-```scss
-// abstracts/placeholders/_position.scss
-
-// ==========================================
-// POSITIONING PLACEHOLDERS
-// ==========================================
-
-// 1. CĂN GIỮA TUYỆT ĐỐI
-// Căn giữa 2 trục (Modal, Popup, Icon giữa khung hình)
-%absCenter {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-// Căn giữa dọc (Icon input, Nút mũi tên Slider)
-%absCenterY {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-// Căn giữa ngang (Tooltip, Badge nổi)
-%absCenterX {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-// 2. PHỦ KÍN KHÔNG GIAN (COVER)
-// Phủ kín phần tử cha (Overlay hình ảnh, Lớp phủ thẻ)
-%absCover {
-    position: absolute;
-    inset: 0;
-}
-
-// Phủ kín toàn bộ màn hình trình duyệt (Modal Backdrop, Loading Screen)
-%fixedCover {
-    position: fixed;
-    inset: 0;
-}
-
-// ==========================================
-// BỔ SUNG TỪ KINH NGHIỆM THỰC CHIẾN
-// ==========================================
-
-// 3. PSEUDO-ELEMENTS (Tiết kiệm code khi viết ::before, ::after)
-%absPseudo {
-    content: "";
-    position: absolute;
-    display: block;
-}
-
-// 4. STICKY (Cố định khi cuộn)
-// Dành cho Header, Table Head, hoặc Sidebar bám dính khi user cuộn trang
-%stickyTop {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-```
-
-### css-grid.scss
-
-```scss
-// abstracts/placeholders/_css-grid.scss
-
-// ==========================================
-// 1. CSS GRID CONTAINERS (Kích hoạt & Bố cục)
-// ==========================================
-
-// Kích hoạt Grid
-%grid {
-    display: grid;
-}
-
-// Căn giữa tuyệt đối mọi thứ CHỈ VỚI 2 DÒNG
-%gridCenter {
-    display: grid;
-    place-items: center;
-}
-
-// Chia cột đều nhau (Equal Columns)
-%gridCols2 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-}
-%gridCols3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-}
-%gridCols4 {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-}
-%gridCols5 {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-}
-
-// Lưới Tự Động Responsive (Tự rớt dòng không cần Media Query)
-%gridAutoSm {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-%gridAutoMd {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-}
-%gridAutoLg {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-}
-
-// ==========================================
-// 2. MACRO LAYOUTS (Bố cục Tổng thể)
-// ==========================================
-
-// Layout có Sidebar cố định bên trái (250px), nội dung bên phải tự co giãn
-%gridSidebarLeft {
-    display: grid;
-    grid-template-columns: 250px 1fr;
-}
-
-// Layout có Sidebar cố định bên phải (250px), nội dung bên trái tự co giãn
-%gridSidebarRight {
-    display: grid;
-    grid-template-columns: 1fr 250px;
-}
-
-// Layout Sidebar tự động ôm nội dung, phần còn lại co giãn
-%gridSidebarAuto {
-    display: grid;
-    grid-template-columns: auto 1fr;
-}
-
-// Cấu trúc Kinh điển: Header - Main - Footer (Main luôn đẩy Footer xuống đáy)
-%gridHolyGrail {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    min-height: 100vh;
-}
-
-// ==========================================
-// 3. GRID ITEMS (Dành cho thẻ con trong Lưới)
-// ==========================================
-
-// Phóng to phần tử con chiếm toàn bộ chiều ngang của Grid
-%gridColFull {
-    grid-column: 1 / -1;
-}
-
-// Chiếm nhiều cột
-%gridColSpan2 {
-    grid-column: span 2;
-}
-%gridColSpan3 {
-    grid-column: span 3;
-}
-
-// Chiếm nhiều hàng dọc
-%gridRowSpan2 {
-    grid-row: span 2;
-}
-%gridRowSpan3 {
-    grid-row: span 3;
-}
-```
-
-### flex-box.scss
-
-```scss
-// abstracts/placeholders/_flex-box.scss
-
-// 1. FLEXBOX CONTAINERS (Dành cho thẻ cha)
-
-// Flex căn giữa cả 2 chiều
-%flexCenter {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-// Căn giữa an toàn (Chống mất chữ khi cuộn trên màn hình nhỏ)
-%flexCenterSafe {
-    display: flex;
-    justify-content: safe center;
-    align-items: safe center;
-}
-
-// Chỉ căn giữa trục dọc (Đẩy sang lề phải)
-%flexYCenterRight {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-// Chỉ căn giữa trục dọc (Giữ nguyên lề trái)
-%flexYCenterLeft {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-// Căn góc trên / dưới
-%flexTopLeft {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-}
-%flexTopCenter {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-}
-%flexTopRight {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-}
-%flexBottomLeft {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-}
-%flexBottomCenter {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-}
-%flexBottomRight {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-}
-
-// Xếp cột dọc
-%flexColumn {
-    display: flex;
-    flex-direction: column;
-}
-
-// Xếp cột dọc và căn giữa theo trục dọc
-%flexColumnCenter {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-// Xếp cột dọc và căn giữa tuyệt đối cả 2 trục
-%flexColumnCenterAll {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-// Flex chỉ căn giữa trục dọc (thường dùng cho các item xếp ngang)
-%flexItemCenter {
-    display: flex;
-    align-items: center;
-}
-
-// Căn giữa trục dọc, đẩy 2 bên ra xa (Thường dùng cho Header, Navbar)
-%flexBetween {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-// Dàn đều 2 bên, các thẻ con dãn hết chiều cao
-%flexBetweenStretch {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-between;
-}
-
-// Dàn đều xung quanh
-%flexAround {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-
-%flexEvenly {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-}
-
-// Xếp cột dọc, nằm sát trên, căn giữa ngang
-%flexColTopCenter {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-// Xếp cột dọc, các thẻ con tự dãn hết chiều ngang
-%flexColStretch {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-}
-
-// List rớt dòng lề trái, item dãn chiều dọc (Card list)
-%flexWrapStart {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: stretch;
-}
-
-// Wrap kết hợp khoảng cách (Tags, Chips)
-%flexWrapGap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px; // Thay bằng var(--gap) hoặc biến $gap nếu có
-    align-items: center;
-}
-
-// Nút bấm có Icon (Inline flex)
-%inlineFlexCenter {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    vertical-align: middle;
-}
-
-// Đảo ngược
-%flexRowReverse {
-    display: flex;
-    flex-direction: row-reverse;
-}
-%flexColReverse {
-    display: flex;
-    flex-direction: column-reverse;
-}
-
-// Khung cuộn ngang (Carousel)
-%flexScrollX {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-}
-
-// Khung cuộn dọc (Chat, list dài)
-%flexScrollY {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-// 2. FLEXBOX ITEMS (Dành riêng cho thẻ con)
-// Nuốt trọn không gian trống (Dùng cho nội dung chính)
-%flexItemFluid {
-    flex: 1 1 0%;
-    min-width: 0; // Chống tràn text vỡ layout
-}
-
-// Co giãn tự nhiên theo chữ
-%flexItemAuto {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-// Cố định kích thước, cấm bóp méo (Avatar, Icon)
-%flexItemFixed {
-    flex: 0 0 auto;
-}
-
-// Vũ khí Margin Auto trong Flex
-%flexPushRight {
-    margin-left: auto;
-} // Đẩy dạt sang phải
-
-%flexPushBottom {
-    margin-top: auto;
-} // Đẩy cắm xuống đáy
-
-// Lưới giả (Fake Grid) dành cho thẻ con (Đi kèm thẻ cha %flexWrapStart)
-%flexCol50 {
-    flex: 0 0 50%;
-    max-width: 50%;
-}
-%flexCol33 {
-    flex: 0 0 33.333333%;
-    max-width: 33.333333%;
-}
-%flexCol25 {
-    flex: 0 0 25%;
-    max-width: 25%;
-}
-```
-
-### images.scss
-
-```scss
-@use "positioning";
-// ==========================================
-// 5. IMAGES & BACKGROUNDS (Hình ảnh)
-// ==========================================
-
-// --- BACKGROUNDS ---
-// Hình nền: Phủ kín khung, tự cắt phần thừa, không méo[cite: 3]
-%bgCover {
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-// Hình nền: Hiển thị trọn vẹn hình ảnh, không cắt xén, căn giữa
-%bgContain {
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-// Lớp phủ đen mờ trên ảnh nền (Dùng cho Header, Banner có chữ trắng)
-%bgOverlay {
-    position: relative;
-    z-index: 1;
-
-    &::before {
-        content: "";
-        @extend %absCover; // Kế thừa từ phần POSITIONING
-        background-color: rgba(#000, 0.4); // Có thể thay bằng biến $color-black
-        z-index: -1;
-    }
-}
-
-// --- IMAGES ---
-// Thẻ <img>: Phủ kín khung cha, tự động cắt phần thừa, không méo
-%imgCover {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-// Thẻ <img>: Thu nhỏ để vừa vặn hoàn toàn, không méo, không cắt
-%imgContain {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-// Thẻ <img>: Hình ảnh tự động co giãn theo chiều ngang màn hình, không bị vỡ tỷ lệ
-%imgResponsive {
-    display: block;
-    max-width: 100%;
-    height: auto;
-}
-```
-
-### animations.scss
-
-```scss
-// scss/abstracts/_animations.scss
-
-// ==========================================
-// 1. TRANSITION PLACEHOLDERS (Chuyển tiếp trạng thái khi tương tác)
-// ==========================================
-
-// Chuyển màu mượt theo Theme Ngũ hành (Dùng cho Link, Button, Khung viền)
-%transTheme {
-    transition: var(--theme-transition);
-}
-
-// Chuyển màu Theme kết hợp nhấc nhẹ nút khi Hover (Dùng cho Icon, Button, Ô lịch)
-%transInteractive {
-    transition:
-        var(--theme-transition),
-        transform 0.2s ease;
-}
-
-// Hiệu ứng đổ bóng, đổi viền và thu gọn chiều cao cho Sticky Header khi cuộn trang
-%transHeaderScroll {
-    transition:
-        var(--theme-transition),
-        box-shadow 0.25s ease,
-        border-color 0.25s ease,
-        height 0.25s ease;
-}
-
-// Hiệu ứng trượt ngăn kéo Sidebar (Drawer) trên Mobile & đổi màu Theme
-%transSidebarDrawer {
-    transition:
-        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        var(--theme-transition);
-}
-
-// Hiệu ứng bật/tắt nhãn Tooltip bên phải Icon của Sidebar
-%transTooltip {
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease,
-        visibility 0.2s ease;
-}
-
-// Hiệu ứng bật/tắt Bento Tooltip 3 tầng (Tắt ngay 0s khi rời chuột, trễ 0.14s khi dừng chuột)
-%transBentoTooltip {
-    transition:
-        opacity 0.2s ease 0s,
-        transform 0.2s ease 0s,
-        visibility 0.2s ease 0s;
-}
-
-// Hiệu ứng phóng nhẹ và làm rõ bóng chìm Watermark ở góc dưới thẻ Bento khi Hover
-%transWatermark {
-    transition:
-        transform 0.35s ease,
-        opacity 0.35s ease;
-}
-
-// Hiệu ứng chuyển đổi độ sáng & độ nảy của 5 đỉnh Ngũ Hành trong biểu đồ SVG
-%transWuXingNode {
-    transition:
-        opacity 0.3s ease,
-        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-// Hiệu ứng xoay 3 thanh ngang của nút Hamburger thành dấu X & mũi tên Dropdown
-%transBurgerBar {
-    transition:
-        transform 0.25s ease,
-        opacity 0.25s ease;
-}
-
-// Hiệu ứng ẩn/hiện lớp phủ mờ (Backdrop) khi mở Mobile Menu
-%transBackdrop {
-    transition:
-        opacity 0.25s ease,
-        visibility 0.25s ease;
-}
-
-// ==========================================
-// 2. ANIMATION PLACEHOLDERS (Chạy theo @keyframes từ base/_keyframes.scss)
-// ==========================================
-
-// Hiệu ứng xuất hiện mượt cho Dropdown Ngôn ngữ, Theme & Tháng/Năm
-%animDropdownFadeIn {
-    animation: fadeIn 0.2s ease-out forwards;
-}
-
-%animFloat {
-    animation: float 3s ease-in-out infinite;
-}
-
-%animPulse {
-    animation: pulse 2s ease-in-out infinite;
-}
-
-%animShake {
-    animation: shake 0.35s ease-in-out;
-}
-
-// Vòng tròn Ngũ Hành Tứ Trụ
-%animWuXingSpin {
-    animation: wuxingCycleSpin 24s linear infinite;
-}
-
-%animWuXingPulse {
-    animation: pulse 2.4s ease-in-out infinite;
-}
-
-// 6 Cung Khổng Minh Lục Diệu (Dùng chung cho Lưới 12 ô Tầng 1 & Badge Cột 3 Bảng 12 Giờ)
-%animLucDieuDaiAn {
-    animation: lucdieuCloverBreathe 3.2s ease-in-out infinite;
-}
-
-%animLucDieuLuuNien {
-    animation: lucdieuHourglass 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-
-%animLucDieuTocHy {
-    animation: lucdieuShootingStar 2.4s ease-in-out infinite;
-}
-
-%animLucDieuXichKhau {
-    animation: lucdieuThunderFlash 2.8s ease-in-out infinite;
-}
-
-%animLucDieuTieuCat {
-    transform-origin: bottom center;
-    animation: lucdieuCloverSway 2.8s ease-in-out infinite;
-}
-
-%animLucDieuKhongVong {
-    animation: lucdieuRingSpin 12s linear infinite;
-}
-
-// 6 Nhóm Thời Tiết của 24 Tiết Khí
-%animTermWind {
-    animation: termWindBreeze 3s ease-in-out infinite;
-}
-
-%animTermRain {
-    animation: termRainDrop 2.4s ease-in-out infinite;
-}
-
-%animTermSun {
-    animation: termSunRadiate 3s ease-in-out infinite;
-}
-
-%animTermThunder {
-    animation: termThunderBolt 2.6s ease-in-out infinite;
-}
-
-%animTermSprout {
-    transform-origin: bottom center;
-    animation: termSproutSway 2.8s ease-in-out infinite;
-}
-
-%animTermSnow {
-    animation: termSnowFloat 3.2s ease-in-out infinite;
-}
-
-// 2 Trạng thái Giờ Hoàng Đạo & Giờ Hắc Đạo
-%animHoangDaoSun {
-    animation: daoSunSpin 16s linear infinite;
-}
-
-%animHacDaoMoon {
-    animation: daoMoonRock 3.2s ease-in-out infinite;
-}
+/* ==========================================================================
+   BIẾN HỆ THỐNG TOÀN CỤC (GLOBAL VARIABLES)
+   ========================================================================== */
+
+// 1. TYPOGRAPHY (Kiểu Chữ)
+$base-font-size: 62.5% !default; // Thiết lập 1rem = 10px
+$body-font-size: 1.6rem !default;
+$body-font-family:
+    Plus Jakarta Sans,
+    sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    "Open Sans",
+    "Helvetica Neue" !default;
+
+// 2. GRID SYSTEM (Hệ Thống Lưới & Điểm Ngắt Desktop-First: max-width)
+$grid-breakpoints: (
+    xxl: 1400px,
+    xl: 1200px,
+    lg: 992px,
+    md: 768px,
+    sm: 576px,
+) !default;
+
+// Chiều rộng tối đa của .container theo từng điểm ngắt Desktop-First
+$container-max-widths: (
+    xxl: 1240px,
+    xl: 1024px,
+    lg: 100%,
+    md: 100%,
+    sm: 100%,
+) !default;
+
+$grid-columns: 12 !default;
+$grid-gutter-width: 30px !default;
+$container-max-width-custom: 1370px !default;
+$container-padding-sm: 16px !default;
+
+$gutters: (
+    0: 0,
+    1: 0.25,
+    2: 0.5,
+    3: 1,
+    4: 1.5,
+    5: 3,
+) !default;
+
+// 3. COLORS (Màu Sắc Mặc Định)
+$color-bg-main-light: #ffffff !default;
+$color-bg-surface-light: #f3f4f6 !default;
+$color-text-main-light: #1f2937 !default;
+$color-text-muted-light: #6b7280 !default;
+$color-primary-light: #3b82f6 !default;
+
+$color-bg-main-dark: #111827 !default;
+$color-bg-surface-dark: #1f2937 !default;
+$color-text-main-dark: #f9fafb !default;
+$color-text-muted-dark: #9ca3af !default;
+$color-primary-dark: #60a5fa !default;
+
+$theme-transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    fill 0.3s ease;
+
+// 4. DISPLAY VALUES & HEADER DIMENSIONS
+$display-values: block, flex, grid, none !default;
+
+$header-top-offset: 30px !default;
+$header-height-mobile: 60px !default;
+$header-height-pc: 100px !default;
+
+$gap-header-main: 30px !default;
+$gap-section-default: 60px !default;
 ```
 
 ## base folder
@@ -1653,140 +1666,6 @@ $zodiac-active-filters: (
 @forward "./grid";
 @forward "./utils";
 @forward "./keyframes";
-```
-
-### reset.scss
-
-```scss
-/* http://meyerweb.com/eric/tools/css/reset/ 
-   v2.0 | 20110126
-   License: none (public domain)
-*/
-
-html,
-body,
-div,
-span,
-applet,
-object,
-iframe,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-pre,
-a,
-abbr,
-acronym,
-address,
-big,
-cite,
-code,
-del,
-dfn,
-em,
-img,
-ins,
-kbd,
-q,
-s,
-samp,
-small,
-strike,
-strong,
-sub,
-sup,
-tt,
-var,
-b,
-u,
-i,
-center,
-dl,
-dt,
-dd,
-ol,
-ul,
-li,
-fieldset,
-form,
-label,
-legend,
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td,
-article,
-aside,
-canvas,
-details,
-embed,
-figure,
-figcaption,
-footer,
-header,
-hgroup,
-menu,
-nav,
-output,
-ruby,
-section,
-summary,
-time,
-mark,
-audio,
-video {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    font-size: 100%;
-    font: inherit;
-    vertical-align: baseline;
-}
-/* HTML5 display-role reset for older browsers */
-article,
-aside,
-details,
-figcaption,
-figure,
-footer,
-header,
-hgroup,
-menu,
-nav,
-section {
-    display: block;
-}
-body {
-    line-height: 1;
-}
-ol,
-ul {
-    list-style: none;
-}
-blockquote,
-q {
-    quotes: none;
-}
-blockquote:before,
-blockquote:after,
-q:before,
-q:after {
-    content: "";
-    content: none;
-}
-table {
-    border-collapse: collapse;
-    border-spacing: 0;
-}
 ```
 
 ### base.scss
@@ -2031,40 +1910,6 @@ strong {
                 }
             }
         }
-    }
-}
-```
-
-### utils.scss
-
-```scss
-/* ==========================================================================
-   TIỆN ÍCH (UTILITIES)
-   Tự động sinh các lớp bổ trợ điều khiển hiển thị (display classes).
-   ========================================================================== */
-
-@use "../abstracts" as abs;
-
-@mixin make-display($breakpoint: null) {
-    // Phân tích nội suy tiền tố một cách an toàn
-    $infix: if(
-        sass($breakpoint != null): "-#{$breakpoint}" ; else: "",
-    );
-
-    @each $display in abs.$display-values {
-        .d#{$infix}-#{$display} {
-            display: $display !important;
-        }
-    }
-}
-
-// 1. Gọi lớp tiện ích hiển thị cho viewport tiêu chuẩn
-@include make-display();
-
-// 2. Khởi tạo các lớp tiện ích tương ứng với từng breakpoint
-@each $breakpoint, $dimension in abs.$grid-breakpoints {
-    @media (max-width: ($dimension - 0.02px)) {
-        @include make-display($breakpoint);
     }
 }
 ```
@@ -2394,6 +2239,174 @@ strong {
 }
 ```
 
+### reset.scss
+
+```scss
+/* http://meyerweb.com/eric/tools/css/reset/ 
+   v2.0 | 20110126
+   License: none (public domain)
+*/
+
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    font: inherit;
+    vertical-align: baseline;
+}
+/* HTML5 display-role reset for older browsers */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+    display: block;
+}
+body {
+    line-height: 1;
+}
+ol,
+ul {
+    list-style: none;
+}
+blockquote,
+q {
+    quotes: none;
+}
+blockquote:before,
+blockquote:after,
+q:before,
+q:after {
+    content: "";
+    content: none;
+}
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+```
+
+### utils.scss
+
+```scss
+/* ==========================================================================
+   TIỆN ÍCH (UTILITIES)
+   Tự động sinh các lớp bổ trợ điều khiển hiển thị (display classes).
+   ========================================================================== */
+
+@use "../abstracts" as abs;
+
+@mixin make-display($breakpoint: null) {
+    // Phân tích nội suy tiền tố một cách an toàn
+    $infix: if(
+        sass($breakpoint != null): "-#{$breakpoint}" ; else: "",
+    );
+
+    @each $display in abs.$display-values {
+        .d#{$infix}-#{$display} {
+            display: $display !important;
+        }
+    }
+}
+
+// 1. Gọi lớp tiện ích hiển thị cho viewport tiêu chuẩn
+@include make-display();
+
+// 2. Khởi tạo các lớp tiện ích tương ứng với từng breakpoint
+@each $breakpoint, $dimension in abs.$grid-breakpoints {
+    @media (max-width: ($dimension - 0.02px)) {
+        @include make-display($breakpoint);
+    }
+}
+```
+
 ## components folder
 
 ### index.scss
@@ -2415,168 +2428,7 @@ strong {
 @forward "./iching-card";
 ```
 
-### button.scss
-
-```scss
-// scss/components/_button.scss
-@use "../abstracts" as abs;
-
-.btn {
-    @extend %inlineFlexCenter;
-    gap: 0.8rem;
-    font-size: 1.4rem;
-    font-weight: 600;
-    border-radius: 1.2rem;
-    cursor: pointer;
-    @extend %textNoWrap;
-    @extend %transInteractive;
-
-    &--login {
-        height: 4.2rem;
-        padding: 0 2rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-
-        &:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-        }
-
-        &:active {
-            background-color: var(--primary-active);
-            transform: translateY(0);
-        }
-
-        @include abs.screen(sm) {
-            height: 3.8rem;
-            padding: 0 1.4rem;
-            font-size: 1.3rem;
-        }
-    }
-}
-```
-
-### logo-header.scss
-
-```scss
-// scss/components/_logo-header.scss
-@use "../abstracts" as abs;
-
-.header__logo {
-    @extend %flexItemFixed;
-
-    &-link {
-        @extend %inlineFlexCenter;
-    }
-
-    &-img {
-        height: 4.2rem;
-        width: auto;
-        @extend %imgResponsive;
-
-        @include abs.screen(md) {
-            height: 3.4rem;
-        }
-    }
-}
-
-// Nút Widget Trigger (Thay thế Icon Home trong đảo Bento trái)
-.header__widget {
-    @extend %flexItemFixed;
-    padding-left: 1.2rem;
-    border-left: 1px solid var(--border-color);
-
-    @include abs.screen(sm) {
-        padding-left: 0.8rem;
-    }
-
-    &-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 4.2rem;
-        padding: 0 1.4rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.4rem;
-        font-weight: 600;
-        color: var(--text-color);
-        @extend %textNoWrap;
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-
-        &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-        }
-
-        // Desktop-First: Xuống dưới mốc xl (1200px) thu gọn thành nút Icon vuông để tiết kiệm diện tích
-        @include abs.screen(xl) {
-            width: 4.2rem;
-            padding: 0;
-        }
-
-        @include abs.screen(sm) {
-            width: 3.8rem;
-            height: 3.8rem;
-        }
-    }
-
-    &-icon {
-        width: 2rem;
-        height: 2rem;
-        @extend %flexItemFixed;
-    }
-
-    &-label {
-        @include abs.screen(xl) {
-            display: none;
-        }
-    }
-}
-```
-
-### date-time.scss
-
-```scss
-// scss/components/_date-time.scss
-@use "../abstracts" as abs;
-
-.header__datetime-wrapper {
-    @extend %flexItemCenter;
-    gap: 1.4rem;
-    height: 4.2rem;
-    padding: 0 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 99.9rem;
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: var(--text-color);
-    @extend %transTheme;
-}
-
-.header__date-group,
-.header__time-group {
-    @extend %flexItemCenter;
-    gap: 0.8rem;
-    @extend %textNoWrap;
-}
-
-.header__time-group {
-    padding-left: 1.4rem;
-    border-left: 1px solid var(--border-color);
-    font-variant-numeric: tabular-nums;
-}
-```
-
-### bloc-card.scss
+### block-card.scss
 
 ```scss
 // scss/components/_bloc-card.scss
@@ -2987,284 +2839,43 @@ strong {
 }
 ```
 
-### fengshui-card.scss
+### button.scss
 
 ```scss
-// scss/components/_fengshui-card.scss
+// scss/components/_button.scss
 @use "../abstracts" as abs;
 
-.fengshui-stack {
-    @extend %flexColumn;
-    gap: 1.6rem;
-}
+.btn {
+    @extend %inlineFlexCenter;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    border-radius: 1.2rem;
+    cursor: pointer;
+    @extend %textNoWrap;
+    @extend %transInteractive;
 
-// 1. Hai ô Giờ Hoàng Đạo (Vàng Hoàng Kim) & Giờ Hắc Đạo (Xám Đá) đồng bộ 100% với Ảnh 3
-.fengshui-hours {
-    @extend %gridCols2;
-    gap: 1.2rem;
+    &--login {
+        height: 4.2rem;
+        padding: 0 2rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
 
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-
-    &__box {
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-        border: 1px solid var(--border-color);
-        @extend %transTheme;
-
-        // Màu Vàng Hoàng Đạo giống chấm tròn Hoàng Đạo ở Ảnh 3 (#eab308)
-        &--good {
-            background-color: rgba(234, 179, 8, 0.12);
-            border-color: rgba(234, 179, 8, 0.4);
-
-            .fengshui-hours__title {
-                color: #b45309;
-            }
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
         }
 
-        // Màu Xám Hắc Đạo giống chấm tròn Hắc Đạo ở Ảnh 3 (#374151)
-        &--bad {
-            background-color: rgba(55, 65, 81, 0.08);
-            border-color: rgba(55, 65, 81, 0.28);
-
-            .fengshui-hours__title {
-                color: #374151;
-            }
+        &:active {
+            background-color: var(--primary-active);
+            transform: translateY(0);
         }
-    }
-
-    &__title {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        margin-bottom: 0.6rem;
-    }
-
-    &__dot {
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-        @extend %flexItemFixed;
-
-        &--good {
-            background-color: #eab308;
-            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
-        }
-
-        &--bad {
-            background-color: #374151;
-            box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.2);
-        }
-    }
-
-    &__list {
-        font-size: 1.3rem;
-        line-height: 1.55;
-        color: var(--text-color);
-    }
-}
-
-// 2. Thẻ Bento thông số Trực, Sao & Việc nên làm
-.fengshui-card {
-    @extend %flexColumn;
-    gap: 1.4rem;
-    padding: 2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(sm) {
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-    }
-
-    &__group {
-        padding-bottom: 1.2rem;
-        border-bottom: 1px dashed var(--border-color);
-    }
-
-    &__head {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-        font-size: 1.4rem;
-    }
-
-    &__label {
-        font-weight: 700;
-        color: var(--text-color);
-    }
-
-    &__val {
-        color: var(--primary-color);
-    }
-
-    &__badge {
-        padding: 0.2rem 0.8rem;
-        border-radius: 0.6rem;
-        font-size: 1.2rem;
-        font-weight: 700;
-
-        &--bad {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: var(--color-danger);
-        }
-
-        &--good {
-            background-color: rgba(34, 197, 94, 0.15);
-            color: var(--color-success);
-        }
-    }
-
-    &__desc {
-        margin-top: 0.4rem;
-        font-size: 1.35rem;
-        font-style: italic;
-        color: var(--text-muted);
-    }
-
-    &__ages {
-        @extend %gridCols2;
-        gap: 1rem;
 
         @include abs.screen(sm) {
-            grid-template-columns: 1fr;
+            height: 3.8rem;
+            padding: 0 1.4rem;
+            font-size: 1.3rem;
         }
-    }
-
-    &__age-chip {
-        padding: 1rem 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.35rem;
-
-        &--good strong {
-            color: var(--color-success);
-        }
-
-        &--bad strong {
-            color: var(--color-danger);
-        }
-    }
-
-    &__section-title {
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--text-color);
-    }
-}
-
-// 3. Việc Nên Làm / Không Nên Làm thiết kế dạng 2 Hộp Bento Con + Tag Chips (Ảnh 5)
-.fengshui-actions {
-    @extend %gridCols2;
-    gap: 1.2rem;
-    padding-bottom: 1.4rem;
-    border-bottom: 1px solid var(--border-color);
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-
-    &__box {
-        @extend %flexColumn;
-        gap: 1rem;
-        padding: 1.4rem;
-        border-radius: 1.6rem;
-        border: 1px solid var(--border-color);
-
-        &--do {
-            background-color: rgba(34, 197, 94, 0.06);
-            border-color: rgba(34, 197, 94, 0.28);
-
-            .fengshui-actions__badge {
-                color: var(--color-success);
-            }
-            .fengshui-actions__icon {
-                background-color: rgba(34, 197, 94, 0.16);
-                color: var(--color-success);
-            }
-            .fengshui-actions__chip {
-                background-color: var(--body-bg);
-                border-color: rgba(34, 197, 94, 0.35);
-                color: var(--color-success);
-            }
-        }
-
-        &--dont {
-            background-color: rgba(239, 68, 68, 0.06);
-            border-color: rgba(239, 68, 68, 0.28);
-
-            .fengshui-actions__badge {
-                color: var(--color-danger);
-            }
-            .fengshui-actions__icon {
-                background-color: rgba(239, 68, 68, 0.16);
-                color: var(--color-danger);
-            }
-            .fengshui-actions__chip {
-                background-color: var(--body-bg);
-                border-color: rgba(239, 68, 68, 0.35);
-                color: var(--color-danger);
-            }
-        }
-    }
-
-    &__header {
-        @extend %flexBetween;
-    }
-
-    &__badge {
-        font-size: 1.35rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-    }
-
-    &__icon {
-        @extend %inlineFlexCenter;
-        width: 2.4rem;
-        height: 2.4rem;
-        border-radius: 50%;
-        font-size: 1.2rem;
-        font-weight: 800;
-    }
-
-    &__list {
-        @extend %flexWrapGap;
-        gap: 0.8rem;
-    }
-
-    &__chip {
-        padding: 0.5rem 1.1rem;
-        border-radius: 99.9rem;
-        border: 1px solid transparent;
-        font-size: 1.3rem;
-        font-weight: 600;
-        box-shadow: 0 0.2rem 0.6rem var(--shadow-color);
-    }
-}
-
-.fengshui-quote {
-    text-align: center;
-    padding-top: 0.4rem;
-
-    &__text {
-        font-size: 1.4rem;
-        font-style: italic;
-        color: var(--text-muted);
-    }
-
-    &__author {
-        display: block;
-        margin-top: 0.4rem;
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: var(--text-muted);
     }
 }
 ```
@@ -4199,1220 +3810,6 @@ strong {
 }
 ```
 
-### week-calendar.scss
-
-```scss
-// scss/components/_week-calendar.scss
-@use "../abstracts" as abs;
-
-.week-cal {
-    @extend %flexColumn;
-    gap: 2rem;
-    // Yêu cầu 4: Tăng padding-bottom (thêm 2.4rem / 24px) cho container chính để Legend không bị sát mép
-    padding: 2.6rem 2.8rem 3.2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.8rem;
-    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    // Yêu cầu 1: Đặt line-height: 1.5 (số thập phân) cho toàn bộ văn bản thường trong layout lịch tuần
-    line-height: 1.5;
-    @extend %transTheme;
-
-    @include abs.screen(md) {
-        padding: 1.8rem 1.8rem 2.4rem;
-        border-radius: 2rem;
-        gap: 1.6rem;
-    }
-
-    // ==========================================================================
-    // 1. HEADER & THANH ĐIỀU HƯỚNG TUẦN (Yêu cầu 4: Giảm padding/margin quanh thanh điều hướng)
-    // ==========================================================================
-    &__header {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 1.2rem;
-        padding-bottom: 0.4rem;
-    }
-
-    &__intro {
-        @extend %flexColumn;
-        gap: 0.4rem;
-    }
-
-    &__title-row {
-        @extend %flexWrapGap;
-    }
-
-    &__week-badge,
-    &__lunar-badge {
-        @extend %inlineFlexCenter;
-        padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        line-height: 1.5;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        color: var(--primary-color);
-    }
-
-    &__lunar-badge {
-        color: var(--text-muted);
-    }
-
-    &__heading {
-        font-size: clamp(2.2rem, 2.8vw, 3rem);
-        font-weight: 800;
-        line-height: 1.25;
-        color: var(--text-color);
-        letter-spacing: -0.02em;
-    }
-
-    // Thanh điều hướng gọn gàng, giảm padding xung quanh
-    &__toolbar {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-        padding: 0.6rem 0.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-
-        @include abs.screen(md) {
-            width: 100%;
-            justify-content: space-between;
-            border-radius: 1.4rem;
-        }
-    }
-
-    &__nav-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.3rem;
-        font-weight: 700;
-        line-height: 1.5;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-    }
-
-    &__toolbar-center {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        padding: 0 0.4rem;
-    }
-
-    &__range-label {
-        font-size: 1.4rem;
-        font-weight: 700;
-        line-height: 1.5;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(sm) {
-            display: none;
-        }
-    }
-
-    &__today-btn {
-        height: 3.4rem;
-        padding: 0 1.4rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.3rem;
-        font-weight: 700;
-        line-height: 1.5;
-
-        &:hover {
-            background-color: var(--primary-hover);
-        }
-    }
-
-    // ==========================================================================
-    // 2. KHỐI BENTO CHÍNH: CỘT TRÁI (THẺ DETAIL FLAT UI) + CỘT PHẢI (LƯỚI 7 NGÀY)
-    // ==========================================================================
-    &__body {
-        display: grid;
-        grid-template-columns: 38rem 1fr;
-        align-items: stretch;
-        gap: 2rem;
-
-        @include abs.screen(xl) {
-            grid-template-columns: 34rem 1fr;
-        }
-
-        @include abs.screen(lg) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    // YÊU CẦU 5: Cải thiện thẻ Detail (Thẻ to bên trái) theo Flat UI + Flexbox space-between
-    &__hero {
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 1.6rem;
-        padding: 2.6rem;
-        background-color: var(--primary-color);
-        border: 1px solid var(--primary-hover);
-        border-radius: 2.4rem;
-        color: #ffffff;
-        line-height: 1.5;
-        box-shadow: 0 1rem 2.8rem var(--shadow-color);
-        @extend %transTheme;
-
-        @include abs.screen(sm) {
-            padding: 2rem;
-            border-radius: 2rem;
-        }
-
-        &-top {
-            position: relative;
-            z-index: 2;
-            @extend %flexColumn;
-            gap: 0.8rem;
-            padding-bottom: 1.6rem;
-            border-bottom: 1px solid var(--hero-border-color);
-        }
-
-        &-badges {
-            @extend %flexBetween;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-        }
-
-        &-pill,
-        &-fortune {
-            @extend %inlineFlexCenter;
-            gap: 0.6rem;
-            padding: 0.35rem 1.2rem;
-            border-radius: 99.9rem;
-            font-size: 1.25rem;
-            font-weight: 800;
-            line-height: 1.5;
-        }
-
-        &-pill {
-            background-color: #ffffff;
-            color: var(--primary-active);
-        }
-
-        &-fortune {
-            background-color: var(--hero-box-bg);
-            border: 1px solid var(--hero-border-color);
-            color: #ffffff;
-        }
-
-        &-date {
-            @extend %flexItemCenter;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 0.2rem;
-        }
-
-        &-solar {
-            font-size: clamp(5rem, 5.8vw, 6.4rem);
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -0.03em;
-            font-variant-numeric: tabular-nums;
-        }
-
-        &-weekday {
-            font-size: 2.2rem;
-            font-weight: 700;
-            line-height: 1.3;
-            color: var(--hero-text-soft);
-        }
-
-        &-lunar {
-            font-size: 1.4rem;
-            line-height: 1.5;
-            color: var(--hero-text-soft);
-        }
-
-        // 2 Tag ngang Tiết khí & Trực đổi màu theo Theme
-        &-meta-pills {
-            @extend %flexWrapGap;
-            gap: 0.8rem;
-            margin-top: 0.4rem;
-        }
-
-        &-meta-badge {
-            @extend %inlineFlexCenter;
-            gap: 0.6rem;
-            padding: 0.35rem 1.1rem;
-            background-color: var(--hero-box-bg);
-            border: 1px solid var(--hero-border-color);
-            border-radius: 99.9rem;
-            font-size: 1.25rem;
-            font-weight: 600;
-            line-height: 1.5;
-            color: #ffffff;
-
-            strong {
-                font-weight: 800;
-            }
-        }
-
-        &-hours {
-            position: relative;
-            z-index: 2;
-        }
-
-        &-label {
-            display: block;
-            margin-bottom: 0.6rem;
-            font-size: 1.25rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            line-height: 1.5;
-            color: var(--hero-text-soft);
-        }
-
-        &-hours-val {
-            font-size: 1.5rem;
-            font-weight: 700;
-            line-height: 1.5;
-        }
-
-        // Yêu cầu 5: Tái sử dụng cụm .fengshui-actions của index.html nhưng theo Flat UI (Xóa nền)
-        &-actions.fengshui-actions {
-            position: relative;
-            z-index: 2;
-            grid-template-columns: 1fr;
-            gap: 1.2rem;
-            padding: 0;
-            border: none;
-        }
-
-        &-footer {
-            position: relative;
-            z-index: 2;
-            @extend %flexBetween;
-            padding-top: 0.4rem;
-        }
-
-        // Nút Subtle Button lấy màu --hero-chip-bg từ _palette.scss
-        &-link {
-            @extend %inlineFlexCenter;
-            gap: 0.8rem;
-            height: 4rem;
-            padding: 0 1.8rem;
-            background-color: var(--hero-chip-bg);
-            color: #ffffff;
-            border: none;
-            border-radius: 99.9rem;
-            font-size: 1.35rem;
-            font-weight: 700;
-            line-height: 1.5;
-            @extend %transInteractive;
-
-            &:hover,
-            &:focus-visible {
-                background-color: var(--primary-active);
-                color: #ffffff;
-                transform: translateY(-2px);
-            }
-        }
-
-        &-zodiac {
-            position: absolute;
-            right: -0.8rem;
-            bottom: -0.8rem;
-            width: 14rem;
-            height: 14rem;
-            object-fit: contain;
-            opacity: 0.14;
-            filter: var(--zodiac-filter-active);
-            pointer-events: none;
-            z-index: 1;
-        }
-    }
-
-    // Tuỳ biến Flat UI cho 2 khối Việc nên làm / Việc nên tránh bên trong thẻ Hero
-    &__flat-action.fengshui-actions__box {
-        gap: 0.8rem;
-        padding: 1.4rem;
-        background-color: var(--hero-box-bg);
-        border: 1px solid var(--hero-border-color);
-        border-radius: 1.6rem;
-        @extend %transTheme;
-
-        .fengshui-actions__header {
-            justify-content: flex-start;
-            gap: 0.8rem;
-            margin-bottom: 0.2rem;
-        }
-
-        .fengshui-actions__badge {
-            font-size: 1.25rem;
-            font-weight: 800;
-            line-height: 1.5;
-            color: #ffffff;
-        }
-
-        .fengshui-actions__icon {
-            width: 2.2rem;
-            height: 2.2rem;
-            font-size: 1.15rem;
-            background-color: var(--hero-chip-bg);
-            border: 1px solid var(--hero-border-color);
-            color: #ffffff;
-        }
-
-        .fengshui-actions__list {
-            gap: 0.6rem;
-        }
-
-        .fengshui-actions__chip {
-            padding: 0.4rem 1.1rem;
-            font-size: 1.25rem;
-            line-height: 1.5;
-            background-color: var(--hero-chip-bg);
-            border: 1px solid var(--hero-border-color);
-            color: #ffffff;
-            box-shadow: none;
-        }
-    }
-
-    // ==========================================================================
-    // 3. CỘT PHẢI: LƯỚI 2 CỘT 7 NGÀY & THẺ CHỦ NHẬT .day-card--full-width
-    // ==========================================================================
-    &__grid {
-        @extend %gridCols2;
-        gap: 1.4rem;
-
-        @include abs.screen(md) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    &__card {
-        position: relative;
-        overflow: hidden;
-        @extend %flexColumn;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 2rem;
-        text-align: left;
-        line-height: 1.5;
-        cursor: pointer;
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-            .week-cal__card-zodiac {
-                opacity: 0.4;
-                transform: scale(1.08) rotate(0deg);
-            }
-        }
-
-        // YÊU CẦU 3: Trạng thái Active có nền màu chính của theme làm mờ 8-10% (--primary-soft-bg) + viền màu theme
-        &--active,
-        &[aria-current="date"] {
-            background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 9%, var(--body-bg)));
-            border: 2px solid var(--primary-color);
-            box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-
-            .week-cal__card-day {
-                color: var(--primary-color);
-            }
-
-            &:hover,
-            &:focus-visible {
-                background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 12%, var(--body-bg)));
-            }
-        }
-
-        // YÊU CẦU 2: Modifier .day-card--full-width cho thẻ Chủ Nhật (Chia 2 cột: Trái Ngày/Can Chi/Giờ tốt - Phải Nên làm/Nên tránh)
-        &.day-card--full-width {
-            grid-column: span 2;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            align-items: start;
-            gap: 2.4rem;
-
-            @include abs.screen(md) {
-                grid-column: span 1;
-                grid-template-columns: 1fr;
-                gap: 1.2rem;
-            }
-
-            .day-card__col-left {
-                position: relative;
-                z-index: 2;
-                @extend %flexColumn;
-                justify-content: space-between;
-                gap: 1.2rem;
-                height: 100%;
-                padding-right: 2rem;
-                border-right: 1px dashed var(--border-color);
-
-                @include abs.screen(md) {
-                    padding-right: 0;
-                    border-right: none;
-                }
-            }
-
-            .day-card__col-right {
-                position: relative;
-                z-index: 2;
-                @extend %flexColumn;
-                justify-content: center;
-                height: 100%;
-
-                .week-cal__card-meta {
-                    padding-top: 0;
-                    border-top: none;
-                    gap: 1rem;
-                }
-            }
-        }
-
-        &.is-highlighted {
-            border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, var(--body-bg));
-            transform: translateY(-2px);
-        }
-
-        &.is-dimmed {
-            opacity: 0.22;
-            transform: scale(0.98);
-        }
-
-        &-head {
-            position: relative;
-            z-index: 2;
-            @extend %flexBetween;
-            align-items: flex-start;
-            gap: 0.8rem;
-            width: 100%;
-        }
-
-        &-title-group {
-            @extend %flexColumn;
-            gap: 0.2rem;
-        }
-
-        &-day {
-            font-size: 1.7rem;
-            font-weight: 800;
-            line-height: 1.35;
-            color: var(--text-color);
-
-            &--sun {
-                color: var(--color-danger);
-            }
-        }
-
-        &-sub {
-            font-size: 1.3rem;
-            font-weight: 600;
-            line-height: 1.5;
-            color: var(--text-muted);
-        }
-
-        &-section {
-            position: relative;
-            z-index: 2;
-            @extend %flexColumn;
-        }
-
-        // Yêu cầu 1: Tiêu đề nhỏ ('Giờ tốt', 'Nên làm', 'Nên tránh') có margin-bottom 0.5rem (5px) tách biệt nội dung
-        &-label,
-        &-meta-title {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 1.25rem;
-            font-weight: 700;
-            line-height: 1.5;
-            color: var(--text-color);
-        }
-
-        &-hours {
-            font-size: 1.3rem;
-            line-height: 1.5;
-            color: var(--text-muted);
-            @extend %textClamp2;
-        }
-
-        &-meta {
-            position: relative;
-            z-index: 2;
-            @extend %flexColumn;
-            gap: 0.8rem;
-            padding-top: 1rem;
-            border-top: 1px dashed var(--border-color);
-            width: 100%;
-        }
-
-        &-meta-group {
-            @extend %flexColumn;
-        }
-
-        &-do,
-        &-dont {
-            font-size: 1.3rem;
-            font-weight: 600;
-            line-height: 1.5;
-        }
-
-        &-do {
-            color: var(--color-success);
-        }
-
-        &-dont {
-            color: var(--color-danger);
-        }
-
-        &-zodiac {
-            position: absolute;
-            right: 0.8rem;
-            bottom: 0.8rem;
-            width: 4.8rem;
-            height: 4.8rem;
-            object-fit: contain;
-            opacity: 0.14;
-            filter: var(--zodiac-filter);
-            transform: scale(0.88) rotate(-8deg);
-            pointer-events: none;
-            z-index: 1;
-            transition:
-                transform 0.35s ease,
-                opacity 0.35s ease;
-        }
-    }
-
-    // ==========================================================================
-    // 4. ĐỒNG BỘ BADGE TRÊN THẺ VÀ CHÚ THÍCH LEGEND CUỐI TRANG (Yêu cầu 6)
-    // ==========================================================================
-    &__badge,
-    &__legend-badge {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 700;
-        line-height: 1.5;
-        border: 1px solid transparent;
-        @extend %textNoWrap;
-
-        &[hidden] {
-            display: none !important;
-        }
-
-        &--good {
-            background-color: rgba(234, 179, 8, 0.15);
-            border-color: rgba(234, 179, 8, 0.35);
-            color: #b45309;
-        }
-
-        &--bad {
-            background-color: rgba(107, 114, 128, 0.14);
-            border-color: rgba(107, 114, 128, 0.3);
-            color: var(--text-color);
-        }
-
-        &--today {
-            background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.14));
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-    }
-
-    &__legend-badge {
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        font-size: 1.3rem;
-    }
-
-    &__badge-dot {
-        display: inline-block;
-        width: 0.8rem;
-        height: 0.8rem;
-        border-radius: 50%;
-        @extend %flexItemFixed;
-
-        &--good {
-            background-color: #eab308;
-        }
-
-        &--bad {
-            background-color: #374151;
-        }
-
-        &--today {
-            background-color: var(--primary-color);
-        }
-
-        &--light {
-            background-color: #ffffff;
-        }
-    }
-
-    &__footer {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.4rem;
-        padding-top: 1.2rem;
-        border-top: 1px solid var(--border-color);
-    }
-
-    &__legend {
-        padding-top: 0;
-    }
-
-    &__footnote {
-        padding: 0.6rem 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        line-height: 1.5;
-        color: var(--text-muted);
-    }
-}
-```
-
-### month-calendar.scss
-
-```scss
-// scss/components/_month-calendar.scss
-@use "../abstracts" as abs;
-
-.month-cal {
-    @extend %flexColumn;
-    gap: 1.8rem;
-    padding: 2.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(sm) {
-        padding: 1.4rem;
-        border-radius: 1.8rem;
-        gap: 1.2rem;
-    }
-
-    // 1. Thanh điều khiển Tháng / Năm
-    &__toolbar {
-        @extend %flexBetween;
-        gap: 1.2rem;
-    }
-
-    &__nav-btn {
-        @extend %inlineFlexCenter;
-        width: 4.2rem;
-        height: 4.2rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.4rem;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-    }
-
-    &__controls {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 1rem;
-    }
-
-    &__today-btn {
-        height: 4.2rem;
-        padding: 0 1.8rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-
-        &:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-        }
-    }
-
-    // Custom Dropdown <details>
-    &__dropdown {
-        position: relative;
-    }
-
-    &__summary {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 4.2rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--text-color);
-        cursor: pointer;
-        user-select: none;
-        @extend %transTheme;
-
-        &:hover {
-            border-color: var(--primary-color);
-        }
-    }
-
-    &__arrow {
-        width: 1.6rem;
-        height: 1.6rem;
-        @extend %transBurgerBar;
-    }
-
-    &__dropdown[open] &__summary {
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
-    }
-
-    &__dropdown[open] &__arrow {
-        transform: rotate(180deg);
-    }
-
-    &__dropdown-menu {
-        position: absolute;
-        top: calc(100% + 0.8rem);
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 60;
-        padding: 0.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-        box-shadow: 0 1.2rem 3rem var(--shadow-color);
-        @extend %animDropdownFadeIn;
-
-        &--grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.6rem;
-            min-width: 28rem;
-        }
-
-        &--year {
-            @extend %flexColumn;
-            gap: 0.4rem;
-            min-width: 13rem;
-        }
-    }
-
-    &__option {
-        @extend %inlineFlexCenter;
-        width: 100%;
-        padding: 0.8rem 1rem;
-        border-radius: 1rem;
-        font-size: 1.35rem;
-        font-weight: 600;
-        color: var(--text-color);
-        @extend %textNoWrap;
-        @extend %transTheme;
-
-        &:hover {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-        }
-
-        &.is-selected {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-
-    // 2. Hàng Thứ trong tuần (Bento Header Cells)
-    &__weekdays {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 0.8rem;
-
-        @include abs.screen(sm) {
-            gap: 0.4rem;
-        }
-    }
-
-    &__weekday {
-        @extend %flexCenter;
-        height: 3.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: var(--text-color);
-
-        @include abs.screen(sm) {
-            height: 3.2rem;
-            font-size: 1.15rem;
-            border-radius: 0.8rem;
-        }
-
-        &--sat {
-            color: var(--primary-color);
-        }
-
-        &--sun {
-            color: var(--color-danger);
-            background-color: rgba(239, 68, 68, 0.08);
-            border-color: rgba(239, 68, 68, 0.25);
-        }
-    }
-
-    // 3. Lưới 42 ô ngày theo PHƯƠNG ÁN 1 (Bento Góc Đối Xứng)
-    &__grid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 0.8rem;
-
-        @include abs.screen(sm) {
-            gap: 0.4rem;
-        }
-    }
-
-    &__cell {
-        position: relative;
-        overflow: hidden;
-        @extend %flexTopLeft;
-        flex-direction: column;
-        justify-content: space-between;
-        min-height: 9.6rem;
-        padding: 1rem 1rem 0.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-        cursor: pointer;
-        z-index: 1;
-        @extend %transInteractive;
-
-        @include abs.screen(xl) {
-            min-height: 8.6rem;
-            padding: 0.8rem;
-        }
-
-        @include abs.screen(sm) {
-            min-height: 6.8rem;
-            border-radius: 1.2rem;
-            padding: 0.6rem 0.5rem;
-        }
-
-        // Ngày của tháng trước / tháng sau
-        &--muted {
-            opacity: 0.45;
-            background-color: transparent;
-
-            .month-cal__zodiac-img {
-                opacity: 0.12;
-            }
-        }
-
-        // Ngày Hôm nay (Khi chưa phải là ô Active)
-        &--today:not(&--active) {
-            border: 2px solid var(--primary-color);
-            background-color: var(--body-bg);
-
-            .month-cal__solar {
-                color: var(--primary-color);
-            }
-        }
-
-        // Hover vào ô thường (Tách biệt khỏi ô --active để không bao giờ bị trắng xoá)
-        &:not(&--active):hover,
-        &:not(&--active):focus-visible {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
-
-            .month-cal__zodiac-img {
-                opacity: 0.9;
-                filter: var(--zodiac-filter);
-                transform: scale(1.12) rotate(0deg) translate(-0.2rem, -0.2rem);
-            }
-        }
-
-        // Trạng thái Đang Chọn (--active): Nền primary-500, Chữ trắng, Con giáp màu trầm primary-900 dương bản
-        &--active {
-            background-color: var(--primary-color);
-            border: 2px solid var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-            .month-cal__solar,
-            .month-cal__lunar {
-                color: #ffffff;
-            }
-
-            .month-cal__badge {
-                background-color: rgba(255, 255, 255, 0.24);
-                color: #ffffff;
-                border-color: rgba(255, 255, 255, 0.45);
-            }
-
-            .month-cal__zodiac-img {
-                opacity: 0.58;
-                filter: var(--zodiac-filter-active);
-                transform: scale(1.06) rotate(0deg);
-            }
-
-            // Khi Hover vào chính ô Active: Giữ nguyên nền đậm, làm nét thêm con giáp
-            &:hover,
-            &:focus-visible {
-                background-color: var(--primary-color);
-                border-color: var(--primary-hover);
-                transform: translateY(-2px);
-                box-shadow: 0 1rem 2.4rem var(--shadow-color);
-
-                .month-cal__zodiac-img {
-                    opacity: 0.78;
-                    filter: var(--zodiac-filter-active);
-                    transform: scale(1.14) rotate(0deg) translate(-0.2rem, -0.2rem);
-                }
-            }
-        }
-
-        // Khi di chuột vào nút chú thích ở chân lịch (Highlight Filter)
-        &.is-highlighted:not(&--active) {
-            opacity: 1 !important;
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-3px) scale(1.03);
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
-            z-index: 2;
-
-            .month-cal__zodiac-img {
-                opacity: 0.9;
-                filter: var(--zodiac-filter);
-                transform: scale(1.1) rotate(0deg);
-            }
-        }
-
-        &.is-dimmed {
-            opacity: 0.18;
-            transform: scale(0.96);
-        }
-    }
-
-    // Cụm Số Ngày Dương & Ngày Âm xếp dọc trên mọi màn hình (Phương án 1 - Chống đè nhãn Mùng 1 / Rằm)
-    &__date-head {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-        max-width: 55%;
-        line-height: 1.05;
-    }
-
-    &__solar {
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(xl) {
-            font-size: 1.8rem;
-        }
-
-        @include abs.screen(sm) {
-            font-size: 1.45rem;
-        }
-    }
-
-    &__lunar {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(sm) {
-            font-size: 1rem;
-        }
-    }
-
-    // Nhãn Mùng 1 / Rằm / Ngày Lễ ở Góc Trên Phải
-    &__badge {
-        position: absolute;
-        top: 0.6rem;
-        right: 0.6rem;
-        z-index: 3;
-        padding: 0.2rem 0.6rem;
-        background-color: rgba(239, 68, 68, 0.14);
-        border: 1px solid rgba(239, 68, 68, 0.3);
-        color: var(--color-danger);
-        font-size: 1rem;
-        font-weight: 800;
-        border-radius: 0.6rem;
-        line-height: 1.2;
-        @extend %textNoWrap;
-
-        @include abs.screen(sm) {
-            top: 0.35rem;
-            right: 0.35rem;
-            padding: 0.1rem 0.35rem;
-            font-size: 0.85rem;
-        }
-    }
-
-    // Cụm chấm tròn trạng thái (Hoàng Đạo / Hắc Đạo / Ngày Lễ) ở Góc Dưới Trái
-    &__dots {
-        position: relative;
-        z-index: 2;
-        @extend %flexItemCenter;
-        gap: 0.5rem;
-        margin-top: auto;
-    }
-
-    &__dot {
-        display: inline-block;
-        width: 0.8rem;
-        height: 0.8rem;
-        border-radius: 50%;
-
-        @include abs.screen(sm) {
-            width: 0.6rem;
-            height: 0.6rem;
-        }
-
-        &--good {
-            background-color: #eab308;
-            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
-        }
-
-        &--bad {
-            background-color: #374151;
-            box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.2);
-        }
-
-        &--holiday {
-            background-color: #ef4444;
-            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
-        }
-    }
-
-    // Thẻ <img> 12 Con Giáp (128x128px, fill="#000") ở Góc Dưới Phải
-    &__zodiac-img {
-        position: absolute;
-        right: 0.5rem;
-        bottom: 0.4rem;
-        width: 4.6rem;
-        height: 4.6rem;
-        object-fit: contain;
-        opacity: 0.2;
-        filter: var(--zodiac-filter);
-        transform: scale(0.78) rotate(-8deg);
-        transform-origin: bottom right;
-        pointer-events: none;
-        z-index: 1;
-        transition:
-            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-            opacity 0.35s ease,
-            filter 0.3s ease;
-
-        @include abs.screen(xl) {
-            width: 4rem;
-            height: 4rem;
-        }
-
-        @include abs.screen(sm) {
-            width: 2.8rem;
-            height: 2.8rem;
-            right: 0.2rem;
-            bottom: 0.2rem;
-        }
-    }
-
-    // 4. Chú thích cuối bảng (Bo góc Bento 1.2rem)
-    &__legend {
-        @extend %flexCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding-top: 0.6rem;
-    }
-
-    &__legend-pill {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 3.8rem;
-        padding: 0 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: var(--text-color);
-        cursor: pointer;
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible,
-        &.is-active {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
-        }
-    }
-
-    &__legend-dot {
-        display: inline-block;
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-
-        &--good {
-            background-color: #eab308;
-        }
-        &--bad {
-            background-color: #374151;
-        }
-        &--holiday {
-            background-color: #ef4444;
-        }
-        &--today {
-            border: 2px solid var(--primary-color);
-        }
-    }
-}
-```
-
 ### converter-modal.scss
 
 ```scss
@@ -6281,6 +4678,322 @@ strong {
             background-color: var(--primary-hover);
             transform: translateY(-1px);
         }
+    }
+}
+```
+
+### date-time.scss
+
+```scss
+// scss/components/_date-time.scss
+@use "../abstracts" as abs;
+
+.header__datetime-wrapper {
+    @extend %flexItemCenter;
+    gap: 1.4rem;
+    height: 4.2rem;
+    padding: 0 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 99.9rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-color);
+    @extend %transTheme;
+}
+
+.header__date-group,
+.header__time-group {
+    @extend %flexItemCenter;
+    gap: 0.8rem;
+    @extend %textNoWrap;
+}
+
+.header__time-group {
+    padding-left: 1.4rem;
+    border-left: 1px solid var(--border-color);
+    font-variant-numeric: tabular-nums;
+}
+```
+
+### fengshui-card.scss
+
+```scss
+// scss/components/_fengshui-card.scss
+@use "../abstracts" as abs;
+
+.fengshui-stack {
+    @extend %flexColumn;
+    gap: 1.6rem;
+}
+
+// 1. Hai ô Giờ Hoàng Đạo (Vàng Hoàng Kim) & Giờ Hắc Đạo (Xám Đá) đồng bộ 100% với Ảnh 3
+.fengshui-hours {
+    @extend %gridCols2;
+    gap: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    &__box {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+        border: 1px solid var(--border-color);
+        @extend %transTheme;
+
+        // Màu Vàng Hoàng Đạo giống chấm tròn Hoàng Đạo ở Ảnh 3 (#eab308)
+        &--good {
+            background-color: rgba(234, 179, 8, 0.12);
+            border-color: rgba(234, 179, 8, 0.4);
+
+            .fengshui-hours__title {
+                color: #b45309;
+            }
+        }
+
+        // Màu Xám Hắc Đạo giống chấm tròn Hắc Đạo ở Ảnh 3 (#374151)
+        &--bad {
+            background-color: rgba(55, 65, 81, 0.08);
+            border-color: rgba(55, 65, 81, 0.28);
+
+            .fengshui-hours__title {
+                color: #374151;
+            }
+        }
+    }
+
+    &__title {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.6rem;
+    }
+
+    &__dot {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        @extend %flexItemFixed;
+
+        &--good {
+            background-color: #eab308;
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+        }
+
+        &--bad {
+            background-color: #374151;
+            box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.2);
+        }
+    }
+
+    &__list {
+        font-size: 1.3rem;
+        line-height: 1.55;
+        color: var(--text-color);
+    }
+}
+
+// 2. Thẻ Bento thông số Trực, Sao & Việc nên làm
+.fengshui-card {
+    @extend %flexColumn;
+    gap: 1.4rem;
+    padding: 2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__group {
+        padding-bottom: 1.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__head {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 1.4rem;
+    }
+
+    &__label {
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    &__val {
+        color: var(--primary-color);
+    }
+
+    &__badge {
+        padding: 0.2rem 0.8rem;
+        border-radius: 0.6rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+
+        &--bad {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--color-danger);
+        }
+
+        &--good {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: var(--color-success);
+        }
+    }
+
+    &__desc {
+        margin-top: 0.4rem;
+        font-size: 1.35rem;
+        font-style: italic;
+        color: var(--text-muted);
+    }
+
+    &__ages {
+        @extend %gridCols2;
+        gap: 1rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__age-chip {
+        padding: 1rem 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.35rem;
+
+        &--good strong {
+            color: var(--color-success);
+        }
+
+        &--bad strong {
+            color: var(--color-danger);
+        }
+    }
+
+    &__section-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// 3. Việc Nên Làm / Không Nên Làm thiết kế dạng 2 Hộp Bento Con + Tag Chips (Ảnh 5)
+.fengshui-actions {
+    @extend %gridCols2;
+    gap: 1.2rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border-color);
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    &__box {
+        @extend %flexColumn;
+        gap: 1rem;
+        padding: 1.4rem;
+        border-radius: 1.6rem;
+        border: 1px solid var(--border-color);
+
+        &--do {
+            background-color: rgba(34, 197, 94, 0.06);
+            border-color: rgba(34, 197, 94, 0.28);
+
+            .fengshui-actions__badge {
+                color: var(--color-success);
+            }
+            .fengshui-actions__icon {
+                background-color: rgba(34, 197, 94, 0.16);
+                color: var(--color-success);
+            }
+            .fengshui-actions__chip {
+                background-color: var(--body-bg);
+                border-color: rgba(34, 197, 94, 0.35);
+                color: var(--color-success);
+            }
+        }
+
+        &--dont {
+            background-color: rgba(239, 68, 68, 0.06);
+            border-color: rgba(239, 68, 68, 0.28);
+
+            .fengshui-actions__badge {
+                color: var(--color-danger);
+            }
+            .fengshui-actions__icon {
+                background-color: rgba(239, 68, 68, 0.16);
+                color: var(--color-danger);
+            }
+            .fengshui-actions__chip {
+                background-color: var(--body-bg);
+                border-color: rgba(239, 68, 68, 0.35);
+                color: var(--color-danger);
+            }
+        }
+    }
+
+    &__header {
+        @extend %flexBetween;
+    }
+
+    &__badge {
+        font-size: 1.35rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    &__icon {
+        @extend %inlineFlexCenter;
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    &__list {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
+    }
+
+    &__chip {
+        padding: 0.5rem 1.1rem;
+        border-radius: 99.9rem;
+        border: 1px solid transparent;
+        font-size: 1.3rem;
+        font-weight: 600;
+        box-shadow: 0 0.2rem 0.6rem var(--shadow-color);
+    }
+}
+
+.fengshui-quote {
+    text-align: center;
+    padding-top: 0.4rem;
+
+    &__text {
+        font-size: 1.4rem;
+        font-style: italic;
+        color: var(--text-muted);
+    }
+
+    &__author {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
     }
 }
 ```
@@ -7723,17 +6436,17 @@ strong {
 
 ```scss
 // scss/components/_iching-card.scss
-// Component Thẻ bài Kinh Dịch khắc gỗ 3:4 (Dùng cho iching-detail.html & tái sử dụng được ở utilities.html)
+// Component Thẻ bài Kinh Dịch 800x1200 (2:3) & Hero Bento cho iching-detail.html
 @use "../abstracts" as abs;
 
 .iching-hero-grid {
     display: grid;
-    grid-template-columns: 28rem minmax(0, 1fr);
-    align-items: start;
-    gap: 2.8rem;
+    grid-template-columns: 29rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
 
     @include abs.screen(lg) {
-        grid-template-columns: 24rem minmax(0, 1fr);
+        grid-template-columns: 25rem minmax(0, 1fr);
         gap: 2rem;
     }
 
@@ -7741,40 +6454,76 @@ strong {
         grid-template-columns: 1fr;
         justify-items: center;
     }
+
+    // Gỡ space-between mặc định của _detail.scss để các thẻ Bento cột phải xếp chặt, không bị hở khoảng trắng
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.iching-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    // Đẩy nền pill lên --body-bg để nổi bật trên nền Bento --bg-surface
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+
+    .iching-card-meta__keyword {
+        background-color: var(--body-bg);
+    }
 }
 
 .iching-card {
     @extend %flexColumn;
     gap: 1.2rem;
     width: 100%;
-    max-width: 28rem;
+    max-width: 29rem;
 
-    // Điểm nhấn viền theo Ngũ Hành đọc từ data-element
-    &[data-element="kim"] {
+    // Điểm nhấn viền theo Ngũ Hành chuẩn tiếng Anh (từ iching-cards.json)
+    &[data-element="metal"] {
         --iching-accent: #eab308;
     }
-    &[data-element="moc"] {
+    &[data-element="wood"] {
         --iching-accent: #10b981;
     }
-    &[data-element="thuy"] {
+    &[data-element="water"] {
         --iching-accent: #3b82f6;
     }
-    &[data-element="hoa"] {
-        --iching-accent: #d92b2b;
+    &[data-element="fire"] {
+        --iching-accent: #ef4444;
     }
-    &[data-element="tho"] {
+    &[data-element="earth"] {
         --iching-accent: #f59e0b;
     }
 
     &__poster {
         position: relative;
         width: 100%;
-        aspect-ratio: 3 / 4;
+        aspect-ratio: 2 / 3;
         border-radius: 2.2rem;
         overflow: hidden;
-        background-color: #0b0b0c;
+        background-color: var(--bg-surface);
         border: 2px solid var(--iching-accent, var(--primary-color));
-        box-shadow: 0 1.2rem 3rem var(--shadow-color);
+        box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
         cursor: zoom-in;
         @extend %transInteractive;
 
@@ -7784,18 +6533,42 @@ strong {
             box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
 
             .iching-card__img {
-                transform: scale(1.04);
+                transform: scale(1.03);
             }
 
             .iching-card__zoom-pill {
-                background-color: var(--primary-color);
-                border-color: var(--primary-color);
-                color: #ffffff;
+                opacity: 1;
+                transform: translateY(0);
             }
         }
     }
 
-    // Chế độ fallback khi quẻ chưa có ảnh khắc gỗ 3:4 (hiển thị icon đồ hình 70x70 căn giữa)
+    // Với lá bài 800x1200 đã có sẵn khung + chữ Hán + tên quẻ -> giữ mặt lá bài thoáng 100%, chỉ hiện nút phóng to khi hover
+    &:not(.is-fallback-art) {
+        .iching-card__top-meta,
+        .iching-card__caption-title,
+        .iching-card__focal {
+            display: none;
+        }
+
+        .iching-card__caption {
+            padding: 1.2rem;
+            background: none;
+            align-items: flex-end;
+        }
+
+        .iching-card__zoom-pill {
+            opacity: 0;
+            transform: translateY(0.4rem);
+            background-color: rgba(15, 23, 42, 0.84);
+            border-color: rgba(255, 255, 255, 0.28);
+            transition:
+                opacity 0.25s ease,
+                transform 0.25s ease;
+        }
+    }
+
+    // Chế độ fallback khi chưa có ảnh 800x1200 (hiện icon 70x70 căn giữa + đầy đủ metadata)
     &.is-fallback-art &__poster {
         background-color: var(--bg-surface);
         @extend %flexCenter;
@@ -7836,7 +6609,7 @@ strong {
         height: 2.8rem;
         padding: 0 0.9rem;
         border-radius: 99.9rem;
-        background-color: rgba(10, 10, 12, 0.78);
+        background-color: rgba(15, 23, 42, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.22);
         color: #ffffff;
         font-size: 1.15rem;
@@ -7897,52 +6670,64 @@ strong {
     }
 
     &__zoom-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
         width: fit-content;
         margin-top: 0.3rem;
-        padding: 0.35rem 1rem;
+        padding: 0.5rem 1.2rem;
         border-radius: 99.9rem;
-        background-color: rgba(255, 255, 255, 0.16);
+        background-color: rgba(15, 23, 42, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.32);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 700;
+        font-weight: 800;
         backdrop-filter: blur(6px);
         @extend %transTheme;
     }
 
     &__lines-box {
-        padding: 1.2rem 1.6rem;
+        @extend %flexColumn;
+        gap: 0.65rem;
+        padding: 1.4rem 1.6rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-    }
-
-    &__raw-link {
-        @extend %flexCenter;
-        gap: 0.6rem;
-        height: 3.8rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
+        border-radius: 1.8rem;
     }
 }
 
-// Tượng quẻ & Dải Từ khóa bên cột phải Hero
+// Badge trạng thái cát hung trên thanh top-bar của iching-detail.html
+#icd-fortune-badge {
+    &[data-status-code="dai_cat"] {
+        background-color: #059669;
+        border-color: #059669;
+        color: #ffffff;
+    }
+    &[data-status-code="cat"] {
+        background-color: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+    }
+    &[data-status-code="binh_hoa"] {
+        background-color: #d97706;
+        border-color: #d97706;
+        color: #ffffff;
+    }
+    &[data-status-code="tieu_hung"] {
+        background-color: #ea580c;
+        border-color: #ea580c;
+        color: #ffffff;
+    }
+    &[data-status-code="hung"] {
+        background-color: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+}
+
 .iching-card-meta {
     @extend %flexColumn;
-    gap: 1rem;
-    margin-top: 0.4rem;
+    gap: 0.85rem;
+    margin-top: 0.2rem;
 
     &[hidden] {
         display: none !important;
@@ -7957,7 +6742,7 @@ strong {
     &__omen-pill {
         padding: 0.4rem 1.2rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg, var(--body-bg));
         border: 1px solid var(--primary-color);
         font-size: 1.25rem;
         font-weight: 800;
@@ -7975,53 +6760,18 @@ strong {
     }
 }
 
-// Hộp Accordion Giải nghĩa 2 vế Trái / Phải
+// Giải nghĩa 2 vế (hiển thị trực tiếp dạng Bento 2 cột, không ẩn Accordion)
 .iching-pair-box {
-    @extend %flexColumn;
-    gap: 1rem;
+    width: 100%;
 
     &[hidden] {
         display: none !important;
     }
 
-    &__toggle {
-        @extend %flexBetween;
-        width: 100%;
-        height: 4.4rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-color);
-
-        &:hover,
-        &[aria-expanded="true"] {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            background-color: var(--body-bg);
-        }
-
-        &[aria-expanded="true"] .iching-pair-box__arrow {
-            transform: rotate(180deg);
-        }
-    }
-
-    &__arrow {
-        width: 1.6rem;
-        height: 1.6rem;
-        transition: transform 0.25s ease;
-    }
-
     &__panel {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.2rem;
-
-        &[hidden] {
-            display: none !important;
-        }
+        gap: 1.4rem;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
@@ -8030,35 +6780,1061 @@ strong {
 
     &__col {
         @extend %flexColumn;
-        gap: 0.5rem;
-        padding: 1.4rem 1.6rem;
+        gap: 0.6rem;
+        padding: 1.6rem 1.8rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
+        border-radius: 1.8rem;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+        }
 
         strong {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 800;
             text-transform: uppercase;
+            letter-spacing: 0.03em;
             color: var(--primary-color);
         }
 
         p {
-            font-size: 1.4rem;
-            line-height: 1.55;
+            font-size: 1.45rem;
+            line-height: 1.6;
             color: var(--text-color);
         }
     }
 }
 
 .iching-lightbox-img {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 2 / 3;
     object-fit: contain;
     background-color: #0b0b0c;
 }
 ```
 
-### taaot-card.scss
+### logo-header.scss
+
+```scss
+// scss/components/_logo-header.scss
+@use "../abstracts" as abs;
+
+.header__logo {
+    @extend %flexItemFixed;
+
+    &-link {
+        @extend %inlineFlexCenter;
+    }
+
+    &-img {
+        height: 4.2rem;
+        width: auto;
+        @extend %imgResponsive;
+
+        @include abs.screen(md) {
+            height: 3.4rem;
+        }
+    }
+}
+
+// Nút Widget Trigger (Thay thế Icon Home trong đảo Bento trái)
+.header__widget {
+    @extend %flexItemFixed;
+    padding-left: 1.2rem;
+    border-left: 1px solid var(--border-color);
+
+    @include abs.screen(sm) {
+        padding-left: 0.8rem;
+    }
+
+    &-btn {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 4.2rem;
+        padding: 0 1.4rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-color);
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        // Desktop-First: Xuống dưới mốc xl (1200px) thu gọn thành nút Icon vuông để tiết kiệm diện tích
+        @include abs.screen(xl) {
+            width: 4.2rem;
+            padding: 0;
+        }
+
+        @include abs.screen(sm) {
+            width: 3.8rem;
+            height: 3.8rem;
+        }
+    }
+
+    &-icon {
+        width: 2rem;
+        height: 2rem;
+        @extend %flexItemFixed;
+    }
+
+    &-label {
+        @include abs.screen(xl) {
+            display: none;
+        }
+    }
+}
+```
+
+### month-calendar.scss
+
+```scss
+// scss/components/_month-calendar.scss
+@use "../abstracts" as abs;
+
+.month-cal {
+    @extend %flexColumn;
+    gap: 1.8rem;
+    padding: 2.4rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+        border-radius: 1.8rem;
+        gap: 1.2rem;
+    }
+
+    // 1. Thanh điều khiển Tháng / Năm
+    &__toolbar {
+        @extend %flexBetween;
+        gap: 1.2rem;
+    }
+
+    &__nav-btn {
+        @extend %inlineFlexCenter;
+        width: 4.2rem;
+        height: 4.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.4rem;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__controls {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    &__today-btn {
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+
+    // Custom Dropdown <details>
+    &__dropdown {
+        position: relative;
+    }
+
+    &__summary {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 4.2rem;
+        padding: 0 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        user-select: none;
+        @extend %transTheme;
+
+        &:hover {
+            border-color: var(--primary-color);
+        }
+    }
+
+    &__arrow {
+        width: 1.6rem;
+        height: 1.6rem;
+        @extend %transBurgerBar;
+    }
+
+    &__dropdown[open] &__summary {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    &__dropdown[open] &__arrow {
+        transform: rotate(180deg);
+    }
+
+    &__dropdown-menu {
+        position: absolute;
+        top: calc(100% + 0.8rem);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        padding: 0.8rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        box-shadow: 0 1.2rem 3rem var(--shadow-color);
+        @extend %animDropdownFadeIn;
+
+        &--grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            min-width: 28rem;
+        }
+
+        &--year {
+            @extend %flexColumn;
+            gap: 0.4rem;
+            min-width: 13rem;
+        }
+    }
+
+    &__option {
+        @extend %inlineFlexCenter;
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: 1rem;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--text-color);
+        @extend %textNoWrap;
+        @extend %transTheme;
+
+        &:hover {
+            background-color: var(--bg-surface);
+            color: var(--primary-color);
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    // 2. Hàng Thứ trong tuần (Bento Header Cells)
+    &__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.8rem;
+
+        @include abs.screen(sm) {
+            gap: 0.4rem;
+        }
+    }
+
+    &__weekday {
+        @extend %flexCenter;
+        height: 3.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        @include abs.screen(sm) {
+            height: 3.2rem;
+            font-size: 1.15rem;
+            border-radius: 0.8rem;
+        }
+
+        &--sat {
+            color: var(--primary-color);
+        }
+
+        &--sun {
+            color: var(--color-danger);
+            background-color: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+    }
+
+    // 3. Lưới 42 ô ngày theo PHƯƠNG ÁN 1 (Bento Góc Đối Xứng)
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.8rem;
+
+        @include abs.screen(sm) {
+            gap: 0.4rem;
+        }
+    }
+
+    &__cell {
+        position: relative;
+        overflow: hidden;
+        @extend %flexTopLeft;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 9.6rem;
+        padding: 1rem 1rem 0.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        cursor: pointer;
+        z-index: 1;
+        @extend %transInteractive;
+
+        @include abs.screen(xl) {
+            min-height: 8.6rem;
+            padding: 0.8rem;
+        }
+
+        @include abs.screen(sm) {
+            min-height: 6.8rem;
+            border-radius: 1.2rem;
+            padding: 0.6rem 0.5rem;
+        }
+
+        // Ngày của tháng trước / tháng sau
+        &--muted {
+            opacity: 0.45;
+            background-color: transparent;
+
+            .month-cal__zodiac-img {
+                opacity: 0.12;
+            }
+        }
+
+        // Ngày Hôm nay (Khi chưa phải là ô Active)
+        &--today:not(&--active) {
+            border: 2px solid var(--primary-color);
+            background-color: var(--body-bg);
+
+            .month-cal__solar {
+                color: var(--primary-color);
+            }
+        }
+
+        // Hover vào ô thường (Tách biệt khỏi ô --active để không bao giờ bị trắng xoá)
+        &:not(&--active):hover,
+        &:not(&--active):focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+
+            .month-cal__zodiac-img {
+                opacity: 0.9;
+                filter: var(--zodiac-filter);
+                transform: scale(1.12) rotate(0deg) translate(-0.2rem, -0.2rem);
+            }
+        }
+
+        // Trạng thái Đang Chọn (--active): Nền primary-500, Chữ trắng, Con giáp màu trầm primary-900 dương bản
+        &--active {
+            background-color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+            .month-cal__solar,
+            .month-cal__lunar {
+                color: #ffffff;
+            }
+
+            .month-cal__badge {
+                background-color: rgba(255, 255, 255, 0.24);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.45);
+            }
+
+            .month-cal__zodiac-img {
+                opacity: 0.58;
+                filter: var(--zodiac-filter-active);
+                transform: scale(1.06) rotate(0deg);
+            }
+
+            // Khi Hover vào chính ô Active: Giữ nguyên nền đậm, làm nét thêm con giáp
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-color);
+                border-color: var(--primary-hover);
+                transform: translateY(-2px);
+                box-shadow: 0 1rem 2.4rem var(--shadow-color);
+
+                .month-cal__zodiac-img {
+                    opacity: 0.78;
+                    filter: var(--zodiac-filter-active);
+                    transform: scale(1.14) rotate(0deg) translate(-0.2rem, -0.2rem);
+                }
+            }
+        }
+
+        // Khi di chuột vào nút chú thích ở chân lịch (Highlight Filter)
+        &.is-highlighted:not(&--active) {
+            opacity: 1 !important;
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+            z-index: 2;
+
+            .month-cal__zodiac-img {
+                opacity: 0.9;
+                filter: var(--zodiac-filter);
+                transform: scale(1.1) rotate(0deg);
+            }
+        }
+
+        &.is-dimmed {
+            opacity: 0.18;
+            transform: scale(0.96);
+        }
+    }
+
+    // Cụm Số Ngày Dương & Ngày Âm xếp dọc trên mọi màn hình (Phương án 1 - Chống đè nhãn Mùng 1 / Rằm)
+    &__date-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        max-width: 55%;
+        line-height: 1.05;
+    }
+
+    &__solar {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(xl) {
+            font-size: 1.8rem;
+        }
+
+        @include abs.screen(sm) {
+            font-size: 1.45rem;
+        }
+    }
+
+    &__lunar {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: 1rem;
+        }
+    }
+
+    // Nhãn Mùng 1 / Rằm / Ngày Lễ ở Góc Trên Phải
+    &__badge {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        z-index: 3;
+        padding: 0.2rem 0.6rem;
+        background-color: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: var(--color-danger);
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 0.6rem;
+        line-height: 1.2;
+        @extend %textNoWrap;
+
+        @include abs.screen(sm) {
+            top: 0.35rem;
+            right: 0.35rem;
+            padding: 0.1rem 0.35rem;
+            font-size: 0.85rem;
+        }
+    }
+
+    // Cụm chấm tròn trạng thái (Hoàng Đạo / Hắc Đạo / Ngày Lễ) ở Góc Dưới Trái
+    &__dots {
+        position: relative;
+        z-index: 2;
+        @extend %flexItemCenter;
+        gap: 0.5rem;
+        margin-top: auto;
+    }
+
+    &__dot {
+        display: inline-block;
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+
+        @include abs.screen(sm) {
+            width: 0.6rem;
+            height: 0.6rem;
+        }
+
+        &--good {
+            background-color: #eab308;
+            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+        }
+
+        &--bad {
+            background-color: #374151;
+            box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.2);
+        }
+
+        &--holiday {
+            background-color: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+        }
+    }
+
+    // Thẻ <img> 12 Con Giáp (128x128px, fill="#000") ở Góc Dưới Phải
+    &__zodiac-img {
+        position: absolute;
+        right: 0.5rem;
+        bottom: 0.4rem;
+        width: 4.6rem;
+        height: 4.6rem;
+        object-fit: contain;
+        opacity: 0.2;
+        filter: var(--zodiac-filter);
+        transform: scale(0.78) rotate(-8deg);
+        transform-origin: bottom right;
+        pointer-events: none;
+        z-index: 1;
+        transition:
+            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.35s ease,
+            filter 0.3s ease;
+
+        @include abs.screen(xl) {
+            width: 4rem;
+            height: 4rem;
+        }
+
+        @include abs.screen(sm) {
+            width: 2.8rem;
+            height: 2.8rem;
+            right: 0.2rem;
+            bottom: 0.2rem;
+        }
+    }
+
+    // 4. Chú thích cuối bảng (Bo góc Bento 1.2rem)
+    &__legend {
+        @extend %flexCenter;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 0.6rem;
+    }
+
+    &__legend-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 3.8rem;
+        padding: 0 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-color);
+        cursor: pointer;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible,
+        &.is-active {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+        }
+    }
+
+    &__legend-dot {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+
+        &--good {
+            background-color: #eab308;
+        }
+        &--bad {
+            background-color: #374151;
+        }
+        &--holiday {
+            background-color: #ef4444;
+        }
+        &--today {
+            border: 2px solid var(--primary-color);
+        }
+    }
+}
+```
+
+### numerology-card.scss
+
+```scss
+// scss/components/_numerology-card.scss
+// Component Thẻ bài Thần Số Học Pythagoras 2:3 (800x1200) & Hero Bento cho numerology-detail.html
+@use "../abstracts" as abs;
+
+.numerology-hero-grid {
+    display: grid;
+    grid-template-columns: 28rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 24rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.numerology-card {
+    @extend %flexColumn;
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 28rem;
+
+    // Màu viền điểm nhấn theo Nguyên tố (fire / water / air / earth / metal)
+    &[data-element="fire"] {
+        --num-accent: #ef4444;
+    }
+    &[data-element="water"] {
+        --num-accent: #3b82f6;
+    }
+    &[data-element="air"] {
+        --num-accent: #8b5cf6;
+    }
+    &[data-element="earth"] {
+        --num-accent: #10b981;
+    }
+    &[data-element="metal"] {
+        --num-accent: #eab308;
+    }
+}
+
+.div-numerology-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 2.2rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--num-accent, var(--primary-color));
+    box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
+    cursor: zoom-in;
+    @extend %transInteractive;
+
+    img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
+
+        img {
+            transform: scale(1.03);
+        }
+
+        .div-numerology-poster__zoom {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    &__zoom {
+        position: absolute;
+        right: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 3;
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(0.4rem);
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+    }
+}
+
+// Công tắc chuyển Style 1 / Style 2 (ẩn sẵn cho tới khi kích hoạt bộ ảnh Style 2)
+.numerology-style-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.6rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        height: 4rem;
+        padding: 0 1rem;
+        border-radius: 1.2rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            color: var(--text-color);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+}
+
+// Khối Bento đầu cột phải
+.numerology-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+
+    &__subtitle {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+.numerology-hero-meta {
+    @extend %flexColumn;
+    gap: 0.9rem;
+    margin-top: 0.2rem;
+
+    &__row {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.42rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+    }
+
+    &__group-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.42rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+
+        &[data-group-code="life_path"] {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #059669;
+        }
+        &[data-group-code="master"] {
+            background-color: rgba(217, 119, 6, 0.14);
+            border-color: rgba(217, 119, 6, 0.42);
+            color: #b45309;
+        }
+        &[data-group-code="karmic_debt"] {
+            background-color: rgba(220, 38, 38, 0.13);
+            border-color: rgba(220, 38, 38, 0.38);
+            color: #b91c1c;
+        }
+        &[data-group-code="compound"] {
+            background-color: rgba(79, 70, 229, 0.13);
+            border-color: rgba(79, 70, 229, 0.38);
+            color: #4f46e5;
+        }
+    }
+
+    &__keywords {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__keyword {
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// Khối câu đối 2 vế song song trong Hero Bento
+.numerology-couplet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    padding: 1.4rem 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+    border-radius: 1.6rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    &__item {
+        @extend %flexColumn;
+        gap: 0.25rem;
+
+        small {
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        strong {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.35;
+        }
+    }
+}
+
+// Badge nhóm số trên Top Bar
+#nmd-group-badge {
+    &[data-group-code="life_path"] {
+        background-color: #059669;
+        color: #ffffff;
+    }
+    &[data-group-code="master"] {
+        background-color: #d97706;
+        color: #ffffff;
+    }
+    &[data-group-code="karmic_debt"] {
+        background-color: #b91c1c;
+        color: #ffffff;
+    }
+    &[data-group-code="compound"] {
+        background-color: #4f46e5;
+        color: #ffffff;
+    }
+}
+
+// Giữ màu gốc icon hành (fire/water/earth/metal), chỉ áp filter cho sparkle.svg (air)
+#nmd-stat-elem-icon {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    will-change: transform;
+    animation: detailIconFloat 3s ease-in-out infinite;
+
+    &.is-filtered {
+        filter: var(--zodiac-filter);
+    }
+}
+
+// Lưới 4 lá bài cùng Số Gốc
+.div-related-numerology-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.num-rel-card {
+    @extend %flexColumn;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.2rem var(--shadow-color);
+
+        .num-rel-card__img {
+            transform: scale(1.04);
+        }
+    }
+
+    &__thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        overflow: hidden;
+        background-color: var(--body-bg);
+    }
+
+    &__img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &__badge {
+        position: absolute;
+        top: 0.8rem;
+        left: 0.8rem;
+        padding: 0.3rem 0.85rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        font-size: 1.1rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        padding: 1.1rem 1.2rem 1.3rem;
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+}
+
+.div-lightbox-num-img {
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+    background-color: #0b0b0c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #nmd-stat-elem-icon {
+        animation: none;
+    }
+}
+```
+
+### tarot-card.scss
 
 ```scss
 // scss/components/_tarot-card.scss
@@ -8449,6 +8225,707 @@ strong {
 }
 ```
 
+### week-calendar.scss
+
+```scss
+// scss/components/_week-calendar.scss
+@use "../abstracts" as abs;
+
+.week-cal {
+    @extend %flexColumn;
+    gap: 2rem;
+    // Yêu cầu 4: Tăng padding-bottom (thêm 2.4rem / 24px) cho container chính để Legend không bị sát mép
+    padding: 2.6rem 2.8rem 3.2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.8rem;
+    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+    // Yêu cầu 1: Đặt line-height: 1.5 (số thập phân) cho toàn bộ văn bản thường trong layout lịch tuần
+    line-height: 1.5;
+    @extend %transTheme;
+
+    @include abs.screen(md) {
+        padding: 1.8rem 1.8rem 2.4rem;
+        border-radius: 2rem;
+        gap: 1.6rem;
+    }
+
+    // ==========================================================================
+    // 1. HEADER & THANH ĐIỀU HƯỚNG TUẦN (Yêu cầu 4: Giảm padding/margin quanh thanh điều hướng)
+    // ==========================================================================
+    &__header {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 1.2rem;
+        padding-bottom: 0.4rem;
+    }
+
+    &__intro {
+        @extend %flexColumn;
+        gap: 0.4rem;
+    }
+
+    &__title-row {
+        @extend %flexWrapGap;
+    }
+
+    &__week-badge,
+    &__lunar-badge {
+        @extend %inlineFlexCenter;
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.5;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--primary-color);
+    }
+
+    &__lunar-badge {
+        color: var(--text-muted);
+    }
+
+    &__heading {
+        font-size: clamp(2.2rem, 2.8vw, 3rem);
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+        letter-spacing: -0.02em;
+    }
+
+    // Thanh điều hướng gọn gàng, giảm padding xung quanh
+    &__toolbar {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        padding: 0.6rem 0.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+
+        @include abs.screen(md) {
+            width: 100%;
+            justify-content: space-between;
+            border-radius: 1.4rem;
+        }
+    }
+
+    &__nav-btn {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__toolbar-center {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        padding: 0 0.4rem;
+    }
+
+    &__range-label {
+        font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            display: none;
+        }
+    }
+
+    &__today-btn {
+        height: 3.4rem;
+        padding: 0 1.4rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.5;
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
+    }
+
+    // ==========================================================================
+    // 2. KHỐI BENTO CHÍNH: CỘT TRÁI (THẺ DETAIL FLAT UI) + CỘT PHẢI (LƯỚI 7 NGÀY)
+    // ==========================================================================
+    &__body {
+        display: grid;
+        grid-template-columns: 38rem 1fr;
+        align-items: stretch;
+        gap: 2rem;
+
+        @include abs.screen(xl) {
+            grid-template-columns: 34rem 1fr;
+        }
+
+        @include abs.screen(lg) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    // YÊU CẦU 5: Cải thiện thẻ Detail (Thẻ to bên trái) theo Flat UI + Flexbox space-between
+    &__hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.6rem;
+        padding: 2.6rem;
+        background-color: var(--primary-color);
+        border: 1px solid var(--primary-hover);
+        border-radius: 2.4rem;
+        color: #ffffff;
+        line-height: 1.5;
+        box-shadow: 0 1rem 2.8rem var(--shadow-color);
+        @extend %transTheme;
+
+        @include abs.screen(sm) {
+            padding: 2rem;
+            border-radius: 2rem;
+        }
+
+        &-top {
+            position: relative;
+            z-index: 2;
+            @extend %flexColumn;
+            gap: 0.8rem;
+            padding-bottom: 1.6rem;
+            border-bottom: 1px solid var(--hero-border-color);
+        }
+
+        &-badges {
+            @extend %flexBetween;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        &-pill,
+        &-fortune {
+            @extend %inlineFlexCenter;
+            gap: 0.6rem;
+            padding: 0.35rem 1.2rem;
+            border-radius: 99.9rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.5;
+        }
+
+        &-pill {
+            background-color: #ffffff;
+            color: var(--primary-active);
+        }
+
+        &-fortune {
+            background-color: var(--hero-box-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+        }
+
+        &-date {
+            @extend %flexItemCenter;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        &-solar {
+            font-size: clamp(5rem, 5.8vw, 6.4rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        &-weekday {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--hero-text-soft);
+        }
+
+        &-lunar {
+            font-size: 1.4rem;
+            line-height: 1.5;
+            color: var(--hero-text-soft);
+        }
+
+        // 2 Tag ngang Tiết khí & Trực đổi màu theo Theme
+        &-meta-pills {
+            @extend %flexWrapGap;
+            gap: 0.8rem;
+            margin-top: 0.4rem;
+        }
+
+        &-meta-badge {
+            @extend %inlineFlexCenter;
+            gap: 0.6rem;
+            padding: 0.35rem 1.1rem;
+            background-color: var(--hero-box-bg);
+            border: 1px solid var(--hero-border-color);
+            border-radius: 99.9rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #ffffff;
+
+            strong {
+                font-weight: 800;
+            }
+        }
+
+        &-hours {
+            position: relative;
+            z-index: 2;
+        }
+
+        &-label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            line-height: 1.5;
+            color: var(--hero-text-soft);
+        }
+
+        &-hours-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        // Yêu cầu 5: Tái sử dụng cụm .fengshui-actions của index.html nhưng theo Flat UI (Xóa nền)
+        &-actions.fengshui-actions {
+            position: relative;
+            z-index: 2;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            padding: 0;
+            border: none;
+        }
+
+        &-footer {
+            position: relative;
+            z-index: 2;
+            @extend %flexBetween;
+            padding-top: 0.4rem;
+        }
+
+        // Nút Subtle Button lấy màu --hero-chip-bg từ _palette.scss
+        &-link {
+            @extend %inlineFlexCenter;
+            gap: 0.8rem;
+            height: 4rem;
+            padding: 0 1.8rem;
+            background-color: var(--hero-chip-bg);
+            color: #ffffff;
+            border: none;
+            border-radius: 99.9rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.5;
+            @extend %transInteractive;
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-active);
+                color: #ffffff;
+                transform: translateY(-2px);
+            }
+        }
+
+        &-zodiac {
+            position: absolute;
+            right: -0.8rem;
+            bottom: -0.8rem;
+            width: 14rem;
+            height: 14rem;
+            object-fit: contain;
+            opacity: 0.14;
+            filter: var(--zodiac-filter-active);
+            pointer-events: none;
+            z-index: 1;
+        }
+    }
+
+    // Tuỳ biến Flat UI cho 2 khối Việc nên làm / Việc nên tránh bên trong thẻ Hero
+    &__flat-action.fengshui-actions__box {
+        gap: 0.8rem;
+        padding: 1.4rem;
+        background-color: var(--hero-box-bg);
+        border: 1px solid var(--hero-border-color);
+        border-radius: 1.6rem;
+        @extend %transTheme;
+
+        .fengshui-actions__header {
+            justify-content: flex-start;
+            gap: 0.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .fengshui-actions__badge {
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.5;
+            color: #ffffff;
+        }
+
+        .fengshui-actions__icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            font-size: 1.15rem;
+            background-color: var(--hero-chip-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+        }
+
+        .fengshui-actions__list {
+            gap: 0.6rem;
+        }
+
+        .fengshui-actions__chip {
+            padding: 0.4rem 1.1rem;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            background-color: var(--hero-chip-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+            box-shadow: none;
+        }
+    }
+
+    // ==========================================================================
+    // 3. CỘT PHẢI: LƯỚI 2 CỘT 7 NGÀY & THẺ CHỦ NHẬT .day-card--full-width
+    // ==========================================================================
+    &__grid {
+        @extend %gridCols2;
+        gap: 1.4rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__card {
+        position: relative;
+        overflow: hidden;
+        @extend %flexColumn;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 2rem;
+        text-align: left;
+        line-height: 1.5;
+        cursor: pointer;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+            .week-cal__card-zodiac {
+                opacity: 0.4;
+                transform: scale(1.08) rotate(0deg);
+            }
+        }
+
+        // YÊU CẦU 3: Trạng thái Active có nền màu chính của theme làm mờ 8-10% (--primary-soft-bg) + viền màu theme
+        &--active,
+        &[aria-current="date"] {
+            background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 9%, var(--body-bg)));
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+
+            .week-cal__card-day {
+                color: var(--primary-color);
+            }
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 12%, var(--body-bg)));
+            }
+        }
+
+        // YÊU CẦU 2: Modifier .day-card--full-width cho thẻ Chủ Nhật (Chia 2 cột: Trái Ngày/Can Chi/Giờ tốt - Phải Nên làm/Nên tránh)
+        &.day-card--full-width {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: start;
+            gap: 2.4rem;
+
+            @include abs.screen(md) {
+                grid-column: span 1;
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .day-card__col-left {
+                position: relative;
+                z-index: 2;
+                @extend %flexColumn;
+                justify-content: space-between;
+                gap: 1.2rem;
+                height: 100%;
+                padding-right: 2rem;
+                border-right: 1px dashed var(--border-color);
+
+                @include abs.screen(md) {
+                    padding-right: 0;
+                    border-right: none;
+                }
+            }
+
+            .day-card__col-right {
+                position: relative;
+                z-index: 2;
+                @extend %flexColumn;
+                justify-content: center;
+                height: 100%;
+
+                .week-cal__card-meta {
+                    padding-top: 0;
+                    border-top: none;
+                    gap: 1rem;
+                }
+            }
+        }
+
+        &.is-highlighted {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            transform: translateY(-2px);
+        }
+
+        &.is-dimmed {
+            opacity: 0.22;
+            transform: scale(0.98);
+        }
+
+        &-head {
+            position: relative;
+            z-index: 2;
+            @extend %flexBetween;
+            align-items: flex-start;
+            gap: 0.8rem;
+            width: 100%;
+        }
+
+        &-title-group {
+            @extend %flexColumn;
+            gap: 0.2rem;
+        }
+
+        &-day {
+            font-size: 1.7rem;
+            font-weight: 800;
+            line-height: 1.35;
+            color: var(--text-color);
+
+            &--sun {
+                color: var(--color-danger);
+            }
+        }
+
+        &-sub {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        &-section {
+            position: relative;
+            z-index: 2;
+            @extend %flexColumn;
+        }
+
+        // Yêu cầu 1: Tiêu đề nhỏ ('Giờ tốt', 'Nên làm', 'Nên tránh') có margin-bottom 0.5rem (5px) tách biệt nội dung
+        &-label,
+        &-meta-title {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+
+        &-hours {
+            font-size: 1.3rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            @extend %textClamp2;
+        }
+
+        &-meta {
+            position: relative;
+            z-index: 2;
+            @extend %flexColumn;
+            gap: 0.8rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border-color);
+            width: 100%;
+        }
+
+        &-meta-group {
+            @extend %flexColumn;
+        }
+
+        &-do,
+        &-dont {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        &-do {
+            color: var(--color-success);
+        }
+
+        &-dont {
+            color: var(--color-danger);
+        }
+
+        &-zodiac {
+            position: absolute;
+            right: 0.8rem;
+            bottom: 0.8rem;
+            width: 4.8rem;
+            height: 4.8rem;
+            object-fit: contain;
+            opacity: 0.14;
+            filter: var(--zodiac-filter);
+            transform: scale(0.88) rotate(-8deg);
+            pointer-events: none;
+            z-index: 1;
+            transition:
+                transform 0.35s ease,
+                opacity 0.35s ease;
+        }
+    }
+
+    // ==========================================================================
+    // 4. ĐỒNG BỘ BADGE TRÊN THẺ VÀ CHÚ THÍCH LEGEND CUỐI TRANG (Yêu cầu 6)
+    // ==========================================================================
+    &__badge,
+    &__legend-badge {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.5;
+        border: 1px solid transparent;
+        @extend %textNoWrap;
+
+        &[hidden] {
+            display: none !important;
+        }
+
+        &--good {
+            background-color: rgba(234, 179, 8, 0.15);
+            border-color: rgba(234, 179, 8, 0.35);
+            color: #b45309;
+        }
+
+        &--bad {
+            background-color: rgba(107, 114, 128, 0.14);
+            border-color: rgba(107, 114, 128, 0.3);
+            color: var(--text-color);
+        }
+
+        &--today {
+            background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.14));
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__legend-badge {
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        font-size: 1.3rem;
+    }
+
+    &__badge-dot {
+        display: inline-block;
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        @extend %flexItemFixed;
+
+        &--good {
+            background-color: #eab308;
+        }
+
+        &--bad {
+            background-color: #374151;
+        }
+
+        &--today {
+            background-color: var(--primary-color);
+        }
+
+        &--light {
+            background-color: #ffffff;
+        }
+    }
+
+    &__footer {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    &__legend {
+        padding-top: 0;
+    }
+
+    &__footnote {
+        padding: 0.6rem 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+}
+```
+
 ## layout folder
 
 ### index.scss
@@ -8612,6 +9089,285 @@ strong {
     }
 
     // ==========================================================================
+    // CHUÔNG THÔNG BÁO THỜI VẬN & NHẮC TRƯỚC (T-1 / T-0)
+    // ==========================================================================
+    &__notif-group {
+        position: relative;
+        @extend %flexItemCenter;
+    }
+
+    &__notif-details {
+        position: relative;
+    }
+
+    &__notif-summary {
+        position: relative;
+        @extend %inlineFlexCenter;
+        width: 4.2rem;
+        height: 4.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        color: var(--text-color);
+        cursor: pointer;
+        user-select: none;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        @include abs.screen(sm) {
+            width: 3.8rem;
+            height: 3.8rem;
+        }
+    }
+
+    &__notif-details[open] &__notif-summary {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+
+    &__notif-group[data-has-unread="true"] &__notif-summary {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+    }
+
+    &__notif-icon {
+        width: 2rem;
+        height: 2rem;
+        @extend %flexItemFixed;
+    }
+
+    &__notif-badge {
+        position: absolute;
+        top: -0.45rem;
+        right: -0.45rem;
+        @extend %inlineFlexCenter;
+        min-width: 1.9rem;
+        height: 1.9rem;
+        padding: 0 0.45rem;
+        border-radius: 99.9rem;
+        background-color: var(--color-danger);
+        border: 2px solid var(--body-bg);
+        color: #ffffff;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    &__notif-popover {
+        position: absolute;
+        top: calc(100% + 1rem);
+        right: 0;
+        z-index: 75;
+        width: 36rem;
+        max-width: calc(100vw - 2.4rem);
+        padding: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--primary-color);
+        border-radius: 2rem;
+        box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
+        @extend %flexColumn;
+        gap: 1.2rem;
+        @extend %animDropdownFadeIn;
+
+        @include abs.screen(sm) {
+            position: fixed;
+            top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1rem);
+            left: 1.2rem;
+            right: 1.2rem;
+            width: auto;
+            max-width: none;
+        }
+    }
+
+    &__notif-head {
+        @extend %flexBetween;
+        gap: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    &__notif-title-wrap {
+        @extend %flexColumn;
+        gap: 0.2rem;
+        min-width: 0;
+    }
+
+    &__notif-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__notif-sub {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+    }
+
+    &__notif-settings {
+        @extend %flexItemFixed;
+        padding: 0.4rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        @extend %transTheme;
+
+        &:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__notif-list {
+        @extend %flexColumn;
+        gap: 0.85rem;
+        max-height: 32rem;
+        overflow-y: auto;
+        padding-right: 0.2rem;
+    }
+
+    &__notif-item {
+        @extend %flexColumn;
+        gap: 0.4rem;
+        padding: 1.1rem 1.25rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        @extend %transTheme;
+
+        &[data-scope="tomorrow"] {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+        }
+
+        &.is-read {
+            opacity: 0.7;
+        }
+    }
+
+    &__notif-item-top {
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__notif-tag {
+        padding: 0.2rem 0.75rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        @extend %textNoWrap;
+
+        &--tomorrow {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__notif-item-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--text-color);
+    }
+
+    &__notif-item-desc {
+        font-size: 1.25rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__notif-empty {
+        padding: 1.8rem 1.2rem;
+        text-align: center;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__notif-foot {
+        @extend %flexColumn;
+        gap: 0.9rem;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__notif-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    &__notif-action-btn {
+        height: 3.6rem;
+        padding: 0 1rem;
+        border-radius: 1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+        @extend %transTheme;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &--primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+
+            &:hover {
+                background-color: var(--primary-hover);
+                color: #ffffff;
+            }
+        }
+    }
+
+    &__notif-profile-link {
+        @extend %flexCenter;
+        gap: 0.6rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--bg-surface);
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        @extend %transTheme;
+
+        &:hover {
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+        }
+    }
+
+    // ==========================================================================
     // HEADER AUTH (HƯỚNG 1) & TOGGLE PROFILE DROPDOWN
     // ==========================================================================
     &__auth {
@@ -8942,304 +9698,6 @@ body[data-page="signup"] {
 }
 ```
 
-### footer.scss
-
-```scss
-// scss/layout/_footer.scss
-@use "../abstracts" as abs;
-
-.footer {
-    margin-top: abs.$gap-section-default;
-    padding-bottom: 4rem;
-    color: var(--text-color);
-
-    &__bento-row {
-        --grid-gutter-y: 2.4rem;
-    }
-
-    // Khung chuẩn cho mọi đảo Bento trong Footer
-    &__card {
-        @extend %flexColumn;
-        justify-content: space-between;
-        height: 100%;
-        padding: 2.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
-
-        &:hover {
-            border-color: var(--primary-color);
-        }
-
-        @include abs.screen(md) {
-            padding: 2rem;
-            border-radius: 1.8rem;
-        }
-
-        &--links {
-            @extend %gridCols2;
-            gap: 2rem;
-
-            @include abs.screen(sm) {
-                grid-template-columns: 1fr;
-            }
-        }
-    }
-
-    &__brand-head {
-        @extend %flexBetween;
-        gap: 1.2rem;
-        margin-bottom: 1.4rem;
-    }
-
-    &__logo-link {
-        @extend %inlineFlexCenter;
-        gap: 1rem;
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: var(--text-color);
-    }
-
-    &__logo-img {
-        height: 3.6rem;
-        width: auto;
-    }
-
-    &__version-badge {
-        padding: 0.4rem 1rem;
-        border-radius: 99.9rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--primary-color);
-        @extend %textNoWrap;
-    }
-
-    &__desc,
-    &__sub-desc {
-        font-size: 1.4rem;
-        line-height: 1.6;
-        color: var(--text-muted);
-        margin-bottom: 1.8rem;
-    }
-
-    // Cụm chọn nhanh Ngũ Hành trong Footer
-    &__elements {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem 1.2rem;
-        margin-bottom: 1.6rem;
-        background-color: var(--bg-surface);
-        border-radius: 1.4rem;
-        border: 1px solid var(--border-color);
-
-        &-label {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        &-list {
-            @extend %flexWrapGap;
-        }
-    }
-
-    &__element-dot {
-        padding: 0.4rem 1rem;
-        border-radius: 0.8rem;
-        font-size: 1.2rem;
-        font-weight: 600;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover,
-        &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-            transform: translateY(-1px);
-        }
-    }
-
-    &__contact {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1rem;
-        font-style: normal;
-        font-size: 1.3rem;
-        color: var(--text-muted);
-        padding-top: 1.4rem;
-        border-top: 1px dashed var(--border-color);
-
-        &-link {
-            font-weight: 600;
-            color: var(--primary-color);
-
-            &:hover {
-                text-decoration: underline;
-            }
-        }
-    }
-
-    // Cột điều hướng
-    &__heading {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-color);
-        margin-bottom: 1.4rem;
-    }
-
-    &__list {
-        @extend %flexColumn;
-        gap: 1rem;
-    }
-
-    &__link {
-        font-size: 1.4rem;
-        color: var(--text-muted);
-        @extend %transTheme;
-
-        &:hover {
-            color: var(--primary-color);
-        }
-
-        &--btn {
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-    }
-
-    // Form nhận tin & Mạng xã hội
-    &__sr-only {
-        @extend %srOnly;
-    }
-
-    &__input-group {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        padding: 0.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.4rem;
-        margin-bottom: 1.2rem;
-
-        &:focus-within {
-            border-color: var(--primary-color);
-        }
-    }
-
-    &__input {
-        @extend %flexItemFluid;
-        padding: 0.8rem 1rem;
-        font-size: 1.3rem;
-        color: var(--text-color);
-    }
-
-    &__submit-btn {
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1rem;
-        font-size: 1.3rem;
-
-        &:hover {
-            background-color: var(--primary-hover);
-        }
-    }
-
-    &__feedback {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--color-success);
-        margin-bottom: 1.2rem;
-    }
-
-    &__social {
-        @extend %flexBetween;
-        padding-top: 1.4rem;
-        border-top: 1px dashed var(--border-color);
-
-        &-label {
-            font-size: 1.3rem;
-            color: var(--text-muted);
-        }
-
-        &-list {
-            @extend %flexItemCenter;
-            gap: 0.8rem;
-        }
-
-        &-link {
-            @extend %inlineFlexCenter;
-            width: 3.6rem;
-            height: 3.6rem;
-            border-radius: 1rem;
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            @extend %transInteractive;
-
-            &:hover {
-                background-color: var(--primary-color);
-                border-color: var(--primary-color);
-                color: #ffffff;
-                transform: translateY(-2px);
-            }
-        }
-    }
-
-    // Thanh Bento Bar dưới cùng
-    &__bottom-bar {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.6rem;
-        margin-top: 2.4rem;
-        padding: 1.6rem 2.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
-
-        @include abs.screen(sm) {
-            padding: 1.4rem 1.6rem;
-            border-radius: 1.6rem;
-        }
-    }
-
-    &__copyright {
-        font-size: 1.3rem;
-        color: var(--text-muted);
-    }
-
-    &__top-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        padding: 0.8rem 1.4rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-2px);
-        }
-    }
-}
-```
-
 ### sidebar.scss
 
 ```scss
@@ -9389,634 +9847,241 @@ body[data-page="signup"] {
 }
 ```
 
-### index.scss
+### footer.scss
 
 ```scss
-@forward "./header";
-@forward "./footer";
-@forward "./sidebar";
-```
-
-### header.scss
-
-```scss
-// scss/layout/_header.scss
+// scss/layout/_footer.scss
 @use "../abstracts" as abs;
 
-.header {
-    @extend %stickyTop;
-    top: abs.$header-top-offset;
-    margin-top: abs.$header-top-offset;
-    margin-bottom: abs.$gap-header-main;
-    z-index: 50;
-    height: abs.$header-height-pc;
-    background-color: transparent;
-    border-bottom: none;
+.footer {
+    margin-top: abs.$gap-section-default;
+    padding-bottom: 4rem;
+    color: var(--text-color);
 
-    @include abs.screen(md) {
-        height: abs.$header-height-mobile;
+    // ==========================================================================
+    // TẦNG 1: THANH TIỆN ÍCH 12 CỘT (BẢN TIN + CHỌN NHANH 5 BẢN MỆNH)
+    // ==========================================================================
+    &__top-tier {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2.4rem;
+
+        @include abs.screen(lg) {
+            grid-template-columns: 1fr;
+            gap: 1.6rem;
+        }
     }
 
-    &__container {
-        @extend %flexBetween;
-        height: 100%;
-        padding-left: 2.4rem;
-        padding-right: 2.4rem;
-        gap: 2rem;
+    &__top-box {
+        @extend %flexColumn;
+        justify-content: space-between;
+        gap: 1.4rem;
+        padding: 2.4rem 2.8rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         border-radius: 2.4rem;
         box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transHeaderScroll;
-
-        @include abs.screen(xl) {
-            padding-left: 2rem;
-            padding-right: 2rem;
-        }
+        @extend %transTheme;
 
         @include abs.screen(md) {
-            padding-left: 1.6rem;
-            padding-right: 1.6rem;
-            border-radius: 1.6rem;
-            gap: 1.2rem;
-        }
-
-        @include abs.screen(sm) {
-            padding-left: 1.2rem !important;
-            padding-right: 1.2rem !important;
-            border-radius: 1.4rem;
-            gap: 0.8rem;
+            padding: 2rem;
+            border-radius: 1.8rem;
         }
     }
 
-    &--scrolled &__container {
-        box-shadow: 0 1rem 2.8rem var(--shadow-color);
-        border-color: var(--primary-color);
-        backdrop-filter: blur(10px);
-    }
-
-    &__left,
-    &__right {
-        @extend %flexItemCenter;
-        gap: 1.2rem;
-
-        @include abs.screen(md) {
-            gap: 1rem;
+    &__top-head {
+        .footer__heading {
+            margin-bottom: 0.4rem;
         }
 
+        .footer__sub-desc {
+            margin-bottom: 0;
+        }
+    }
+
+    &__elements-list {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.8rem;
+
         @include abs.screen(sm) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    &__element-dot {
+        @extend %flexColumnCenterAll;
+        gap: 0.55rem;
+        min-height: 6.8rem;
+        padding: 0.9rem 0.6rem;
+        border-radius: 1.4rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+
+            .footer__element-icon {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+
+    &__element-icon {
+        width: 2.2rem;
+        height: 2.2rem;
+        object-fit: contain;
+        @extend %flexItemFixed;
+    }
+
+    // ==========================================================================
+    // TẦNG 2: BENTO CHÍNH TỶ LỆ 4 - 8 (THƯƠNG HIỆU & SITEMAP 3 CỘT)
+    // ==========================================================================
+    &__bento-row {
+        --grid-gutter-y: 2.4rem;
+        align-items: stretch;
+    }
+
+    &__card {
+        @extend %flexColumn;
+        justify-content: space-between;
+        height: 100%;
+        padding: 2.8rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 2.4rem;
+        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+        @extend %transTheme;
+
+        @include abs.screen(md) {
+            padding: 2rem;
+            border-radius: 1.8rem;
+        }
+
+        &--brand {
+            gap: 2rem;
+        }
+
+        &--links {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 2.4rem;
+            align-content: start;
+
+            @include abs.screen(md) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 2rem;
+            }
+
+            @include abs.screen(sm) {
+                grid-template-columns: 1fr;
+            }
+        }
+    }
+
+    &__brand-top {
+        @extend %flexColumn;
+        gap: 1.4rem;
+    }
+
+    &__brand-bottom {
+        @extend %flexColumn;
+        gap: 1.4rem;
+    }
+
+    &__logo-link {
+        @extend %inlineFlexCenter;
+        width: fit-content;
+        gap: 1rem;
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__logo-img {
+        height: 3.8rem;
+        width: auto;
+        @extend %imgResponsive;
+    }
+
+    &__desc,
+    &__sub-desc {
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+    }
+
+    &__converter-btn {
+        width: 100%;
+        height: 4.4rem;
+        padding: 0 1.6rem;
+        border-radius: 1.4rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1.5px solid var(--primary-color);
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--primary-color);
+
+        .icon {
+            width: 1.8rem;
+            height: 1.8rem;
+            filter: var(--zodiac-filter);
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            transform: translateY(-2px);
+
+            .icon {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+
+    &__contact {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-style: normal;
+        font-size: 1.3rem;
+        color: var(--text-muted);
+        padding-top: 1.4rem;
+        border-top: 1px dashed var(--border-color);
+
+        &-item {
+            @extend %flexItemCenter;
             gap: 0.6rem;
         }
-    }
 
-    &__lang-details,
-    &__theme-details {
-        position: relative;
-    }
-
-    &__lang-summary,
-    &__theme-summary {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        height: 4.2rem;
-        padding: 0 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        font-weight: 600;
-        cursor: pointer;
-        user-select: none;
-        @extend %transTheme;
-
-        &:hover {
-            border-color: var(--primary-color);
-        }
-
-        @include abs.screen(sm) {
-            height: 3.8rem;
-            padding: 0 0.8rem;
-        }
-    }
-
-    &__lang-arrow {
-        width: 1.6rem;
-        height: 1.6rem;
-        @extend %transBurgerBar;
-    }
-
-    &__lang-details[open] &__lang-arrow {
-        transform: rotate(180deg);
-    }
-
-    &__lang-list,
-    &__theme-list {
-        position: absolute;
-        top: calc(100% + 1rem);
-        right: 0;
-        z-index: 60;
-        min-width: 14rem;
-        padding: 0.6rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 1.4rem;
-        box-shadow: 0 1rem 2.5rem var(--shadow-color);
-        @extend %animDropdownFadeIn;
-    }
-
-    &__lang-link,
-    &__theme-btn {
-        @extend %flexYCenterLeft;
-        gap: 1rem;
-        width: 100%;
-        padding: 0.8rem 1.2rem;
-        border-radius: 0.8rem;
-        font-size: 1.4rem;
-        font-weight: 500;
-        color: var(--text-color);
-        @extend %transTheme;
-
-        &:hover {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-        }
-    }
-
-    &__lang-link--active,
-    &__theme-btn.is-active {
-        background-color: var(--bg-surface);
-        color: var(--primary-color);
-        font-weight: 700;
-    }
-
-    // ==========================================================================
-    // HEADER AUTH (HƯỚNG 1) & TOGGLE PROFILE DROPDOWN
-    // ==========================================================================
-    &__auth {
-        @extend %flexItemCenter;
-    }
-
-    &__auth-guest {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__auth-register {
-        height: 4.2rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-
-        // Trên trang bình thường ẩn nút Đăng ký dưới 1200px cho gọn; riêng trang sign-in.html sẽ hiện lại ở rule dưới
-        @include abs.screen(xl) {
-            display: none;
-        }
-
-        @include abs.screen(sm) {
-            height: 3.8rem;
-            padding: 0 1.2rem;
-            font-size: 1.3rem;
-        }
-
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__auth-btn {
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__profile-details {
-        position: relative;
-
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__profile-summary {
-        @extend %inlineFlexCenter;
-        gap: 0.9rem;
-        height: 4.4rem;
-        padding: 0.4rem 1.2rem 0.4rem 0.5rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 99.9rem;
-        cursor: pointer;
-        user-select: none;
-        @extend %transTheme;
-
-        &:hover {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-        }
-
-        @include abs.screen(sm) {
-            height: 3.8rem;
-            padding: 0.3rem 0.8rem 0.3rem 0.35rem;
-            gap: 0.5rem;
-        }
-    }
-
-    &__profile-details[open] &__profile-summary {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        box-shadow: 0 0 0 3px var(--primary-soft-bg);
-    }
-
-    &__profile-avatar {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 3.4rem;
-        height: 3.4rem;
-        border-radius: 50%;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.3rem;
-        font-weight: 800;
-
-        @include abs.screen(sm) {
-            width: 3rem;
-            height: 3rem;
-            font-size: 1.15rem;
-        }
-    }
-
-    &__profile-meta {
-        @extend %flexColumn;
-        align-items: flex-start;
-        max-width: 12.5rem;
-        line-height: 1.2;
-    }
-
-    &__profile-name {
-        font-size: 1.3rem;
-        font-weight: 800;
-        color: var(--text-color);
-        max-width: 100%;
-        @extend %textEllipsis;
-    }
-
-    &__profile-element {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-
-    &__profile-arrow {
-        width: 1.5rem;
-        height: 1.5rem;
-        @extend %flexItemFixed;
-        @extend %transBurgerBar;
-    }
-
-    &__profile-details[open] &__profile-arrow {
-        transform: rotate(180deg);
-    }
-
-    &__profile-popover {
-        position: absolute;
-        top: calc(100% + 1rem);
-        right: 0;
-        z-index: 70;
-        width: 29rem;
-        max-width: calc(100vw - 2.4rem);
-        padding: 1.2rem;
-        background-color: var(--body-bg);
-        border: 1.5px solid var(--primary-color);
-        border-radius: 2rem;
-        box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
-        @extend %flexColumn;
-        gap: 1rem;
-        @extend %animDropdownFadeIn;
-    }
-
-    &__profile-card {
-        @extend %flexItemCenter;
-        gap: 1.2rem;
-        padding: 1.2rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1px solid var(--border-color);
-        border-radius: 1.4rem;
-
-        &-avatar {
-            @extend %inlineFlexCenter;
-            @extend %flexItemFixed;
-            width: 4.4rem;
-            height: 4.4rem;
-            border-radius: 1.3rem;
-            background-color: var(--primary-color);
-            color: #ffffff;
-            font-size: 1.6rem;
-            font-weight: 800;
-        }
-
-        &-info {
-            @extend %flexColumn;
-            gap: 0.2rem;
-            min-width: 0;
-        }
-
-        &-name {
-            font-size: 1.45rem;
-            font-weight: 800;
-            color: var(--text-color);
-            @extend %textEllipsis;
-        }
-
-        &-email {
-            font-size: 1.2rem;
-            color: var(--text-muted);
-            @extend %textEllipsis;
-        }
-
-        &-badge {
-            display: inline-block;
-            width: fit-content;
-            margin-top: 0.25rem;
-            padding: 0.2rem 0.8rem;
-            border-radius: 99.9rem;
-            background-color: var(--body-bg);
-            border: 1px solid var(--primary-color);
-            font-size: 1.1rem;
-            font-weight: 800;
-            color: var(--primary-color);
-        }
-    }
-
-    &__profile-menu {
-        @extend %flexColumn;
-        gap: 0.35rem;
-    }
-
-    &__profile-link {
-        @extend %flexYCenterLeft;
-        gap: 1rem;
-        width: 100%;
-        padding: 0.9rem 1.2rem;
-        border-radius: 1.1rem;
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: var(--text-color);
-        @extend %transTheme;
-
-        .icon,
-        svg {
-            width: 1.8rem;
-            height: 1.8rem;
+        &-icon {
+            width: 1.7rem;
+            height: 1.7rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
             @extend %flexItemFixed;
         }
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-        }
-    }
-
-    &__profile-foot {
-        padding-top: 0.8rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__profile-logout {
-        @extend %flexCenter;
-        gap: 0.8rem;
-        width: 100%;
-        height: 4rem;
-        border-radius: 1.2rem;
-        background-color: rgba(239, 68, 68, 0.1);
-        border: 1px solid rgba(239, 68, 68, 0.3);
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--color-danger);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--color-danger);
-            border-color: var(--color-danger);
-            color: #ffffff;
-        }
-    }
-
-    &__burger {
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 0.5rem;
-        width: 4.4rem;
-        height: 4.4rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        @extend %transTheme;
-
-        @include abs.screen(md) {
-            display: inline-flex;
-        }
-
-        &-bar {
-            width: 2rem;
-            height: 0.2rem;
-            background-color: var(--text-color);
-            border-radius: 0.2rem;
-            @extend %transBurgerBar;
-        }
-
-        &.is-active &-bar:nth-child(1) {
-            transform: translateY(0.7rem) rotate(45deg);
-        }
-        &.is-active &-bar:nth-child(2) {
-            opacity: 0;
-        }
-        &.is-active &-bar:nth-child(3) {
-            transform: translateY(-0.7rem) rotate(-45deg);
-        }
-    }
-}
-
-// HƯỚNG 1 (Chống nhấp nháy FOUC trước khi JS gắn thuộc tính hidden):
-// - Đang ở trang Đăng nhập: Ẩn nút Đăng nhập, luôn hiển thị nút Đăng ký nổi bật theo màu Theme trên mọi màn hình
-body[data-page="signin"] {
-    .header__auth-btn[data-auth-link="signin"] {
-        display: none;
-    }
-
-    .header__auth-register[data-auth-link="signup"] {
-        display: inline-flex;
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-
-        &:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-            color: #ffffff;
-        }
-    }
-}
-
-// - Đang ở trang Đăng ký: Ẩn nút Đăng ký, giữ nút Đăng nhập
-body[data-page="signup"] {
-    .header__auth-register[data-auth-link="signup"] {
-        display: none;
-    }
-}
-```
-
-### footer.scss
-
-```scss
-// scss/layout/_footer.scss
-@use "../abstracts" as abs;
-
-.footer {
-    margin-top: abs.$gap-section-default;
-    padding-bottom: 4rem;
-    color: var(--text-color);
-
-    &__bento-row {
-        --grid-gutter-y: 2.4rem;
-    }
-
-    // Khung chuẩn cho mọi đảo Bento trong Footer
-    &__card {
-        @extend %flexColumn;
-        justify-content: space-between;
-        height: 100%;
-        padding: 2.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
-
-        &:hover {
-            border-color: var(--primary-color);
-        }
-
-        @include abs.screen(md) {
-            padding: 2rem;
-            border-radius: 1.8rem;
-        }
-
-        &--links {
-            @extend %gridCols2;
-            gap: 2rem;
-
-            @include abs.screen(sm) {
-                grid-template-columns: 1fr;
-            }
-        }
-    }
-
-    &__brand-head {
-        @extend %flexBetween;
-        gap: 1.2rem;
-        margin-bottom: 1.4rem;
-    }
-
-    &__logo-link {
-        @extend %inlineFlexCenter;
-        gap: 1rem;
-        font-size: 1.8rem;
-        font-weight: 700;
-        color: var(--text-color);
-    }
-
-    &__logo-img {
-        height: 3.6rem;
-        width: auto;
-    }
-
-    &__version-badge {
-        padding: 0.4rem 1rem;
-        border-radius: 99.9rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--primary-color);
-        @extend %textNoWrap;
-    }
-
-    &__desc,
-    &__sub-desc {
-        font-size: 1.4rem;
-        line-height: 1.6;
-        color: var(--text-muted);
-        margin-bottom: 1.8rem;
-    }
-
-    // Cụm chọn nhanh Ngũ Hành trong Footer
-    &__elements {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding: 1rem 1.2rem;
-        margin-bottom: 1.6rem;
-        background-color: var(--bg-surface);
-        border-radius: 1.4rem;
-        border: 1px solid var(--border-color);
-
-        &-label {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        &-list {
-            @extend %flexWrapGap;
-        }
-    }
-
-    &__element-dot {
-        padding: 0.4rem 1rem;
-        border-radius: 0.8rem;
-        font-size: 1.2rem;
-        font-weight: 600;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover,
-        &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-            transform: translateY(-1px);
-        }
-    }
-
-    &__contact {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1rem;
-        font-style: normal;
-        font-size: 1.3rem;
-        color: var(--text-muted);
-        padding-top: 1.4rem;
-        border-top: 1px dashed var(--border-color);
 
         &-link {
-            font-weight: 600;
+            font-weight: 700;
             color: var(--primary-color);
 
             &:hover {
@@ -10025,83 +10090,11 @@ body[data-page="signup"] {
         }
     }
 
-    // Cột điều hướng
-    &__heading {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-color);
-        margin-bottom: 1.4rem;
-    }
-
-    &__list {
-        @extend %flexColumn;
-        gap: 1rem;
-    }
-
-    &__link {
-        font-size: 1.4rem;
-        color: var(--text-muted);
-        @extend %transTheme;
-
-        &:hover {
-            color: var(--primary-color);
-        }
-
-        &--btn {
-            font-weight: 600;
-            color: var(--primary-color);
-        }
-    }
-
-    // Form nhận tin & Mạng xã hội
-    &__sr-only {
-        @extend %srOnly;
-    }
-
-    &__input-group {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        padding: 0.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.4rem;
-        margin-bottom: 1.2rem;
-
-        &:focus-within {
-            border-color: var(--primary-color);
-        }
-    }
-
-    &__input {
-        @extend %flexItemFluid;
-        padding: 0.8rem 1rem;
-        font-size: 1.3rem;
-        color: var(--text-color);
-    }
-
-    &__submit-btn {
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1rem;
-        font-size: 1.3rem;
-
-        &:hover {
-            background-color: var(--primary-hover);
-        }
-    }
-
-    &__feedback {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--color-success);
-        margin-bottom: 1.2rem;
-    }
-
     &__social {
         @extend %flexBetween;
-        padding-top: 1.4rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 1.2rem;
         border-top: 1px dashed var(--border-color);
 
         &-label {
@@ -10124,7 +10117,8 @@ body[data-page="signup"] {
             color: var(--text-color);
             @extend %transInteractive;
 
-            &:hover {
+            &:hover,
+            &:focus-visible {
                 background-color: var(--primary-color);
                 border-color: var(--primary-color);
                 color: #ffffff;
@@ -10133,7 +10127,125 @@ body[data-page="signup"] {
         }
     }
 
-    // Thanh Bento Bar dưới cùng
+    // ==========================================================================
+    // SITEMAP 3 CỘT & FORM EMAIL
+    // ==========================================================================
+    &__heading {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+        margin-bottom: 1.4rem;
+    }
+
+    &__nav .footer__heading {
+        position: relative;
+        padding-bottom: 0.9rem;
+        margin-bottom: 1.4rem;
+        border-bottom: 1px dashed var(--border-color);
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -1px;
+            width: 3.2rem;
+            height: 0.25rem;
+            border-radius: 99.9rem;
+            background-color: var(--primary-color);
+        }
+    }
+
+    &__list {
+        @extend %flexColumn;
+        gap: 1.05rem;
+    }
+
+    &__link {
+        display: inline-block;
+        font-size: 1.4rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--primary-color);
+            transform: translateX(0.3rem);
+        }
+    }
+
+    &__sr-only {
+        @extend %srOnly;
+    }
+
+    &__input-group {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        padding: 0.5rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        border-radius: 1.4rem;
+        @extend %transTheme;
+
+        &:focus-within {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg);
+        }
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 0.8rem;
+        }
+    }
+
+    &__input {
+        @extend %flexItemFluid;
+        min-height: 3.8rem;
+        padding: 0 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    &__submit-btn {
+        height: 4rem;
+        padding: 0 2rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.1rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__feedback {
+        margin-top: 0.8rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+
+        &[hidden] {
+            display: none !important;
+        }
+
+        &--success {
+            color: var(--color-success);
+        }
+
+        &--error {
+            color: var(--color-danger);
+        }
+    }
+
+    // ==========================================================================
+    // THANH BENTO BAR DƯỚI CÙNG
+    // ==========================================================================
     &__bottom-bar {
         @extend %flexBetween;
         flex-wrap: wrap;
@@ -10154,6 +10266,7 @@ body[data-page="signup"] {
 
     &__copyright {
         font-size: 1.3rem;
+        line-height: 1.5;
         color: var(--text-muted);
     }
 
@@ -10165,163 +10278,15 @@ body[data-page="signup"] {
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
         font-size: 1.3rem;
-        font-weight: 600;
+        font-weight: 700;
         color: var(--text-color);
         @extend %transInteractive;
 
-        &:hover {
+        &:hover,
+        &:focus-visible {
             border-color: var(--primary-color);
             color: var(--primary-color);
             transform: translateY(-2px);
-        }
-    }
-}
-```
-
-### sidebar.scss
-
-```scss
-@use "../abstracts" as abs;
-
-#sidebar-root {
-    display: contents;
-}
-
-.sidebar {
-    position: fixed;
-    left: 2rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 40;
-    padding: 1rem 0.8rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2rem;
-    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    @extend %transSidebarDrawer;
-
-    &__list {
-        @extend %flexColumn;
-        gap: 0.8rem;
-    }
-
-    &__link {
-        position: relative;
-        @extend %flexCenter;
-        width: 4.6rem;
-        height: 4.6rem;
-        border-radius: 1.2rem;
-        color: var(--text-muted);
-        @extend %transTheme;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-        }
-
-        &--active {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-            box-shadow: inset 0 0 0 0.2rem var(--primary-color);
-        }
-    }
-
-    &__tooltip {
-        @extend %absCenterY;
-        left: calc(100% + 1.4rem);
-        transform: translate(-0.8rem, -50%);
-        padding: 0.6rem 1.2rem;
-        background-color: var(--tooltip-bg, var(--bg-surface));
-        color: var(--tooltip-text, var(--text-color));
-        border: 1.5px solid var(--tooltip-border, var(--primary-color));
-        font-size: 1.3rem;
-        font-weight: 700;
-        border-radius: 1rem;
-        @extend %textNoWrap;
-        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        @extend %transTooltip;
-
-        &::before {
-            @extend %absPseudo;
-            right: 100%;
-            top: 50%;
-            transform: translateY(-50%);
-            border-width: 0.55rem;
-            border-style: solid;
-            border-color: transparent var(--tooltip-border, var(--primary-color)) transparent transparent;
-        }
-    }
-
-    &__link:hover &__tooltip,
-    &__link:focus-visible &__tooltip {
-        opacity: 1;
-        visibility: visible;
-        transform: translate(0, -50%);
-    }
-
-    @include abs.screen(md) {
-        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1.5rem);
-        left: 1.6rem;
-        bottom: 1.6rem;
-        width: 26rem;
-        transform: translateX(calc(-100% - 3rem));
-        border-radius: 2rem;
-        padding: 1.6rem;
-        z-index: 55;
-        overflow-y: auto;
-
-        &.is-open {
-            transform: translateX(0);
-        }
-
-        &__link {
-            justify-content: flex-start;
-            width: 100%;
-            height: 4.8rem;
-            padding: 0 1.6rem;
-            gap: 1.4rem;
-        }
-
-        &__tooltip {
-            position: static;
-            transform: none;
-            opacity: 1;
-            visibility: visible;
-            background-color: transparent;
-            border: none;
-            color: inherit;
-            padding: 0;
-            font-size: 1.5rem;
-            box-shadow: none;
-            pointer-events: auto;
-
-            &::before {
-                display: none;
-            }
-        }
-    }
-}
-
-.sidebar-backdrop {
-    @extend %fixedCover;
-    @extend %transBackdrop;
-    display: none;
-    background-color: var(--overlay-bg);
-    backdrop-filter: blur(2px);
-    z-index: 45;
-    opacity: 0;
-    visibility: hidden;
-
-    @include abs.screen(md) {
-        display: block;
-
-        &.is-active {
-            opacity: 1;
-            visibility: visible;
         }
     }
 }
@@ -10344,420 +10309,1111 @@ body[data-page="signup"] {
 @forward "./utilities";
 @forward "./divination-detail";
 @forward "./auth";
+@forward "./profile";
 ```
 
-### home.scss
+### utilities folder
+
+#### index.scss
 
 ```scss
-// scss/pages/_home.scss
-@use "../abstracts" as abs;
-
-.home-page {
-    padding-bottom: abs.$gap-section-default;
-
-    &__row {
-        --grid-gutter-y: 2.4rem;
-        align-items: flex-start;
-    }
-
-    &__left {
-        @extend %flexColumn;
-        gap: 1.6rem;
-    }
-
-    &__right {
-        position: sticky;
-        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
-
-        @include abs.screen(lg) {
-            position: static;
-        }
-    }
-}
+// scss/pages/utilities/_index.scss
+@forward "./util-base";
+@forward "./util-clock";
+@forward "./util-calendar";
+@forward "./util-iching";
+@forward "./util-tarot";
+@forward "./util-numerology";
+@forward "./util-explore";
 ```
 
-### clock.scss
+#### util-base.scss
 
 ```scss
-// scss/pages/_clock.scss
-@use "../abstracts" as abs;
+// scss/pages/utilities/_util-base.scss
+// Khung trang, Header Bento 2 tầng, Card/Form/Stepper dùng chung, Icon Mask, Modal & Lightbox
+@use "../../abstracts" as abs;
 
-.clock-page {
+.util-page {
     padding-bottom: abs.$gap-section-default;
+    overflow-x: clip;
 
-    &__sr-only {
-        @extend %srOnly;
-    }
-
-    &__wrapper {
-        @extend %flexColumn;
-        gap: 2.4rem;
-    }
-
-    &__mid-row {
-        --grid-gutter-y: 2.4rem;
+    &__spotlight-row {
+        --grid-gutter-y: 2.2rem;
         align-items: stretch;
     }
+
+    &__col {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        min-width: 0;
+    }
 }
-```
 
-### day.scss
+.util-sr-only {
+    @extend %srOnly;
+}
 
-```scss
-// scss/pages/_day.scss
-@use "../abstracts" as abs;
+// ==========================================================================
+// 1. HEADER & BENTO DUAL-NAVBAR 2 TẦNG (.util-header)
+// ==========================================================================
+.util-header {
+    position: relative;
+    z-index: 30;
+    @extend %flexColumn;
+    gap: 1.2rem;
+    margin-bottom: 2.4rem;
 
-.day-page {
-    padding-bottom: abs.$gap-section-default;
-
-    // 1. Thanh điều hướng Ngày trước / Hôm nay / Ngày sau
-    &__toolbar {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.4rem;
-        margin-bottom: 2.4rem;
-        padding: 1.4rem 2rem;
+    &__top-card {
+        @extend %flexColumn;
+        gap: 1.5rem;
+        padding: 2rem 2.4rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        border-radius: 2.2rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
+        border-radius: 2.6rem;
+        box-shadow: 0 0.6rem 2rem var(--shadow-color);
+        @extend %transHeaderScroll;
 
         @include abs.screen(sm) {
-            padding: 1.2rem;
-            border-radius: 1.8rem;
+            padding: 1.5rem 1.6rem;
+            border-radius: 2rem;
         }
     }
 
-    &__nav-btn {
-        height: 4.2rem;
-        padding: 0 1.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--text-color);
+    &--scrolled &__top-card {
+        box-shadow: 0 1.2rem 3rem var(--shadow-color);
+        border-color: var(--primary-color);
+        backdrop-filter: blur(10px);
+    }
+
+    &__brand-row {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.6rem;
+        padding-bottom: 1.4rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    &__brand-box,
+    &__brand-link {
+        @extend %flexItemCenter;
+        gap: 1.4rem;
+        min-width: 0;
+    }
+
+    &__logo-box {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 5.2rem;
+        height: 5.2rem;
+        border-radius: 1.5rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1.5px solid var(--primary-color);
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        cursor: pointer;
+        @extend %transInteractive;
 
         &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+
+            .util-header__logo-img {
+                animation: baziIconHoverBounce 0.85s ease-in-out infinite;
+            }
         }
     }
 
-    &__center-group {
+    &__logo-img {
+        width: 2.8rem;
+        height: 2.8rem;
+        filter: var(--zodiac-filter);
+    }
+
+    &__title-group {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        min-width: 0;
+    }
+
+    &__eyebrow {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        width: fit-content;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+
+        &-icon {
+            width: 1.6rem;
+            height: 1.6rem;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__title {
+        font-size: clamp(2rem, 2.4vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__actions {
         @extend %flexItemCenter;
         flex-wrap: wrap;
-        justify-content: center;
-        gap: 1.2rem;
+        gap: 1rem;
     }
 
-    &__today-btn {
-        height: 4rem;
-        padding: 0 1.6rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1.2rem;
+    &__modal-trigger {
+        height: 4.4rem;
+        padding: 0 1.8rem;
+        border-radius: 1.4rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1.5px solid var(--primary-color);
         font-size: 1.35rem;
         font-weight: 800;
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        color: var(--primary-color);
 
-        &:hover {
-            background-color: var(--primary-hover);
+        .icon {
+            width: 1.8rem;
+            height: 1.8rem;
+            filter: var(--zodiac-filter);
         }
-    }
 
-    &__current-heading {
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--text-color);
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            transform: translateY(-2px);
+
+            .icon {
+                filter: brightness(0) invert(1);
+            }
+        }
 
         @include abs.screen(sm) {
-            font-size: 1.6rem;
+            width: 4.4rem;
+            height: 4.4rem;
+            padding: 0;
+
+            span {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip: rect(0, 0, 0, 0);
+                white-space: nowrap;
+                border: 0;
+            }
         }
     }
 
-    // ==========================================================================
-    // 2. HỆ THỐNG 3 CẶP HÀNG NGANG KHÓA CHẶT 2 NGÃ TƯ (CHỐNG LỆCH VỚI MỌI ĐỘ DÀI CONTENT)
-    // ==========================================================================
-    &__pairs-wrapper {
-        @extend %flexColumn;
-        gap: 2rem;
-    }
-
-    &__pair-row {
-        --grid-gutter-y: 2rem;
-        align-items: stretch;
-    }
-
-    &__pair-col {
-        display: flex;
+    &__burger {
+        display: none;
         flex-direction: column;
-        gap: 2rem;
-    }
-
-    &__fill-card {
-        flex: 1;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-    &__hours-boxes {
-        align-items: stretch;
-
-        .fengshui-hours__box {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            height: 100%;
-        }
-
-        .fengshui-hours__box--good .day-page__hours-icon {
-            @extend %animHoangDaoSun;
-        }
-
-        .fengshui-hours__box--bad .day-page__hours-icon {
-            @extend %animHacDaoMoon;
-        }
-    }
-
-    &__hours-icon {
-        width: 1.9rem;
-        height: 1.9rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-        will-change: transform;
-    }
-
-    &__actions-card {
-        flex: 1;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-start;
-        gap: 1.6rem;
-    }
-
-    &__actions-grid {
-        flex: 1;
-        align-items: stretch;
-        padding-bottom: 0;
-        border-bottom: none;
-
-        .fengshui-actions__box {
-            height: 100%;
-            justify-content: flex-start;
-        }
-
-        .fengshui-actions__list {
-            align-content: flex-start;
-        }
-    }
-
-    &__quote-box {
-        margin-top: auto;
-        padding: 1.4rem 1.8rem;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 1.2rem;
         background-color: var(--bg-surface);
-        border: 1px dashed var(--border-color);
-        border-radius: 1.6rem;
+        border: 1.5px solid var(--border-color);
+        @extend %transTheme;
+
+        @include abs.screen(md) {
+            display: inline-flex;
+        }
+
+        &-bar {
+            width: 2rem;
+            height: 0.2rem;
+            background-color: var(--text-color);
+            border-radius: 0.2rem;
+            @extend %transBurgerBar;
+        }
+
+        &.is-active {
+            border-color: var(--primary-color);
+        }
+        &.is-active &-bar:nth-child(1) {
+            transform: translateY(0.7rem) rotate(45deg);
+        }
+        &.is-active &-bar:nth-child(2) {
+            opacity: 0;
+        }
+        &.is-active &-bar:nth-child(3) {
+            transform: translateY(-0.7rem) rotate(-45deg);
+        }
     }
 
-    &__sun-card {
-        justify-content: flex-start;
-        gap: 1.5rem;
+    &__sub-bar {
+        @extend %flexCenter;
+
+        &[hidden] {
+            display: none !important;
+        }
     }
 }
 
-.day-bento-card {
+.util-primary-nav-shell {
     position: relative;
-    overflow: visible;
-    @extend %flexColumn;
-    gap: 1.5rem;
-    padding: 2.2rem 2.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
 
-    &--grow {
-        flex: 1;
-        justify-content: space-between;
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-primary-nav {
+    width: 100%;
+    min-width: 0;
+
+    &.is-open {
+        @extend %animDropdownFadeIn;
+    }
+
+    &__step {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 3.8rem;
+        height: 4.6rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: var(--body-bg);
+        }
+
+        @include abs.screen(md) {
+            display: none;
+        }
+    }
+
+    &__list {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 1rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0.3rem 0.2rem;
+        scrollbar-width: none;
+        cursor: grab;
+        user-select: none;
+        scroll-behavior: smooth;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &.is-dragging {
+            cursor: grabbing;
+            scroll-behavior: auto;
+
+            .util-primary-nav__link {
+                pointer-events: none;
+            }
+        }
+    }
+
+    &__item {
+        @extend %flexItemFixed;
+    }
+
+    &__link {
+        @extend %inlineFlexCenter;
+        gap: 0.9rem;
+        height: 4.8rem;
+        padding: 0 1.6rem 0 1rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        border-radius: 1.5rem;
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+        -webkit-user-drag: none;
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+
+            .util-primary-nav__icon {
+                animation: baziIconHoverBounce 0.85s ease-in-out infinite;
+            }
+        }
+
+        &.is-active,
+        &[aria-current="page"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+
+            .util-primary-nav__icon-box {
+                background-color: rgba(255, 255, 255, 0.2);
+                border-color: rgba(255, 255, 255, 0.35);
+            }
+
+            .util-primary-nav__icon {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+
+    &__icon-box {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 3.4rem;
+        height: 3.4rem;
+        border-radius: 1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        pointer-events: none;
+        @extend %transTheme;
+    }
+
+    &__icon {
+        width: 2.1rem;
+        height: 2.1rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        pointer-events: none;
+    }
+
+    @include abs.screen(md) {
+        display: none;
+        padding-top: 0.8rem;
+
+        &.is-open {
+            display: block;
+        }
+
+        &__list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            overflow: visible;
+            cursor: default;
+            gap: 0.8rem;
+        }
+
+        &__link {
+            width: 100%;
+            justify-content: flex-start;
+        }
     }
 
     @include abs.screen(sm) {
+        &__list {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.util-mobile-backdrop {
+    @extend %fixedCover;
+    z-index: 25;
+    background-color: var(--overlay-bg);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    @extend %transBackdrop;
+
+    &.is-active {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.util-sub-nav {
+    display: inline-flex;
+    max-width: 100%;
+    padding: 0.55rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 99.9rem;
+    box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+
+    &__list {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    &__link {
+        @extend %inlineFlexCenter;
+        height: 3.8rem;
+        padding: 0 1.8rem;
+        border-radius: 99.9rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+        @extend %transTheme;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--text-color);
+        }
+
+        &.is-active,
+        &[aria-current="page"] {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+}
+
+// ==========================================================================
+// 2. KHUNG CARD CHUNG & HỆ THỐNG FORM / BENTO STEPPER / ICON MASK
+// ==========================================================================
+.util-panel,
+.util-subpanel {
+    &[hidden] {
+        display: none !important;
+    }
+}
+
+.util-card {
+    position: relative;
+    overflow: visible;
+    min-width: 0;
+    @extend %flexColumn;
+    gap: 2.2rem;
+    padding: 2.6rem 2.8rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.6rem;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
         padding: 1.6rem;
-        border-radius: 1.8rem;
+        border-radius: 2rem;
+        gap: 1.6rem;
     }
 
     &__head {
         @extend %flexBetween;
+        align-items: flex-start;
         flex-wrap: wrap;
-        gap: 1rem;
-        padding-bottom: 1.2rem;
+        gap: 1.4rem;
+        padding-bottom: 1.4rem;
         border-bottom: 1px solid var(--border-color);
     }
 
     &__title {
-        font-size: 1.85rem;
+        font-size: 2rem;
         font-weight: 800;
         color: var(--text-color);
     }
 
     &__sub {
-        margin-top: 0.3rem;
-        font-size: 1.3rem;
+        margin-top: 0.35rem;
+        font-size: 1.35rem;
         font-weight: 600;
+        line-height: 1.5;
         color: var(--text-muted);
     }
 
-    &__tag,
-    &__badge {
-        padding: 0.4rem 1.2rem;
+    &__tag {
+        padding: 0.5rem 1.5rem;
         border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 700;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1.5px solid var(--primary-color);
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--primary-color);
         @extend %textNoWrap;
     }
+}
 
-    &__tag {
+.util-section-subtitle {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--text-color);
+    margin-bottom: 1rem;
+}
+
+.util-search-wrap {
+    flex: 1 1 32rem;
+    max-width: 42rem;
+}
+
+.util-ico {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    &--search {
+        -webkit-mask-image: url("../icons/search.svg");
+        mask-image: url("../icons/search.svg");
+    }
+}
+
+.util-form-grid {
+    display: grid;
+    gap: 1.4rem;
+    align-items: end;
+
+    &--2cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &--4cols {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.util-field {
+    @extend %flexColumn;
+    gap: 0.6rem;
+    min-width: 0;
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+    }
+
+    &__input {
+        width: 100%;
+        height: 4.8rem;
+        padding: 0 1.5rem;
         background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
+        border: 1.5px solid var(--border-color);
+        border-radius: 1.4rem;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        @extend %transTheme;
+
+        &:focus {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg);
+        }
+    }
+
+    &__hint {
+        font-size: 1.25rem;
+        font-weight: 700;
         color: var(--primary-color);
     }
+}
 
-    &__badge {
+.util-btn {
+    height: 4.8rem;
+    padding: 0 2.4rem;
+    border-radius: 1.4rem;
+    font-size: 1.45rem;
+    font-weight: 800;
+
+    &--sm {
+        height: 3.8rem;
+        padding: 0 1.4rem;
+        border-radius: 1.1rem;
+        font-size: 1.25rem;
+    }
+
+    &__svg-icon {
+        width: 2rem;
+        height: 2rem;
+        filter: brightness(0) invert(1);
+    }
+
+    &--primary {
         background-color: var(--primary-color);
         color: #ffffff;
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
     }
-}
 
-// ==========================================================================
-// COMPONENT DÙNG CHUNG: BENTO TOOLTIP 3 TẦNG (KẾ THỪA %transBentoTooltip)
-// ==========================================================================
-.has-bento-tooltip {
-    position: relative;
-    overflow: visible;
+    &--secondary {
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1.5px solid var(--primary-color);
+        color: var(--primary-color);
 
-    .bento-tooltip {
-        position: absolute;
-        bottom: calc(100% + 1.1rem);
-        left: 50%;
-        transform: translateX(-50%) translateY(0.6rem);
-        z-index: 80;
-        width: 31rem;
-        padding: 1.3rem 1.5rem;
-        background-color: var(--tooltip-bg, var(--body-bg));
-        color: var(--tooltip-text, var(--text-color));
-        border: 1.5px solid var(--tooltip-border, var(--primary-color));
-        border-radius: 1.6rem;
-        box-shadow:
-            0 1.4rem 3rem var(--shadow-color),
-            0 0 0 3px var(--body-bg);
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.65rem;
-        text-align: left;
-        white-space: normal;
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        @extend %transBentoTooltip;
-
-        &::after {
-            content: "";
-            position: absolute;
-            top: 100%;
-            left: 50%;
-            transform: translateX(-50%);
-            border-width: 0.65rem;
-            border-style: solid;
-            border-color: var(--tooltip-border, var(--primary-color)) transparent transparent transparent;
-        }
-
-        &__title {
-            display: block;
-            font-size: 1.35rem;
-            font-weight: 800;
-            line-height: 1.3;
-            color: var(--primary-color);
-        }
-
-        &__desc {
-            display: block;
-            font-size: 1.25rem;
-            font-weight: 600;
-            line-height: 1.5;
-            color: var(--tooltip-text, var(--text-color));
-        }
-
-        &__tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            margin-top: 0.2rem;
-            padding: 0.35rem 1.1rem;
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
             background-color: var(--primary-color);
             color: #ffffff;
-            border-radius: 99.9rem;
-            font-size: 1.15rem;
-            font-weight: 800;
-            line-height: 1.2;
-            box-shadow: 0 0.3rem 0.8rem var(--shadow-color);
         }
     }
 
-    @media (hover: hover) {
-        &:hover,
-        &:focus-visible {
-            z-index: 45;
+    &--outline {
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
 
-            > .bento-tooltip {
-                opacity: 1;
-                visibility: visible;
-                transform: translateX(-50%) translateY(0);
-                transition-delay: 0.14s;
-            }
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
         }
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
     }
 }
 
-// ==========================================================================
-// 1. HƯỚNG XUẤT HÀNH (3 CARD ĐỒNG ĐỀU + ICON 4.2REM + WATERMARK + TOOLTIP TAG)
-// ==========================================================================
-.day-directions-grid {
-    flex: 1;
-    @extend %gridCols3;
-    align-items: stretch;
-    gap: 1.4rem;
+.util-stepper-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+
+    &--2cols {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &--4cols {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
 
     @include abs.screen(sm) {
         grid-template-columns: 1fr;
     }
 }
 
-.day-dir-box {
+.util-stepper-box {
+    @extend %flexColumn;
+    gap: 0.8rem;
+    padding: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    text-align: center;
+    @extend %transTheme;
+
+    &:hover,
+    &:focus-within {
+        border-color: var(--primary-color);
+    }
+
+    &__label {
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__ctrl {
+        display: grid;
+        grid-template-columns: 3.8rem 1fr 3.8rem;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__input {
+        width: 100%;
+        text-align: center;
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+        appearance: textfield;
+
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button {
+            appearance: none;
+            margin: 0;
+        }
+    }
+}
+
+// ==========================================================================
+// 3. SINGLETON MODAL & LIGHTBOX PHÓNG TO LÁ BÀI DÙNG CHUNG
+// ==========================================================================
+.util-modal-dialog {
+    max-width: 78rem;
+    max-height: calc(100vh - 3.2rem);
+    overflow-y: auto;
+}
+
+.day-term-modal__body {
+    align-items: stretch;
+}
+
+.day-term-modal__visual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    height: 100%;
+
+    .util-modal-card-img {
+        width: 16.4rem;
+        height: auto;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 1.4rem;
+        box-shadow: 0 1rem 2.4rem var(--shadow-color);
+
+        &.is-fallback-svg {
+            width: 9rem;
+            height: 9rem;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            box-shadow: none;
+            filter: var(--zodiac-filter);
+        }
+
+        &.is-reversed {
+            transform: rotate(180deg);
+        }
+    }
+}
+
+.util-modal-media {
     position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: #000000;
+    border-bottom: 1px solid var(--border-color);
+    overflow: hidden;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    img,
+    video {
+        @extend %imgCover;
+    }
+
+    &__controls {
+        position: absolute;
+        right: 1.4rem;
+        bottom: 1.4rem;
+        z-index: 3;
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+    }
+
+    &__slide-btn {
+        @extend %inlineFlexCenter;
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        border-radius: 99.9rem;
+        background-color: rgba(0, 0, 0, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+        font-size: 1.25rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+    }
+}
+
+.util-card-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+
+    &.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.86);
+        backdrop-filter: blur(8px);
+    }
+
+    &__stage {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.2rem;
+        max-height: 92vh;
+        transform: scale(0.95);
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &.is-open &__stage {
+        transform: scale(1);
+    }
+
+    &__img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: min(92vw, 56rem);
+        max-height: 82vh;
+        object-fit: contain;
+        border-radius: 1.6rem;
+        box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.55);
+
+        &.is-reversed {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__caption {
+        padding: 0.5rem 1.4rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #f8fafc;
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+
+    &__close {
+        position: absolute;
+        top: -1.4rem;
+        right: -1.4rem;
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 50%;
+        background-color: #ffffff;
+        color: #0f172a;
+        font-size: 2.2rem;
+        font-weight: 700;
+        line-height: 1;
+        box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-header__logo-img,
+    .util-primary-nav__icon {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+```
+
+#### util-calendar.scss
+
+```scss
+// scss/pages/utilities/_util-calendar.scss
+// Mục 2, 3 & 7: Đổi Ngày Âm-Dương, 24 Tiết Khí, Tính Khoảng Cách Thời Gian & Bento Item dùng chung
+@use "../../abstracts" as abs;
+
+.util-conv-dashboard {
+    @extend %flexColumn;
+    gap: 1.8rem;
+}
+
+.util-season-filters {
+    @extend %flexWrapGap;
+    gap: 0.8rem;
+}
+
+.util-subfilter-btn {
+    @extend %inlineFlexCenter;
+    height: 3.8rem;
+    padding: 0 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 99.9rem;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--text-color);
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible,
+    &.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+        transform: translateY(-1px);
+    }
+}
+
+.util-year-Step-bar {
+    @extend %flexItemCenter;
+    gap: 0.8rem;
+    padding: 0.45rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.4rem;
+}
+
+.util-year-step {
+    &__btn {
+        @extend %inlineFlexCenter;
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-weight: 800;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__label {
+        padding: 0 0.8rem;
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__today {
+        height: 3.8rem;
+        padding: 0 1.6rem;
+        border-radius: 1.1rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.3rem;
+        font-weight: 800;
+    }
+}
+
+.util-solarterms-grid,
+.util-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.5rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+// Thẻ Bento Item (dùng cho 24 Tiết Khí, 12 Cung Hoàng Đạo & các lưới tra cứu)
+.util-bento-item {
+    position: relative;
+    overflow: visible;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
-    min-height: 12.8rem;
-    gap: 0.8rem;
-    padding: 1.5rem 1.6rem;
-    border-radius: 1.8rem;
+    min-height: 16.8rem;
+    gap: 1rem;
+    padding: 1.8rem 2rem;
+    background-color: var(--bg-surface);
     border: 1.5px solid var(--border-color);
-    text-decoration: none;
-    color: inherit;
+    border-radius: 2.2rem;
+    text-align: left;
     cursor: pointer;
     @extend %transInteractive;
 
-    &__card-bg {
+    &.is-current-highlight {
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border: 2px solid var(--primary-color);
+        box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+    }
+
+    &__bg-wrap {
         @extend %absCover;
         border-radius: inherit;
         overflow: hidden;
@@ -10769,747 +11425,642 @@ body[data-page="signup"] {
         position: absolute;
         right: -0.6rem;
         bottom: -0.6rem;
-        width: 6.2rem;
-        height: 6.2rem;
+        width: 6.4rem;
+        height: 6.4rem;
         object-fit: contain;
-        opacity: 0.12;
+        opacity: 0.11;
         filter: var(--zodiac-filter);
         transform: rotate(-10deg);
         @extend %transWatermark;
     }
 
-    &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.4rem var(--shadow-color);
 
-        .day-dir-box__watermark {
+        .util-bento-item__watermark {
             opacity: 0.25;
-            transform: scale(1.08) rotate(0deg);
+            transform: scale(1.1) rotate(0deg);
         }
+    }
+
+    &[data-term-anim="wind"]:hover &__icon-box img,
+    &.is-current-highlight[data-term-anim="wind"] &__icon-box img {
+        @extend %animTermWind;
+    }
+    &[data-term-anim="rain"]:hover &__icon-box img,
+    &.is-current-highlight[data-term-anim="rain"] &__icon-box img {
+        @extend %animTermRain;
+    }
+    &[data-term-anim="sun"]:hover &__icon-box img,
+    &.is-current-highlight[data-term-anim="sun"] &__icon-box img {
+        @extend %animTermSun;
+    }
+    &[data-term-anim="thunder"]:hover &__icon-box img,
+    &.is-current-highlight[data-term-anim="thunder"] &__icon-box img {
+        @extend %animTermThunder;
+    }
+    &[data-term-anim="sprout"]:hover &__icon-box img,
+    &.is-current-highlight[data-term-anim="sprout"] &__icon-box img {
+        @extend %animTermSprout;
+    }
+    &[data-term-anim="snow"]:hover &__icon-box img,
+    &.is-current-highlight[data-term-anim="snow"] &__icon-box img {
+        @extend %animTermSnow;
+    }
+
+    &:hover &__icon-box img {
+        animation: baziIconHoverBounce 0.85s ease-in-out infinite;
     }
 
     &__top {
         position: relative;
         z-index: 2;
         @extend %flexBetween;
-        gap: 0.8rem;
+        gap: 1rem;
     }
 
-    &__icon-wrap {
+    &__icon-box {
         @extend %inlineFlexCenter;
         @extend %flexItemFixed;
-        width: 4.2rem;
-        height: 4.2rem;
-        border-radius: 1.2rem;
+        width: 4.6rem;
+        height: 4.6rem;
+        border-radius: 1.4rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         box-shadow: 0 0.4rem 1rem var(--shadow-color);
 
-        img {
-            width: 2.6rem;
-            height: 2.6rem;
+        img,
+        svg {
+            width: 2.7rem;
+            height: 2.7rem;
             object-fit: contain;
+        }
+
+        &--filtered img {
             filter: var(--zodiac-filter);
         }
+    }
+
+    &__badge {
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
     }
 
     &__body {
         position: relative;
         z-index: 2;
         @extend %flexColumn;
-        gap: 0.25rem;
-        margin-top: auto;
-        padding-right: 2.4rem;
+        gap: 0.3rem;
     }
 
-    &--hy {
-        background-color: rgba(59, 130, 246, 0.08);
-        border-color: rgba(59, 130, 246, 0.35);
-
-        .day-dir-box__label,
-        .day-dir-box__value {
-            color: #1d4ed8;
-        }
-    }
-
-    &--tai {
-        background-color: rgba(16, 185, 129, 0.1);
-        border-color: rgba(16, 185, 129, 0.38);
-
-        .day-dir-box__label,
-        .day-dir-box__value {
-            color: #047857;
-        }
-    }
-
-    &--hac {
-        background-color: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.35);
-
-        .day-dir-box__label,
-        .day-dir-box__value {
-            color: #b91c1c;
-        }
-    }
-
-    &__label {
-        font-size: 1.2rem;
+    &__title {
+        font-size: 1.85rem;
         font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-    }
-
-    &__value {
-        font-size: 2.1rem;
-        font-weight: 800;
-        line-height: 1.2;
+        color: var(--text-color);
     }
 
     &__sub {
-        font-size: 1.2rem;
-        font-weight: 600;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__desc {
+        position: relative;
+        z-index: 2;
+        font-size: 1.3rem;
+        line-height: 1.55;
         color: var(--text-muted);
     }
-}
 
-// ==========================================================================
-// 2. THÔNG TIN TIẾT KHÍ (24 ICON WEATHER + 6 NHÓM ANIMATION THỜI TIẾT PHƯƠNG ÁN 1)
-// ==========================================================================
-.day-solarterm-grid {
-    flex: 1;
-    @extend %gridCols3;
-    align-items: stretch;
-    gap: 1.4rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
+    &__foot {
+        position: relative;
+        z-index: 2;
+        @extend %flexBetween;
+        margin-top: auto;
+        padding-top: 0.8rem;
+        border-top: 1px dashed var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
     }
 }
 
-.day-solarterm-box {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    min-height: 11.4rem;
-    gap: 0.8rem;
-    padding: 1.5rem 1.6rem;
+// Bộ chọn ngày sinh / ngày tùy chỉnh & Tính khoảng cách thời gian
+.util-inline-custom-pickers,
+.util-inline-birth-picker {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.util-date-picker-card {
+    @extend %flexColumn;
+    gap: 1rem;
+    padding: 1.8rem 2rem;
     background-color: var(--bg-surface);
     border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &--primary {
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border-color: var(--primary-color);
-    }
-
-    &__card-bg {
-        @extend %absCover;
-        border-radius: inherit;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 1;
-    }
-
-    &__watermark {
-        position: absolute;
-        right: -0.8rem;
-        bottom: -0.8rem;
-        width: 5.2rem;
-        height: 5.2rem;
-        object-fit: contain;
-        opacity: 0.11;
-        filter: var(--zodiac-filter);
-        transform: rotate(-8deg);
-        @extend %transWatermark;
-    }
-
-    &:hover {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
-
-        .day-solarterm-box__watermark {
-            opacity: 0.24;
-            transform: scale(1.08) rotate(0deg);
-        }
-    }
-
-    &__top {
-        position: relative;
-        z-index: 2;
-        @extend %flexBetween;
-        gap: 0.8rem;
-    }
-
-    &__icon-wrap {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 3.8rem;
-        height: 3.8rem;
-        border-radius: 1.1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-
-        img {
-            width: 2.4rem;
-            height: 2.4rem;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-            will-change: transform;
-        }
-    }
-
-    // PHƯƠNG ÁN 1: Ô số 1 (Tiết khí hiện tại) chuyển động liên tục, 2 ô phụ chuyển động khi Hover
-    &--primary[data-term-anim="wind"] &__icon-wrap img,
-    &:hover[data-term-anim="wind"] &__icon-wrap img {
-        @extend %animTermWind;
-    }
-
-    &--primary[data-term-anim="rain"] &__icon-wrap img,
-    &:hover[data-term-anim="rain"] &__icon-wrap img {
-        @extend %animTermRain;
-    }
-
-    &--primary[data-term-anim="sun"] &__icon-wrap img,
-    &:hover[data-term-anim="sun"] &__icon-wrap img {
-        @extend %animTermSun;
-    }
-
-    &--primary[data-term-anim="thunder"] &__icon-wrap img,
-    &:hover[data-term-anim="thunder"] &__icon-wrap img {
-        @extend %animTermThunder;
-    }
-
-    &--primary[data-term-anim="sprout"] &__icon-wrap img,
-    &:hover[data-term-anim="sprout"] &__icon-wrap img {
-        @extend %animTermSprout;
-    }
-
-    &--primary[data-term-anim="snow"] &__icon-wrap img,
-    &:hover[data-term-anim="snow"] &__icon-wrap img {
-        @extend %animTermSnow;
-    }
-
-    &__body {
-        position: relative;
-        z-index: 2;
-        @extend %flexColumn;
-        gap: 0.2rem;
-        margin-top: auto;
-        padding-right: 2.8rem;
-    }
-
-    &__label {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__val {
-        font-size: 1.75rem;
-        font-weight: 800;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__sub {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
+    border-radius: 2rem;
 }
 
-// ==========================================================================
-// 3. KHỔNG MINH LỤC DIỆU (12 Ô TỰ GIÃN + KẾ THỪA 6 %animLucDieu* TỪ ABSTRACTS)
-// ==========================================================================
-.day-lucdieu-grid {
-    flex: 1;
-    @extend %gridCols4;
-    grid-auto-rows: 1fr;
-    align-items: stretch;
-    gap: 1.1rem;
+.util-diff-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
 
     @include abs.screen(md) {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-
-    @include abs.screen(sm) {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-.day-lucdieu-cell {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    min-height: 10.6rem;
-    gap: 0.5rem;
-    padding: 1.25rem 1.35rem;
-    border-radius: 1.6rem;
-    border: 1.5px solid var(--border-color);
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &__card-bg {
-        @extend %absCover;
-        border-radius: inherit;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 1;
-    }
-
-    &__watermark {
-        position: absolute;
-        right: -0.4rem;
-        bottom: -0.4rem;
-        width: 4.6rem;
-        height: 4.6rem;
-        object-fit: contain;
-        opacity: 0.1;
-        filter: var(--zodiac-filter);
-        transform: rotate(-8deg);
-        @extend %transWatermark;
-    }
-
-    &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
-
-        .day-lucdieu-cell__watermark {
-            opacity: 0.22;
-            transform: scale(1.08) rotate(0deg);
-        }
-    }
-
-    &--good {
-        background-color: rgba(16, 185, 129, 0.11);
-        border-color: rgba(16, 185, 129, 0.38);
-
-        .day-lucdieu-cell__name {
-            color: #065f46;
-        }
-    }
-
-    &--bad {
-        background-color: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.32);
-
-        .day-lucdieu-cell__name {
-            color: #991b1b;
-        }
-    }
-
-    &__head {
-        position: relative;
-        z-index: 2;
-        @extend %flexBetween;
-        gap: 0.6rem;
-    }
-
-    &__icon {
-        width: 2.3rem;
-        height: 2.3rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-        will-change: transform;
-    }
-
-    &[data-lucdieu-slug="dai-an"] &__icon {
-        @extend %animLucDieuDaiAn;
-    }
-
-    &[data-lucdieu-slug="luu-nien"] &__icon {
-        @extend %animLucDieuLuuNien;
-    }
-
-    &[data-lucdieu-slug="toc-hy"] &__icon {
-        @extend %animLucDieuTocHy;
-    }
-
-    &[data-lucdieu-slug="xich-khau"] &__icon {
-        @extend %animLucDieuXichKhau;
-    }
-
-    &[data-lucdieu-slug="tieu-cat"] &__icon {
-        @extend %animLucDieuTieuCat;
-    }
-
-    &[data-lucdieu-slug="khong-vong"] &__icon {
-        @extend %animLucDieuKhongVong;
-    }
-
-    &__name {
-        font-size: 1.45rem;
-        font-weight: 800;
-    }
-
-    &__time {
-        position: relative;
-        z-index: 2;
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-color);
-    }
-
-    &__harmony {
-        position: relative;
-        z-index: 2;
-        display: inline-block;
-        width: fit-content;
-        padding: 0.2rem 0.7rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--text-muted);
-
-        strong {
-            color: var(--primary-color);
-            font-weight: 800;
-        }
-    }
-}
-
-// ==========================================================================
-// 4. THÔNG TIN MẶT TRỜI (4 ICON WEATHER 20X20PX + TỰ DÀN ĐỀU CHIỀU CAO 4 MIỀN)
-// ==========================================================================
-.day-sun-summary {
-    @extend %gridCols2;
-    gap: 1.2rem;
 
     @include abs.screen(sm) {
         grid-template-columns: 1fr;
     }
-
-    &__pill {
-        @extend %flexBetween;
-        padding: 1.15rem 1.6rem;
-        background-color: var(--primary-soft-bg, rgba(59, 130, 246, 0.1));
-        border: 1px solid var(--primary-color);
-        border-radius: 1.4rem;
-        font-size: 1.35rem;
-
-        span {
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        strong {
-            font-weight: 800;
-            color: var(--text-color);
-        }
-    }
 }
 
-.day-sun-table {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--border-color);
-    border-radius: 1.6rem;
-    overflow: hidden;
-
-    &__head,
-    &__row {
-        display: grid;
-        grid-template-columns: 0.85fr 2.2fr 1.05fr 1.05fr;
-        align-items: center;
-        gap: 1rem;
-        padding: 1.25rem 1.6rem;
-
-        @include abs.screen(sm) {
-            grid-template-columns: 0.8fr 1.5fr 1fr 1fr;
-            padding: 1rem;
-            font-size: 1.2rem;
-        }
-    }
-
-    &__head {
-        background-color: var(--bg-surface);
-        border-bottom: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        text-transform: uppercase;
-    }
-
-    &__th {
-        @extend %flexItemCenter;
-        gap: 0.55rem;
-    }
-
-    &__th-icon {
-        width: 1.8rem;
-        height: 1.8rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-    }
-
-    .day-sun-rows-wrap {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    &__row {
-        flex: 1;
-        background-color: var(--body-bg);
-        border-bottom: 1px solid var(--border-color);
-        font-size: 1.35rem;
-
-        &:last-child {
-            border-bottom: none;
-        }
-    }
-
-    &__region {
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    &__place {
-        font-weight: 600;
-        color: var(--text-color);
-    }
-
-    &__time {
-        @extend %flexItemCenter;
-        gap: 0.6rem;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        color: var(--text-color);
-    }
-
-    &__time-icon {
-        width: 2rem;
-        height: 2rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-    }
-}
-
-// ==========================================================================
-// 5. TẦNG DƯỚI (1 CỘT LỚN FULL-WIDTH 12 DÒNG): ĐỒNG BỘ ANIMATION LỤC DIỆU & ĐẠO
-// ==========================================================================
-.day-hourly-section {
-    margin-top: 2.8rem;
-
-    &__header {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.4rem;
-        padding-bottom: 1.4rem;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    &__filters {
-        @extend %flexWrapGap;
-    }
-
-    &__filter-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.7rem;
-        height: 4rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &[data-day-hour-filter="good"] .day-hourly-section__dao-icon {
-            @extend %animHoangDaoSun;
-        }
-
-        &[data-day-hour-filter="bad"] .day-hourly-section__dao-icon {
-            @extend %animHacDaoMoon;
-        }
-
-        &:hover,
-        &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-
-            .day-hourly-section__dao-icon {
-                filter: brightness(0) invert(1);
-            }
-        }
-    }
-
-    &__dao-icon {
-        width: 1.8rem;
-        height: 1.8rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-        will-change: transform;
-    }
-}
-
-.day-hourly-table {
-    @extend %flexColumn;
-    gap: 1.2rem;
-
-    &__head {
-        display: grid;
-        grid-template-columns: 1.15fr 1.45fr 1.25fr 1.15fr 1.35fr;
-        align-items: center;
-        gap: 1.6rem;
-        padding: 1.2rem 2.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-
-        span:nth-child(4) {
-            text-align: center;
-        }
-
-        @include abs.screen(lg) {
-            display: none;
-        }
-    }
-
-    &__list {
-        @extend %flexColumn;
-        gap: 1.4rem;
-    }
-}
-
-.day-hour-row {
+.util-diff-stat {
     position: relative;
-    overflow: visible;
-    display: grid;
-    grid-template-columns: 1.15fr 1.45fr 1.25fr 1.15fr 1.35fr;
-    align-items: center;
-    gap: 1.6rem;
-    min-height: 10.8rem;
-    padding: 1.6rem 2.2rem;
+    overflow: hidden;
+    @extend %flexColumn;
+    justify-content: space-between;
+    min-height: 13.6rem;
+    gap: 0.6rem;
+    padding: 2rem 2.2rem;
     background-color: var(--bg-surface);
     border: 1.5px solid var(--border-color);
     border-radius: 2.2rem;
     @extend %transInteractive;
 
-    &:hover {
-        background-color: var(--body-bg);
-        border-color: var(--primary-color);
-        box-shadow: 0 1rem 2.6rem var(--shadow-color);
-        z-index: 20;
+    &--highlight {
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border: 2px solid var(--primary-color);
     }
 
-    &.is-dimmed {
-        opacity: 0.22;
-        transform: scale(0.99);
+    &:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
     }
+
+    &__tag {
+        width: fit-content;
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 3.6rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    span:last-child {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+}
+
+.util-date-result-banner {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+    padding: 2.2rem 2.4rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1.5px solid var(--primary-color);
+    border-radius: 2.2rem;
+
+    &__main {
+        @extend %flexColumn;
+        gap: 0.45rem;
+    }
+
+    &__tag {
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+
+    &__solar {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__lunar {
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-bento-item__icon-box img {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+```
+
+#### util-clock.scss
+
+```scss
+// scss/pages/utilities/_util-clock.scss
+// Mục 1: Bộ 3 Đồng Hồ Bento (Stopwatch, Countdown, Alarm)
+@use "../../abstracts" as abs;
+
+.util-live-dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+    @extend %flexItemFixed;
+    @extend %transTheme;
+}
+
+.util-clock-stage__tag {
+    @extend %inlineFlexCenter;
+    gap: 0.75rem;
+    min-height: 3.6rem;
+    padding: 0.55rem 1.6rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-color);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    @extend %transTheme;
+}
+
+// --------------------------------------------------------------------------
+// 1.1. STOPWATCH BENTO (SỐ LỚN + TÁCH .00 + 4 Ô TELEMETRY BẤT ĐỐI XỨNG)
+// --------------------------------------------------------------------------
+.util-sw-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.6rem;
+
+    &[data-clock-state="running"] {
+        .util-sw-hero {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+        }
+
+        .util-clock-stage__tag {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .util-live-dot {
+            background-color: var(--primary-color);
+            box-shadow: 0 0 0 4px var(--primary-soft-bg);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+    }
+
+    &[data-clock-state="paused"] {
+        .util-live-dot {
+            background-color: var(--color-warning);
+        }
+    }
+}
+
+.util-sw-hero {
+    grid-column: span 7;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 2.2rem;
+    padding: 2.6rem 2.8rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+    @extend %transTheme;
 
     @include abs.screen(lg) {
-        grid-template-columns: repeat(2, 1fr);
-        padding: 1.6rem;
+        grid-column: span 12;
+        padding: 2rem;
     }
 
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
+    &__top {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
     }
 
-    &__col-link {
-        position: relative;
-        padding: 0.8rem 1rem;
-        border-radius: 1.4rem;
-        text-decoration: none;
-        color: inherit;
-        cursor: pointer;
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--tooltip-bg, var(--bg-surface));
-            box-shadow: inset 0 0 0 1px var(--tooltip-border, var(--primary-color));
-            z-index: 30;
-        }
-    }
-
-    &__col-time {
-        @extend %flexColumn;
-        gap: 0.35rem;
-
-        strong {
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--text-color);
-            @extend %transTheme;
-        }
-
-        span:not(.bento-tooltip):not(.bento-tooltip__desc):not(.bento-tooltip__tag) {
-            display: inline-block;
-            width: fit-content;
-            padding: 0.25rem 0.9rem;
-            background-color: var(--body-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 99.9rem;
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            font-variant-numeric: tabular-nums;
-        }
-
-        &:hover > strong {
-            color: var(--primary-color);
-        }
-    }
-
-    &__col-napam {
-        @extend %flexItemCenter;
-        gap: 1.2rem;
-    }
-
-    &__napam-icon-box {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 4.6rem;
-        height: 4.6rem;
-        border-radius: 1.4rem;
+    &__hint {
+        padding: 0.4rem 1.2rem;
+        border-radius: 99.9rem;
         background-color: var(--body-bg);
-        border: 1.5px solid var(--border-color);
-        box-shadow: 0 0.4rem 1rem var(--shadow-color);
-        @extend %transTheme;
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
 
-        img {
-            width: 2.6rem;
-            height: 2.6rem;
-            object-fit: contain;
+    &__stage {
+        @extend %flexCenter;
+        padding: 3.4rem 1rem;
+        text-align: center;
+    }
+
+    &__digits {
+        @extend %inlineFlexCenter;
+        align-items: baseline;
+        gap: 1.4rem;
+        font-size: clamp(5.8rem, 7.6vw, 9.6rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            gap: 0.8rem;
+        }
+
+        small {
+            @extend %inlineFlexCenter;
+            min-width: 7.4rem;
+            padding: 0.55rem 1.2rem;
+            border-radius: 1.4rem;
+            background-color: var(--body-bg);
+            border: 2px solid var(--primary-color);
+            font-size: 0.38em;
+            font-weight: 800;
+            letter-spacing: 0;
+            color: var(--primary-color);
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
         }
     }
 
-    &__napam-info {
+    &__dock {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 0.9fr;
+        gap: 1rem;
+        padding-top: 1.8rem;
+        border-top: 1px dashed var(--border-color);
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.util-sw-side {
+    grid-column: span 5;
+    @extend %flexColumn;
+    gap: 1.4rem;
+    min-width: 0;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+    }
+}
+
+// Lưới Bento Telemetry 12 cột bất đối xứng:
+// Trái (5 cột x 2 hàng): SỐ VÒNG lớn | Phải (7 cột): NHANH NHẤT & CHẬM NHẤT | Đáy (12 cột): TRUNG BÌNH
+.util-sw-stats {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.util-sw-stat {
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 1.4rem 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.9rem;
+    @extend %transTheme;
+
+    &--accent {
+        grid-column: span 5;
+        grid-row: span 2;
+        background-color: var(--primary-color);
+        border-color: var(--primary-hover);
+        color: #ffffff;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        .util-sw-stat__label,
+        .util-sw-stat__sub {
+            color: var(--hero-text-soft);
+        }
+
+        .util-sw-stat__val {
+            font-size: 5.2rem;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        @include abs.screen(sm) {
+            grid-column: span 12;
+            grid-row: span 1;
+            flex-direction: row;
+            align-items: center;
+        }
+    }
+
+    &--best {
+        grid-column: span 7;
+        border-color: rgba(34, 197, 94, 0.4);
+        background-color: rgba(34, 197, 94, 0.07);
+
+        .util-sw-stat__val {
+            color: var(--color-success);
+        }
+
+        @include abs.screen(sm) {
+            grid-column: span 12;
+        }
+    }
+
+    &--worst {
+        grid-column: span 7;
+        border-color: rgba(239, 68, 68, 0.35);
+        background-color: rgba(239, 68, 68, 0.06);
+
+        .util-sw-stat__val {
+            color: var(--color-danger);
+        }
+
+        @include abs.screen(sm) {
+            grid-column: span 12;
+        }
+    }
+
+    &--avg {
+        grid-column: span 12;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.35rem 1.8rem;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        gap: 0.6rem;
+    }
+
+    &__avg-info {
         @extend %flexColumn;
         gap: 0.2rem;
+    }
 
-        strong {
-            font-size: 1.55rem;
+    &__label {
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+    }
+
+    &__pill {
+        padding: 0.2rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__val {
+        font-size: 2.75rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+.util-sw-laps {
+    flex: 1;
+    @extend %flexColumn;
+    gap: 1rem;
+    padding: 1.5rem 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+    min-height: 20rem;
+
+    &__head {
+        @extend %flexBetween;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__col-hint {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.7rem;
+        max-height: 24rem;
+        overflow-y: auto;
+        padding-right: 0.3rem;
+    }
+}
+
+.util-sw-lap-row {
+    @extend %flexColumn;
+    gap: 0.5rem;
+    padding: 1rem 1.2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.3rem;
+    font-variant-numeric: tabular-nums;
+    @extend %transTheme;
+
+    &[data-lap-rank="best"] {
+        border-color: rgba(34, 197, 94, 0.45);
+
+        .util-sw-lap-row__badge {
+            background-color: rgba(34, 197, 94, 0.14);
+            color: var(--color-success);
+        }
+
+        .util-sw-lap-row__bar-fill {
+            background-color: var(--color-success);
+        }
+    }
+
+    &[data-lap-rank="worst"] {
+        border-color: rgba(239, 68, 68, 0.38);
+
+        .util-sw-lap-row__badge {
+            background-color: rgba(239, 68, 68, 0.12);
+            color: var(--color-danger);
+        }
+
+        .util-sw-lap-row__bar-fill {
+            background-color: var(--color-danger);
+        }
+    }
+
+    &__top {
+        @extend %flexBetween;
+        gap: 0.8rem;
+        font-size: 1.35rem;
+    }
+
+    &__left {
+        @extend %flexItemCenter;
+        gap: 0.65rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__badge {
+        padding: 0.15rem 0.7rem;
+        border-radius: 99.9rem;
+        font-size: 1.05rem;
+        font-weight: 800;
+    }
+
+    &__times {
+        @extend %flexItemCenter;
+        gap: 0.9rem;
+
+        span {
             font-weight: 800;
-            color: var(--text-color);
+            color: var(--primary-color);
         }
 
         small {
@@ -11519,113 +12070,1255 @@ body[data-page="signup"] {
         }
     }
 
-    // Cột 3: Đồng bộ 100% 6 Animation Khổng Minh Lục Diệu & 2 Animation Hoàng/Hắc Đạo
-    &__col-lucdieu {
-        @extend %flexColumn;
-        align-items: flex-start;
-        gap: 0.45rem;
-    }
-
-    &__badge {
-        @extend %inlineFlexCenter;
-        gap: 0.55rem;
-        padding: 0.4rem 1.2rem;
+    &__bar {
+        width: 100%;
+        height: 0.45rem;
         border-radius: 99.9rem;
-        font-size: 1.35rem;
-        font-weight: 800;
+        background-color: var(--bg-surface);
+        overflow: hidden;
+    }
 
-        img {
-            width: 1.7rem;
-            height: 1.7rem;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-            will-change: transform;
+    &__bar-fill {
+        width: var(--lap-ratio, 35%);
+        height: 100%;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        transition: width 0.35s ease;
+    }
+}
+
+// --------------------------------------------------------------------------
+// 1.2. COUNTDOWN BENTO (VÒNG 31REM THOÁNG CHỮ + TAG % TO + PRESET BENTO)
+// --------------------------------------------------------------------------
+.util-cd-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.6rem;
+
+    &[data-clock-state="running"] {
+        .util-cd-hero {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, var(--bg-surface));
         }
 
-        &[data-lucdieu-slug="dai-an"] img {
-            @extend %animLucDieuDaiAn;
-        }
-
-        &[data-lucdieu-slug="luu-nien"] img {
-            @extend %animLucDieuLuuNien;
-        }
-
-        &[data-lucdieu-slug="toc-hy"] img {
-            @extend %animLucDieuTocHy;
-        }
-
-        &[data-lucdieu-slug="xich-khau"] img {
-            @extend %animLucDieuXichKhau;
-        }
-
-        &[data-lucdieu-slug="tieu-cat"] img {
-            @extend %animLucDieuTieuCat;
-        }
-
-        &[data-lucdieu-slug="khong-vong"] img {
-            @extend %animLucDieuKhongVong;
-        }
-
-        &--good {
-            background-color: rgba(16, 185, 129, 0.15);
-            border: 1px solid rgba(16, 185, 129, 0.35);
-            color: #047857;
-        }
-
-        &--bad {
-            background-color: rgba(239, 68, 68, 0.12);
-            border: 1px solid rgba(239, 68, 68, 0.32);
-            color: #b91c1c;
+        .util-cd-hero__pct {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
         }
     }
 
-    &__dao-sub {
-        @extend %flexItemCenter;
-        gap: 0.5rem;
+    &[data-clock-state="done"] {
+        .util-cd-hero {
+            border-color: var(--color-danger);
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+    }
+}
+
+.util-cd-hero {
+    grid-column: span 7;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.6rem;
+    padding: 2.4rem 2.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+    @extend %transTheme;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+    }
+
+    &__top {
+        @extend %flexBetween;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    &__pct {
+        @extend %inlineFlexCenter;
+        min-height: 4.2rem;
+        padding: 0.6rem 1.8rem;
+        border-radius: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--primary-color);
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        @extend %transTheme;
+    }
+
+    &__digits {
+        font-size: clamp(3.6rem, 3.8vw, 4.8rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__end-at {
         font-size: 1.25rem;
         font-weight: 700;
         color: var(--text-muted);
     }
 
-    &__dao-icon {
-        width: 1.8rem;
-        height: 1.8rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-        will-change: transform;
+    &__dock {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 1rem;
+        padding-top: 1.4rem;
+        border-top: 1px dashed var(--border-color);
 
-        &[data-dao-type="good"] {
-            @extend %animHoangDaoSun;
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
         }
+    }
+}
 
-        &[data-dao-type="bad"] {
-            @extend %animHacDaoMoon;
+.util-cd-ring-stage {
+    position: relative;
+    width: 31rem;
+    height: 31rem;
+    margin: 0.6rem auto;
+    @extend %flexCenter;
+
+    @include abs.screen(sm) {
+        width: 26rem;
+        height: 26rem;
+    }
+
+    &__inner {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumnCenterAll;
+        gap: 0.9rem;
+        text-align: center;
+        padding: 0 3.2rem;
+    }
+}
+
+.util-cd-ring {
+    @extend %absCover;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+
+    &__track {
+        fill: var(--body-bg);
+        stroke: var(--border-color);
+        stroke-width: 11;
+    }
+
+    &__fill {
+        fill: none;
+        stroke: var(--primary-color);
+        stroke-width: 11;
+        stroke-linecap: round;
+        stroke-dasharray: 728.85;
+        stroke-dashoffset: 0;
+        transition:
+            stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+            stroke 0.3s ease;
+    }
+}
+
+.util-cd-presets-card {
+    grid-column: span 5;
+    @extend %flexColumn;
+    gap: 1.2rem;
+    padding: 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__hint {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+.util-cd-presets-bento {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 1rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.util-preset-tile {
+    position: relative;
+    grid-column: span 2;
+    @extend %flexColumn;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.45rem;
+    min-height: 11.4rem;
+    padding: 1.4rem 1.5rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    text-align: left;
+    color: var(--text-color);
+    @extend %transInteractive;
+
+    &:not(&--wide) {
+        grid-column: span 1;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 0.25rem;
+        padding: 1.2rem 0.6rem;
+        min-height: 10.6rem;
+
+        .util-preset-tile__num {
+            font-size: 3rem;
         }
     }
 
-    &__col-wuxing {
-        @extend %flexCenter;
+    @include abs.screen(sm) {
+        &--wide {
+            grid-column: span 2;
+        }
+
+        &:not(&--wide) {
+            grid-column: span 1;
+        }
     }
 
-    &__col-bagua {
-        @extend %flexItemCenter;
-        justify-content: flex-start;
+    &__head {
+        @extend %flexBetween;
+        width: 100%;
+        gap: 0.6rem;
+    }
+
+    &__tag {
+        padding: 0.2rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        font-size: 1.05rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+
+    &__unit {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__num {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__desc {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+    }
+
+    &.is-active,
+    &[aria-pressed="true"] {
+        background-color: var(--primary-color);
+        border-color: var(--primary-hover);
+        color: #ffffff;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        .util-preset-tile__tag {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .util-preset-tile__num,
+        .util-preset-tile__unit,
+        .util-preset-tile__desc {
+            color: #ffffff;
+        }
+
+        .util-preset-tile__desc,
+        .util-preset-tile__unit {
+            opacity: 0.9;
+        }
+    }
+}
+
+.util-cd-steppers-card {
+    grid-column: span 7;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.2rem;
+    padding: 1.8rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+    }
+
+    .util-stepper-box {
+        background-color: var(--body-bg);
+    }
+}
+
+.util-cd-sound-card {
+    grid-column: span 5;
+    border-radius: 2.2rem;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+    }
+}
+
+.util-sound-bento {
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding: 1.8rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+
+    .util-field__input {
+        background-color: var(--body-bg);
+    }
+
+    &__row {
+        @extend %flexBetween;
+        flex-wrap: wrap;
         gap: 1.2rem;
+        padding-top: 1.2rem;
+        border-top: 1px dashed var(--border-color);
     }
 
-    &__bagua-ring {
+    &__info {
+        @extend %flexColumn;
+        gap: 0.25rem;
+        min-width: 0;
+        flex: 1 1 16rem;
+    }
+
+    &__name {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        @extend %textEllipsis;
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+}
+
+.util-cd-history-card {
+    grid-column: span 12;
+    @extend %flexColumn;
+    gap: 1.2rem;
+    padding: 1.8rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+}
+
+.util-cd-history-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    .util-data-table__empty {
+        grid-column: 1 / -1;
+        padding: 1.6rem;
+    }
+}
+
+.util-cd-history-tile {
+    @extend %flexBetween;
+    gap: 1.2rem;
+    padding: 1.3rem 1.5rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.6rem;
+    @extend %transInteractive;
+
+    &:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    &__info {
+        @extend %flexColumn;
+        gap: 0.25rem;
+        min-width: 0;
+
+        strong {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-color);
+            @extend %textEllipsis;
+        }
+
+        small {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__replay {
         @extend %inlineFlexCenter;
         @extend %flexItemFixed;
-        width: 5.6rem;
-        height: 5.6rem;
-        border-radius: 50%;
-        background-color: var(--body-bg);
-        border: 2px dashed var(--primary-color);
-        padding: 0.8rem;
-        box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+        height: 3.4rem;
+        padding: 0 1.2rem;
+        border-radius: 1rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid var(--primary-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
         @extend %transInteractive;
 
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+// --------------------------------------------------------------------------
+// 1.3. ALARM BENTO (SỐ ĐỒNG HỒ LỚN + DATA-BENTO-SPAN KHÓA TRÒN 12 CỘT)
+// --------------------------------------------------------------------------
+.util-alarm-ring-banner {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    padding: 1.8rem 2.2rem;
+    background-color: var(--primary-soft-bg);
+    border: 2px solid var(--primary-color);
+    border-radius: 2rem;
+    animation: pulse 1.2s ease-in-out infinite;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__info {
+        @extend %flexColumn;
+        gap: 0.3rem;
+
+        strong {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+    }
+
+    &__tag {
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+
+    &__btns {
+        @extend %flexWrapGap;
+        gap: 1rem;
+    }
+}
+
+.util-al-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.6rem;
+}
+
+.util-al-hero {
+    position: relative;
+    overflow: hidden;
+    grid-column: span 5;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.8rem;
+    padding: 2.6rem;
+    background-color: var(--primary-color);
+    border: 1.5px solid var(--primary-hover);
+    border-radius: 2.4rem;
+    color: #ffffff;
+    box-shadow: 0 1rem 2.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+    }
+
+    &[data-empty="true"] {
+        background-color: var(--bg-surface);
+        border-color: var(--border-color);
+        color: var(--text-color);
+        box-shadow: none;
+
+        .util-al-hero__pill,
+        .util-al-hero__badge,
+        .util-al-hero__countdown {
+            background-color: var(--body-bg);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .util-al-hero__eyebrow,
+        .util-al-hero__title {
+            color: var(--text-muted);
+        }
+
+        .util-al-hero__time {
+            color: var(--text-color);
+        }
+    }
+
+    &__top,
+    &__body,
+    &__foot {
+        position: relative;
+        z-index: 2;
+    }
+
+    &__top {
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__pill {
+        padding: 0.4rem 1.3rem;
+        border-radius: 99.9rem;
+        background-color: #ffffff;
+        color: var(--primary-active);
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    &__badge {
+        padding: 0.4rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: var(--hero-box-bg);
+        border: 1px solid var(--hero-border-color);
+        color: #ffffff;
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.65rem;
+    }
+
+    &__eyebrow {
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--hero-text-soft);
+    }
+
+    &__time {
+        font-size: clamp(6.4rem, 7.2vw, 8.8rem);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        color: #ffffff;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__title {
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: #ffffff;
+        @extend %textClamp2;
+    }
+
+    &__countdown {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.8rem 1.4rem;
+        border-radius: 1.3rem;
+        background-color: var(--hero-box-bg);
+        border: 1px solid var(--hero-border-color);
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    &__watermark {
+        position: absolute;
+        right: -1.4rem;
+        bottom: -1.4rem;
+        width: 13rem;
+        height: 13rem;
+        opacity: 0.14;
+        filter: brightness(0) invert(1);
+        pointer-events: none;
+        z-index: 1;
+    }
+}
+
+.util-al-composer {
+    grid-column: span 7;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding: 2.2rem 2.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-column: span 12;
+        padding: 1.6rem;
+    }
+
+    .util-stepper-box,
+    .util-field__input,
+    .bazi-picker__summary {
+        background-color: var(--body-bg);
+    }
+
+    &__top {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__preview {
+        display: block;
+        margin-top: 0.3rem;
+        font-size: 3.2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__time-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 1rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__colon {
+        font-size: 3.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+
+        @include abs.screen(sm) {
+            display: none;
+        }
+    }
+
+    &__footer {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding-top: 1.2rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__sound {
+        @extend %flexColumn;
+        gap: 0.65rem;
+        flex: 1 1 22rem;
+        min-width: 0;
+    }
+
+    &__hint {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+}
+
+.util-al-quick-chips {
+    @extend %flexWrapGap;
+    gap: 0.6rem;
+}
+
+.util-al-quick-chip {
+    height: 3.4rem;
+    padding: 0 1.2rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+.util-al-deck {
+    @extend %flexColumn;
+    gap: 1.2rem;
+}
+
+.util-alarms-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    .util-data-table__empty {
+        grid-column: span 12;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: 2rem;
+    }
+}
+
+.util-alarm-item {
+    position: relative;
+    grid-column: span 4;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+    @extend %transInteractive;
+
+    &[data-bento-span="4"] {
+        grid-column: span 4;
+    }
+    &[data-bento-span="5"] {
+        grid-column: span 5;
+    }
+    &[data-bento-span="6"] {
+        grid-column: span 6;
+    }
+    &[data-bento-span="7"] {
+        grid-column: span 7;
+    }
+    &[data-bento-span="12"] {
+        grid-column: span 12;
+    }
+
+    &[data-is-next="true"] {
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border: 2px solid var(--primary-color);
+        box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+
+        .util-alarm-item__time {
+            font-size: 5rem;
+        }
+    }
+
+    @include abs.screen(xl) {
+        &[data-bento-span="4"],
+        &[data-bento-span="5"],
+        &[data-bento-span="6"],
+        &[data-bento-span="7"] {
+            grid-column: span 6;
+        }
+    }
+
+    @include abs.screen(md) {
+        &[data-bento-span="4"],
+        &[data-bento-span="5"],
+        &[data-bento-span="6"],
+        &[data-bento-span="7"],
+        &[data-bento-span="12"] {
+            grid-column: span 12;
+        }
+
+        &[data-is-next="true"] .util-alarm-item__time {
+            font-size: 4.2rem;
+        }
+    }
+
+    &.is-disabled {
+        opacity: 0.56;
+        border-style: dashed;
+    }
+
+    &:hover {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-2px);
+    }
+
+    &__head {
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__period {
+        padding: 0.3rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__next-tag {
+        padding: 0.3rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    &__main {
+        @extend %flexColumn;
+        gap: 0.45rem;
+    }
+
+    &__time {
+        font-size: 4.2rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.025em;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__remain {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__foot {
+        @extend %flexBetween;
+        gap: 1rem;
+        padding-top: 1.1rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__meta {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__right {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+    }
+
+    &__toggle {
+        position: relative;
+        width: 4.8rem;
+        height: 2.6rem;
+        border-radius: 99.9rem;
+        background-color: var(--border-color);
+        @extend %transTheme;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 0.3rem;
+            left: 0.3rem;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background-color: #ffffff;
+            transition: transform 0.25s ease;
+        }
+
+        &.is-on,
+        &[aria-checked="true"] {
+            background-color: var(--primary-color);
+
+            &::after {
+                transform: translateX(2.2rem);
+            }
+        }
+    }
+
+    &__del {
+        @extend %inlineFlexCenter;
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--color-danger);
+        @extend %transInteractive;
+
+        svg {
+            width: 1.8rem;
+            height: 1.8rem;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--color-danger);
+            border-color: var(--color-danger);
+            color: #ffffff;
+            transform: scale(1.05);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-alarm-ring-banner,
+    .util-live-dot,
+    .util-cd-bento[data-clock-state="done"] .util-cd-hero {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+```
+
+#### util-explore.scss
+
+```scss
+// scss/pages/utilities/_util-explore.scss
+// Mục 5, 6 & 9: Ngày Này Năm Xưa, 12 Cung Hoàng Đạo (Horoscope) & Nhịp Sinh Học (Biorhythm)
+@use "../../abstracts" as abs;
+
+// ==========================================================================
+// 1. NGÀY NÀY NĂM XƯA & PHÂN TRANG
+// ==========================================================================
+.util-history-controls {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+}
+
+.util-history-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.8rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-history-card {
+    position: relative;
+    overflow: visible;
+    min-height: 25rem;
+    border-radius: 2.2rem;
+    border: 1.5px solid var(--border-color);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.8rem;
+    color: #ffffff;
+    @extend %transInteractive;
+
+    &__media {
+        @extend %absCover;
+        border-radius: inherit;
+        overflow: hidden;
+        z-index: 1;
+
+        img {
+            @extend %imgCover;
+            filter: brightness(0.68);
+            transition:
+                transform 0.5s ease,
+                filter 0.4s ease;
+        }
+
+        &::after {
+            content: "";
+            @extend %absCover;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.86) 100%);
+        }
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateY(-4px);
+        box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
+
+        .util-history-card__media img {
+            transform: scale(1.06);
+            filter: brightness(0.88);
+        }
+    }
+
+    &__top {
+        position: relative;
+        z-index: 2;
+        @extend %flexBetween;
+        margin-bottom: auto;
+    }
+
+    &__date-pill {
+        padding: 0.4rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.25rem;
+        font-weight: 800;
+    }
+
+    &__scope-pill {
+        padding: 0.35rem 1rem;
+        border-radius: 99.9rem;
+        background-color: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(6px);
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+
+    &__body {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumn;
+        gap: 0.45rem;
+    }
+
+    &__title {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #ffffff;
+    }
+
+    &__sub {
+        font-size: 1.3rem;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.88);
+        @extend %textClamp2;
+    }
+}
+
+.util-pagination {
+    @extend %flexCenter;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding-top: 0.8rem;
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        min-width: 4rem;
+        height: 4rem;
+        padding: 0 1.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible,
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+// ==========================================================================
+// 2. 12 CUNG HOÀNG ĐẠO (HOROSCOPE HERO & GRID)
+// ==========================================================================
+.util-horoscope-hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2.2rem;
+    padding: 2.4rem 2.6rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1.5px solid var(--primary-color);
+    border-radius: 2.4rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+
+    &__bg-wrap {
+        @extend %absCover;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+
+        img {
+            position: absolute;
+            right: -1rem;
+            bottom: -1rem;
+            width: 14rem;
+            height: 14rem;
+            object-fit: contain;
+            opacity: 0.12;
+            filter: var(--zodiac-filter);
+            transform: rotate(-10deg);
+            @extend %transWatermark;
+        }
+    }
+
+    &:hover &__bg-wrap img {
+        opacity: 0.22;
+        transform: scale(1.06) rotate(0deg);
+    }
+
+    &__badge {
+        position: relative;
+        z-index: 2;
+        @extend %inlineFlexCenter;
+        width: 8.8rem;
+        height: 8.8rem;
+        border-radius: 2.4rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        margin: 0 auto;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        svg,
+        img {
+            width: 5.6rem;
+            height: 5.6rem;
+            object-fit: contain;
+            filter: brightness(0) invert(1);
+        }
+    }
+
+    &__main {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumn;
+        gap: 0.7rem;
+    }
+
+    &__pills {
+        @extend %flexWrapGap;
+    }
+
+    &__pill {
+        padding: 0.35rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__name {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__traits {
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    &__daily {
+        padding: 1.2rem 1.5rem;
+        background-color: var(--body-bg);
+        border-radius: 1.4rem;
+        border: 1px solid var(--border-color);
+        font-size: 1.35rem;
+        line-height: 1.55;
+    }
+
+    &__watermark {
+        position: absolute;
+        right: -1rem;
+        bottom: -1rem;
+        width: 14rem;
+        height: 14rem;
+        opacity: 0.12;
+        pointer-events: none;
+        z-index: 1;
+
+        svg,
         img {
             width: 100%;
             height: 100%;
@@ -11633,729 +13326,2562 @@ body[data-page="signup"] {
             filter: var(--zodiac-filter);
         }
     }
+}
 
-    &__col-bagua:hover &__bagua-ring {
-        transform: scale(1.08) rotate(6deg);
-        border-style: solid;
+.util-horoscope-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.3rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    &__bagua-text {
-        @extend %flexColumn;
-        gap: 0.25rem;
-
-        strong {
-            font-size: 1.55rem;
-            font-weight: 800;
-            color: var(--text-color);
-        }
-
-        small {
-            font-size: 1.25rem;
-            color: var(--primary-color);
-            font-weight: 700;
-        }
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-// VÒNG TRÒN SVG NGŨ HÀNH ĐỘNG (KẾ THỪA %animWuXingSpin, %animWuXingPulse & %transWuXingNode)
-.wuxing-mini {
-    width: 9.2rem;
-    height: 9.2rem;
+// ==========================================================================
+// 3. NHỊP SINH HỌC (BIORHYTHM STATS, BIỂU ĐỒ SÓNG & CHÚ THÍCH)
+// ==========================================================================
+.util-bio-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.2rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-bio-stat-card {
+    position: relative;
     overflow: visible;
-    @extend %flexItemFixed;
+    @extend %flexColumn;
+    gap: 0.5rem;
+    padding: 1.6rem 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    cursor: pointer;
+    @extend %transInteractive;
 
-    &--lg {
-        width: 14rem;
-        height: 14rem;
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
     }
 
-    &__cycle {
-        fill: none;
-        stroke: #10b981;
-        stroke-width: 1.8;
-        stroke-dasharray: 6 4;
-        opacity: 0.65;
-        transform-origin: 60px 60px;
-        @extend %animWuXingSpin;
+    &__head {
+        @extend %flexBetween;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
     }
 
-    &__star {
-        fill: none;
-        stroke: #ef4444;
-        stroke-width: 1.3;
-        opacity: 0.45;
+    &__val {
+        font-size: 2.8rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
     }
 
-    &__node {
-        @extend %transWuXingNode;
+    &__advice {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
 
-        text {
-            font-size: 10.5px;
-            font-weight: 800;
-            text-anchor: middle;
-            dominant-baseline: central;
-            user-select: none;
+.util-bio-chart-stage {
+    width: 100%;
+    padding: 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+    overflow-x: auto;
+
+    svg {
+        width: 100%;
+        min-width: 68rem;
+        height: auto;
+    }
+
+    .util-bio-wave-path {
+        stroke-dasharray: 1400;
+        stroke-dashoffset: 1400;
+        animation: utilWaveDraw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+}
+
+.util-bio-legend {
+    @extend %flexWrapGap;
+    justify-content: center;
+    gap: 1.8rem;
+    font-size: 1.3rem;
+
+    &__item {
+        @extend %flexItemCenter;
+        gap: 0.6rem;
+    }
+
+    &__dot {
+        width: 1.2rem;
+        height: 1.2rem;
+        border-radius: 50%;
+
+        &--phys {
+            background-color: #2563eb;
         }
-
-        &.is-dimmed {
-            opacity: 0.18;
+        &--emo {
+            background-color: #10b981;
         }
-
-        &.is-active {
-            opacity: 1;
-            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
-            @extend %animWuXingPulse;
+        &--intel {
+            background-color: #f97316;
         }
-
-        &.is-hour-element {
-            circle {
-                stroke: #ffffff;
-                stroke-width: 2;
-            }
-        }
-
-        &--fire {
-            transform-origin: 60px 21px;
-            circle {
-                fill: #ef4444;
-            }
-            text {
-                fill: #ffffff;
-            }
-        }
-
-        &--earth {
-            transform-origin: 97px 48px;
-            circle {
-                fill: #f59e0b;
-            }
-            text {
-                fill: #ffffff;
-            }
-        }
-
-        &--metal {
-            transform-origin: 83px 91px;
-            circle {
-                fill: #e2e8f0;
-                stroke: #64748b;
-                stroke-width: 1.2;
-            }
-            text {
-                fill: #0f172a;
-            }
-        }
-
-        &--water {
-            transform-origin: 37px 91px;
-            circle {
-                fill: #3b82f6;
-            }
-            text {
-                fill: #ffffff;
-            }
-        }
-
-        &--wood {
-            transform-origin: 23px 48px;
-            circle {
-                fill: #10b981;
-            }
-            text {
-                fill: #ffffff;
-            }
+        &--intuit {
+            background-color: #8b5cf6;
         }
     }
 }
 
+@media (prefers-reduced-motion: reduce) {
+    .util-bio-chart-stage .util-bio-wave-path {
+        animation: none !important;
+        stroke-dashoffset: 0;
+    }
+}
+
 // ==========================================================================
-// 6. BENTO MODAL QUICK-VIEW GIẢI NGHĨA CHUYÊN SÂU (#day-term-modal)
+// NÂNG CẤP MỤC 9 (NHỊP SINH HỌC TƯƠNG TÁC) & MỤC 10 (TỪ ĐIỂN CỔ HỌC)
 // ==========================================================================
-.day-term-modal {
-    @extend %fixedCover;
-    z-index: 120;
-    @extend %flexCenterSafe;
+.util-bio-toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(18rem, 1fr) auto;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 1.2rem 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.6rem;
+
+    @media (max-width: 767.98px) {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    &__info {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    &__label {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__date {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__slider-wrap {
+        display: flex;
+        align-items: center;
+    }
+
+    &__nav {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+}
+
+.util-bio-slider {
+    width: 100%;
+    height: 0.6rem;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.util-bio-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.4rem;
+    height: 3.4rem;
+    padding: 0 1rem;
+    border-radius: 1rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    color: var(--text-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible,
+    &.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
+.util-bio-stat-card {
+    &.is-critical {
+        border-color: #f59e0b;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+    }
+
+    &__trend {
+        font-size: 1.12rem;
+        font-weight: 800;
+        white-space: nowrap;
+
+        &.is-up {
+            color: #10b981;
+        }
+        &.is-down {
+            color: #f97316;
+        }
+    }
+}
+
+.util-bio-meter {
+    position: relative;
+    width: 100%;
+    height: 0.55rem;
+    border-radius: 99.9rem;
+    background-color: var(--border-color);
+    overflow: hidden;
+    margin: 0.4rem 0 0.2rem;
+
+    &__mid {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1.5px;
+        background-color: var(--text-muted);
+        opacity: 0.5;
+        z-index: 2;
+    }
+
+    &__fill {
+        display: block;
+        height: 100%;
+        border-radius: 99.9rem;
+        transition: width 0.3s ease;
+    }
+}
+
+.util-bio-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: crosshair;
+}
+
+.util-bio-advice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.util-bio-jumps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+
+    &__group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    &__label {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+}
+
+.util-bio-jump-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 1rem;
+    border-radius: 99.9rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--body-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &--peak {
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #059669;
+    }
+
+    &--critical {
+        border-color: rgba(245, 158, 11, 0.45);
+        color: #b45309;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+.util-bio-jump-empty {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+}
+
+// Thanh lọc nhóm Từ Điển Cổ Học
+.util-fs-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.4rem;
+}
+
+.util-fs-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+}
+
+.util-fs-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.6rem;
+    padding: 0 1.4rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    color: var(--text-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover,
+    &:focus-visible,
+    &.is-active,
+    &[aria-pressed="true"] {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+.util-fs-badge {
+    &--napam {
+        background-color: rgba(217, 119, 6, 0.14);
+        color: #b45309;
+    }
+    &--lucdieu {
+        background-color: rgba(16, 185, 129, 0.14);
+        color: #059669;
+    }
+    &--bagua {
+        background-color: rgba(79, 70, 229, 0.14);
+        color: #4f46e5;
+    }
+}
+
+.util-fs-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    padding: 4rem 2rem;
+    text-align: center;
+    background-color: var(--bg-surface);
+    border: 1.5px dashed var(--border-color);
+    border-radius: 2rem;
+
+    p {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+// Animation vòng đo năng lượng & sóng sin trong Modal Nhịp Sinh Học
+// .util-bio-modal-viz {
+//     display: flex;
+//     flex-direction: column;
+//     align-items: center;
+//     justify-content: center;
+//     gap: 1.2rem;
+//     width: 100%;
+//     padding: 0.6rem 0;
+
+//     &__date {
+//         padding: 0.35rem 1.1rem;
+//         border-radius: 99.9rem;
+//         background-color: var(--body-bg);
+//         border: 1px solid var(--border-color);
+//         font-size: 1.2rem;
+//         font-weight: 800;
+//         color: var(--bio-color);
+//         font-variant-numeric: tabular-nums;
+//     }
+// }
+
+// .util-bio-modal-gauge {
+//     position: relative;
+//     width: 12.6rem;
+//     height: 12.6rem;
+//     display: grid;
+//     place-items: center;
+
+//     &::before {
+//         content: "";
+//         position: absolute;
+//         inset: 1.2rem;
+//         border-radius: 50%;
+//         background-color: var(--bio-color);
+//         opacity: 0.14;
+//         animation: bioPulseHalo 2.6s ease-in-out infinite;
+//     }
+
+//     svg {
+//         width: 100%;
+//         height: 100%;
+//         transform: rotate(-90deg);
+//     }
+
+//     &__track {
+//         fill: none;
+//         stroke: var(--border-color);
+//         stroke-width: 8;
+//         opacity: 0.65;
+//     }
+
+//     &__ring {
+//         fill: none;
+//         stroke: var(--bio-color);
+//         stroke-width: 8;
+//         stroke-linecap: round;
+//         stroke-dasharray: 289;
+//         stroke-dashoffset: var(--bio-offset, 289);
+//         animation: bioGaugeSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+//     }
+
+//     &__center {
+//         position: absolute;
+//         inset: 0;
+//         display: flex;
+//         flex-direction: column;
+//         align-items: center;
+//         justify-content: center;
+//         gap: 0.2rem;
+//     }
+
+//     &__val {
+//         font-size: 2.8rem;
+//         font-weight: 800;
+//         line-height: 1;
+//         color: var(--bio-color);
+//         font-variant-numeric: tabular-nums;
+//     }
+
+//     &__phase {
+//         font-size: 1.1rem;
+//         font-weight: 700;
+//         color: var(--text-muted);
+//     }
+// }
+
+// .util-bio-modal-wave {
+//     width: 100%;
+//     height: 2.6rem;
+//     overflow: hidden;
+//     mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+//     -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+
+//     svg {
+//         width: 200%;
+//         height: 100%;
+//         animation: bioWaveSlide 3.2s linear infinite;
+
+//         path {
+//             fill: none;
+//             stroke: var(--bio-color);
+//             stroke-width: 2.5;
+//             stroke-linecap: round;
+//             opacity: 0.85;
+//         }
+//     }
+// }
+
+// @keyframes bioGaugeSweep {
+//     from {
+//         stroke-dashoffset: 289;
+//     }
+//     to {
+//         stroke-dashoffset: var(--bio-offset, 0);
+//     }
+// }
+
+// @keyframes bioPulseHalo {
+//     0%,
+//     100% {
+//         transform: scale(0.92);
+//         opacity: 0.1;
+//     }
+//     50% {
+//         transform: scale(1.06);
+//         opacity: 0.22;
+//     }
+// }
+
+// @keyframes bioWaveSlide {
+//     from {
+//         transform: translateX(0);
+//     }
+//     to {
+//         transform: translateX(-50%);
+//     }
+// }
+
+// @media (prefers-reduced-motion: reduce) {
+//     .util-bio-modal-gauge::before,
+//     .util-bio-modal-gauge__ring,
+//     .util-bio-modal-wave svg {
+//         animation: none;
+//     }
+// }
+
+// Bình năng lượng sóng nước dâng (Liquid Capsule) + Huy hiệu chu kỳ + Nhịp tim ECG
+.util-bio-capsule {
+    position: relative;
+    width: 100%;
+    min-height: 23rem;
+    border-radius: 1.8rem;
+    overflow: hidden;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+}
+
+.util-bio-liquid {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+
+    &__layer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: var(--bio-fill, 50%);
+        display: flex;
+        flex-direction: column;
+        animation: bioLiquidRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+        &--back {
+            opacity: 0.16;
+
+            .util-bio-liquid__wave {
+                animation: bioWaveFlow 5.6s linear infinite reverse;
+            }
+        }
+
+        &--front {
+            opacity: 0.28;
+
+            .util-bio-liquid__wave {
+                animation: bioWaveFlow 3.8s linear infinite;
+            }
+        }
+    }
+
+    &__wave {
+        width: 200%;
+        height: 1.8rem;
+        flex-shrink: 0;
+        margin-bottom: -1px;
+        fill: var(--bio-color);
+    }
+
+    &__body {
+        flex: 1;
+        width: 100%;
+        background-color: var(--bio-color);
+    }
+}
+
+.util-bio-capsule__content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 1.8rem 1.4rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+.util-bio-emblem {
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background-color: var(--body-bg);
+    border: 2px solid var(--bio-color);
+    box-shadow: 0 0.6rem 1.6rem rgba(15, 23, 42, 0.1);
+    animation: bioHeartbeat 2.2s ease-in-out infinite;
+
+    svg {
+        width: 2.4rem;
+        height: 2.4rem;
+        fill: none;
+        stroke: var(--bio-color);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+}
+
+.util-bio-capsule__metric {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.util-bio-capsule__val {
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--bio-color);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
+}
+
+.util-bio-capsule__phase {
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-color);
+}
+
+.util-bio-capsule__date {
+    padding: 0.32rem 1.1rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--bio-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.util-bio-ecg {
+    width: 100%;
+    height: 3.2rem;
+    margin-top: 0.2rem;
+
+    svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    &__track {
+        fill: none;
+        stroke: var(--bio-color);
+        stroke-width: 1.8;
+        opacity: 0.22;
+    }
+
+    &__pulse {
+        fill: none;
+        stroke: var(--bio-color);
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 38 100;
+        stroke-dashoffset: 138;
+        animation: bioEcgSweep 2.2s linear infinite;
+    }
+}
+
+@keyframes bioLiquidRise {
+    from {
+        height: 8%;
+    }
+    to {
+        height: var(--bio-fill, 50%);
+    }
+}
+
+@keyframes bioWaveFlow {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes bioHeartbeat {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    14% {
+        transform: scale(1.1);
+    }
+    26% {
+        transform: scale(0.98);
+    }
+    38% {
+        transform: scale(1.07);
+    }
+    52% {
+        transform: scale(1);
+    }
+}
+
+@keyframes bioEcgSweep {
+    from {
+        stroke-dashoffset: 138;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-bio-liquid__layer,
+    .util-bio-liquid__wave,
+    .util-bio-emblem,
+    .util-bio-ecg__pulse {
+        animation: none;
+    }
+    .util-bio-ecg__pulse {
+        stroke-dasharray: none;
+        stroke-dashoffset: 0;
+    }
+}
+
+// 3 mốc ngày (-15n / Hôm nay / +15n) bên dưới thanh trượt Nhịp Sinh Học
+.util-bio-toolbar__slider-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+}
+
+.util-bio-slider-ticks {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+
+    > span:first-child {
+        justify-self: start;
+    }
+
+    > span:last-child {
+        justify-self: end;
+    }
+
+    &__today {
+        justify-self: center;
+        padding: 0.2rem 0.85rem;
+        border: none;
+        border-radius: 99.9rem;
+        background-color: rgba(245, 158, 11, 0.14);
+        color: var(--primary-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: rgba(245, 158, 11, 0.24);
+        }
+    }
+}
+```
+
+#### util-iching.scss
+
+```scss
+// scss/pages/utilities/_util-iching.scss
+// Mục 4.1: Kinh Dịch 64 Quẻ (3 Xu SVG 3D, Đồ hình 6 Hào, Lưới 4 cột Variant 2B) + Khung Bento chung Bộ bài
+@use "../../abstracts" as abs;
+
+// ==========================================================================
+// KHUNG BENTO & LƯỚI TRA CỨU 4 CỘT DÙNG CHUNG CHO KINH DỊCH & TAROT
+// ==========================================================================
+.util-divination-actions {
+    @extend %flexCenter;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+}
+
+.util-iching-bento,
+.util-tarot-bento {
+    display: grid;
+    align-items: stretch;
+    gap: 1.8rem;
     padding: 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    @include abs.screen(md) {
+        padding: 1.5rem;
+        gap: 1.5rem;
+    }
+}
+
+// Đồng bộ sticky offset thoát gầm header cho cả Kinh Dịch và Tarot
+.util-ic-poster-col,
+.util-tr-poster-col {
+    position: sticky;
+    top: calc(var(--header-height, 8.4rem) + 5.6rem);
+    @extend %flexColumn;
+    justify-content: flex-start;
+    gap: 1.2rem;
+    padding: 1.4rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(lg) {
+        position: static;
+        max-width: none;
+        width: 100%;
+        align-items: center;
+        padding: 1.8rem;
+
+        .util-ic-poster,
+        .util-tarot-stage,
+        .util-tr-orient-switch,
+        .util-ic-poster-actions {
+            width: 100%;
+            max-width: 38rem;
+        }
+    }
+}
+
+.util-ic-poster-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    padding-top: 0.4rem;
+}
+
+.util-iching-cards-stack {
+    @extend %flexColumn;
+    gap: 1.2rem;
+    min-width: 0;
+}
+
+.util-div-detail-card {
+    @extend %flexColumn;
+    gap: 0.7rem;
+    padding: 1.6rem 1.8rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transTheme;
+
+    &--highlight {
+        flex: 1;
+        justify-content: center;
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border-color: var(--primary-color);
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    > strong {
+        font-size: 1.25rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--primary-color);
+    }
+
+    p {
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+}
+
+.util-iching-result__num {
+    @extend %inlineFlexCenter;
+    padding: 0.35rem 1.2rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 800;
+
+    &[data-orientation="upright"] {
+        background-color: #059669;
+    }
+
+    &[data-orientation="reversed"] {
+        background-color: #d97706;
+    }
+}
+
+.util-iching-result__name {
+    font-size: clamp(2.1rem, 2.4vw, 2.7rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text-color);
+}
+
+// ==========================================================================
+// KINH DỊCH 64 QUẺ: 3 ĐỒNG XU + ĐỒ HÌNH 6 HÀO + 4 THÔNG SỐ + BỘ MÀU ẤN TRIỆN
+// ==========================================================================
+.util-iching-bento {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+    @include abs.screen(xl) {
+        grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+        align-items: start;
+    }
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    &[data-element="metal"] {
+        --ic-accent: #eab308;
+    }
+    &[data-element="wood"] {
+        --ic-accent: #10b981;
+    }
+    &[data-element="water"] {
+        --ic-accent: #3b82f6;
+    }
+    &[data-element="fire"] {
+        --ic-accent: #ef4444;
+    }
+    &[data-element="earth"] {
+        --ic-accent: #f59e0b;
+    }
+
+    &.is-sliding .util-iching-cards-stack {
+        animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+.util-coins-stage {
+    @extend %flexCenter;
+    gap: 1.2rem;
+    perspective: 900px;
+
+    &--compact {
+        gap: 0.8rem;
+
+        .util-coin {
+            width: 4.8rem;
+            height: 4.8rem;
+        }
+    }
+}
+
+.util-coin {
+    width: 6.8rem;
+    height: 6.8rem;
+    transform-style: preserve-3d;
+
+    &__inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &[data-face="yin"] &__inner {
+        transform: rotateY(180deg);
+    }
+
+    &.is-tossing {
+        animation: coinToss3D 0.82s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    &__face {
+        @extend %absCover;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 50%;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+
+        &--yin {
+            transform: rotateY(180deg);
+        }
+    }
+}
+
+.util-ic-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 1.4rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: none;
+    box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    cursor: zoom-in;
+    @extend %transInteractive;
+
+    img {
+        @extend %imgCover;
+        display: block;
+    }
+
+    &.is-fallback-art {
+        @extend %flexCenter;
+        padding: 3.6rem;
+
+        img {
+            width: 13rem;
+            height: 13rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__zoom {
+        @extend %flexItemCenter;
+        gap: 0.55rem;
+        position: absolute;
+        right: 1rem;
+        bottom: 1rem;
+        z-index: 3;
+        padding: 0.4rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        transform: translateY(0.4rem);
+        pointer-events: none;
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+    }
+
+    &:hover .util-ic-poster__zoom,
+    &:focus-visible .util-ic-poster__zoom {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.util-ic-cast-strip {
+    @extend %flexColumn;
+    gap: 1rem;
+    padding: 1.3rem 1.6rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+
+    &__row {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__left {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__status {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__actions {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+}
+
+.util-ic-history {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--border-color);
 
     &[hidden] {
         display: none !important;
     }
 
-    &__backdrop {
-        @extend %absCover;
-        background-color: var(--overlay-bg);
-        backdrop-filter: blur(6px);
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-muted);
     }
 
-    &__dialog {
-        position: relative;
-        z-index: 1;
-        width: 100%;
-        max-width: 68rem;
-        background-color: var(--body-bg);
-        border: 2px solid var(--primary-color);
-        border-radius: 2.8rem;
-        box-shadow: 0 2.4rem 5rem var(--shadow-color);
-        overflow: hidden;
-        @extend %animDropdownFadeIn;
+    &__list {
+        @extend %flexWrapGap;
+        gap: 0.55rem;
     }
+}
 
-    &__header {
-        @extend %flexBetween;
-        gap: 1.6rem;
-        padding: 2rem 2.6rem;
-        background-color: var(--tooltip-bg, var(--bg-surface));
-        border-bottom: 1px solid var(--tooltip-border, var(--border-color));
+.util-ic-mid-bento {
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.2rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
     }
+}
 
-    &__title-group {
-        @extend %flexColumn;
-        gap: 0.4rem;
-    }
+.util-ic-identity-card {
+    justify-content: center;
+    gap: 0.9rem;
+}
 
-    &__category {
-        display: inline-block;
-        width: fit-content;
-        padding: 0.3rem 1.2rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 99.9rem;
+.util-ic-structure-box {
+    justify-content: flex-start;
+    gap: 1.2rem;
+}
+
+.util-ic-structure-card__code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.util-ic-structure-card__lines {
+    @extend %flexColumn;
+    flex: 1;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.3rem;
+}
+
+.util-ic-hao-row {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr 4.4rem;
+    align-items: center;
+    gap: 0.8rem;
+
+    &__num,
+    &__type {
         font-size: 1.15rem;
         font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        color: var(--text-muted);
     }
 
-    &__title {
-        font-size: 2.4rem;
-        font-weight: 800;
-        color: var(--tooltip-text, var(--text-color));
+    &__type {
+        text-align: right;
+        color: var(--primary-color);
+    }
+}
+
+.util-hex-line {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    height: 0.95rem;
+    animation: hexLineReveal 0.35s ease both;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
     }
 
-    &__close {
-        @extend %inlineFlexCenter;
-        width: 4.2rem;
-        height: 4.2rem;
-        border-radius: 50%;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.6rem;
+    &--yang span {
+        width: 100%;
+    }
+
+    &--yin span {
+        flex: 1;
+    }
+}
+
+.util-ic-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.util-ic-stat-tile {
+    @extend %flexColumn;
+    gap: 0.35rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.5rem;
+
+    span {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 1.5rem;
         font-weight: 800;
         color: var(--text-color);
-        @extend %transInteractive;
+        line-height: 1.25;
+    }
+}
 
-        &:hover {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
+.util-ic-hanzi-badge {
+    padding: 0.35rem 1.2rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-color);
+    letter-spacing: 0.06em;
+}
+
+.util-ic-tags-row,
+.util-ic-keywords {
+    @extend %flexWrapGap;
+    gap: 0.6rem;
+}
+
+.util-ic-omen-pill {
+    padding: 0.3rem 1rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px solid var(--primary-color);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.util-ic-keyword {
+    padding: 0.32rem 1rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.util-ic-couplet {
+    @extend %flexColumn;
+    gap: 0.3rem;
+    margin-top: 0.2rem;
+    padding: 1rem 1.3rem;
+    background-color: var(--bg-surface);
+    border-left: 3.5px solid var(--ic-accent, var(--primary-color));
+    border-radius: 0 1.2rem 1.2rem 0;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    p {
+        font-size: 1.3rem;
+        line-height: 1.5;
+    }
+
+    p:first-child {
+        font-weight: 800;
+    }
+
+    p:last-child {
+        font-style: italic;
+        color: var(--text-muted);
+    }
+}
+
+.util-ic-meaning-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-iching-result__num,
+.util-hex-card__status-tag {
+    &[data-status-code="dai_cat"] {
+        background-color: #a3261d; // Đỏ son Đại Cát
+        color: #ffffff;
+    }
+    &[data-status-code="cat"],
+    &[data-status-code="cat_hanh"] {
+        background-color: #1f6b4b; // Xanh ngọc đậm Cát
+        color: #ffffff;
+    }
+    &[data-status-code="binh_hoa"] {
+        background-color: #966d2f; // Vàng nâu đồng Bình Hòa
+        color: #ffffff;
+    }
+    &[data-status-code="tieu_hung"],
+    &[data-status-code="than_trong"] {
+        background-color: #7c482b; // Nâu đất trầm Tiểu Hung
+        color: #ffffff;
+    }
+    &[data-status-code="hung"] {
+        background-color: #333c47; // Xám than đậm Hung
+        color: #ffffff;
+    }
+}
+
+// ==========================================================================
+// BẢNG TRA CỨU 4 CỘT KHUNG VIỀN TRONG (CHUNG KINH DỊCH 64 QUẺ & TAROT 78 LÁ)
+// ==========================================================================
+.util-iching-catalog,
+.util-tarot-catalog {
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.util-iching-catalog__tools {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.util-ic-filter-bar {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+}
+
+.util-ic-filter-group {
+    @extend %flexWrapGap;
+    gap: 0.7rem;
+
+    .util-al-quick-chip.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+.util-iching-catalog-grid,
+.util-tarot-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.util-hex-card,
+.util-tr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+    text-align: left;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible,
+    &.is-current-highlight {
+        border-color: var(--primary-color);
+        transform: translateY(-4px);
+        box-shadow: 0 1.2rem 2.6rem var(--shadow-color);
+    }
+
+    &.is-current-highlight {
+        border-width: 2px;
+        background-color: var(--primary-soft-bg, var(--body-bg));
+    }
+
+    &__thumb {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: 1.2rem;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+
+        img {
+            @extend %imgCover;
+            display: block;
+            transition: transform 0.35s ease;
         }
+
+        &.is-fallback-svg {
+            @extend %flexCenter;
+            padding: 3rem;
+
+            img {
+                width: 7.2rem;
+                height: 7.2rem;
+                object-fit: contain;
+                filter: var(--zodiac-filter);
+            }
+        }
+    }
+
+    &:hover &__thumb img {
+        transform: scale(1.015);
     }
 
     &__body {
-        display: grid;
-        grid-template-columns: 18rem 1fr;
-        gap: 2.2rem;
-        padding: 2.4rem 2.6rem;
+        @extend %flexColumn;
+        gap: 0.45rem;
+        padding: 0.2rem 0.4rem 0.4rem;
+    }
+}
+
+.util-tr-card__meta {
+    @extend %flexBetween;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.util-tr-card__num {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.util-tr-card__suit,
+.util-hex-card__status-tag {
+    padding: 0.22rem 0.85rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.util-hex-card__status-tag {
+    border-color: transparent;
+}
+
+.util-hex-card__title-row {
+    @extend %flexBetween;
+    align-items: baseline;
+    gap: 0.6rem;
+}
+
+.util-hex-card__title,
+.util-tr-card__title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text-color);
+    @extend %textEllipsis;
+}
+
+.util-hex-card__hanzi {
+    @extend %flexItemFixed;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.util-hex-card__sub,
+.util-tr-card__en {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    @extend %textEllipsis;
+}
+
+// Chân thẻ 2 hàng (Variant 2B) riêng cho Kinh Dịch
+.util-hex-card {
+    gap: 1.2rem;
+    padding: 1.2rem;
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.75rem;
+        padding: 0.3rem 0.4rem 0.5rem;
+    }
+
+    &__meta {
+        @extend %flexBetween;
         align-items: center;
+        gap: 0.8rem;
+        min-width: 0;
+    }
+
+    &__meta-left {
+        @extend %flexItemCenter;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    &__trigrams {
+        font-size: 1.35rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+
+    &__title-row {
+        @extend %flexBetween;
+        align-items: baseline;
+        gap: 0.8rem;
+        min-width: 0;
+    }
+
+    &__title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__hanzi {
+        @extend %flexItemFixed;
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text-muted);
+    }
+
+    .util-tr-card__num {
+        @extend %flexItemFixed;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .util-hex-card__status-tag {
+        @extend %flexItemFixed;
+        padding: 0.3rem 0.95rem;
+        border-radius: 99.9rem;
+        border-color: transparent;
+        font-size: 1.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-coin__inner,
+    .util-hex-line,
+    .util-iching-bento.is-sliding .util-iching-cards-stack {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        opacity: 1 !important;
+    }
+}
+```
+
+#### util-numerology.scss
+
+```scss
+// scss/pages/utilities/_util-numerology.scss
+// Mục 8: Thần Số Học Pythagoras (Hero kèm Thẻ bài 2:3, Chu kỳ, Biểu đồ 3x3, Lịch tháng & Kho 60 lá)
+@use "../../abstracts" as abs;
+
+.util-num-hero {
+    @extend %flexColumn;
+    justify-content: space-between;
+    height: 100%;
+    gap: 1.8rem;
+    padding: 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+    }
+
+    &__showcase {
+        display: grid;
+        grid-template-columns: 15.6rem minmax(0, 1fr);
+        align-items: start;
+        gap: 1.8rem;
 
         @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-            padding: 1.8rem;
-        }
-    }
-
-    &__visual {
-        @extend %flexColumnCenterAll;
-        gap: 1rem;
-        min-height: 18rem;
-        padding: 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1.5px dashed var(--primary-color);
-        border-radius: 2.2rem;
-        text-align: center;
-
-        img {
-            width: 8.4rem;
-            height: 8.4rem;
-            object-fit: contain;
-        }
-
-        &.is-zodiac-filtered img {
-            filter: var(--zodiac-filter);
-        }
-
-        strong {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--primary-color);
-        }
-    }
-
-    &__content {
-        @extend %flexColumn;
-        gap: 1.4rem;
-    }
-
-    &__meta-pills {
-        @extend %flexWrapGap;
-    }
-
-    &__pill {
-        @extend %inlineFlexCenter;
-        gap: 0.5rem;
-        padding: 0.45rem 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-color);
-
-        img {
-            width: 1.6rem;
-            height: 1.6rem;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-
-        &--highlight {
-            background-color: var(--tooltip-bg, var(--bg-surface));
-            border-color: var(--tooltip-border, var(--primary-color));
-            color: var(--tooltip-text, var(--primary-color));
-        }
-    }
-
-    &__box {
-        @extend %flexColumn;
-        gap: 0.5rem;
-        padding: 1.4rem 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-
-        &--advice {
-            background-color: var(--tooltip-bg, var(--bg-surface));
-            border-color: var(--tooltip-border, var(--primary-color));
-        }
-    }
-
-    &__box-title {
-        font-size: 1.3rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--primary-color);
-    }
-
-    &__desc,
-    &__advice {
-        font-size: 1.45rem;
-        line-height: 1.6;
-        color: var(--text-color);
-    }
-
-    &__footer {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        padding: 1.6rem 2.6rem;
-        background-color: var(--bg-surface);
-        border-top: 1px solid var(--border-color);
-    }
-
-    &__btn-close {
-        height: 4.2rem;
-        padding: 0 1.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--text-color);
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-    }
-
-    &__btn-seo {
-        height: 4.2rem;
-        padding: 0 2rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        font-weight: 800;
-        box-shadow: 0 0.4rem 1.4rem var(--shadow-color);
-
-        &:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-        }
-    }
-}
-```
-
-### week.scss
-
-```scss
-// scss/pages/_week.scss
-@use "../abstracts" as abs;
-
-.week-page {
-    padding-bottom: abs.$gap-section-default;
-}
-```
-
-### year.scss
-
-```scss
-// scss/pages/_year.scss
-@use "../abstracts" as abs;
-
-.year-page {
-    padding-bottom: abs.$gap-section-default;
-}
-
-.year-cal-app {
-    @extend %flexColumn;
-    gap: 2.4rem;
-
-    &__toolbar-card {
-        padding: 1.6rem 2.4rem;
-    }
-
-    &__toolbar {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        gap: 1.6rem;
-
-        @include abs.screen(md) {
             grid-template-columns: 1fr;
             justify-items: center;
         }
     }
 
-    &__side {
-        @extend %flexItemCenter;
-        gap: 1rem;
+    &__card-poster {
+        position: relative;
+        width: 100%;
+        max-width: 18rem;
+        aspect-ratio: 2 / 3;
+        border-radius: 1.6rem;
+        overflow: hidden;
+        background-color: var(--body-bg);
+        border: 2px solid var(--primary-color);
+        box-shadow: 0 1rem 2.4rem var(--shadow-color);
+        @extend %transInteractive;
 
-        &--left {
-            justify-self: start;
+        img {
+            @extend %imgCover;
+            display: block;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        &--right {
-            justify-self: end;
-        }
-
-        @include abs.screen(md) {
-            justify-self: center;
-        }
-    }
-
-    &__heading {
-        font-size: 2.6rem;
-        font-weight: 800;
-        color: var(--text-color);
-        text-align: center;
-        font-variant-numeric: tabular-nums;
-    }
-
-    // Lưới Bento 12 Tháng: 4 cột trên PC -> 3 cột (xl) -> 2 cột (lg) -> 1 cột (sm)
-    &__grid {
-        @extend %gridCols4;
-        gap: 2rem;
-
-        @include abs.screen(xl) {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        @include abs.screen(lg) {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    &__legend {
-        flex-direction: row;
-        padding: 1.6rem 2.4rem;
-    }
-}
-
-// Biến thể thu gọn của .month-cal dành cho 12 thẻ tháng trong Lịch Năm
-// Biến thể thu gọn của .month-cal dành cho 12 thẻ tháng trong Lịch Năm
-.month-cal--mini {
-    gap: 1.2rem;
-    padding: 1.8rem 1.4rem;
-    border-radius: 2rem;
-
-    .month-cal__mini-title {
-        font-size: 1.7rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        text-align: center;
-    }
-
-    .month-cal__weekdays,
-    .month-cal__grid {
-        gap: 0.4rem;
-    }
-
-    .month-cal__weekday {
-        height: 2.8rem;
-        font-size: 1.15rem;
-        border-radius: 0.6rem;
-        background-color: transparent;
-        border: none;
-    }
-
-    .month-cal__cell {
-        @extend %flexColumnCenterAll;
-        min-height: 3.8rem;
-        padding: 0.4rem 0.2rem;
-        border-radius: 0.8rem;
-        background-color: transparent;
-        border: 1px solid transparent;
-
-        // Khi rê chuột hoặc focus bàn phím vào ô ngày
         &:hover,
         &:focus-visible {
-            border-color: var(--primary-color);
-            background-color: var(--bg-surface);
-        }
+            transform: translateY(-3px);
 
-        // NGÀY HIỆN TẠI / ĐANG CHỌN (ACTIVE): Có border và chữ theo màu Theme đang chọn
-        &--today,
-        &--active,
-        &[aria-current="date"] {
-            background-color: var(--body-bg);
-            border: 2px solid var(--primary-color);
-            color: var(--primary-color);
-            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-
-            .month-cal__solar {
-                color: var(--primary-color);
-                font-weight: 800;
+            img {
+                transform: scale(1.04);
             }
         }
     }
 
-    .month-cal__solar {
-        font-size: 1.35rem;
-        font-weight: 600;
+    &__card-badge {
+        position: absolute;
+        top: 0.8rem;
+        left: 0.8rem;
+        @extend %inlineFlexCenter;
+        min-width: 3.4rem;
+        height: 2.8rem;
+        padding: 0 0.9rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.25rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        backdrop-filter: blur(6px);
+    }
+
+    &__main {
+        @extend %flexColumn;
+        gap: 0.85rem;
+        min-width: 0;
+        width: 100%;
+    }
+
+    &__eyebrow {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__title {
+        font-size: 2.1rem;
+        font-weight: 800;
+        line-height: 1.25;
         color: var(--text-color);
     }
 
-    .month-cal__dots {
-        margin-top: 0.2rem;
-        justify-content: center;
-        gap: 0.3rem;
+    &__pills {
+        @extend %flexWrapGap;
+        gap: 0.6rem;
     }
 
-    .month-cal__dot {
-        width: 0.55rem;
-        height: 0.55rem;
-        box-shadow: none;
-    }
-}
-```
-
-### detail.scss
-
-```scss
-// scss/pages/_detail.scss
-@use "../abstracts" as abs;
-
-.detail-page {
-    padding-bottom: abs.$gap-section-default;
-
-    // 1. Thanh điều hướng đầu trang (Back + Breadcrumb + Prev/Next Sự kiện)
-    &__top-bar {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.4rem;
-        margin-bottom: 2.2rem;
-        padding: 1.4rem 1.8rem;
+    &__pill {
+        padding: 0.3rem 1rem;
+        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        border-radius: 2rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
-    }
-
-    &__top-left,
-    &__top-right,
-    &__badges {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
-    &__back-btn,
-    &__step-btn,
-    &__share-btn {
-        height: 4rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.35rem;
+        font-size: 1.18rem;
         font-weight: 700;
         color: var(--text-color);
 
-        &:hover {
+        &--accent {
+            background-color: var(--primary-soft-bg, var(--body-bg));
             border-color: var(--primary-color);
             color: var(--primary-color);
-            transform: translateY(-1px);
         }
     }
 
-    &__share-btn {
+    &__desc {
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
+        margin-top: 0.2rem;
+    }
+}
+
+.util-num-Cycles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-num-cycle-box {
+    position: relative;
+    overflow: visible;
+    @extend %flexColumn;
+    gap: 0.25rem;
+    padding: 1.3rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    span:first-child {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    small {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+}
+
+.util-birth-chart-box {
+    @extend %flexColumn;
+    justify-content: space-between;
+    height: 100%;
+    gap: 1.2rem;
+    padding: 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+
+    &__note {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+}
+
+.util-pythagoras-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.util-pythagoras-cell {
+    position: relative;
+    overflow: visible;
+    @extend %flexColumnCenterAll;
+    min-height: 7.4rem;
+    padding: 0.8rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &.has-val {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg);
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+    }
+
+    small {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        letter-spacing: 0.08em;
+    }
+}
+
+// ==========================================================================
+// LỊCH NĂNG LƯỢNG THẦN SỐ HỌC THEO THÁNG
+// ==========================================================================
+.util-num-month-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.8rem;
+}
+
+.util-num-day-cell {
+    @extend %flexColumnCenterAll;
+    gap: 0.3rem;
+    min-height: 7.4rem;
+    padding: 0.8rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+    @extend %transInteractive;
+
+    small {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &.is-muted {
+        opacity: 0.35;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &.is-active {
         background-color: var(--primary-color);
         border-color: var(--primary-color);
         color: #ffffff;
 
-        &:hover {
-            background-color: var(--primary-hover);
+        small,
+        strong {
             color: #ffffff;
         }
-    }
-
-    &__step-text {
-        @include abs.screen(sm) {
-            display: none;
-        }
-    }
-
-    &__cat-pill,
-    &__date-pill {
-        @extend %inlineFlexCenter;
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        border-radius: 99.9rem;
-        font-size: 1.3rem;
-        font-weight: 700;
-    }
-
-    &__cat-pill {
-        background-color: var(--primary-color);
-        color: #ffffff;
-    }
-
-    &__date-pill {
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-    }
-
-    &__content-row {
-        --grid-gutter-y: 2.4rem;
-        margin-top: 2.4rem;
-        align-items: flex-start;
     }
 }
 
-// 2. Tầng 1: Khối Hero Bento (Ảnh 16:9 + Thông tin chính + 4 Bento Stat Cards có Con Giáp)
-.detail-hero {
+// ==========================================================================
+// KHO TRA CỨU 60 LÁ BÀI THẦN SỐ HỌC (LƯỚI 4 CỘT ĐỒNG BỘ KINH DỊCH & TAROT)
+// ==========================================================================
+.util-num-catalog {
     @extend %flexColumn;
-    gap: 2.2rem;
-    padding: 2.6rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.8rem;
-    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    @extend %transTheme;
+    gap: 1.6rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--border-color);
+
+    &__tools {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+}
+
+.util-num-filters {
+    @extend %flexWrapGap;
+    gap: 0.7rem;
+}
+
+.util-num-filter-btn {
+    @extend %inlineFlexCenter;
+    height: 3.6rem;
+    padding: 0 1.4rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-color);
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible,
+    &.is-active,
+    &[aria-pressed="true"] {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+.util-num-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 
     @include abs.screen(sm) {
-        padding: 1.6rem;
-        border-radius: 2rem;
-        gap: 1.6rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.util-num-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+    text-align: left;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible,
+    &.is-current-highlight {
+        border-color: var(--primary-color);
+        transform: translateY(-4px);
+        box-shadow: 0 1.2rem 2.6rem var(--shadow-color);
     }
 
-    &__row {
-        --grid-gutter-y: 2.2rem;
-        align-items: stretch;
+    &.is-current-highlight {
+        border-width: 2px;
+        background-color: var(--primary-soft-bg, var(--body-bg));
     }
 
-    &__media {
+    &__thumb {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: 1.2rem;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+
+        img {
+            @extend %imgCover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+    }
+
+    &:hover &__thumb img {
+        transform: scale(1.02);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.45rem;
+        padding: 0.2rem 0.4rem 0.4rem;
+    }
+
+    &__meta {
+        @extend %flexBetween;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    &__num {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__group-tag {
+        padding: 0.22rem 0.85rem;
+        border-radius: 99.9rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #ffffff;
+
+        &[data-group-code="life_path"] {
+            background-color: #059669;
+        }
+        &[data-group-code="master"] {
+            background-color: #d97706;
+        }
+        &[data-group-code="karmic_debt"] {
+            background-color: #b91c1c;
+        }
+        &[data-group-code="compound"] {
+            background-color: #4f46e5;
+        }
+    }
+
+    &__title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__sub {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+}
+```
+
+#### util-tarot.scss
+
+```scss
+// scss/pages/utilities/_util-tarot.scss
+// Mục 4.2: Tarot 78 Lá (Quạt 9/7 lá, Lật 3D, Bảng luận giải liền mạch)
+@use "../../abstracts" as abs;
+
+.util-tarot-bento {
+    grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
+
+    @include abs.screen(xl) {
+        grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+        align-items: start;
+    }
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    &.is-sliding .util-iching-cards-stack {
+        animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+.util-tr-deck-bar {
+    @extend %flexColumnCenterAll;
+    gap: 1.6rem;
+    padding: 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+    overflow: hidden;
+
+    .util-ic-history {
+        border-top: none;
+        padding-top: 0;
+        justify-content: center;
+    }
+}
+
+.util-tarot-fan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 16rem;
+    padding-top: 1.4rem;
+    width: 100%;
+
+    &[data-deck-state="shuffling"] .util-tarot-back {
+        animation: tarotShufflePulse 0.42s ease-in-out;
+    }
+}
+
+.util-tarot-back {
+    --fan-angle: 0deg;
+    --fan-y: 0px;
+    --shuffle-dx: 0px;
+    position: relative;
+    width: 8.8rem;
+    height: 13.2rem;
+    margin-left: -3.2rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    background-color: #111827;
+    box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+    transform: translateY(var(--fan-y)) rotate(var(--fan-angle));
+    transform-origin: bottom center;
+    cursor: pointer;
+    z-index: 1;
+    @extend %flexItemFixed;
+    transition:
+        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+
+    &:first-child {
+        margin-left: 0;
+    }
+
+    &[data-fan-idx="0"] {
+        --fan-angle: -20deg;
+        --fan-y: 1.8rem;
+        --shuffle-dx: 5rem;
+    }
+    &[data-fan-idx="1"] {
+        --fan-angle: -15deg;
+        --fan-y: 1rem;
+        --shuffle-dx: 3.5rem;
+    }
+    &[data-fan-idx="2"] {
+        --fan-angle: -10deg;
+        --fan-y: 0.4rem;
+        --shuffle-dx: 2rem;
+    }
+    &[data-fan-idx="3"] {
+        --fan-angle: -5deg;
+        --fan-y: 0.1rem;
+        --shuffle-dx: 1rem;
+    }
+    &[data-fan-idx="4"] {
+        --fan-angle: 0deg;
+        --fan-y: 0px;
+        --shuffle-dx: 0px;
+    }
+    &[data-fan-idx="5"] {
+        --fan-angle: 5deg;
+        --fan-y: 0.1rem;
+        --shuffle-dx: -1rem;
+    }
+    &[data-fan-idx="6"] {
+        --fan-angle: 10deg;
+        --fan-y: 0.4rem;
+        --shuffle-dx: -2rem;
+    }
+    &[data-fan-idx="7"] {
+        --fan-angle: 15deg;
+        --fan-y: 1rem;
+        --shuffle-dx: -3.5rem;
+    }
+    &[data-fan-idx="8"] {
+        --fan-angle: 20deg;
+        --fan-y: 1.8rem;
+        --shuffle-dx: -5rem;
+    }
+
+    img {
+        @extend %imgCover;
+        display: block;
+    }
+
+    &:hover,
+    &:focus-visible,
+    &.is-picked {
+        border-color: var(--primary-color);
+        transform: translateY(calc(var(--fan-y) - 1.6rem)) rotate(var(--fan-angle)) scale(1.06);
+        box-shadow: 0 1.4rem 2.6rem var(--shadow-color);
+        z-index: 10;
+    }
+
+    @include abs.screen(sm) {
+        width: 7rem;
+        height: 10.5rem;
+        margin-left: -2.8rem;
+
+        &--edge {
+            display: none;
+        }
+    }
+}
+
+.util-tarot-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    perspective: 1200px;
+    cursor: zoom-in;
+
+    &__inner {
         position: relative;
         width: 100%;
         height: 100%;
-        aspect-ratio: 16 / 9;
-        border-radius: 2rem;
+        transform-style: preserve-3d;
+        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &[data-flipped="true"] &__inner {
+        transform: rotateY(180deg);
+    }
+
+    &__face {
+        @extend %absCover;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 1.4rem;
         overflow: hidden;
         border: 1.5px solid var(--border-color);
-        background-color: var(--bg-surface);
-        cursor: zoom-in;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        background-color: #111827;
+
+        img {
+            @extend %imgCover;
+            display: block;
+            transition: transform 0.45s ease;
+        }
+
+        &--back {
+            transform: rotateY(0deg);
+            z-index: 2;
+        }
+
+        &--front {
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
+    }
+
+    &[data-flipped="true"] &__face--back {
+        z-index: 1;
+    }
+
+    &[data-flipped="true"] &__face--front {
+        z-index: 3;
+    }
+
+    &[data-orientation="reversed"] &__face--front img {
+        transform: rotate(180deg);
+    }
+
+    &:hover .util-ic-poster__zoom,
+    &:focus-visible .util-ic-poster__zoom {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.util-tr-orient-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.2rem;
+
+    &__btn {
+        height: 3.4rem;
+        border-radius: 0.85rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-muted);
         @extend %transTheme;
 
         &:hover {
-            border-color: var(--primary-color);
-
-            .detail-hero__img {
-                transform: scale(1.03);
-            }
+            color: var(--text-color);
         }
-    }
 
-    &__img {
-        @extend %imgCover;
-        transition: transform 0.45s ease;
-    }
-
-    &__zoom-badge {
-        position: absolute;
-        right: 1.2rem;
-        bottom: 1.2rem;
-        z-index: 3;
-        padding: 0.6rem 1.2rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--primary-color);
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-color);
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-        backdrop-filter: blur(8px);
-        @extend %transInteractive;
-
-        &:hover {
+        &.is-active,
+        &[aria-pressed="true"] {
             background-color: var(--primary-color);
             color: #ffffff;
+            box-shadow: 0 0.3rem 0.9rem var(--shadow-color);
         }
     }
+}
 
-    &__info {
-        @extend %flexColumn;
-        justify-content: space-between;
-        height: 100%;
+.util-tr-reading-sheet {
+    flex: 1;
+    gap: 1.2rem;
+    padding: 2rem 2.2rem;
+}
+
+.util-tr-title-block {
+    @extend %flexColumn;
+    gap: 0.2rem;
+}
+
+.util-tr-meta-pills {
+    @extend %flexWrapGap;
+    gap: 0.6rem;
+}
+
+.util-tr-pill {
+    padding: 0.32rem 1.1rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-color);
+
+    &--elem {
+        color: var(--primary-color);
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+    }
+}
+
+.util-tr-en-sub {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.util-tr-section-label {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--primary-color);
+    margin-bottom: 0.4rem;
+}
+
+.util-tr-message-callout {
+    padding: 1.4rem 1.6rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px solid var(--primary-color);
+    border-left: 4px solid var(--primary-color);
+    border-radius: 1.4rem;
+
+    p {
+        font-size: 1.5rem;
+        font-weight: 600;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+}
+
+.util-tr-aspects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-tr-aspect-box {
+    padding: 1.3rem 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.4rem;
+
+    p {
+        font-size: 1.38rem;
+        line-height: 1.58;
+        color: var(--text-color);
+    }
+}
+
+.util-tr-secondary-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 1.2rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-tr-flip-link {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    cursor: pointer;
+
+    &:hover {
+        text-decoration: underline;
+    }
+}
+
+.util-tr-alt-kws {
+    @extend %flexWrapGap;
+    gap: 0.5rem;
+    margin-top: 0.2rem;
+
+    span {
+        padding: 0.2rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-tarot-back,
+    .util-tarot-stage__inner,
+    .util-tarot-bento.is-sliding .util-iching-cards-stack {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        opacity: 1 !important;
+    }
+}
+```
+
+### auth.scss
+
+```scss
+// scss/pages/_auth.scss
+// Dùng chung cho sign-in.html, sign-up.html và profile.html (Gồm Tabs, Danh sách Người thân & Đổi mật khẩu)
+@use "../abstracts" as abs;
+
+.auth-page {
+    padding-bottom: abs.$gap-section-default;
+}
+
+.auth-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+}
+
+.auth-hero {
+    position: relative;
+    overflow: hidden;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 2.4rem;
+    padding: 3.2rem;
+    background-color: var(--primary-color);
+    border: 1px solid var(--primary-hover);
+    border-radius: 2.8rem;
+    color: #ffffff;
+    box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
+        padding: 2.2rem 1.8rem;
+        border-radius: 2rem;
         gap: 1.8rem;
     }
 
-    &__eyebrow-group {
-        @extend %flexColumn;
-        gap: 1.2rem;
+    &__top,
+    &__perks,
+    &__foot {
+        position: relative;
+        z-index: 2;
     }
 
-    &__occasion-tag {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        width: fit-content;
-        padding: 0.55rem 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--primary-color);
+    &__top {
+        @extend %flexColumn;
+        gap: 1.4rem;
+    }
 
-        &-icon {
+    &__badge {
+        @extend %inlineFlexCenter;
+        gap: 0.7rem;
+        width: fit-content;
+        padding: 0.45rem 1.3rem;
+        background-color: var(--hero-box-bg);
+        border: 1px solid var(--hero-border-color);
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 800;
+
+        .icon {
             width: 1.6rem;
             height: 1.6rem;
+            filter: brightness(0) invert(1);
         }
     }
 
@@ -12363,460 +15889,268 @@ body[data-page="signup"] {
         font-size: clamp(2.6rem, 3.2vw, 3.6rem);
         font-weight: 800;
         line-height: 1.2;
-        color: var(--text-color);
-    }
-
-    &__quote-box {
-        padding: 1.8rem 2rem;
-        background-color: var(--bg-surface);
-        border-left: 4px solid var(--primary-color);
-        border-radius: 0 1.8rem 1.8rem 0;
-    }
-
-    &__quote-text {
-        font-size: 1.55rem;
-        font-style: italic;
-        line-height: 1.6;
-        color: var(--text-color);
-    }
-
-    &__quote-author {
-        display: block;
-        margin-top: 0.8rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    &__action-row {
-        @extend %flexItemCenter;
-        gap: 1rem;
-    }
-
-    &__calendar-btn {
-        height: 4.4rem;
-        padding: 0 2rem;
-        background-color: var(--primary-color);
         color: #ffffff;
-        font-size: 1.4rem;
-        font-weight: 700;
-        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+    }
 
-        .icon {
-            filter: brightness(0) invert(1);
-            width: 1.8rem;
-            height: 1.8rem;
+    &__desc {
+        font-size: 1.45rem;
+        line-height: 1.6;
+        color: var(--hero-text-soft);
+    }
+
+    &__perks {
+        @extend %flexColumn;
+        gap: 1.2rem;
+    }
+
+    &__perk {
+        display: flex;
+        align-items: flex-start;
+        gap: 1.2rem;
+        padding: 1.4rem 1.6rem;
+        background-color: var(--hero-box-bg);
+        border: 1px solid var(--hero-border-color);
+        border-radius: 1.8rem;
+
+        strong {
+            display: block;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 0.2rem;
         }
 
-        &:hover {
-            background-color: var(--primary-hover);
+        p {
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: var(--hero-text-soft);
+        }
+    }
+
+    &__perk-icon {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 3.4rem;
+        height: 3.4rem;
+        border-radius: 1rem;
+        background-color: var(--hero-chip-bg);
+        border: 1px solid var(--hero-border-color);
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+
+    &__foot {
+        @extend %flexBetween;
+        padding-top: 0.6rem;
+    }
+
+    &__back-link {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        background-color: var(--hero-chip-bg);
+        border: 1px solid var(--hero-border-color);
+        border-radius: 99.9rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: #ffffff;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            background-color: #ffffff;
+            color: var(--primary-active);
             transform: translateY(-2px);
         }
+
+        &--danger:hover,
+        &--danger:focus-visible {
+            background-color: var(--color-danger);
+            border-color: var(--color-danger);
+            color: #ffffff;
+        }
     }
 
-    // Dải 4 Bento Stat Cards ở chân Hero
-    &__stats-grid {
-        @extend %gridCols4;
-        gap: 1.6rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--border-color);
-
-        @include abs.screen(lg) {
-            grid-template-columns: repeat(2, 1fr);
-        }
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
+    &__watermark {
+        position: absolute;
+        right: -1.4rem;
+        bottom: -1.4rem;
+        width: 18rem;
+        height: 18rem;
+        object-fit: contain;
+        opacity: 0.14;
+        filter: var(--zodiac-filter-active);
+        pointer-events: none;
+        z-index: 1;
     }
 }
 
-.detail-stat-card {
-    position: relative;
-    overflow: hidden;
+.profile-summary {
     @extend %flexItemCenter;
-    min-height: 11rem;
-    gap: 1.5rem;
-    padding: 1.6rem 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 2rem;
-    @extend %transInteractive;
+    gap: 1.6rem;
 
-    &:hover {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-        .detail-stat-card__bg-zodiac {
-            opacity: 0.22;
-            transform: scale(1.08) rotate(0deg);
-        }
+    @include abs.screen(sm) {
+        flex-direction: column;
+        align-items: flex-start;
     }
 
-    &__icon-box {
-        position: relative;
-        z-index: 2;
+    &__avatar {
         @extend %inlineFlexCenter;
         @extend %flexItemFixed;
-        width: 5.2rem;
-        height: 5.2rem;
-        border-radius: 1.5rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        width: 7.2rem;
+        height: 7.2rem;
+        border-radius: 2rem;
+        background-color: #ffffff;
+        color: var(--primary-active);
+        font-size: 2.6rem;
+        font-weight: 800;
+        box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.16);
     }
 
-    &__zodiac {
-        width: 3.4rem;
-        height: 3.4rem;
-        object-fit: contain;
-        filter: var(--zodiac-filter);
+    &__name {
+        margin-top: 0.6rem;
+        font-size: 2.4rem;
     }
 
-    &__icon {
-        width: 2.6rem;
-        height: 2.6rem;
-        object-fit: contain;
+    &__email {
+        margin-top: 0.2rem;
+        font-size: 1.35rem;
+        color: var(--hero-text-soft);
     }
+}
 
-    &__content {
-        position: relative;
-        z-index: 2;
-        @extend %flexColumn;
-        gap: 0.35rem;
-        min-width: 0;
-    }
+.profile-lunar-box {
+    @extend %flexColumn;
+    gap: 0.4rem;
+    padding: 1.4rem 1.6rem;
+    background-color: var(--hero-box-bg);
+    border: 1px solid var(--hero-border-color);
+    border-radius: 1.6rem;
 
     &__label {
         font-size: 1.2rem;
         font-weight: 700;
-        color: var(--text-muted);
+        text-transform: uppercase;
+        color: var(--hero-text-soft);
     }
 
-    &__value {
-        font-size: 1.75rem;
+    &__val {
+        font-size: 1.45rem;
         font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__sub {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-
-    &__bg-zodiac {
-        position: absolute;
-        right: 0.6rem;
-        bottom: 0.4rem;
-        width: 5.6rem;
-        height: 5.6rem;
-        object-fit: contain;
-        opacity: 0.1;
-        filter: var(--zodiac-filter);
-        transform: rotate(-10deg);
-        pointer-events: none;
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
+        line-height: 1.45;
+        color: #ffffff;
     }
 }
 
-// 3. Cột Trái (8 cột): Nội dung Bài viết & Thư viện Ảnh
-.detail-article {
+.profile-stats-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.profile-stat-pill {
     @extend %flexColumn;
-    gap: 2.4rem;
-    padding: 3rem;
+    gap: 0.2rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--hero-box-bg);
+    border: 1px solid var(--hero-border-color);
+    border-radius: 1.5rem;
+
+    small {
+        font-size: 1.15rem;
+        color: var(--hero-text-soft);
+    }
+
+    strong {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #ffffff;
+    }
+}
+
+.profile-quick-links {
+    position: relative;
+    z-index: 2;
+    @extend %flexWrapGap;
+    gap: 1rem;
+}
+
+.auth-card {
+    @extend %flexColumn;
+    justify-content: flex-start;
+    gap: 2.2rem;
+    padding: 3.2rem 3.4rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
-    border-radius: 2.6rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    border-radius: 2.8rem;
+    box-shadow: 0 0.8rem 2.8rem var(--shadow-color);
+    @extend %transTheme;
 
     @include abs.screen(sm) {
-        padding: 1.8rem;
+        padding: 2.2rem 1.8rem;
         border-radius: 2rem;
+        gap: 1.8rem;
     }
 
     &__head {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding-bottom: 1.4rem;
-        border-bottom: 1px solid var(--border-color);
+        @extend %flexColumn;
+        gap: 0.6rem;
     }
 
-    &__heading {
-        font-size: 2.3rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__type-tag {
-        padding: 0.45rem 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
+    &__eyebrow {
         font-size: 1.25rem;
-        font-weight: 700;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
         color: var(--primary-color);
     }
 
-    &__body {
-        @extend %flexColumn;
-        gap: 1.6rem;
-        font-size: 1.65rem;
-        line-height: 1.8;
-        color: var(--text-color);
-
-        p:first-of-type::first-letter {
-            font-size: 3.4rem;
-            font-weight: 800;
-            color: var(--primary-color);
-            float: left;
-            line-height: 1;
-            margin-right: 1rem;
-            margin-top: 0.4rem;
-        }
-    }
-}
-
-.detail-gallery {
-    @extend %flexColumn;
-    gap: 1.6rem;
-    padding: 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 2.2rem;
-
-    @include abs.screen(sm) {
-        padding: 1.4rem;
-        border-radius: 1.8rem;
-    }
-
-    &__head {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
     &__title {
-        font-size: 1.8rem;
+        font-size: clamp(2.3rem, 2.8vw, 2.9rem);
         font-weight: 800;
+        line-height: 1.2;
         color: var(--text-color);
     }
 
     &__sub {
-        margin-top: 0.2rem;
-        font-size: 1.3rem;
+        font-size: 1.4rem;
         color: var(--text-muted);
     }
 
-    // Badge hướng dẫn phóng to thay cho đường dẫn code cũ
-    &__hint-badge {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        padding: 0.5rem 1.2rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        font-weight: 700;
+    &__switch-link {
+        font-weight: 800;
         color: var(--primary-color);
-    }
-
-    &__grid {
-        @extend %gridCols2;
-        gap: 1.6rem;
-
-        &--single {
-            grid-template-columns: 1fr;
-        }
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    // Khung ảnh khóa tỷ lệ 16:9 và định vị tương đối để ảnh chiếm trọn 100% diện tích
-    &__item {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 16 / 9;
-        overflow: hidden;
-        border-radius: 1.8rem;
-        border: 1.5px solid var(--border-color);
-        background-color: var(--body-bg);
-        cursor: zoom-in;
-        @extend %transInteractive;
 
         &:hover {
-            border-color: var(--primary-color);
-            transform: translateY(-2px);
-            box-shadow: 0 1rem 2.4rem var(--shadow-color);
-
-            .detail-gallery__img {
-                transform: scale(1.03);
-            }
-
-            .detail-gallery__caption {
-                background-color: var(--primary-color);
-                border-color: var(--primary-hover);
-                color: #ffffff;
-
-                .detail-gallery__caption-badge {
-                    background-color: #ffffff;
-                    color: var(--primary-color);
-                }
-            }
-        }
-    }
-
-    // Ảnh phủ kín 100% toàn bộ khung (chiếm luôn cả không gian của caption cũ)
-    &__img {
-        @extend %imgCover;
-        transition: transform 0.45s ease;
-    }
-
-    // Caption nằm đè lên trên ảnh ở góc dưới phải (Đồng bộ với Bento Overlay của trang chủ)
-    &__caption {
-        position: absolute;
-        right: 1.2rem;
-        bottom: 1.2rem;
-        z-index: 3;
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        max-width: calc(100% - 2.4rem);
-        padding: 0.65rem 1.2rem 0.65rem 0.8rem;
-        background-color: var(--body-bg);
-        color: var(--text-color);
-        border: 1.5px solid var(--primary-color);
-        border-radius: 1.2rem;
-        box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
-        backdrop-filter: blur(10px);
-        font-size: 1.3rem;
-        font-weight: 700;
-        line-height: 1.3;
-        pointer-events: none;
-        @extend %transTheme;
-
-        @include abs.screen(sm) {
-            right: 0.8rem;
-            bottom: 0.8rem;
-            max-width: calc(100% - 1.6rem);
-            padding: 0.5rem 0.9rem 0.5rem 0.6rem;
-            font-size: 1.15rem;
-        }
-
-        &-badge {
-            @extend %inlineFlexCenter;
-            @extend %flexItemFixed;
-            padding: 0.25rem 0.7rem;
-            background-color: var(--primary-color);
-            color: #ffffff;
-            border-radius: 0.7rem;
-            font-size: 1.05rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.03em;
-            @extend %transTheme;
-        }
-
-        &-text {
-            @extend %textClamp2;
+            text-decoration: underline;
         }
     }
 }
-.detail-sources {
-    padding: 2rem 2.2rem;
+
+// THANH 3 TAB TRÊN TRANG PROFILE
+.profile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.5rem;
     background-color: var(--bg-surface);
-    border: 1px dashed var(--border-color);
-    border-radius: 2rem;
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.6rem;
 
-    &__title {
-        font-size: 1.65rem;
-        font-weight: 800;
-        color: var(--text-color);
-        margin-bottom: 1.2rem;
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
     }
 
-    &__list {
-        @extend %flexColumn;
-        gap: 0.8rem;
-    }
-
-    &__item {
-        font-size: 1.45rem;
-        color: var(--text-color);
-        padding-left: 1.6rem;
-        position: relative;
-
-        &::before {
-            content: "•";
-            position: absolute;
-            left: 0;
-            color: var(--primary-color);
-            font-weight: 800;
-        }
-    }
-}
-
-// 4. Cột Phải Sticky: Danh sách sự kiện cùng tháng & Bộ lọc
-.detail-sidebar {
-    position: sticky;
-    top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
-
-    @include abs.screen(lg) {
-        position: static;
-    }
-
-    &__card {
-        @extend %flexColumn;
-        gap: 1.6rem;
-        padding: 2.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.6rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    }
-
-    &__head {
-        @extend %flexBetween;
-        padding-bottom: 1.2rem;
-        border-bottom: 1px solid var(--border-color);
-    }
-
-    &__title {
-        font-size: 1.9rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__count {
-        padding: 0.35rem 1.1rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-
-    &__filters {
-        @extend %gridCols3;
+    &__btn {
+        @extend %inlineFlexCenter;
         gap: 0.6rem;
-        padding: 0.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
+        height: 4.2rem;
+        padding: 0 1.2rem;
         border-radius: 1.2rem;
-    }
-
-    &__filter-btn {
-        height: 3.4rem;
-        border-radius: 0.9rem;
-        font-size: 1.25rem;
-        font-weight: 700;
+        font-size: 1.35rem;
+        font-weight: 800;
         color: var(--text-muted);
         @extend %transTheme;
 
@@ -12824,164 +16158,465 @@ body[data-page="signup"] {
             color: var(--text-color);
         }
 
-        &.is-active {
+        &.is-active,
+        &[aria-selected="true"] {
             background-color: var(--primary-color);
             color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+
+            .profile-tabs__count {
+                background-color: rgba(255, 255, 255, 0.25);
+                color: #ffffff;
+            }
         }
     }
 
-    &__list {
-        @extend %flexColumn;
-        gap: 1rem;
-        max-height: 60rem;
-        overflow-y: auto;
-        padding-right: 0.4rem;
-    }
-
-    &__item {
-        @extend %flexItemCenter;
-        gap: 1.2rem;
-        padding: 1.1rem 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-        @extend %transInteractive;
-
-        &:hover,
-        &.is-current {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
-        }
-
-        &.is-current {
-            border-width: 1.5px;
-        }
-    }
-
-    &__date-box {
-        @extend %flexColumnCenterAll;
-        @extend %flexItemFixed;
-        width: 5rem;
-        height: 5rem;
-        border-radius: 1.4rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
+    &__count {
+        padding: 0.15rem 0.7rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        font-size: 1.15rem;
         font-weight: 800;
-        line-height: 1.1;
-
-        small {
-            font-size: 1.05rem;
-            opacity: 0.9;
-        }
-
-        strong {
-            font-size: 1.7rem;
-        }
-    }
-
-    &__item-info {
-        @extend %flexColumn;
-        gap: 0.3rem;
-        min-width: 0;
-    }
-
-    &__item-name {
-        font-size: 1.45rem;
-        font-weight: 800;
-        color: var(--text-color);
-        @extend %textEllipsis;
-    }
-
-    &__item-occasion {
-        font-size: 1.25rem;
-        color: var(--text-muted);
-        @extend %textClamp2;
+        color: var(--primary-color);
     }
 }
 
-// 5. Hộp thoại Lightbox phóng to ảnh tư liệu
-.detail-lightbox {
-    @extend %fixedCover;
-    z-index: 95;
-    @extend %flexCenter;
-    padding: 2.4rem;
+.profile-tabpanel {
+    @extend %flexColumn;
+    gap: 2rem;
 
     &[hidden] {
         display: none !important;
     }
+}
 
-    &__backdrop {
-        @extend %absCover;
-        background-color: rgba(0, 0, 0, 0.82);
-        backdrop-filter: blur(6px);
+// DANH SÁCH NGƯỜI THÂN TRONG PROFILE.HTML
+.family-form {
+    padding: 1.8rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
     }
 
-    &__figure {
+    &__title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text-color);
+        margin-bottom: 0.4rem;
+    }
+}
+
+.family-list {
+    @extend %flexColumn;
+    gap: 1.2rem;
+
+    &__empty {
+        padding: 2.6rem 1.8rem;
+        text-align: center;
+        background-color: var(--bg-surface);
+        border: 1.5px dashed var(--border-color);
+        border-radius: 1.8rem;
+        font-size: 1.4rem;
+        color: var(--text-muted);
+    }
+}
+
+.family-card {
+    position: relative;
+    overflow: hidden;
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    padding: 1.6rem 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transInteractive;
+
+    &:hover {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    }
+
+    &__left {
         position: relative;
         z-index: 2;
-        max-width: 102rem;
-        width: 100%;
-        @extend %flexColumnCenterAll;
+        @extend %flexItemCenter;
         gap: 1.4rem;
-        @extend %animDropdownFadeIn;
+        min-width: 0;
+        flex: 1 1 24rem;
     }
 
-    &__close {
-        position: absolute;
-        top: -1.6rem;
-        right: -1.6rem;
+    &__zodiac {
         @extend %inlineFlexCenter;
-        width: 4.4rem;
-        height: 4.4rem;
-        border-radius: 50%;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.8rem;
-        font-weight: 800;
-        box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.4);
+        @extend %flexItemFixed;
+        width: 5rem;
+        height: 5rem;
+        border-radius: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
 
-        @include abs.screen(sm) {
-            top: 0.8rem;
-            right: 0.8rem;
+        img {
+            width: 3.2rem;
+            height: 3.2rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
         }
     }
 
-    &__img {
-        max-height: 78vh;
-        width: auto;
-        border-radius: 2rem;
-        border: 2px solid var(--primary-color);
-        box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.5);
+    &__info {
+        @extend %flexColumn;
+        gap: 0.25rem;
+        min-width: 0;
     }
 
-    &__caption {
-        padding: 0.8rem 2rem;
-        background-color: var(--body-bg);
-        border-radius: 99.9rem;
-        font-size: 1.45rem;
-        font-weight: 700;
+    &__head {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+    }
+
+    &__name {
+        font-size: 1.55rem;
+        font-weight: 800;
         color: var(--text-color);
     }
+
+    &__rel {
+        padding: 0.2rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border: 1px solid var(--primary-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__dates {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    &__napam {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__actions {
+        position: relative;
+        z-index: 2;
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+    }
+
+    &__bazi-btn {
+        height: 3.8rem;
+        padding: 0 1.4rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.1rem;
+        font-size: 1.3rem;
+        font-weight: 800;
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
+    }
+
+    &__del-btn {
+        @extend %inlineFlexCenter;
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--color-danger);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--color-danger);
+            border-color: var(--color-danger);
+            color: #ffffff;
+        }
+    }
 }
-```
 
-### festival.scss
+.auth-alert {
+    padding: 1.2rem 1.6rem;
+    border-radius: 1.4rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: var(--color-danger);
 
-```scss
-// scss/pages/_festival.scss
-@use "../abstracts" as abs;
+    &[data-type="success"] {
+        background-color: rgba(34, 197, 94, 0.1);
+        border-color: rgba(34, 197, 94, 0.35);
+        color: var(--color-success);
+    }
 
-// Tắt sticky của Header tổng chỉ riêng trên trang Festival (các trang khác giữ nguyên 100%)
-body[data-page="festival"] .header,
-.festival-body .header {
-    position: relative;
-    top: 0;
+    &[hidden] {
+        display: none !important;
+    }
 }
 
-.festival-page {
-    padding-bottom: abs.$gap-section-default;
+.auth-form {
+    @extend %flexColumn;
+    gap: 1.6rem;
+
+    &__row-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.4rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__group {
+        @extend %flexColumn;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    &__label-row {
+        @extend %flexBetween;
+        gap: 1rem;
+    }
+
+    &__label {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__hint {
+        font-size: 1.2rem;
+        color: var(--text-muted);
+    }
+
+    &__forgot {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__input-wrap {
+        position: relative;
+        @extend %flexItemCenter;
+    }
+
+    &__input {
+        width: 100%;
+        height: 4.8rem;
+        padding: 0 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        border-radius: 1.4rem;
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-color);
+        @extend %transTheme;
+
+        &--password {
+            padding-right: 4.8rem;
+        }
+
+        &:focus {
+            background-color: var(--body-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg);
+        }
+
+        &[aria-invalid="true"] {
+            border-color: var(--color-danger);
+        }
+    }
+
+    &__select {
+        appearance: auto;
+        cursor: pointer;
+        background-color: var(--body-bg);
+    }
+
+    &__eye-btn {
+        position: absolute;
+        right: 0.6rem;
+        @extend %inlineFlexCenter;
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 1rem;
+        color: var(--text-muted);
+        @extend %transTheme;
+
+        &:hover,
+        &[aria-pressed="true"] {
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+        }
+    }
+
+    &__error {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--color-danger);
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    &__options {
+        @extend %flexColumn;
+        gap: 0.5rem;
+    }
+
+    &__check {
+        @extend %flexItemCenter;
+        gap: 0.9rem;
+        font-size: 1.35rem;
+        color: var(--text-muted);
+        cursor: pointer;
+
+        input[type="checkbox"] {
+            width: 1.8rem;
+            height: 1.8rem;
+            accent-color: var(--primary-color);
+            @extend %flexItemFixed;
+        }
+    }
+
+    &__submit {
+        width: 100%;
+        height: 4.8rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.5rem;
+        font-weight: 800;
+        border-radius: 1.4rem;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+    }
+
+    &__demo-btn {
+        width: 100%;
+        height: 4.4rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1.5px dashed var(--primary-color);
+        border-radius: 1.4rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--primary-color);
+
+        .icon {
+            width: 1.8rem;
+            height: 1.8rem;
+            filter: var(--zodiac-filter);
+        }
+
+        &:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+
+            .icon {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+}
+
+.auth-elements {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &__btn {
+        @extend %flexColumnCenterAll;
+        gap: 0.4rem;
+        padding: 0.9rem 0.6rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        border-radius: 1.3rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        img {
+            width: 2.2rem;
+            height: 2.2rem;
+            object-fit: contain;
+        }
+
+        &:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        &.is-active {
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+}
+
+.auth-strength {
+    @extend %flexColumn;
+    gap: 0.4rem;
+    margin-top: 0.2rem;
+
+    &__meter {
+        width: 100%;
+        height: 0.8rem;
+        border-radius: 99.9rem;
+        overflow: hidden;
+        accent-color: var(--primary-color);
+
+        &::-webkit-meter-bar {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 99.9rem;
+        }
+        &::-webkit-meter-optimum-value {
+            background: var(--color-success);
+        }
+        &::-webkit-meter-suboptimum-value {
+            background: var(--color-warning);
+        }
+        &::-webkit-meter-even-less-good-value {
+            background: var(--color-danger);
+        }
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
 }
 ```
 
@@ -14828,489 +18463,1761 @@ body[data-page="festival"] .header,
 }
 ```
 
-### utilities.scss
+### clock.scss
 
-````scss
-// scss/pages/_utilities.scss
-// BẢN SẠCH 100% — Đủ 10 Chuyên mục + Kinh Dịch 64 Quẻ (3 Xu SVG 3D) + Tarot 78 Lá + Full a11y
+```scss
+// scss/pages/_clock.scss
 @use "../abstracts" as abs;
 
-.util-page {
+.clock-page {
     padding-bottom: abs.$gap-section-default;
-    overflow-x: clip;
 
-    &__spotlight-row {
-        --grid-gutter-y: 2.2rem;
+    &__sr-only {
+        @extend %srOnly;
+    }
+
+    &__wrapper {
+        @extend %flexColumn;
+        gap: 2.4rem;
+    }
+
+    &__mid-row {
+        --grid-gutter-y: 2.4rem;
+        align-items: stretch;
+    }
+}
+```
+
+### day.scss
+
+```scss
+// scss/pages/_day.scss
+@use "../abstracts" as abs;
+
+.day-page {
+    padding-bottom: abs.$gap-section-default;
+
+    // 1. Thanh điều hướng Ngày trước / Hôm nay / Ngày sau
+    &__toolbar {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        margin-bottom: 2.4rem;
+        padding: 1.4rem 2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 2.2rem;
+        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+        @extend %transTheme;
+
+        @include abs.screen(sm) {
+            padding: 1.2rem;
+            border-radius: 1.8rem;
+        }
+    }
+
+    &__nav-btn {
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__center-group {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.2rem;
+    }
+
+    &__today-btn {
+        height: 4rem;
+        padding: 0 1.6rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.2rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
+    }
+
+    &__current-heading {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-color);
+
+        @include abs.screen(sm) {
+            font-size: 1.6rem;
+        }
+    }
+
+    // ==========================================================================
+    // 2. HỆ THỐNG 3 CẶP HÀNG NGANG KHÓA CHẶT 2 NGÃ TƯ (CHỐNG LỆCH VỚI MỌI ĐỘ DÀI CONTENT)
+    // ==========================================================================
+    &__pairs-wrapper {
+        @extend %flexColumn;
+        gap: 2rem;
+    }
+
+    &__pair-row {
+        --grid-gutter-y: 2rem;
         align-items: stretch;
     }
 
-    &__col {
+    &__pair-col {
         display: flex;
         flex-direction: column;
         gap: 2rem;
-        min-width: 0;
     }
-}
 
-.util-sr-only {
-    @extend %srOnly;
-}
+    &__fill-card {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
 
-// ==========================================================================
-// 1. HEADER & BENTO DUAL-NAVBAR 2 TẦNG (.util-header)
-// ==========================================================================
-.util-header {
-    position: relative;
-    z-index: 30;
-    @extend %flexColumn;
-    gap: 1.2rem;
-    margin-bottom: 2.4rem;
+    &__hours-boxes {
+        align-items: stretch;
 
-    &__top-card {
-        @extend %flexColumn;
-        gap: 1.5rem;
-        padding: 2rem 2.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.6rem;
-        box-shadow: 0 0.6rem 2rem var(--shadow-color);
-        @extend %transHeaderScroll;
+        .fengshui-hours__box {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+        }
 
-        @include abs.screen(sm) {
-            padding: 1.5rem 1.6rem;
-            border-radius: 2rem;
+        .fengshui-hours__box--good .day-page__hours-icon {
+            @extend %animHoangDaoSun;
+        }
+
+        .fengshui-hours__box--bad .day-page__hours-icon {
+            @extend %animHacDaoMoon;
         }
     }
 
-    &--scrolled &__top-card {
-        box-shadow: 0 1.2rem 3rem var(--shadow-color);
-        border-color: var(--primary-color);
-        backdrop-filter: blur(10px);
+    &__hours-icon {
+        width: 1.9rem;
+        height: 1.9rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        @extend %flexItemFixed;
+        will-change: transform;
     }
 
-    &__brand-row {
+    &__actions-card {
+        flex: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 1.6rem;
+    }
+
+    &__actions-grid {
+        flex: 1;
+        align-items: stretch;
+        padding-bottom: 0;
+        border-bottom: none;
+
+        .fengshui-actions__box {
+            height: 100%;
+            justify-content: flex-start;
+        }
+
+        .fengshui-actions__list {
+            align-content: flex-start;
+        }
+    }
+
+    &__quote-box {
+        margin-top: auto;
+        padding: 1.4rem 1.8rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        border-radius: 1.6rem;
+    }
+
+    &__sun-card {
+        justify-content: flex-start;
+        gap: 1.5rem;
+    }
+}
+
+.day-bento-card {
+    position: relative;
+    overflow: visible;
+    @extend %flexColumn;
+    gap: 1.5rem;
+    padding: 2.2rem 2.4rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    &--grow {
+        flex: 1;
+        justify-content: space-between;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
         @extend %flexBetween;
         flex-wrap: wrap;
-        gap: 1.6rem;
-        padding-bottom: 1.4rem;
+        gap: 1rem;
+        padding-bottom: 1.2rem;
         border-bottom: 1px solid var(--border-color);
     }
 
-    &__brand-box,
-    &__brand-link {
-        @extend %flexItemCenter;
-        gap: 1.4rem;
-        min-width: 0;
-    }
-
-    &__logo-box {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 5.2rem;
-        height: 5.2rem;
-        border-radius: 1.5rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px solid var(--primary-color);
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-        cursor: pointer;
-        @extend %transInteractive;
-
-        &:hover {
-            transform: translateY(-2px);
-
-            .util-header__logo-img {
-                animation: baziIconHoverBounce 0.85s ease-in-out infinite;
-            }
-        }
-    }
-
-    &__logo-img {
-        width: 2.8rem;
-        height: 2.8rem;
-        filter: var(--zodiac-filter);
-    }
-
-    &__title-group {
-        @extend %flexColumn;
-        gap: 0.3rem;
-        min-width: 0;
-    }
-
-    &__eyebrow {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        width: fit-content;
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-
-        &-icon {
-            width: 1.6rem;
-            height: 1.6rem;
-            filter: var(--zodiac-filter);
-        }
-    }
-
     &__title {
-        font-size: clamp(2rem, 2.4vw, 2.5rem);
+        font-size: 1.85rem;
         font-weight: 800;
-        line-height: 1.2;
         color: var(--text-color);
-        @extend %textEllipsis;
     }
 
-    &__actions {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
+    &__sub {
+        margin-top: 0.3rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
     }
 
-    &__modal-trigger {
-        height: 4.4rem;
-        padding: 0 1.8rem;
-        border-radius: 1.4rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px solid var(--primary-color);
-        font-size: 1.35rem;
-        font-weight: 800;
+    &__tag,
+    &__badge {
+        padding: 0.4rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        @extend %textNoWrap;
+    }
+
+    &__tag {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
         color: var(--primary-color);
+    }
 
-        .icon {
-            width: 1.8rem;
-            height: 1.8rem;
-            filter: var(--zodiac-filter);
+    &__badge {
+        background-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+// ==========================================================================
+// COMPONENT DÙNG CHUNG: BENTO TOOLTIP 3 TẦNG (KẾ THỪA %transBentoTooltip)
+// ==========================================================================
+.has-bento-tooltip {
+    position: relative;
+    overflow: visible;
+
+    .bento-tooltip {
+        position: absolute;
+        bottom: calc(100% + 1.1rem);
+        left: 50%;
+        transform: translateX(-50%) translateY(0.6rem);
+        z-index: 80;
+        width: 31rem;
+        padding: 1.3rem 1.5rem;
+        background-color: var(--tooltip-bg, var(--body-bg));
+        color: var(--tooltip-text, var(--text-color));
+        border: 1.5px solid var(--tooltip-border, var(--primary-color));
+        border-radius: 1.6rem;
+        box-shadow:
+            0 1.4rem 3rem var(--shadow-color),
+            0 0 0 3px var(--body-bg);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.65rem;
+        text-align: left;
+        white-space: normal;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        @extend %transBentoTooltip;
+
+        &::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 0.65rem;
+            border-style: solid;
+            border-color: var(--tooltip-border, var(--primary-color)) transparent transparent transparent;
         }
 
-        &:hover,
-        &:focus-visible {
+        &__title {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.3;
+            color: var(--primary-color);
+        }
+
+        &__desc {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--tooltip-text, var(--text-color));
+        }
+
+        &__tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-top: 0.2rem;
+            padding: 0.35rem 1.1rem;
             background-color: var(--primary-color);
             color: #ffffff;
-            transform: translateY(-2px);
-
-            .icon {
-                filter: brightness(0) invert(1);
-            }
-        }
-
-        // Ẩn chữ về mặt thị giác ở mobile nhưng vẫn giữ trong cây a11y cho trình đọc màn hình
-        @include abs.screen(sm) {
-            width: 4.4rem;
-            height: 4.4rem;
-            padding: 0;
-
-            span {
-                position: absolute;
-                width: 1px;
-                height: 1px;
-                padding: 0;
-                margin: -1px;
-                overflow: hidden;
-                clip: rect(0, 0, 0, 0);
-                white-space: nowrap;
-                border: 0;
-            }
+            border-radius: 99.9rem;
+            font-size: 1.15rem;
+            font-weight: 800;
+            line-height: 1.2;
+            box-shadow: 0 0.3rem 0.8rem var(--shadow-color);
         }
     }
 
-    // Nút Hamburger 44x44px chuẩn vùng chạm Mobile (< 768px)
-    &__burger {
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 0.5rem;
-        width: 4.4rem;
-        height: 4.4rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        @extend %transTheme;
+    @media (hover: hover) {
+        &:hover,
+        &:focus-visible {
+            z-index: 45;
 
-        @include abs.screen(md) {
-            display: inline-flex;
-        }
-
-        &-bar {
-            width: 2rem;
-            height: 0.2rem;
-            background-color: var(--text-color);
-            border-radius: 0.2rem;
-            @extend %transBurgerBar;
-        }
-
-        &.is-active {
-            border-color: var(--primary-color);
-        }
-        &.is-active &-bar:nth-child(1) {
-            transform: translateY(0.7rem) rotate(45deg);
-        }
-        &.is-active &-bar:nth-child(2) {
-            opacity: 0;
-        }
-        &.is-active &-bar:nth-child(3) {
-            transform: translateY(-0.7rem) rotate(-45deg);
-        }
-    }
-
-    &__sub-bar {
-        @extend %flexCenter;
-
-        &[hidden] {
-            display: none !important;
+            > .bento-tooltip {
+                opacity: 1;
+                visibility: visible;
+                transform: translateX(-50%) translateY(0);
+                transition-delay: 0.14s;
+            }
         }
     }
 }
 
-.util-primary-nav-shell {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 0.8rem;
+// ==========================================================================
+// 1. HƯỚNG XUẤT HÀNH (3 CARD ĐỒNG ĐỀU + ICON 4.2REM + WATERMARK + TOOLTIP TAG)
+// ==========================================================================
+.day-directions-grid {
+    flex: 1;
+    @extend %gridCols3;
+    align-items: stretch;
+    gap: 1.4rem;
 
-    @include abs.screen(md) {
+    @include abs.screen(sm) {
         grid-template-columns: 1fr;
     }
 }
 
-.util-primary-nav {
-    width: 100%;
-    min-width: 0;
+.day-dir-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 12.8rem;
+    gap: 0.8rem;
+    padding: 1.5rem 1.6rem;
+    border-radius: 1.8rem;
+    border: 1.5px solid var(--border-color);
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    @extend %transInteractive;
 
-    &.is-open {
-        @extend %animDropdownFadeIn;
+    &__card-bg {
+        @extend %absCover;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
     }
 
-    &__step {
+    &__watermark {
+        position: absolute;
+        right: -0.6rem;
+        bottom: -0.6rem;
+        width: 6.2rem;
+        height: 6.2rem;
+        object-fit: contain;
+        opacity: 0.12;
+        filter: var(--zodiac-filter);
+        transform: rotate(-10deg);
+        @extend %transWatermark;
+    }
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        .day-dir-box__watermark {
+            opacity: 0.25;
+            transform: scale(1.08) rotate(0deg);
+        }
+    }
+
+    &__top {
+        position: relative;
+        z-index: 2;
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__icon-wrap {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 4.2rem;
+        height: 4.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 0.4rem 1rem var(--shadow-color);
+
+        img {
+            width: 2.6rem;
+            height: 2.6rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__body {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumn;
+        gap: 0.25rem;
+        margin-top: auto;
+        padding-right: 2.4rem;
+    }
+
+    &--hy {
+        background-color: rgba(59, 130, 246, 0.08);
+        border-color: rgba(59, 130, 246, 0.35);
+
+        .day-dir-box__label,
+        .day-dir-box__value {
+            color: #1d4ed8;
+        }
+    }
+
+    &--tai {
+        background-color: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.38);
+
+        .day-dir-box__label,
+        .day-dir-box__value {
+            color: #047857;
+        }
+    }
+
+    &--hac {
+        background-color: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.35);
+
+        .day-dir-box__label,
+        .day-dir-box__value {
+            color: #b91c1c;
+        }
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    &__value {
+        font-size: 2.1rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    &__sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+// ==========================================================================
+// 2. THÔNG TIN TIẾT KHÍ (24 ICON WEATHER + 6 NHÓM ANIMATION THỜI TIẾT PHƯƠNG ÁN 1)
+// ==========================================================================
+.day-solarterm-grid {
+    flex: 1;
+    @extend %gridCols3;
+    align-items: stretch;
+    gap: 1.4rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.day-solarterm-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 11.4rem;
+    gap: 0.8rem;
+    padding: 1.5rem 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &--primary {
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border-color: var(--primary-color);
+    }
+
+    &__card-bg {
+        @extend %absCover;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    &__watermark {
+        position: absolute;
+        right: -0.8rem;
+        bottom: -0.8rem;
+        width: 5.2rem;
+        height: 5.2rem;
+        object-fit: contain;
+        opacity: 0.11;
+        filter: var(--zodiac-filter);
+        transform: rotate(-8deg);
+        @extend %transWatermark;
+    }
+
+    &:hover {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+
+        .day-solarterm-box__watermark {
+            opacity: 0.24;
+            transform: scale(1.08) rotate(0deg);
+        }
+    }
+
+    &__top {
+        position: relative;
+        z-index: 2;
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__icon-wrap {
         @extend %inlineFlexCenter;
         @extend %flexItemFixed;
         width: 3.8rem;
-        height: 4.6rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        font-size: 1.3rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+
+        img {
+            width: 2.4rem;
+            height: 2.4rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+            will-change: transform;
+        }
+    }
+
+    // PHƯƠNG ÁN 1: Ô số 1 (Tiết khí hiện tại) chuyển động liên tục, 2 ô phụ chuyển động khi Hover
+    &--primary[data-term-anim="wind"] &__icon-wrap img,
+    &:hover[data-term-anim="wind"] &__icon-wrap img {
+        @extend %animTermWind;
+    }
+
+    &--primary[data-term-anim="rain"] &__icon-wrap img,
+    &:hover[data-term-anim="rain"] &__icon-wrap img {
+        @extend %animTermRain;
+    }
+
+    &--primary[data-term-anim="sun"] &__icon-wrap img,
+    &:hover[data-term-anim="sun"] &__icon-wrap img {
+        @extend %animTermSun;
+    }
+
+    &--primary[data-term-anim="thunder"] &__icon-wrap img,
+    &:hover[data-term-anim="thunder"] &__icon-wrap img {
+        @extend %animTermThunder;
+    }
+
+    &--primary[data-term-anim="sprout"] &__icon-wrap img,
+    &:hover[data-term-anim="sprout"] &__icon-wrap img {
+        @extend %animTermSprout;
+    }
+
+    &--primary[data-term-anim="snow"] &__icon-wrap img,
+    &:hover[data-term-anim="snow"] &__icon-wrap img {
+        @extend %animTermSnow;
+    }
+
+    &__body {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumn;
+        gap: 0.2rem;
+        margin-top: auto;
+        padding-right: 2.8rem;
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__val {
+        font-size: 1.75rem;
         font-weight: 800;
         color: var(--text-color);
-        @extend %transInteractive;
+        font-variant-numeric: tabular-nums;
+    }
 
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
+    &__sub {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+}
+
+// ==========================================================================
+// 3. KHỔNG MINH LỤC DIỆU (12 Ô TỰ GIÃN + KẾ THỪA 6 %animLucDieu* TỪ ABSTRACTS)
+// ==========================================================================
+.day-lucdieu-grid {
+    flex: 1;
+    @extend %gridCols4;
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+    gap: 1.1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.day-lucdieu-cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 10.6rem;
+    gap: 0.5rem;
+    padding: 1.25rem 1.35rem;
+    border-radius: 1.6rem;
+    border: 1.5px solid var(--border-color);
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &__card-bg {
+        @extend %absCover;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    &__watermark {
+        position: absolute;
+        right: -0.4rem;
+        bottom: -0.4rem;
+        width: 4.6rem;
+        height: 4.6rem;
+        object-fit: contain;
+        opacity: 0.1;
+        filter: var(--zodiac-filter);
+        transform: rotate(-8deg);
+        @extend %transWatermark;
+    }
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+
+        .day-lucdieu-cell__watermark {
+            opacity: 0.22;
+            transform: scale(1.08) rotate(0deg);
+        }
+    }
+
+    &--good {
+        background-color: rgba(16, 185, 129, 0.11);
+        border-color: rgba(16, 185, 129, 0.38);
+
+        .day-lucdieu-cell__name {
+            color: #065f46;
+        }
+    }
+
+    &--bad {
+        background-color: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.32);
+
+        .day-lucdieu-cell__name {
+            color: #991b1b;
+        }
+    }
+
+    &__head {
+        position: relative;
+        z-index: 2;
+        @extend %flexBetween;
+        gap: 0.6rem;
+    }
+
+    &__icon {
+        width: 2.3rem;
+        height: 2.3rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        @extend %flexItemFixed;
+        will-change: transform;
+    }
+
+    &[data-lucdieu-slug="dai-an"] &__icon {
+        @extend %animLucDieuDaiAn;
+    }
+
+    &[data-lucdieu-slug="luu-nien"] &__icon {
+        @extend %animLucDieuLuuNien;
+    }
+
+    &[data-lucdieu-slug="toc-hy"] &__icon {
+        @extend %animLucDieuTocHy;
+    }
+
+    &[data-lucdieu-slug="xich-khau"] &__icon {
+        @extend %animLucDieuXichKhau;
+    }
+
+    &[data-lucdieu-slug="tieu-cat"] &__icon {
+        @extend %animLucDieuTieuCat;
+    }
+
+    &[data-lucdieu-slug="khong-vong"] &__icon {
+        @extend %animLucDieuKhongVong;
+    }
+
+    &__name {
+        font-size: 1.45rem;
+        font-weight: 800;
+    }
+
+    &__time {
+        position: relative;
+        z-index: 2;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    &__harmony {
+        position: relative;
+        z-index: 2;
+        display: inline-block;
+        width: fit-content;
+        padding: 0.2rem 0.7rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-muted);
+
+        strong {
             color: var(--primary-color);
-            background-color: var(--body-bg);
-        }
-
-        @include abs.screen(md) {
-            display: none;
+            font-weight: 800;
         }
     }
+}
 
-    &__list {
-        display: flex;
+// ==========================================================================
+// 4. THÔNG TIN MẶT TRỜI (4 ICON WEATHER 20X20PX + TỰ DÀN ĐỀU CHIỀU CAO 4 MIỀN)
+// ==========================================================================
+.day-sun-summary {
+    @extend %gridCols2;
+    gap: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    &__pill {
+        @extend %flexBetween;
+        padding: 1.15rem 1.6rem;
+        background-color: var(--primary-soft-bg, rgba(59, 130, 246, 0.1));
+        border: 1px solid var(--primary-color);
+        border-radius: 1.4rem;
+        font-size: 1.35rem;
+
+        span {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        strong {
+            font-weight: 800;
+            color: var(--text-color);
+        }
+    }
+}
+
+.day-sun-table {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-color);
+    border-radius: 1.6rem;
+    overflow: hidden;
+
+    &__head,
+    &__row {
+        display: grid;
+        grid-template-columns: 0.85fr 2.2fr 1.05fr 1.05fr;
         align-items: center;
-        justify-content: flex-start;
         gap: 1rem;
-        overflow-x: auto;
-        overflow-y: hidden;
-        padding: 0.3rem 0.2rem;
-        scrollbar-width: none;
-        cursor: grab;
-        user-select: none;
-        scroll-behavior: smooth;
+        padding: 1.25rem 1.6rem;
 
-        &::-webkit-scrollbar {
-            display: none;
-        }
-
-        &.is-dragging {
-            cursor: grabbing;
-            scroll-behavior: auto;
-
-            .util-primary-nav__link {
-                pointer-events: none;
-            }
+        @include abs.screen(sm) {
+            grid-template-columns: 0.8fr 1.5fr 1fr 1fr;
+            padding: 1rem;
+            font-size: 1.2rem;
         }
     }
 
-    &__item {
+    &__head {
+        background-color: var(--bg-surface);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+
+    &__th {
+        @extend %flexItemCenter;
+        gap: 0.55rem;
+    }
+
+    &__th-icon {
+        width: 1.8rem;
+        height: 1.8rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
         @extend %flexItemFixed;
     }
 
-    &__link {
-        @extend %inlineFlexCenter;
-        gap: 0.9rem;
-        height: 4.8rem;
-        padding: 0 1.6rem 0 1rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.5rem;
-        font-size: 1.4rem;
+    .day-sun-rows-wrap {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__row {
+        flex: 1;
+        background-color: var(--body-bg);
+        border-bottom: 1px solid var(--border-color);
+        font-size: 1.35rem;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    &__region {
         font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__place {
+        font-weight: 600;
         color: var(--text-color);
-        -webkit-user-drag: none;
-        @extend %textNoWrap;
+    }
+
+    &__time {
+        @extend %flexItemCenter;
+        gap: 0.6rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-color);
+    }
+
+    &__time-icon {
+        width: 2rem;
+        height: 2rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        @extend %flexItemFixed;
+    }
+}
+
+// ==========================================================================
+// 5. TẦNG DƯỚI (1 CỘT LỚN FULL-WIDTH 12 DÒNG): ĐỒNG BỘ ANIMATION LỤC DIỆU & ĐẠO
+// ==========================================================================
+.day-hourly-section {
+    margin-top: 2.8rem;
+
+    &__header {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        padding-bottom: 1.4rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    &__filters {
+        @extend %flexWrapGap;
+    }
+
+    &__filter-btn {
+        @extend %inlineFlexCenter;
+        gap: 0.7rem;
+        height: 4rem;
+        padding: 0 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-color);
         @extend %transInteractive;
 
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            color: var(--primary-color);
-            transform: translateY(-2px);
-
-            .util-primary-nav__icon {
-                animation: baziIconHoverBounce 0.85s ease-in-out infinite;
-            }
+        &[data-day-hour-filter="good"] .day-hourly-section__dao-icon {
+            @extend %animHoangDaoSun;
         }
 
-        &.is-active,
-        &[aria-current="page"] {
+        &[data-day-hour-filter="bad"] .day-hourly-section__dao-icon {
+            @extend %animHacDaoMoon;
+        }
+
+        &:hover,
+        &.is-active {
             background-color: var(--primary-color);
             border-color: var(--primary-color);
             color: #ffffff;
-            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
 
-            .util-primary-nav__icon-box {
-                background-color: rgba(255, 255, 255, 0.2);
-                border-color: rgba(255, 255, 255, 0.35);
-            }
-
-            .util-primary-nav__icon {
+            .day-hourly-section__dao-icon {
                 filter: brightness(0) invert(1);
             }
         }
     }
 
-    &__icon-box {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 3.4rem;
-        height: 3.4rem;
-        border-radius: 1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        pointer-events: none;
-        @extend %transTheme;
-    }
-
-    &__icon {
-        width: 2.1rem;
-        height: 2.1rem;
+    &__dao-icon {
+        width: 1.8rem;
+        height: 1.8rem;
         object-fit: contain;
         filter: var(--zodiac-filter);
-        pointer-events: none;
+        @extend %flexItemFixed;
+        will-change: transform;
+    }
+}
+
+.day-hourly-table {
+    @extend %flexColumn;
+    gap: 1.2rem;
+
+    &__head {
+        display: grid;
+        grid-template-columns: 1.15fr 1.45fr 1.25fr 1.15fr 1.35fr;
+        align-items: center;
+        gap: 1.6rem;
+        padding: 1.2rem 2.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+
+        span:nth-child(4) {
+            text-align: center;
+        }
+
+        @include abs.screen(lg) {
+            display: none;
+        }
     }
 
-    @include abs.screen(md) {
-        display: none;
-        padding-top: 0.8rem;
+    &__list {
+        @extend %flexColumn;
+        gap: 1.4rem;
+    }
+}
 
-        &.is-open {
-            display: block;
-        }
+.day-hour-row {
+    position: relative;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: 1.15fr 1.45fr 1.25fr 1.15fr 1.35fr;
+    align-items: center;
+    gap: 1.6rem;
+    min-height: 10.8rem;
+    padding: 1.6rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+    @extend %transInteractive;
 
-        &__list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            overflow: visible;
-            cursor: default;
-            gap: 0.8rem;
-        }
+    &:hover {
+        background-color: var(--body-bg);
+        border-color: var(--primary-color);
+        box-shadow: 0 1rem 2.6rem var(--shadow-color);
+        z-index: 20;
+    }
 
-        &__link {
-            width: 100%;
-            justify-content: flex-start;
-        }
+    &.is-dimmed {
+        opacity: 0.22;
+        transform: scale(0.99);
+    }
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 1.6rem;
     }
 
     @include abs.screen(sm) {
-        &__list {
-            grid-template-columns: 1fr;
-        }
-    }
-}
-
-.util-mobile-backdrop {
-    @extend %fixedCover;
-    z-index: 25;
-    background-color: var(--overlay-bg);
-    backdrop-filter: blur(2px);
-    opacity: 0;
-    visibility: hidden;
-    @extend %transBackdrop;
-
-    &.is-active {
-        opacity: 1;
-        visibility: visible;
-    }
-}
-
-.util-sub-nav {
-    display: inline-flex;
-    max-width: 100%;
-    padding: 0.55rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    border-radius: 99.9rem;
-    box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
-
-    &__list {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 0.5rem;
+        grid-template-columns: 1fr;
     }
 
-    &__link {
-        @extend %inlineFlexCenter;
-        height: 3.8rem;
-        padding: 0 1.8rem;
-        border-radius: 99.9rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        @extend %textNoWrap;
-        @extend %transTheme;
+    &__col-link {
+        position: relative;
+        padding: 0.8rem 1rem;
+        border-radius: 1.4rem;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
+            background-color: var(--tooltip-bg, var(--bg-surface));
+            box-shadow: inset 0 0 0 1px var(--tooltip-border, var(--primary-color));
+            z-index: 30;
+        }
+    }
+
+    &__col-time {
+        @extend %flexColumn;
+        gap: 0.35rem;
+
+        strong {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-color);
+            @extend %transTheme;
+        }
+
+        span:not(.bento-tooltip):not(.bento-tooltip__desc):not(.bento-tooltip__tag) {
+            display: inline-block;
+            width: fit-content;
+            padding: 0.25rem 0.9rem;
+            background-color: var(--body-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 99.9rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            font-variant-numeric: tabular-nums;
+        }
+
+        &:hover > strong {
+            color: var(--primary-color);
+        }
+    }
+
+    &__col-napam {
+        @extend %flexItemCenter;
+        gap: 1.2rem;
+    }
+
+    &__napam-icon-box {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 4.6rem;
+        height: 4.6rem;
+        border-radius: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        box-shadow: 0 0.4rem 1rem var(--shadow-color);
+        @extend %transTheme;
+
+        img {
+            width: 2.6rem;
+            height: 2.6rem;
+            object-fit: contain;
+        }
+    }
+
+    &__napam-info {
+        @extend %flexColumn;
+        gap: 0.2rem;
+
+        strong {
+            font-size: 1.55rem;
+            font-weight: 800;
             color: var(--text-color);
         }
 
-        &.is-active,
-        &[aria-current="page"] {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        small {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+    }
+
+    // Cột 3: Đồng bộ 100% 6 Animation Khổng Minh Lục Diệu & 2 Animation Hoàng/Hắc Đạo
+    &__col-lucdieu {
+        @extend %flexColumn;
+        align-items: flex-start;
+        gap: 0.45rem;
+    }
+
+    &__badge {
+        @extend %inlineFlexCenter;
+        gap: 0.55rem;
+        padding: 0.4rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+
+        img {
+            width: 1.7rem;
+            height: 1.7rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+            will-change: transform;
+        }
+
+        &[data-lucdieu-slug="dai-an"] img {
+            @extend %animLucDieuDaiAn;
+        }
+
+        &[data-lucdieu-slug="luu-nien"] img {
+            @extend %animLucDieuLuuNien;
+        }
+
+        &[data-lucdieu-slug="toc-hy"] img {
+            @extend %animLucDieuTocHy;
+        }
+
+        &[data-lucdieu-slug="xich-khau"] img {
+            @extend %animLucDieuXichKhau;
+        }
+
+        &[data-lucdieu-slug="tieu-cat"] img {
+            @extend %animLucDieuTieuCat;
+        }
+
+        &[data-lucdieu-slug="khong-vong"] img {
+            @extend %animLucDieuKhongVong;
+        }
+
+        &--good {
+            background-color: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #047857;
+        }
+
+        &--bad {
+            background-color: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            color: #b91c1c;
+        }
+    }
+
+    &__dao-sub {
+        @extend %flexItemCenter;
+        gap: 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__dao-icon {
+        width: 1.8rem;
+        height: 1.8rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        @extend %flexItemFixed;
+        will-change: transform;
+
+        &[data-dao-type="good"] {
+            @extend %animHoangDaoSun;
+        }
+
+        &[data-dao-type="bad"] {
+            @extend %animHacDaoMoon;
+        }
+    }
+
+    &__col-wuxing {
+        @extend %flexCenter;
+    }
+
+    &__col-bagua {
+        @extend %flexItemCenter;
+        justify-content: flex-start;
+        gap: 1.2rem;
+    }
+
+    &__bagua-ring {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 5.6rem;
+        height: 5.6rem;
+        border-radius: 50%;
+        background-color: var(--body-bg);
+        border: 2px dashed var(--primary-color);
+        padding: 0.8rem;
+        box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+        @extend %transInteractive;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__col-bagua:hover &__bagua-ring {
+        transform: scale(1.08) rotate(6deg);
+        border-style: solid;
+    }
+
+    &__bagua-text {
+        @extend %flexColumn;
+        gap: 0.25rem;
+
+        strong {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        small {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+    }
+}
+
+// VÒNG TRÒN SVG NGŨ HÀNH ĐỘNG (KẾ THỪA %animWuXingSpin, %animWuXingPulse & %transWuXingNode)
+.wuxing-mini {
+    width: 9.2rem;
+    height: 9.2rem;
+    overflow: visible;
+    @extend %flexItemFixed;
+
+    &--lg {
+        width: 14rem;
+        height: 14rem;
+    }
+
+    &__cycle {
+        fill: none;
+        stroke: #10b981;
+        stroke-width: 1.8;
+        stroke-dasharray: 6 4;
+        opacity: 0.65;
+        transform-origin: 60px 60px;
+        @extend %animWuXingSpin;
+    }
+
+    &__star {
+        fill: none;
+        stroke: #ef4444;
+        stroke-width: 1.3;
+        opacity: 0.45;
+    }
+
+    &__node {
+        @extend %transWuXingNode;
+
+        text {
+            font-size: 10.5px;
+            font-weight: 800;
+            text-anchor: middle;
+            dominant-baseline: central;
+            user-select: none;
+        }
+
+        &.is-dimmed {
+            opacity: 0.18;
+        }
+
+        &.is-active {
+            opacity: 1;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
+            @extend %animWuXingPulse;
+        }
+
+        &.is-hour-element {
+            circle {
+                stroke: #ffffff;
+                stroke-width: 2;
+            }
+        }
+
+        &--fire {
+            transform-origin: 60px 21px;
+            circle {
+                fill: #ef4444;
+            }
+            text {
+                fill: #ffffff;
+            }
+        }
+
+        &--earth {
+            transform-origin: 97px 48px;
+            circle {
+                fill: #f59e0b;
+            }
+            text {
+                fill: #ffffff;
+            }
+        }
+
+        &--metal {
+            transform-origin: 83px 91px;
+            circle {
+                fill: #e2e8f0;
+                stroke: #64748b;
+                stroke-width: 1.2;
+            }
+            text {
+                fill: #0f172a;
+            }
+        }
+
+        &--water {
+            transform-origin: 37px 91px;
+            circle {
+                fill: #3b82f6;
+            }
+            text {
+                fill: #ffffff;
+            }
+        }
+
+        &--wood {
+            transform-origin: 23px 48px;
+            circle {
+                fill: #10b981;
+            }
+            text {
+                fill: #ffffff;
+            }
         }
     }
 }
 
 // ==========================================================================
-// 2. KHUNG CARD CHUNG & HỆ THỐNG FORM / BENTO STEPPER
+// 6. BENTO MODAL QUICK-VIEW GIẢI NGHĨA CHUYÊN SÂU (#day-term-modal)
 // ==========================================================================
-.util-panel,
-.util-subpanel {
+.day-term-modal {
+    @extend %fixedCover;
+    z-index: 120;
+    @extend %flexCenterSafe;
+    padding: 2rem;
+
     &[hidden] {
         display: none !important;
     }
+
+    &__backdrop {
+        @extend %absCover;
+        background-color: var(--overlay-bg);
+        backdrop-filter: blur(6px);
+    }
+
+    &__dialog {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 68rem;
+        background-color: var(--body-bg);
+        border: 2px solid var(--primary-color);
+        border-radius: 2.8rem;
+        box-shadow: 0 2.4rem 5rem var(--shadow-color);
+        overflow: hidden;
+        @extend %animDropdownFadeIn;
+    }
+
+    &__header {
+        @extend %flexBetween;
+        gap: 1.6rem;
+        padding: 2rem 2.6rem;
+        background-color: var(--tooltip-bg, var(--bg-surface));
+        border-bottom: 1px solid var(--tooltip-border, var(--border-color));
+    }
+
+    &__title-group {
+        @extend %flexColumn;
+        gap: 0.4rem;
+    }
+
+    &__category {
+        display: inline-block;
+        width: fit-content;
+        padding: 0.3rem 1.2rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 99.9rem;
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    &__title {
+        font-size: 2.4rem;
+        font-weight: 800;
+        color: var(--tooltip-text, var(--text-color));
+    }
+
+    &__close {
+        @extend %inlineFlexCenter;
+        width: 4.2rem;
+        height: 4.2rem;
+        border-radius: 50%;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__body {
+        display: grid;
+        grid-template-columns: 18rem 1fr;
+        gap: 2.2rem;
+        padding: 2.4rem 2.6rem;
+        align-items: center;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+            padding: 1.8rem;
+        }
+    }
+
+    &__visual {
+        @extend %flexColumnCenterAll;
+        gap: 1rem;
+        min-height: 18rem;
+        padding: 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1.5px dashed var(--primary-color);
+        border-radius: 2.2rem;
+        text-align: center;
+
+        img {
+            width: 8.4rem;
+            height: 8.4rem;
+            object-fit: contain;
+        }
+
+        &.is-zodiac-filtered img {
+            filter: var(--zodiac-filter);
+        }
+
+        strong {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+    }
+
+    &__content {
+        @extend %flexColumn;
+        gap: 1.4rem;
+    }
+
+    &__meta-pills {
+        @extend %flexWrapGap;
+    }
+
+    &__pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.45rem 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        img {
+            width: 1.6rem;
+            height: 1.6rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+
+        &--highlight {
+            background-color: var(--tooltip-bg, var(--bg-surface));
+            border-color: var(--tooltip-border, var(--primary-color));
+            color: var(--tooltip-text, var(--primary-color));
+        }
+    }
+
+    &__box {
+        @extend %flexColumn;
+        gap: 0.5rem;
+        padding: 1.4rem 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+
+        &--advice {
+            background-color: var(--tooltip-bg, var(--bg-surface));
+            border-color: var(--tooltip-border, var(--primary-color));
+        }
+    }
+
+    &__box-title {
+        font-size: 1.3rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+
+    &__desc,
+    &__advice {
+        font-size: 1.45rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    &__footer {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding: 1.6rem 2.6rem;
+        background-color: var(--bg-surface);
+        border-top: 1px solid var(--border-color);
+    }
+
+    &__btn-close {
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__btn-seo {
+        height: 4.2rem;
+        padding: 0 2rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 800;
+        box-shadow: 0 0.4rem 1.4rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+}
+```
+
+### detail.scss
+
+```scss
+// scss/pages/_detail.scss
+@use "../abstracts" as abs;
+
+@keyframes detailIconSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-.util-card {
-    position: relative;
-    overflow: visible;
-    min-width: 0;
+@keyframes detailIconTwinkle {
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.14) rotate(8deg);
+        opacity: 0.72;
+    }
+}
+
+@keyframes detailIconFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-2.5px) scale(1.05);
+    }
+}
+
+.detail-page {
+    padding-bottom: abs.$gap-section-default;
+
+    // 1. Thanh điều hướng đầu trang (Back + Breadcrumb + Prev/Next Sự kiện)
+    &__top-bar {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        margin-bottom: 2.2rem;
+        padding: 1.4rem 1.8rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 2rem;
+        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+        @extend %transTheme;
+    }
+
+    &__top-left,
+    &__top-right,
+    &__badges {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__back-btn,
+    &__step-btn,
+    &__share-btn {
+        height: 4rem;
+        padding: 0 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__share-btn {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+
+        &:hover {
+            background-color: var(--primary-hover);
+            color: #ffffff;
+        }
+    }
+
+    &__step-text {
+        @include abs.screen(sm) {
+            display: none;
+        }
+    }
+
+    &__cat-pill,
+    &__date-pill {
+        @extend %inlineFlexCenter;
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        border-radius: 99.9rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    &__cat-pill {
+        background-color: var(--primary-color);
+        color: #ffffff;
+    }
+
+    &__date-pill {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+    }
+
+    &__content-row {
+        --grid-gutter-y: 2.4rem;
+        margin-top: 2.4rem;
+        align-items: flex-start;
+    }
+}
+
+// 2. Tầng 1: Khối Hero Bento (Ảnh 16:9 + Thông tin chính + 4 Bento Stat Cards có Con Giáp)
+.detail-hero {
     @extend %flexColumn;
     gap: 2.2rem;
-    padding: 2.6rem 2.8rem;
+    padding: 2.6rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
-    border-radius: 2.6rem;
-    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+    border-radius: 2.8rem;
+    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
     @extend %transTheme;
 
     @include abs.screen(sm) {
@@ -15319,14 +20226,1607 @@ body[data-page="festival"] .header,
         gap: 1.6rem;
     }
 
+    &__row {
+        --grid-gutter-y: 2.2rem;
+        align-items: stretch;
+    }
+
+    &__media {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        aspect-ratio: 16 / 9;
+        border-radius: 2rem;
+        overflow: hidden;
+        border: 1.5px solid var(--border-color);
+        background-color: var(--bg-surface);
+        cursor: zoom-in;
+        @extend %transTheme;
+
+        &:hover {
+            border-color: var(--primary-color);
+
+            .detail-hero__img {
+                transform: scale(1.03);
+            }
+        }
+    }
+
+    &__img {
+        @extend %imgCover;
+        transition: transform 0.45s ease;
+    }
+
+    &__zoom-badge {
+        position: absolute;
+        right: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 3;
+        padding: 0.6rem 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--primary-color);
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-color);
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        backdrop-filter: blur(8px);
+        @extend %transInteractive;
+
+        &:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__info {
+        @extend %flexColumn;
+        justify-content: space-between;
+        height: 100%;
+        gap: 1.8rem;
+    }
+
+    &__eyebrow-group {
+        @extend %flexColumn;
+        gap: 1.2rem;
+    }
+
+    &__occasion-tag {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        width: fit-content;
+        padding: 0.55rem 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-color);
+
+        &-icon {
+            width: 1.6rem;
+            height: 1.6rem;
+        }
+    }
+
+    &__title {
+        font-size: clamp(2.6rem, 3.2vw, 3.6rem);
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+    }
+
+    &__quote-box {
+        padding: 1.8rem 2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-left: 4px solid var(--primary-color);
+        border-radius: 0 1.8rem 1.8rem 0;
+    }
+
+    &__quote-text {
+        font-size: 1.55rem;
+        font-style: italic;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+
+    &__quote-author {
+        display: block;
+        margin-top: 0.8rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__action-row {
+        @extend %flexItemCenter;
+        gap: 1rem;
+    }
+
+    &__calendar-btn {
+        height: 4.4rem;
+        padding: 0 2rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.4rem;
+        font-weight: 700;
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+
+        .icon {
+            filter: brightness(0) invert(1);
+            width: 1.8rem;
+            height: 1.8rem;
+        }
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+    }
+
+    // Dải 4 Bento Stat Cards ở chân Hero
+    &__stats-grid {
+        @extend %gridCols4;
+        gap: 1.6rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-color);
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.detail-stat-card {
+    position: relative;
+    overflow: hidden;
+    @extend %flexItemCenter;
+    min-height: 11rem;
+    gap: 1.5rem;
+    padding: 1.6rem 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+    @extend %transInteractive;
+
+    &:hover {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        .detail-stat-card__bg-zodiac {
+            opacity: 0.22;
+            transform: scale(1.08) rotate(0deg);
+        }
+    }
+
+    &__icon-box {
+        position: relative;
+        z-index: 2;
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 5.2rem;
+        height: 5.2rem;
+        border-radius: 1.5rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+    }
+
+    &__zodiac {
+        width: 3.4rem;
+        height: 3.4rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        will-change: transform;
+
+        &--spin {
+            animation: detailIconSpin 14s linear infinite;
+        }
+
+        &--twinkle {
+            animation: detailIconTwinkle 2.4s ease-in-out infinite;
+        }
+
+        &--float {
+            animation: detailIconFloat 3s ease-in-out infinite;
+        }
+
+        &--sun {
+            animation: detailIconSpin 20s linear infinite;
+        }
+    }
+
+    &__icon {
+        width: 2.6rem;
+        height: 2.6rem;
+        object-fit: contain;
+    }
+
+    &__content {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumn;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__bg-zodiac {
+        position: absolute;
+        right: 0.6rem;
+        bottom: 0.4rem;
+        width: 5.6rem;
+        height: 5.6rem;
+        object-fit: contain;
+        opacity: 0.1;
+        filter: var(--zodiac-filter);
+        transform: rotate(-10deg);
+        pointer-events: none;
+        transition:
+            transform 0.35s ease,
+            opacity 0.35s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-stat-card__zodiac {
+        &--spin,
+        &--twinkle,
+        &--float,
+        &--sun {
+            animation: none;
+        }
+    }
+}
+
+// 3. Cột Trái (8 cột): Nội dung Bài viết, Bento Luận Giải & Thư viện Ảnh
+.detail-article {
+    @extend %flexColumn;
+    gap: 2.4rem;
+    padding: 3rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.6rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.8rem;
+        border-radius: 2rem;
+    }
+
     &__head {
         @extend %flexBetween;
-        align-items: flex-start;
         flex-wrap: wrap;
-        gap: 1.4rem;
+        gap: 1rem;
         padding-bottom: 1.4rem;
         border-bottom: 1px solid var(--border-color);
     }
+
+    &__heading {
+        font-size: 2.3rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__type-tag {
+        padding: 0.45rem 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 1.6rem;
+        font-size: 1.65rem;
+        line-height: 1.8;
+        color: var(--text-color);
+
+        p:first-of-type::first-letter {
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            float: left;
+            line-height: 1;
+            margin-right: 1rem;
+            margin-top: 0.4rem;
+        }
+    }
+
+    // Luận giải chi tiết dạng Bento Grid: 2 ô trên (Thoán Từ • Tượng Từ) + 1 ô dưới full-width (Diễn Giải & Lời Khuyên)
+    .div-detail-blocks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.6rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .div-detail-block {
+        @extend %flexColumn;
+        gap: 0.9rem;
+        height: 100%;
+        padding: 2rem 2.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 2rem;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        }
+
+        &--highlight {
+            grid-column: 1 / -1;
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+            border-color: var(--primary-color);
+        }
+    }
+}
+
+.detail-gallery {
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding: 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2.2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        margin-top: 0.2rem;
+        font-size: 1.3rem;
+        color: var(--text-muted);
+    }
+
+    &__hint-badge {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.5rem 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__grid {
+        @extend %gridCols2;
+        gap: 1.6rem;
+
+        &--single {
+            grid-template-columns: 1fr;
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__item {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 1.8rem;
+        border: 1.5px solid var(--border-color);
+        background-color: var(--body-bg);
+        cursor: zoom-in;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 1rem 2.4rem var(--shadow-color);
+
+            .detail-gallery__img {
+                transform: scale(1.03);
+            }
+
+            .detail-gallery__caption {
+                background-color: var(--primary-color);
+                border-color: var(--primary-hover);
+                color: #ffffff;
+
+                .detail-gallery__caption-badge {
+                    background-color: #ffffff;
+                    color: var(--primary-color);
+                }
+            }
+        }
+    }
+
+    &__img {
+        @extend %imgCover;
+        transition: transform 0.45s ease;
+    }
+
+    &__caption {
+        position: absolute;
+        right: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 3;
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        max-width: calc(100% - 2.4rem);
+        padding: 0.65rem 1.2rem 0.65rem 0.8rem;
+        background-color: var(--body-bg);
+        color: var(--text-color);
+        border: 1.5px solid var(--primary-color);
+        border-radius: 1.2rem;
+        box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+        backdrop-filter: blur(10px);
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.3;
+        pointer-events: none;
+        @extend %transTheme;
+
+        @include abs.screen(sm) {
+            right: 0.8rem;
+            bottom: 0.8rem;
+            max-width: calc(100% - 1.6rem);
+            padding: 0.5rem 0.9rem 0.5rem 0.6rem;
+            font-size: 1.15rem;
+        }
+
+        &-badge {
+            @extend %inlineFlexCenter;
+            @extend %flexItemFixed;
+            padding: 0.25rem 0.7rem;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-radius: 0.7rem;
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            @extend %transTheme;
+        }
+
+        &-text {
+            @extend %textClamp2;
+        }
+    }
+}
+
+.detail-sources {
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px dashed var(--border-color);
+    border-radius: 2rem;
+
+    &__title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--text-color);
+        margin-bottom: 1.2rem;
+    }
+
+    &__list {
+        @extend %flexColumn;
+        gap: 0.8rem;
+    }
+
+    &__item {
+        font-size: 1.45rem;
+        color: var(--text-color);
+        padding-left: 1.6rem;
+        position: relative;
+
+        &::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: 800;
+        }
+    }
+}
+
+// 4. Cột Phải Sticky: Danh sách tra cứu & Bộ lọc
+.detail-sidebar {
+    position: sticky;
+    top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
+
+    @include abs.screen(lg) {
+        position: static;
+    }
+
+    &__card {
+        @extend %flexColumn;
+        gap: 1.6rem;
+        padding: 2.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 2.6rem;
+        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    }
+
+    &__head {
+        @extend %flexBetween;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    &__title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__count {
+        padding: 0.35rem 1.1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__filters {
+        @extend %gridCols3;
+        gap: 0.6rem;
+        padding: 0.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+    }
+
+    &__filter-btn {
+        height: 3.4rem;
+        border-radius: 0.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        @extend %transTheme;
+
+        &:hover {
+            color: var(--text-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    // Chừa padding top/bottom đủ rộng để hover translateY(-2px) trên item đầu & cuối không bị cắt viền/bóng
+    &__list {
+        @extend %flexColumn;
+        gap: 1rem;
+        max-height: 60rem;
+        overflow-y: auto;
+        padding: 0.6rem 0.6rem 1rem 0.2rem;
+    }
+
+    &__item {
+        @extend %flexItemCenter;
+        gap: 1.2rem;
+        padding: 1.1rem 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        @extend %transInteractive;
+
+        &:hover,
+        &.is-current {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+        }
+
+        &.is-current {
+            border-width: 1.5px;
+        }
+    }
+
+    &__date-box {
+        @extend %flexColumnCenterAll;
+        @extend %flexItemFixed;
+        width: 5rem;
+        height: 5rem;
+        border-radius: 1.4rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-weight: 800;
+        line-height: 1.1;
+
+        small {
+            font-size: 1.05rem;
+            opacity: 0.9;
+        }
+
+        strong {
+            font-size: 1.7rem;
+        }
+    }
+
+    &__item-info {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        min-width: 0;
+    }
+
+    &__item-name {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__item-occasion {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+        @extend %textClamp2;
+    }
+}
+
+// 5. Hộp thoại Lightbox phóng to ảnh tư liệu
+.detail-lightbox {
+    @extend %fixedCover;
+    z-index: 95;
+    @extend %flexCenter;
+    padding: 2.4rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__backdrop {
+        @extend %absCover;
+        background-color: rgba(0, 0, 0, 0.82);
+        backdrop-filter: blur(6px);
+    }
+
+    &__figure {
+        position: relative;
+        z-index: 2;
+        max-width: 102rem;
+        width: 100%;
+        @extend %flexColumnCenterAll;
+        gap: 1.4rem;
+        @extend %animDropdownFadeIn;
+    }
+
+    &__close {
+        position: absolute;
+        top: -1.6rem;
+        right: -1.6rem;
+        @extend %inlineFlexCenter;
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.8rem;
+        font-weight: 800;
+        box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.4);
+
+        @include abs.screen(sm) {
+            top: 0.8rem;
+            right: 0.8rem;
+        }
+    }
+
+    &__img {
+        max-height: 78vh;
+        width: auto;
+        border-radius: 2rem;
+        border: 2px solid var(--primary-color);
+        box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.5);
+    }
+
+    &__caption {
+        padding: 0.8rem 2rem;
+        background-color: var(--body-bg);
+        border-radius: 99.9rem;
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+```
+
+### divination-detail.scss
+
+```scss
+// scss/pages/_divination-detail.scss
+// Chỉ giữ các thành phần dùng chung cho iching-detail.html & tarot-detail.html
+@use "../abstracts" as abs;
+
+.div-detail-hero__subtitle {
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.div-detail-block {
+    &__title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--primary-color);
+    }
+
+    &__text {
+        font-size: 1.5rem;
+        line-height: 1.75;
+        color: var(--text-color);
+    }
+}
+
+.div-related-section {
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--border-color);
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        margin-top: 0.3rem;
+        font-size: 1.35rem;
+        color: var(--text-muted);
+    }
+}
+
+// Lưới 3 Quẻ Biến Kinh Dịch (Hỗ • Thác • Tống)
+.div-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.div-sidebar-search {
+    width: 100%;
+
+    .util-field__input {
+        height: 4.4rem;
+        font-size: 1.4rem;
+    }
+}
+
+.div-sidebar-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.div-sidebar-chip {
+    @extend %inlineFlexCenter;
+    height: 3.4rem;
+    padding: 0 1.25rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    @extend %transTheme;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    &.is-active,
+    &[aria-pressed="true"] {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+```
+
+### festival.scss
+
+```scss
+// scss/pages/_festival.scss
+@use "../abstracts" as abs;
+
+// Tắt sticky của Header tổng chỉ riêng trên trang Festival (các trang khác giữ nguyên 100%)
+body[data-page="festival"] .header,
+.festival-body .header {
+    position: relative;
+    top: 0;
+}
+
+.festival-page {
+    padding-bottom: abs.$gap-section-default;
+}
+```
+
+### home.scss
+
+```scss
+// scss/pages/_home.scss
+@use "../abstracts" as abs;
+
+.home-page {
+    padding-bottom: abs.$gap-section-default;
+
+    &__row {
+        --grid-gutter-y: 2.4rem;
+        align-items: flex-start;
+    }
+
+    &__left {
+        @extend %flexColumn;
+        gap: 1.6rem;
+    }
+
+    &__right {
+        position: sticky;
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
+
+        @include abs.screen(lg) {
+            position: static;
+        }
+    }
+}
+```
+
+### profile.scss
+
+```scss
+// scss/pages/_profile.scss
+@use "../abstracts" as abs;
+
+.profile-skip-link {
+    @extend %srOnly;
+
+    &:focus {
+        position: fixed;
+        top: 1.2rem;
+        left: 1.2rem;
+        z-index: 200;
+        width: auto;
+        height: auto;
+        padding: 1rem 1.8rem;
+        clip: auto;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 800;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    }
+}
+
+.profile-page {
+    padding-bottom: abs.$gap-section-default;
+}
+
+// ==========================================================================
+// TẦNG 1: BANNER BẢN MỆNH FULL-WIDTH
+// ==========================================================================
+.profile-banner {
+    position: relative;
+    overflow: hidden;
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 2.8rem 3.2rem;
+    background-color: var(--primary-color);
+    border: 1px solid var(--primary-hover);
+    border-radius: 2.8rem;
+    color: #ffffff;
+    box-shadow: 0 1rem 2.8rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(md) {
+        padding: 2rem;
+        border-radius: 2rem;
+    }
+
+    &__left {
+        position: relative;
+        z-index: 2;
+        @extend %flexItemCenter;
+        gap: 2rem;
+        min-width: 0;
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.4rem;
+        }
+    }
+
+    &__avatar-wrap {
+        position: relative;
+        @extend %flexItemFixed;
+    }
+
+    &__avatar {
+        @extend %inlineFlexCenter;
+        width: 7.4rem;
+        height: 7.4rem;
+        border-radius: 2.2rem;
+        background-color: #ffffff;
+        color: var(--primary-active);
+        font-size: 2.6rem;
+        font-weight: 800;
+        box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.18);
+    }
+
+    &__zodiac-badge {
+        position: absolute;
+        right: -0.6rem;
+        bottom: -0.6rem;
+        @extend %inlineFlexCenter;
+        width: 3.2rem;
+        height: 3.2rem;
+        border-radius: 50%;
+        background-color: var(--body-bg);
+        border: 2px solid var(--primary-color);
+        box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.2);
+
+        img {
+            width: 2rem;
+            height: 2rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__identity {
+        @extend %flexColumn;
+        gap: 0.6rem;
+        min-width: 0;
+    }
+
+    &__eyebrow-row {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: #ffffff;
+        color: var(--primary-active);
+        font-size: 1.2rem;
+        font-weight: 800;
+
+        &--soft {
+            background-color: var(--hero-box-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+        }
+    }
+
+    &__name {
+        font-size: clamp(2.4rem, 2.8vw, 3.2rem);
+        font-weight: 800;
+        line-height: 1.15;
+        color: #ffffff;
+    }
+
+    &__meta {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
+        font-size: 1.4rem;
+        color: var(--hero-text-soft);
+
+        strong {
+            color: #ffffff;
+        }
+    }
+
+    &__actions {
+        position: relative;
+        z-index: 2;
+        @extend %flexWrapGap;
+        gap: 1rem;
+    }
+
+    &__btn {
+        height: 4.4rem;
+        padding: 0 1.8rem;
+        border-radius: 1.4rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+
+        .icon {
+            width: 1.8rem;
+            height: 1.8rem;
+        }
+
+        &--primary {
+            background-color: #ffffff;
+            color: var(--primary-active);
+
+            .icon {
+                filter: var(--zodiac-filter);
+            }
+
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.18);
+            }
+        }
+
+        &--soft {
+            background-color: var(--hero-chip-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+
+            .icon {
+                filter: brightness(0) invert(1);
+            }
+
+            &:hover {
+                background-color: var(--primary-active);
+            }
+        }
+
+        &--ghost {
+            background-color: transparent;
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+
+            &:hover {
+                background-color: rgba(239, 68, 68, 0.25);
+                border-color: #ffffff;
+            }
+        }
+    }
+
+    &__watermark {
+        position: absolute;
+        right: 1.2rem;
+        bottom: -1.4rem;
+        width: 16rem;
+        height: 16rem;
+        object-fit: contain;
+        opacity: 0.14;
+        filter: var(--zodiac-filter-active);
+        pointer-events: none;
+        z-index: 1;
+    }
+}
+
+// ==========================================================================
+// THANH NHẮC THÔNG MINH GHIM ĐẦU TRANG (T-1 & T-0)
+// ==========================================================================
+.profile-digest {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.6rem;
+    margin-top: 2rem;
+    padding: 1.8rem 2.2rem;
+    background-color: var(--tooltip-bg, var(--bg-surface));
+    border: 1.5px solid var(--primary-color);
+    border-radius: 2.2rem;
+    box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+    @extend %animDropdownFadeIn;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__main {
+        flex: 1 1 42rem;
+        @extend %flexColumn;
+        gap: 0.6rem;
+    }
+
+    &__head {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
+    }
+
+    &__badge {
+        padding: 0.3rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    &__title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--tooltip-text, var(--text-color));
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.45rem;
+        font-size: 1.35rem;
+        line-height: 1.55;
+        color: var(--tooltip-text, var(--text-color));
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
+    }
+
+    &__btn {
+        height: 3.8rem;
+        padding: 0 1.4rem;
+        border-radius: 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &--done {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+
+            &:hover {
+                background-color: var(--primary-hover);
+                color: #ffffff;
+            }
+        }
+    }
+}
+
+// ==========================================================================
+// TẦNG 2: RADAR THỜI VẬN & ĂN CHAY (4 THẺ BENTO)
+// ==========================================================================
+.profile-radar {
+    margin-top: 2.4rem;
+    @extend %flexColumn;
+    gap: 1.6rem;
+
+    &__header {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        margin-top: 0.3rem;
+        font-size: 1.35rem;
+        color: var(--text-muted);
+    }
+
+    &__switch {
+        @extend %inlineFlexCenter;
+        gap: 0.4rem;
+        padding: 0.45rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+    }
+
+    &__switch-btn {
+        height: 3.6rem;
+        padding: 0 1.6rem;
+        border-radius: 99.9rem;
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %transTheme;
+
+        &.is-active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.6rem;
+
+        @include abs.screen(xl) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.profile-radar-card {
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.1rem;
+    padding: 2rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.2rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    &[data-status="cat"] {
+        border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    &[data-status="xau"] {
+        border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    &--vegan.is-vegan-day {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--body-bg));
+    }
+
+    &__head {
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+    }
+
+    &__badge,
+    &__tag {
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        font-size: 1.15rem;
+        font-weight: 800;
+        @extend %textNoWrap;
+    }
+
+    &__badge {
+        background-color: var(--primary-color);
+        color: #ffffff;
+
+        &.is-good {
+            background-color: var(--color-success);
+        }
+
+        &.is-bad {
+            background-color: var(--color-danger);
+        }
+    }
+
+    &__tag {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--primary-color);
+    }
+
+    &__title {
+        font-size: 1.7rem;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__remedy {
+        padding: 1rem 1.2rem;
+        background-color: rgba(239, 68, 68, 0.08);
+        border: 1px dashed rgba(239, 68, 68, 0.4);
+        border-radius: 1.2rem;
+        font-size: 1.25rem;
+        line-height: 1.45;
+        color: var(--text-color);
+
+        &[hidden] {
+            display: none !important;
+        }
+
+        strong {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: var(--color-danger);
+        }
+    }
+
+    &__hours-group {
+        @extend %flexColumn;
+        gap: 0.8rem;
+    }
+
+    &__hour-block {
+        @extend %flexColumn;
+        gap: 0.25rem;
+        padding: 0.9rem 1.1rem;
+        border-radius: 1.2rem;
+        font-size: 1.25rem;
+
+        span {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        strong {
+            line-height: 1.45;
+            color: var(--text-color);
+        }
+
+        &--good {
+            background-color: rgba(34, 197, 94, 0.09);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+
+            span {
+                color: var(--color-success);
+            }
+        }
+
+        &--bad {
+            background-color: rgba(239, 68, 68, 0.07);
+            border: 1px solid rgba(239, 68, 68, 0.26);
+
+            span {
+                color: var(--color-danger);
+            }
+        }
+    }
+
+    &__dir-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+        padding: 1rem 1.2rem;
+        background-color: var(--bg-surface);
+        border-radius: 1.4rem;
+
+        small {
+            display: block;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+        }
+
+        strong {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--color-success);
+
+            &.is-danger {
+                color: var(--color-danger);
+            }
+        }
+    }
+
+    &__chips-wrap {
+        @extend %flexColumn;
+        gap: 0.65rem;
+    }
+
+    &__chips-line {
+        @extend %flexColumn;
+        gap: 0.35rem;
+
+        small {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    }
+
+    &__chips {
+        @extend %flexWrapGap;
+        gap: 0.5rem;
+
+        span {
+            padding: 0.25rem 0.85rem;
+            border-radius: 99.9rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+    }
+
+    &__foot {
+        margin-top: auto;
+        padding-top: 0.9rem;
+        border-top: 1px dashed var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+}
+
+// ==========================================================================
+// TẦNG 3: WORKSPACE 3 CỘT MENU DỌC + 9 CỘT NỘI DUNG
+// ==========================================================================
+.profile-workspace {
+    --grid-gutter-y: 2.2rem;
+    margin-top: 2.4rem;
+    align-items: start;
+}
+
+.profile-nav-card {
+    position: sticky;
+    top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
+    padding: 1.4rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+
+    @include abs.screen(lg) {
+        position: static;
+    }
+}
+
+.profile-nav-list {
+    @extend %flexColumn;
+    gap: 0.6rem;
+
+    @include abs.screen(lg) {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}
+
+.profile-nav-btn {
+    @extend %flexBetween;
+    gap: 1rem;
+    width: 100%;
+    min-height: 4.6rem;
+    padding: 0 1.6rem;
+    border-radius: 1.4rem;
+    background-color: transparent;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-color);
+    text-align: left;
+    @extend %transInteractive;
+
+    @include abs.screen(lg) {
+        width: auto;
+        flex: 1 1 auto;
+    }
+
+    &:hover {
+        background-color: var(--bg-surface);
+        color: var(--primary-color);
+    }
+
+    &.is-active,
+    &[aria-selected="true"] {
+        background-color: var(--primary-color);
+        color: #ffffff;
+        box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+
+        .profile-nav-btn__count {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+    }
+
+    &__count {
+        padding: 0.2rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+}
+
+.profile-content-card {
+    padding: 2.8rem 3rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.6rem;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
+        padding: 1.8rem;
+        border-radius: 2rem;
+    }
+}
+
+.profile-tabpanel {
+    @extend %flexColumn;
+    gap: 2.2rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+}
+
+.profile-panel-head {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.4rem;
+    padding-bottom: 1.6rem;
+    border-bottom: 1px solid var(--border-color);
 
     &__title {
         font-size: 2rem;
@@ -15337,47 +21837,68 @@ body[data-page="festival"] .header,
     &__sub {
         margin-top: 0.35rem;
         font-size: 1.35rem;
-        font-weight: 600;
         line-height: 1.5;
         color: var(--text-muted);
     }
+}
 
-    &__tag {
-        padding: 0.5rem 1.5rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px solid var(--primary-color);
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        @extend %textNoWrap;
+.profile-alert {
+    margin-bottom: 1.8rem;
+    padding: 1.2rem 1.6rem;
+    border-radius: 1.4rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &[data-type="success"] {
+        background-color: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.4);
+        color: var(--color-success);
+    }
+
+    &[data-type="error"] {
+        background-color: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: var(--color-danger);
     }
 }
 
-.util-section-subtitle {
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--text-color);
-    margin-bottom: 1rem;
-}
+// ==========================================================================
+// FORM, SUBCARD, ELEMENTS & FAMILY 2X2 GRID
+// ==========================================================================
+.profile-form {
+    @extend %flexColumn;
+    gap: 1.8rem;
 
-.util-form-grid {
-    display: grid;
-    gap: 1.4rem;
-    align-items: end;
-
-    &--2cols {
+    &__row-2 {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.6rem;
 
-        @include abs.screen(sm) {
+        @include abs.screen(md) {
             grid-template-columns: 1fr;
         }
     }
 
-    &--4cols {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+    &__row-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.4rem;
 
-        @include abs.screen(lg) {
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__picker-grid {
+        display: grid;
+        grid-template-columns: 0.9fr 0.95fr 0.95fr 1.5fr;
+        gap: 1.4rem;
+
+        @include abs.screen(xl) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
@@ -15385,15 +21906,15 @@ body[data-page="festival"] .header,
             grid-template-columns: 1fr;
         }
     }
-}
 
-.util-field {
-    @extend %flexColumn;
-    gap: 0.6rem;
-    min-width: 0;
+    &__group {
+        @extend %flexColumn;
+        gap: 0.65rem;
+        min-width: 0;
+    }
 
     &__label {
-        font-size: 1.2rem;
+        font-size: 1.25rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.03em;
@@ -15403,14 +21924,13 @@ body[data-page="festival"] .header,
     &__input {
         width: 100%;
         height: 4.8rem;
-        padding: 0 1.5rem;
+        padding: 0 1.4rem;
         background-color: var(--bg-surface);
         border: 1.5px solid var(--border-color);
         border-radius: 1.4rem;
         font-size: 1.45rem;
-        font-weight: 700;
+        font-weight: 600;
         color: var(--text-color);
-        font-variant-numeric: tabular-nums;
         @extend %transTheme;
 
         &:focus {
@@ -15418,1447 +21938,246 @@ body[data-page="festival"] .header,
             background-color: var(--body-bg);
             box-shadow: 0 0 0 3px var(--primary-soft-bg);
         }
-    }
 
-    &__hint {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-}
-
-.util-btn {
-    height: 4.8rem;
-    padding: 0 2.4rem;
-    border-radius: 1.4rem;
-    font-size: 1.45rem;
-    font-weight: 800;
-
-    &--sm {
-        height: 3.8rem;
-        padding: 0 1.4rem;
-        border-radius: 1.1rem;
-        font-size: 1.25rem;
-    }
-
-    &__svg-icon {
-        width: 2rem;
-        height: 2rem;
-        filter: brightness(0) invert(1);
-    }
-
-    &--primary {
-        background-color: var(--primary-color);
-        color: #ffffff;
-        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
-
-        &:hover:not(:disabled),
-        &:focus-visible:not(:disabled) {
-            background-color: var(--primary-hover);
-            transform: translateY(-2px);
-        }
-    }
-
-    &--secondary {
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px solid var(--primary-color);
-        color: var(--primary-color);
-
-        &:hover:not(:disabled),
-        &:focus-visible:not(:disabled) {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-
-    &--outline {
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        color: var(--text-color);
-
-        &:hover:not(:disabled),
-        &:focus-visible:not(:disabled) {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-    }
-
-    &:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
-    }
-}
-
-.util-stepper-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.2rem;
-
-    &--2cols {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    &--4cols {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-
-        @include abs.screen(lg) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.util-stepper-box {
-    @extend %flexColumn;
-    gap: 0.8rem;
-    padding: 1.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    text-align: center;
-    @extend %transTheme;
-
-    &:hover,
-    &:focus-within {
-        border-color: var(--primary-color);
-    }
-
-    &__label {
-        font-size: 1.15rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
-    }
-
-    &__ctrl {
-        display: grid;
-        grid-template-columns: 3.8rem 1fr 3.8rem;
-        align-items: center;
-        gap: 0.6rem;
-    }
-
-    &__btn {
-        @extend %inlineFlexCenter;
-        width: 3.8rem;
-        height: 3.8rem;
-        border-radius: 1.1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.8rem;
-        font-weight: 800;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-
-    &__input {
-        width: 100%;
-        text-align: center;
-        font-size: 2.4rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-        appearance: textfield;
-
-        &::-webkit-outer-spin-button,
-        &::-webkit-inner-spin-button {
-            appearance: none;
-            margin: 0;
-        }
-    }
-}
-
-// ==========================================================================
-// 3. MỤC 1: BỘ 3 ĐỒNG HỒ CHUẨN BENTO GRID (BẢN TINH CHỈNH TYPOGRAPHY & RATIO)
-// ==========================================================================
-.util-live-dot {
-    width: 0.85rem;
-    height: 0.85rem;
-    border-radius: 50%;
-    background-color: var(--text-muted);
-    @extend %flexItemFixed;
-    @extend %transTheme;
-}
-
-.util-clock-stage__tag {
-    @extend %inlineFlexCenter;
-    gap: 0.75rem;
-    min-height: 3.6rem;
-    padding: 0.55rem 1.6rem;
-    border-radius: 99.9rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-color);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    @extend %transTheme;
-}
-
-// --------------------------------------------------------------------------
-// 3.1. STOPWATCH BENTO (SỐ TO HƠN + TÁCH .00 + 4 Ô TELEMETRY BẤT ĐỐI XỨNG)
-// --------------------------------------------------------------------------
-.util-sw-bento {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 1.6rem;
-
-    &[data-clock-state="running"] {
-        .util-sw-hero {
-            border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, var(--bg-surface));
-        }
-
-        .util-clock-stage__tag {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-
-        .util-live-dot {
-            background-color: var(--primary-color);
-            box-shadow: 0 0 0 4px var(--primary-soft-bg);
-            animation: pulse 1.2s ease-in-out infinite;
-        }
-    }
-
-    &[data-clock-state="paused"] {
-        .util-live-dot {
-            background-color: var(--color-warning);
-        }
-    }
-}
-
-.util-sw-hero {
-    grid-column: span 7;
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 2.2rem;
-    padding: 2.6rem 2.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.4rem;
-    @extend %transTheme;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-        padding: 2rem;
-    }
-
-    &__top {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
-    &__hint {
-        padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__stage {
-        @extend %flexCenter;
-        padding: 3.4rem 1rem;
-        text-align: center;
-    }
-
-    &__digits {
-        @extend %inlineFlexCenter;
-        align-items: baseline;
-        gap: 1.4rem;
-        font-size: clamp(5.8rem, 7.6vw, 9.6rem);
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.03em;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(sm) {
-            gap: 0.8rem;
-        }
-
-        small {
-            @extend %inlineFlexCenter;
-            min-width: 7.4rem;
-            padding: 0.55rem 1.2rem;
-            border-radius: 1.4rem;
-            background-color: var(--body-bg);
-            border: 2px solid var(--primary-color);
-            font-size: 0.38em;
-            font-weight: 800;
-            letter-spacing: 0;
-            color: var(--primary-color);
-            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-        }
-    }
-
-    &__dock {
-        display: grid;
-        grid-template-columns: 1.4fr 1fr 0.9fr;
-        gap: 1rem;
-        padding-top: 1.8rem;
-        border-top: 1px dashed var(--border-color);
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-}
-
-.util-sw-side {
-    grid-column: span 5;
-    @extend %flexColumn;
-    gap: 1.4rem;
-    min-width: 0;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-    }
-}
-
-// Lưới Bento Telemetry 12 cột bất đối xứng:
-// Trái (5 cột x 2 hàng): SỐ VÒNG lớn | Phải (7 cột): NHANH NHẤT & CHẬM NHẤT | Đáy (12 cột): TRUNG BÌNH
-.util-sw-stats {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-.util-sw-stat {
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 1.4rem 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.9rem;
-    @extend %transTheme;
-
-    &--accent {
-        grid-column: span 5;
-        grid-row: span 2;
-        background-color: var(--primary-color);
-        border-color: var(--primary-hover);
-        color: #ffffff;
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-        .util-sw-stat__label,
-        .util-sw-stat__sub {
-            color: var(--hero-text-soft);
-        }
-
-        .util-sw-stat__val {
-            font-size: 5.2rem;
-            line-height: 1;
-            color: #ffffff;
-        }
-
-        @include abs.screen(sm) {
-            grid-column: span 12;
-            grid-row: span 1;
-            flex-direction: row;
-            align-items: center;
-        }
-    }
-
-    &--best {
-        grid-column: span 7;
-        border-color: rgba(34, 197, 94, 0.4);
-        background-color: rgba(34, 197, 94, 0.07);
-
-        .util-sw-stat__val {
-            color: var(--color-success);
-        }
-
-        @include abs.screen(sm) {
-            grid-column: span 12;
-        }
-    }
-
-    &--worst {
-        grid-column: span 7;
-        border-color: rgba(239, 68, 68, 0.35);
-        background-color: rgba(239, 68, 68, 0.06);
-
-        .util-sw-stat__val {
-            color: var(--color-danger);
-        }
-
-        @include abs.screen(sm) {
-            grid-column: span 12;
-        }
-    }
-
-    &--avg {
-        grid-column: span 12;
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1.35rem 1.8rem;
-    }
-
-    &__head {
-        @extend %flexBetween;
-        gap: 0.6rem;
-    }
-
-    &__avg-info {
-        @extend %flexColumn;
-        gap: 0.2rem;
-    }
-
-    &__label {
-        font-size: 1.15rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: var(--text-muted);
-    }
-
-    &__pill {
-        padding: 0.2rem 0.8rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.1rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-
-    &__val {
-        font-size: 2.75rem;
-        font-weight: 800;
-        line-height: 1.1;
-        letter-spacing: -0.02em;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__sub {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-}
-
-.util-sw-laps {
-    flex: 1;
-    @extend %flexColumn;
-    gap: 1rem;
-    padding: 1.5rem 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2rem;
-    min-height: 20rem;
-
-    &__head {
-        @extend %flexBetween;
-        padding-bottom: 0.9rem;
-        border-bottom: 1px dashed var(--border-color);
-    }
-
-    &__title {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__col-hint {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__body {
-        @extend %flexColumn;
-        gap: 0.7rem;
-        max-height: 24rem;
-        overflow-y: auto;
-        padding-right: 0.3rem;
-    }
-}
-
-.util-sw-lap-row {
-    @extend %flexColumn;
-    gap: 0.5rem;
-    padding: 1rem 1.2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 1.3rem;
-    font-variant-numeric: tabular-nums;
-    @extend %transTheme;
-
-    &[data-lap-rank="best"] {
-        border-color: rgba(34, 197, 94, 0.45);
-
-        .util-sw-lap-row__badge {
-            background-color: rgba(34, 197, 94, 0.14);
-            color: var(--color-success);
-        }
-
-        .util-sw-lap-row__bar-fill {
-            background-color: var(--color-success);
-        }
-    }
-
-    &[data-lap-rank="worst"] {
-        border-color: rgba(239, 68, 68, 0.38);
-
-        .util-sw-lap-row__badge {
-            background-color: rgba(239, 68, 68, 0.12);
-            color: var(--color-danger);
-        }
-
-        .util-sw-lap-row__bar-fill {
-            background-color: var(--color-danger);
-        }
-    }
-
-    &__top {
-        @extend %flexBetween;
-        gap: 0.8rem;
-        font-size: 1.35rem;
-    }
-
-    &__left {
-        @extend %flexItemCenter;
-        gap: 0.65rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__badge {
-        padding: 0.15rem 0.7rem;
-        border-radius: 99.9rem;
-        font-size: 1.05rem;
-        font-weight: 800;
-    }
-
-    &__times {
-        @extend %flexItemCenter;
-        gap: 0.9rem;
-
-        span {
-            font-weight: 800;
-            color: var(--primary-color);
-        }
-
-        small {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-    }
-
-    &__bar {
-        width: 100%;
-        height: 0.45rem;
-        border-radius: 99.9rem;
-        background-color: var(--bg-surface);
-        overflow: hidden;
-    }
-
-    &__bar-fill {
-        width: var(--lap-ratio, 35%);
-        height: 100%;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        transition: width 0.35s ease;
-    }
-}
-
-// --------------------------------------------------------------------------
-// 3.2. COUNTDOWN BENTO (VÒNG 31REM THOÁNG CHỮ + TAG % TO + SỐ PRESET LỚN)
-// --------------------------------------------------------------------------
-.util-cd-bento {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 1.6rem;
-
-    &[data-clock-state="running"] {
-        .util-cd-hero {
-            border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, var(--bg-surface));
-        }
-
-        .util-cd-hero__pct {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-
-    &[data-clock-state="done"] {
-        .util-cd-hero {
+        &[aria-invalid="true"] {
             border-color: var(--color-danger);
-            animation: pulse 1.2s ease-in-out infinite;
         }
     }
-}
 
-.util-cd-hero {
-    grid-column: span 7;
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 1.6rem;
-    padding: 2.4rem 2.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.4rem;
-    @extend %transTheme;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-    }
-
-    &__top {
-        @extend %flexBetween;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    &__pct {
-        @extend %inlineFlexCenter;
-        min-height: 4.2rem;
-        padding: 0.6rem 1.8rem;
-        border-radius: 1.4rem;
-        background-color: var(--body-bg);
-        border: 1.5px solid var(--primary-color);
-        font-size: 2rem;
-        font-weight: 800;
-        line-height: 1;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-        @extend %transTheme;
-    }
-
-    &__digits {
-        font-size: clamp(3.6rem, 3.8vw, 4.8rem);
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.02em;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__end-at {
+    &__error {
         font-size: 1.25rem;
         font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__dock {
-        display: grid;
-        grid-template-columns: 1.5fr 1fr;
-        gap: 1rem;
-        padding-top: 1.4rem;
-        border-top: 1px dashed var(--border-color);
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-}
-
-// Khung vòng tròn 31rem (310px) -> Đường kính lọt lòng ~262px, cách xa chữ 00:05:00 hơn 35px mỗi bên
-.util-cd-ring-stage {
-    position: relative;
-    width: 31rem;
-    height: 31rem;
-    margin: 0.6rem auto;
-    @extend %flexCenter;
-
-    @include abs.screen(sm) {
-        width: 26rem;
-        height: 26rem;
-    }
-
-    &__inner {
-        position: relative;
-        z-index: 2;
-        @extend %flexColumnCenterAll;
-        gap: 0.9rem;
-        text-align: center;
-        padding: 0 3.2rem;
-    }
-}
-
-.util-cd-ring {
-    @extend %absCover;
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-
-    &__track {
-        fill: var(--body-bg);
-        stroke: var(--border-color);
-        stroke-width: 11;
-    }
-
-    &__fill {
-        fill: none;
-        stroke: var(--primary-color);
-        stroke-width: 11;
-        stroke-linecap: round;
-        stroke-dasharray: 728.85;
-        stroke-dashoffset: 0;
-        transition:
-            stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-            stroke 0.3s ease;
-    }
-}
-
-.util-cd-presets-card {
-    grid-column: span 5;
-    @extend %flexColumn;
-    gap: 1.2rem;
-    padding: 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.4rem;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-    }
-
-    &__head {
-        @extend %flexBetween;
-        gap: 1rem;
-    }
-
-    &__title {
-        font-size: 1.5rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__hint {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-}
-
-.util-cd-presets-bento {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    gap: 1rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.util-preset-tile {
-    position: relative;
-    grid-column: span 2;
-    @extend %flexColumn;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.45rem;
-    min-height: 11.4rem;
-    padding: 1.4rem 1.5rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    text-align: left;
-    color: var(--text-color);
-    @extend %transInteractive;
-
-    &:not(&--wide) {
-        grid-column: span 1;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 0.25rem;
-        padding: 1.2rem 0.6rem;
-        min-height: 10.6rem;
-
-        .util-preset-tile__num {
-            font-size: 3rem;
-        }
-    }
-
-    @include abs.screen(sm) {
-        &--wide {
-            grid-column: span 2;
-        }
-
-        &:not(&--wide) {
-            grid-column: span 1;
-        }
-    }
-
-    &__head {
-        @extend %flexBetween;
-        width: 100%;
-        gap: 0.6rem;
-    }
-
-    &__tag {
-        padding: 0.2rem 0.8rem;
-        border-radius: 99.9rem;
-        background-color: var(--bg-surface);
-        font-size: 1.05rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--primary-color);
-    }
-
-    &__unit {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-
-    &__num {
-        font-size: 4rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.03em;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__desc {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
-    }
-
-    &.is-active,
-    &[aria-pressed="true"] {
-        background-color: var(--primary-color);
-        border-color: var(--primary-hover);
-        color: #ffffff;
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-        .util-preset-tile__tag {
-            background-color: rgba(255, 255, 255, 0.22);
-            color: #ffffff;
-        }
-
-        .util-preset-tile__num,
-        .util-preset-tile__unit,
-        .util-preset-tile__desc {
-            color: #ffffff;
-        }
-
-        .util-preset-tile__desc,
-        .util-preset-tile__unit {
-            opacity: 0.9;
-        }
-    }
-}
-
-.util-cd-steppers-card {
-    grid-column: span 7;
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 1.2rem;
-    padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-    }
-
-    .util-stepper-box {
-        background-color: var(--body-bg);
-    }
-}
-
-.util-cd-sound-card {
-    grid-column: span 5;
-    border-radius: 2.2rem;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-    }
-}
-
-.util-sound-bento {
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 1.4rem;
-    padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2rem;
-
-    .util-field__input {
-        background-color: var(--body-bg);
-    }
-
-    &__row {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        padding-top: 1.2rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__info {
-        @extend %flexColumn;
-        gap: 0.25rem;
-        min-width: 0;
-        flex: 1 1 16rem;
-    }
-
-    &__name {
-        font-size: 1.3rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        @extend %textEllipsis;
-    }
-
-    &__actions {
-        @extend %flexWrapGap;
-        gap: 0.7rem;
-    }
-}
-
-.util-cd-history-card {
-    grid-column: span 12;
-    @extend %flexColumn;
-    gap: 1.2rem;
-    padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-}
-
-.util-cd-history-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-
-    .util-data-table__empty {
-        grid-column: 1 / -1;
-        padding: 1.6rem;
-    }
-}
-
-.util-cd-history-tile {
-    @extend %flexBetween;
-    gap: 1.2rem;
-    padding: 1.3rem 1.5rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 1.6rem;
-    @extend %transInteractive;
-
-    &:hover {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-    }
-
-    &__info {
-        @extend %flexColumn;
-        gap: 0.25rem;
-        min-width: 0;
-
-        strong {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: var(--text-color);
-            @extend %textEllipsis;
-        }
-
-        small {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            font-variant-numeric: tabular-nums;
-        }
-    }
-
-    &__replay {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        height: 3.4rem;
-        padding: 0 1.2rem;
-        border-radius: 1rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1px solid var(--primary-color);
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-}
-
-// --------------------------------------------------------------------------
-// 3.3. ALARM BENTO (SỐ ĐỒNG HỒ LỚN + DATA-BENTO-SPAN KHÓA TRÒN 12 CỘT)
-// --------------------------------------------------------------------------
-.util-alarm-ring-banner {
-    @extend %flexBetween;
-    flex-wrap: wrap;
-    gap: 1.4rem;
-    padding: 1.8rem 2.2rem;
-    background-color: var(--primary-soft-bg);
-    border: 2px solid var(--primary-color);
-    border-radius: 2rem;
-    animation: pulse 1.2s ease-in-out infinite;
-
-    &[hidden] {
-        display: none !important;
-    }
-
-    &__info {
-        @extend %flexColumn;
-        gap: 0.3rem;
-
-        strong {
-            font-size: 2rem;
-            font-weight: 800;
-            color: var(--text-color);
-        }
-    }
-
-    &__tag {
-        font-size: 1.2rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--primary-color);
-    }
-
-    &__btns {
-        @extend %flexWrapGap;
-        gap: 1rem;
-    }
-}
-
-.util-al-bento {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 1.6rem;
-}
-
-.util-al-hero {
-    position: relative;
-    overflow: hidden;
-    grid-column: span 5;
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 1.8rem;
-    padding: 2.6rem;
-    background-color: var(--primary-color);
-    border: 1.5px solid var(--primary-hover);
-    border-radius: 2.4rem;
-    color: #ffffff;
-    box-shadow: 0 1rem 2.6rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-    }
-
-    &[data-empty="true"] {
-        background-color: var(--bg-surface);
-        border-color: var(--border-color);
-        color: var(--text-color);
-        box-shadow: none;
-
-        .util-al-hero__pill,
-        .util-al-hero__badge,
-        .util-al-hero__countdown {
-            background-color: var(--body-bg);
-            border-color: var(--border-color);
-            color: var(--text-muted);
-        }
-
-        .util-al-hero__eyebrow,
-        .util-al-hero__title {
-            color: var(--text-muted);
-        }
-
-        .util-al-hero__time {
-            color: var(--text-color);
-        }
-    }
-
-    &__top,
-    &__body,
-    &__foot {
-        position: relative;
-        z-index: 2;
-    }
-
-    &__top {
-        @extend %flexBetween;
-        gap: 0.8rem;
-    }
-
-    &__pill {
-        padding: 0.4rem 1.3rem;
-        border-radius: 99.9rem;
-        background-color: #ffffff;
-        color: var(--primary-active);
-        font-size: 1.25rem;
-        font-weight: 800;
-    }
-
-    &__badge {
-        padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
-        background-color: var(--hero-box-bg);
-        border: 1px solid var(--hero-border-color);
-        color: #ffffff;
-        font-size: 1.2rem;
-        font-weight: 800;
-        text-transform: uppercase;
-    }
-
-    &__body {
-        @extend %flexColumn;
-        gap: 0.65rem;
-    }
-
-    &__eyebrow {
-        font-size: 1.25rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--hero-text-soft);
-    }
-
-    &__time {
-        font-size: clamp(6.4rem, 7.2vw, 8.8rem);
-        font-weight: 800;
-        line-height: 0.95;
-        letter-spacing: -0.03em;
-        color: #ffffff;
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__title {
-        font-size: 1.65rem;
-        font-weight: 700;
-        color: #ffffff;
-        @extend %textClamp2;
-    }
-
-    &__countdown {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        padding: 0.8rem 1.4rem;
-        border-radius: 1.3rem;
-        background-color: var(--hero-box-bg);
-        border: 1px solid var(--hero-border-color);
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #ffffff;
-    }
-
-    &__watermark {
-        position: absolute;
-        right: -1.4rem;
-        bottom: -1.4rem;
-        width: 13rem;
-        height: 13rem;
-        opacity: 0.14;
-        filter: brightness(0) invert(1);
-        pointer-events: none;
-        z-index: 1;
-    }
-}
-
-.util-al-composer {
-    grid-column: span 7;
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 1.4rem;
-    padding: 2.2rem 2.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.4rem;
-
-    @include abs.screen(lg) {
-        grid-column: span 12;
-        padding: 1.6rem;
-    }
-
-    .util-stepper-box,
-    .util-field__input,
-    .bazi-picker__summary {
-        background-color: var(--body-bg);
-    }
-
-    &__top {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
-    &__preview {
-        display: block;
-        margin-top: 0.3rem;
-        font-size: 3.2rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.02em;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__time-row {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
-        align-items: center;
-        gap: 1rem;
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    &__colon {
-        font-size: 3.2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-
-        @include abs.screen(sm) {
-            display: none;
-        }
-    }
-
-    &__footer {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.2rem;
-        padding-top: 1.2rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__sound {
-        @extend %flexColumn;
-        gap: 0.65rem;
-        flex: 1 1 22rem;
-        min-width: 0;
-    }
-
-    &__hint {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
+        color: var(--color-danger);
 
         &[hidden] {
             display: none !important;
         }
     }
+
+    &__hint {
+        font-size: 1.25rem;
+        color: var(--text-muted);
+    }
+
+    &__actions {
+        @extend %flexItemCenter;
+        justify-content: flex-end;
+        gap: 1rem;
+        padding-top: 0.4rem;
+    }
 }
 
-.util-al-quick-chips {
-    @extend %flexWrapGap;
-    gap: 0.6rem;
-}
-
-.util-al-quick-chip {
-    height: 3.4rem;
-    padding: 0 1.2rem;
-    border-radius: 99.9rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    font-size: 1.25rem;
+.profile-btn-primary {
+    height: 4.6rem;
+    padding: 0 2.2rem;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    border-radius: 1.4rem;
+    font-size: 1.4rem;
     font-weight: 800;
-    color: var(--text-color);
-    font-variant-numeric: tabular-nums;
-    @extend %transInteractive;
+    box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
 
-    &:hover,
-    &:focus-visible {
+    &:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+}
+
+.profile-btn-outline {
+    height: 4.2rem;
+    padding: 0 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.3rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-color);
+
+    &:hover {
         border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+}
+
+.profile-gender-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    height: 4.8rem;
+    padding: 0.45rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+}
+
+.profile-gender-btn {
+    border-radius: 1rem;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    @extend %transTheme;
+
+    &.is-active {
         background-color: var(--primary-color);
         color: #ffffff;
     }
 }
 
-.util-al-deck {
-    @extend %flexColumn;
-    gap: 1.2rem;
-}
-
-.util-alarms-bento {
+.profile-elements {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1.4rem;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.6rem;
 
-    .util-data-table__empty {
-        grid-column: span 12;
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        height: 4.8rem;
+        padding: 0 0.6rem;
+        border-radius: 1.2rem;
         background-color: var(--bg-surface);
-        border: 1px dashed var(--border-color);
-        border-radius: 2rem;
+        border: 1.5px solid var(--border-color);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        img {
+            width: 1.8rem;
+            height: 1.8rem;
+        }
+
+        &:hover {
+            border-color: var(--primary-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+
+            img {
+                filter: brightness(0) invert(1);
+            }
+        }
     }
 }
 
-.util-alarm-item {
+.profile-subcard {
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+}
+
+// Lưới 2x2 Người thân & Ngày giỗ (Phong cách Phương án 2)
+.profile-family-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-member-card {
     position: relative;
-    grid-column: span 4;
     @extend %flexColumn;
     justify-content: space-between;
     gap: 1.4rem;
-    padding: 2rem 2.2rem;
+    padding: 1.8rem 2rem;
     background-color: var(--bg-surface);
     border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
+    border-radius: 2rem;
     @extend %transInteractive;
-
-    // Khóa span linh hoạt qua data-bento-span (tổng mỗi hàng luôn đúng 12 cột)
-    &[data-bento-span="4"] {
-        grid-column: span 4;
-    }
-    &[data-bento-span="5"] {
-        grid-column: span 5;
-    }
-    &[data-bento-span="6"] {
-        grid-column: span 6;
-    }
-    &[data-bento-span="7"] {
-        grid-column: span 7;
-    }
-    &[data-bento-span="12"] {
-        grid-column: span 12;
-    }
-
-    &[data-is-next="true"] {
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border: 2px solid var(--primary-color);
-        box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-
-        .util-alarm-item__time {
-            font-size: 5rem;
-        }
-    }
-
-    @include abs.screen(xl) {
-        &[data-bento-span="4"],
-        &[data-bento-span="5"],
-        &[data-bento-span="6"],
-        &[data-bento-span="7"] {
-            grid-column: span 6;
-        }
-    }
-
-    @include abs.screen(md) {
-        &[data-bento-span="4"],
-        &[data-bento-span="5"],
-        &[data-bento-span="6"],
-        &[data-bento-span="7"],
-        &[data-bento-span="12"] {
-            grid-column: span 12;
-        }
-
-        &[data-is-next="true"] .util-alarm-item__time {
-            font-size: 4.2rem;
-        }
-    }
-
-    &.is-disabled {
-        opacity: 0.56;
-        border-style: dashed;
-    }
 
     &:hover {
         border-color: var(--primary-color);
         background-color: var(--body-bg);
         transform: translateY(-2px);
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
     }
 
-    &__head {
-        @extend %flexBetween;
-        gap: 0.8rem;
+    &__top {
+        @extend %flexItemCenter;
+        gap: 1.4rem;
     }
 
-    &__period {
-        padding: 0.3rem 1rem;
+    &__icon {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 4.8rem;
+        height: 4.8rem;
+        border-radius: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+
+        img {
+            width: 3rem;
+            height: 3rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__info {
+        @extend %flexColumn;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    &__name-row {
+        @extend %flexWrapGap;
+        gap: 0.6rem;
+    }
+
+    &__name {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__rel {
+        padding: 0.2rem 0.85rem;
         border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__next-tag {
-        padding: 0.3rem 1rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 800;
-    }
-
-    &__main {
-        @extend %flexColumn;
-        gap: 0.45rem;
-    }
-
-    &__time {
-        font-size: 4.2rem;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.025em;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__title {
-        font-size: 1.55rem;
-        font-weight: 800;
-        color: var(--text-color);
-        @extend %textEllipsis;
-    }
-
-    &__remain {
-        font-size: 1.3rem;
         font-weight: 700;
         color: var(--primary-color);
+    }
+
+    &__sub {
+        font-size: 1.3rem;
+        color: var(--text-muted);
+    }
+
+    &__harmony {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
     }
 
     &__foot {
@@ -16868,20 +22187,64 @@ body[data-page="festival"] .header,
         border-top: 1px dashed var(--border-color);
     }
 
-    &__meta {
+    &__bazi-link {
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1rem;
         font-size: 1.25rem;
-        font-weight: 700;
+        font-weight: 800;
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
+    }
+
+    &__del {
+        @extend %inlineFlexCenter;
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
         color: var(--text-muted);
+        @extend %transTheme;
+
+        &:hover {
+            background-color: var(--color-danger);
+            border-color: var(--color-danger);
+            color: #ffffff;
+        }
+    }
+}
+
+.profile-empty {
+    grid-column: 1 / -1;
+    padding: 2.8rem;
+    text-align: center;
+    background-color: var(--bg-surface);
+    border: 1.5px dashed var(--border-color);
+    border-radius: 2rem;
+    font-size: 1.4rem;
+    color: var(--text-muted);
+}
+
+// ==========================================================================
+// ĂN CHAY, NHẮC NHỞ & TOAST NỔI
+// ==========================================================================
+.profile-switch {
+    @extend %inlineFlexCenter;
+    gap: 0.9rem;
+    cursor: pointer;
+
+    input {
+        @extend %srOnly;
     }
 
-    &__right {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-    }
-
-    &__toggle {
+    &__track {
         position: relative;
-        width: 4.8rem;
+        width: 4.6rem;
         height: 2.6rem;
         border-radius: 99.9rem;
         background-color: var(--border-color);
@@ -16898,590 +22261,29 @@ body[data-page="festival"] .header,
             background-color: #ffffff;
             transition: transform 0.25s ease;
         }
-
-        &.is-on,
-        &[aria-checked="true"] {
-            background-color: var(--primary-color);
-
-            &::after {
-                transform: translateX(2.2rem);
-            }
-        }
     }
 
-    &__del {
-        @extend %inlineFlexCenter;
-        width: 3.8rem;
-        height: 3.8rem;
-        border-radius: 1.1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        color: var(--color-danger);
-        @extend %transInteractive;
-
-        svg {
-            width: 1.8rem;
-            height: 1.8rem;
-        }
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--color-danger);
-            border-color: var(--color-danger);
-            color: #ffffff;
-            transform: scale(1.05);
-        }
-    }
-}
-
-// ==========================================================================
-// 4. MỤC 2 & 3: ĐỔI NGÀY BENTO DASHBOARD & 24 TIẾT KHÍ ĐỒNG BỘ TRANG DAY
-// ==========================================================================
-.util-conv-dashboard {
-    @extend %flexColumn;
-    gap: 1.8rem;
-}
-
-.util-season-filters {
-    @extend %flexWrapGap;
-    gap: 0.8rem;
-}
-
-.util-subfilter-btn {
-    @extend %inlineFlexCenter;
-    height: 3.8rem;
-    padding: 0 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 99.9rem;
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: var(--text-color);
-    @extend %transInteractive;
-
-    &:hover,
-    &:focus-visible,
-    &.is-active {
+    input:checked + &__track {
         background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-        transform: translateY(-1px);
-    }
-}
 
-.util-year-Step-bar {
-    @extend %flexItemCenter;
-    gap: 0.8rem;
-    padding: 0.45rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 1.4rem;
-}
-
-.util-year-step {
-    &__btn {
-        @extend %inlineFlexCenter;
-        width: 3.6rem;
-        height: 3.6rem;
-        border-radius: 1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-weight: 800;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
+        &::after {
+            transform: translateX(2rem);
         }
     }
 
     &__label {
-        padding: 0 0.8rem;
-        font-size: 1.45rem;
-        font-weight: 800;
+        font-size: 1.35rem;
+        font-weight: 700;
         color: var(--text-color);
     }
-
-    &__today {
-        height: 3.8rem;
-        padding: 0 1.6rem;
-        border-radius: 1.1rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.3rem;
-        font-weight: 800;
-    }
 }
 
-.util-solarterms-grid,
-.util-catalog-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 1.5rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.util-bento-item {
-    position: relative;
-    overflow: visible;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    min-height: 16.8rem;
-    gap: 1rem;
-    padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-    text-align: left;
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &.is-current-highlight {
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border: 2px solid var(--primary-color);
-        box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-    }
-
-    &__bg-wrap {
-        @extend %absCover;
-        border-radius: inherit;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 1;
-    }
-
-    &__watermark {
-        position: absolute;
-        right: -0.6rem;
-        bottom: -0.6rem;
-        width: 6.4rem;
-        height: 6.4rem;
-        object-fit: contain;
-        opacity: 0.11;
-        filter: var(--zodiac-filter);
-        transform: rotate(-10deg);
-        @extend %transWatermark;
-    }
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-3px);
-        box-shadow: 0 1rem 2.4rem var(--shadow-color);
-
-        .util-bento-item__watermark {
-            opacity: 0.25;
-            transform: scale(1.1) rotate(0deg);
-        }
-    }
-
-    &[data-term-anim="wind"]:hover &__icon-box img,
-    &.is-current-highlight[data-term-anim="wind"] &__icon-box img {
-        @extend %animTermWind;
-    }
-    &[data-term-anim="rain"]:hover &__icon-box img,
-    &.is-current-highlight[data-term-anim="rain"] &__icon-box img {
-        @extend %animTermRain;
-    }
-    &[data-term-anim="sun"]:hover &__icon-box img,
-    &.is-current-highlight[data-term-anim="sun"] &__icon-box img {
-        @extend %animTermSun;
-    }
-    &[data-term-anim="thunder"]:hover &__icon-box img,
-    &.is-current-highlight[data-term-anim="thunder"] &__icon-box img {
-        @extend %animTermThunder;
-    }
-    &[data-term-anim="sprout"]:hover &__icon-box img,
-    &.is-current-highlight[data-term-anim="sprout"] &__icon-box img {
-        @extend %animTermSprout;
-    }
-    &[data-term-anim="snow"]:hover &__icon-box img,
-    &.is-current-highlight[data-term-anim="snow"] &__icon-box img {
-        @extend %animTermSnow;
-    }
-
-    &:hover &__icon-box img {
-        animation: baziIconHoverBounce 0.85s ease-in-out infinite;
-    }
-
-    &__top {
-        position: relative;
-        z-index: 2;
-        @extend %flexBetween;
-        gap: 1rem;
-    }
-
-    &__icon-box {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 4.6rem;
-        height: 4.6rem;
-        border-radius: 1.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        box-shadow: 0 0.4rem 1rem var(--shadow-color);
-
-        img,
-        svg {
-            width: 2.7rem;
-            height: 2.7rem;
-            object-fit: contain;
-        }
-
-        &--filtered img {
-            filter: var(--zodiac-filter);
-        }
-    }
-
-    &__badge {
-        padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__body {
-        position: relative;
-        z-index: 2;
-        @extend %flexColumn;
-        gap: 0.3rem;
-    }
-
-    &__title {
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__sub {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-
-    &__desc {
-        position: relative;
-        z-index: 2;
-        font-size: 1.3rem;
-        line-height: 1.55;
-        color: var(--text-muted);
-    }
-
-    &__foot {
-        position: relative;
-        z-index: 2;
-        @extend %flexBetween;
-        margin-top: auto;
-        padding-top: 0.8rem;
-        border-top: 1px dashed var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-}
-
-// ==========================================================================
-// 5. MỤC 4: KINH DỊCH (3 XU SVG 3D + 64 QUẺ) & TAROT (QUẠT 9/7 LÁ + LẬT 3D)
-// ==========================================================================
-.util-divination-hero {
-    @extend %flexColumnCenterAll;
-    gap: 1.2rem;
-    text-align: center;
-    padding-bottom: 2rem;
-    border-bottom: 1px dashed var(--border-color);
-}
-
-.util-divination-actions {
-    @extend %flexCenter;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    margin-top: 0.6rem;
-}
-
-// --- 5.1. Sân khấu 3 đồng xu SVG 2 mặt (Đổi màu động theo 5 mệnh Ngũ Hành) ---
-.util-coins-stage {
-    @extend %flexCenter;
-    gap: 2.2rem;
-    padding: 1.6rem 0 1.2rem;
-    perspective: 90rem;
-
-    @include abs.screen(sm) {
-        gap: 1.2rem;
-    }
-}
-
-.util-coin {
-    width: 8.6rem;
-    height: 8.6rem;
-    perspective: 60rem;
-    background: transparent;
-    border: none;
-
-    @include abs.screen(sm) {
-        width: 6.8rem;
-        height: 6.8rem;
-    }
-
-    &__inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
-        transform-style: preserve-3d;
-        transition: transform 0.65s cubic-bezier(0.34, 1.32, 0.64, 1);
-    }
-
-    &[data-face="yin"] &__inner {
-        transform: rotateY(180deg);
-    }
-
-    &.is-tossing &__inner {
-        animation: coinToss3D 0.82s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    &:nth-child(2).is-tossing &__inner {
-        animation-delay: 0.08s;
-    }
-
-    &:nth-child(3).is-tossing &__inner {
-        animation-delay: 0.16s;
-    }
-
-    &__face {
-        position: absolute;
-        inset: 0;
-        @extend %flexCenter;
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-        border-radius: 50%;
-        background-color: var(--bg-surface);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-        img {
-            width: 92%;
-            height: 92%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-
-        &--yin {
-            transform: rotateY(180deg);
-        }
-    }
-}
-
-// --- 5.2. Khối kết quả Kinh Dịch & Xếp 6 hào từ dưới lên ---
-.util-iching-bento {
-    display: grid;
-    grid-template-columns: 23rem 1fr;
-    align-items: start;
-    gap: 2.4rem;
-    padding: 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.4rem;
-
-    &.is-sliding .util-iching-cards-stack {
-        animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @include abs.screen(md) {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        padding: 1.6rem;
-    }
-}
-
-.util-iching-stage {
-    @extend %flexColumnCenterAll;
-    gap: 1.4rem;
-    width: 100%;
-    max-width: 23rem;
-    padding: 2rem 1.8rem;
-    background-color: var(--body-bg);
-    border: 2px solid var(--primary-color);
-    border-radius: 2.2rem;
-    box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &:hover,
-    &:focus-visible {
-        transform: translateY(-3px);
-        box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
-    }
-
-    &__svg-box {
-        @extend %flexCenter;
-        width: 10.4rem;
-        height: 10.4rem;
-        padding: 1.2rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px dashed var(--primary-color);
-        border-radius: 1.8rem;
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-    }
-
-    &__lines {
-        @extend %flexColumn;
-        gap: 0.7rem;
-        width: 100%;
-        padding-top: 1rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__hint {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-}
-
-.util-hex-line {
-    display: flex;
-    justify-content: space-between;
-    gap: 1.2rem;
-    height: 1rem;
-    opacity: 0;
-    animation: hexLineReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-
-    span {
-        flex: 1;
-        height: 100%;
-        background-color: var(--text-color);
-        border-radius: 0.35rem;
-    }
-
-    &--yang span {
-        background-color: var(--primary-color);
-    }
-}
-
-.util-iching-result {
-    &__num {
-        padding: 0.4rem 1.4rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.25rem;
-        font-weight: 800;
-
-        &[data-orientation="reversed"] {
-            background-color: var(--color-danger, #dc2626);
-        }
-    }
-
-    &__trigrams {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__name {
-        font-size: 2.1rem;
-        font-weight: 800;
-        line-height: 1.25;
-        color: var(--primary-color);
-    }
-}
-
-.util-iching-cards-stack {
-    @extend %flexColumn;
-    gap: 1.2rem;
-    width: 100%;
-    min-width: 0;
-}
-
-.util-div-detail-card {
-    @extend %flexColumn;
-    gap: 0.6rem;
-    padding: 1.6rem 1.8rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    font-size: 1.4rem;
-    line-height: 1.6;
-    @extend %transInteractive;
-
-    &__head {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-    }
-
-    &--highlight {
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border-color: var(--primary-color);
-    }
-
-    &:hover {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-    }
-
-    strong {
-        color: var(--text-color);
-        font-weight: 800;
-    }
-}
-
-// --- 5.3. Lưới tra cứu trọn bộ 64 Quẻ Kinh Dịch ---
-.util-iching-catalog {
-    @extend %flexColumn;
-    gap: 1.6rem;
-    padding-top: 2rem;
-    border-top: 1px dashed var(--border-color);
-
-    &__tools {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-}
-
-.util-iching-filters {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-
-    @include abs.screen(md) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.util-iching-catalog-grid {
+.profile-veg-plans {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.2rem;
+    gap: 1rem;
 
     @include abs.screen(xl) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @include abs.screen(md) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
@@ -17490,2518 +22292,443 @@ body[data-page="festival"] .header,
     }
 }
 
-.util-hex-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.9rem;
-    padding: 1.5rem 1.6rem;
-    background-color: var(--bg-surface);
+.profile-plan-card {
+    @extend %flexColumn;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 1.3rem 1.4rem;
+    background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
+    border-radius: 1.5rem;
     text-align: left;
-    cursor: pointer;
     @extend %transInteractive;
 
-    &:hover,
-    &:focus-visible,
-    &.is-current-highlight {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-    }
-
-    &.is-current-highlight {
-        border-width: 2px;
-        background-color: var(--primary-soft-bg, var(--body-bg));
-    }
-
-    &__top {
-        @extend %flexBetween;
-        gap: 0.8rem;
-    }
-
-    &__svg {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 4.8rem;
-        height: 4.8rem;
-        padding: 0.6rem;
-        border-radius: 1.2rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-    }
-
-    &__badge {
-        padding: 0.3rem 0.9rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.1rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        @extend %textNoWrap;
-    }
-
-    &__title {
-        font-size: 1.55rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__sub {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-
-    &__desc {
-        font-size: 1.25rem;
-        line-height: 1.5;
-        color: var(--text-muted);
-        @extend %textClamp2;
-    }
-}
-
-// --- 5.4. Tarot Quạt Bài 9/7 Lá & Sân Khấu Lật 3D ---
-.util-tarot-fan {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding: 3.4rem 1.6rem 2.2rem;
-    min-height: 22rem;
-    width: 100%;
-    overflow: visible;
-
-    @include abs.screen(md) {
-        padding: 2.6rem 0.8rem 1.6rem;
-        min-height: 17.5rem;
-    }
-
-    &[data-deck-state="shuffling"] {
-        pointer-events: none;
-
-        .util-tarot-back {
-            animation: tarotShufflePulse 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-        }
-    }
-}
-
-.util-tarot-back {
-    --fan-angle: 0deg;
-    --fan-y: 0rem;
-    --shuffle-dx: 0px;
-
-    position: relative;
-    width: 10.6rem;
-    aspect-ratio: 7 / 12;
-    margin-left: -3.2rem;
-    border-radius: 1.1rem;
-    overflow: hidden;
-    background: transparent;
-    border: 2px solid transparent;
-    box-shadow: 0 0.8rem 2rem rgba(15, 23, 42, 0.22);
-    transform-origin: bottom center;
-    transform: translateY(var(--fan-y)) rotate(var(--fan-angle));
-    transition:
-        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.3s ease,
-        border-color 0.25s ease;
-    cursor: pointer;
-
-    &:first-child {
-        margin-left: 0;
-    }
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        pointer-events: none;
-    }
-
-    &[data-fan-idx="0"] {
-        --fan-angle: -20deg;
-        --fan-y: 2.6rem;
-        --shuffle-dx: 120px;
-        z-index: 1;
-    }
-    &[data-fan-idx="1"] {
-        --fan-angle: -15deg;
-        --fan-y: 1.5rem;
-        --shuffle-dx: 90px;
-        z-index: 2;
-    }
-    &[data-fan-idx="2"] {
-        --fan-angle: -10deg;
-        --fan-y: 0.7rem;
-        --shuffle-dx: 60px;
-        z-index: 3;
-    }
-    &[data-fan-idx="3"] {
-        --fan-angle: -5deg;
-        --fan-y: 0.2rem;
-        --shuffle-dx: 30px;
-        z-index: 4;
-    }
-    &[data-fan-idx="4"] {
-        --fan-angle: 0deg;
-        --fan-y: 0rem;
-        --shuffle-dx: 0px;
-        z-index: 5;
-    }
-    &[data-fan-idx="5"] {
-        --fan-angle: 5deg;
-        --fan-y: 0.2rem;
-        --shuffle-dx: -30px;
-        z-index: 4;
-    }
-    &[data-fan-idx="6"] {
-        --fan-angle: 10deg;
-        --fan-y: 0.7rem;
-        --shuffle-dx: -60px;
-        z-index: 3;
-    }
-    &[data-fan-idx="7"] {
-        --fan-angle: 15deg;
-        --fan-y: 1.5rem;
-        --shuffle-dx: -90px;
-        z-index: 2;
-    }
-    &[data-fan-idx="8"] {
-        --fan-angle: 20deg;
-        --fan-y: 2.6rem;
-        --shuffle-dx: -120px;
-        z-index: 1;
-    }
-
-    &:hover,
-    &:focus-visible {
-        z-index: 20;
-        border-color: #facc15;
-        transform: translateY(calc(var(--fan-y) - 2.2rem)) rotate(var(--fan-angle)) scale(1.08);
-        box-shadow:
-            0 1.4rem 3rem rgba(15, 23, 42, 0.35),
-            0 0 1.6rem rgba(250, 204, 21, 0.55);
-    }
-
-    &.is-picked {
-        z-index: 18;
-        border-color: var(--primary-color);
-        transform: translateY(calc(var(--fan-y) - 2.6rem)) rotate(var(--fan-angle)) scale(1.1);
-        box-shadow:
-            0 1.6rem 3.2rem var(--shadow-color),
-            0 0 1.8rem rgba(250, 204, 21, 0.65);
-    }
-
-    @include abs.screen(md) {
-        width: 8.6rem;
-        margin-left: -3rem;
-
-        &--edge {
-            display: none;
-        }
-
-        &[data-fan-idx="1"] {
-            margin-left: 0;
-        }
-    }
-
-    @include abs.screen(sm) {
-        width: 7.2rem;
-        margin-left: -2.6rem;
-    }
-}
-
-.util-tarot-bento {
-    display: grid;
-    grid-template-columns: 24rem 1fr;
-    align-items: start;
-    gap: 2.6rem;
-    padding: 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.4rem;
-
-    &.is-sliding .util-iching-cards-stack {
-        animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @include abs.screen(md) {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        padding: 1.6rem;
-    }
-}
-
-.util-tarot-stage {
-    @extend %flexColumnCenterAll;
-    gap: 1.2rem;
-    width: 100%;
-    max-width: 24rem;
-    perspective: 120rem;
-    cursor: pointer;
-
-    &__inner {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 7 / 12;
-        transform-style: preserve-3d;
-        transition: transform 0.72s cubic-bezier(0.34, 1.32, 0.64, 1);
-        border-radius: 1.8rem;
-    }
-
-    &[data-flipped="true"] &__inner {
-        transform: rotateY(180deg);
-    }
-
-    &:hover &__inner,
-    &:focus-visible &__inner {
-        filter: drop-shadow(0 1.4rem 2.8rem var(--shadow-color));
-    }
-
-    &__face {
-        position: absolute;
-        inset: 0;
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-        border-radius: 1.8rem;
-        overflow: hidden;
-        border: 2px solid var(--primary-color);
-        box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.5s ease;
-        }
-
-        &--front {
-            transform: rotateY(180deg);
-        }
-    }
-
-    &[data-orientation="reversed"] &__face--front img {
-        transform: rotate(180deg);
-    }
-
-    &__hint {
-        @extend %flexColumnCenterAll;
-        gap: 0.3rem;
-        text-align: center;
-
-        span {
-            padding: 0.35rem 1.2rem;
-            border-radius: 99.9rem;
-            background-color: var(--body-bg);
-            border: 1px solid var(--border-color);
-            font-size: 1.2rem;
-            font-weight: 800;
-            color: var(--primary-color);
-        }
-
-        small {
-            font-size: 1.15rem;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-    }
-}
-
-// ==========================================================================
-// 6. MỤC 5: NGÀY NÀY NĂM XƯA (CARD CÓ BACKGROUND ẢNH + HOVER PROFILE + PHÂN TRANG)
-// ==========================================================================
-.util-history-controls {
-    @extend %flexItemCenter;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-}
-
-.util-history-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.8rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.util-history-card {
-    position: relative;
-    overflow: visible;
-    min-height: 25rem;
-    border-radius: 2.2rem;
-    border: 1.5px solid var(--border-color);
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 1.8rem;
-    color: #ffffff;
-    @extend %transInteractive;
-
-    &__media {
-        @extend %absCover;
-        border-radius: inherit;
-        overflow: hidden;
-        z-index: 1;
-
-        img {
-            @extend %imgCover;
-            filter: brightness(0.68);
-            transition:
-                transform 0.5s ease,
-                filter 0.4s ease;
-        }
-
-        &::after {
-            content: "";
-            @extend %absCover;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.86) 100%);
-        }
-    }
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        transform: translateY(-4px);
-        box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
-
-        .util-history-card__media img {
-            transform: scale(1.06);
-            filter: brightness(0.88);
-        }
-    }
-
-    &__top {
-        position: relative;
-        z-index: 2;
-        @extend %flexBetween;
-        margin-bottom: auto;
-    }
-
-    &__date-pill {
-        padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.25rem;
-        font-weight: 800;
-    }
-
-    &__scope-pill {
-        padding: 0.35rem 1rem;
-        border-radius: 99.9rem;
-        background-color: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(6px);
-        font-size: 1.15rem;
-        font-weight: 700;
-    }
-
-    &__body {
-        position: relative;
-        z-index: 2;
-        @extend %flexColumn;
-        gap: 0.45rem;
-    }
-
-    &__title {
-        font-size: 2rem;
-        font-weight: 800;
-        line-height: 1.25;
-        color: #ffffff;
-    }
-
-    &__sub {
-        font-size: 1.3rem;
-        line-height: 1.45;
-        color: rgba(255, 255, 255, 0.88);
-        @extend %textClamp2;
-    }
-}
-
-.util-pagination {
-    @extend %flexCenter;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    padding-top: 0.8rem;
-
-    &__btn {
-        @extend %inlineFlexCenter;
-        min-width: 4rem;
-        height: 4rem;
-        padding: 0 1.2rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible,
-        &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-}
-
-// ==========================================================================
-// 7. MỤC 6, 7, 8, 9: HOROSCOPE LINH VẬT, TÍNH THỜI GIAN, THẦN SỐ HỌC & NHỊP SINH HỌC
-// ==========================================================================
-.util-inline-custom-pickers,
-.util-inline-birth-picker {
-    @extend %flexItemCenter;
-    flex-wrap: wrap;
-    gap: 1rem;
-}
-
-.util-date-picker-card {
-    @extend %flexColumn;
-    gap: 1rem;
-    padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2rem;
-}
-
-.util-horoscope-hero {
-    position: relative;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 2.2rem;
-    padding: 2.4rem 2.6rem;
-    background-color: var(--primary-soft-bg, var(--bg-surface));
-    border: 1.5px solid var(--primary-color);
-    border-radius: 2.4rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-        text-align: center;
-    }
-
-    &__bg-wrap {
-        @extend %absCover;
-        border-radius: inherit;
-        overflow: hidden;
-        pointer-events: none;
-        z-index: 1;
-
-        img {
-            position: absolute;
-            right: -1rem;
-            bottom: -1rem;
-            width: 14rem;
-            height: 14rem;
-            object-fit: contain;
-            opacity: 0.12;
-            filter: var(--zodiac-filter);
-            transform: rotate(-10deg);
-            @extend %transWatermark;
-        }
-    }
-
-    &:hover &__bg-wrap img {
-        opacity: 0.22;
-        transform: scale(1.06) rotate(0deg);
-    }
-
-    &__badge {
-        position: relative;
-        z-index: 2;
-        @extend %inlineFlexCenter;
-        width: 8.8rem;
-        height: 8.8rem;
-        border-radius: 2.4rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        margin: 0 auto;
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-        svg,
-        img {
-            width: 5.6rem;
-            height: 5.6rem;
-            object-fit: contain;
-            filter: brightness(0) invert(1);
-        }
-    }
-
-    &__main {
-        position: relative;
-        z-index: 2;
-        @extend %flexColumn;
-        gap: 0.7rem;
-    }
-
-    &__pills {
-        @extend %flexWrapGap;
-    }
-
-    &__pill {
-        padding: 0.35rem 1.2rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    &__name {
-        font-size: 2.4rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__traits {
+    strong {
         font-size: 1.4rem;
-        line-height: 1.6;
+        font-weight: 800;
         color: var(--text-color);
     }
 
-    &__daily {
-        padding: 1.2rem 1.5rem;
-        background-color: var(--body-bg);
-        border-radius: 1.4rem;
-        border: 1px solid var(--border-color);
-        font-size: 1.35rem;
-        line-height: 1.55;
-    }
-
-    &__watermark {
-        position: absolute;
-        right: -1rem;
-        bottom: -1rem;
-        width: 14rem;
-        height: 14rem;
-        opacity: 0.12;
-        pointer-events: none;
-        z-index: 1;
-
-        svg,
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-    }
-}
-
-.util-horoscope-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.3rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.util-diff-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.4rem;
-
-    @include abs.screen(md) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.util-diff-stat {
-    position: relative;
-    overflow: hidden;
-    @extend %flexColumn;
-    justify-content: space-between;
-    min-height: 13.6rem;
-    gap: 0.6rem;
-    padding: 2rem 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-    @extend %transInteractive;
-
-    &--highlight {
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border: 2px solid var(--primary-color);
+    small {
+        font-size: 1.2rem;
+        color: var(--text-muted);
     }
 
     &:hover {
         border-color: var(--primary-color);
-        transform: translateY(-2px);
     }
 
-    &__tag {
-        width: fit-content;
-        padding: 0.25rem 0.9rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-
-    strong {
-        font-size: 3.6rem;
-        font-weight: 800;
-        line-height: 1;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    span:last-child {
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-}
-
-.util-date-result-banner {
-    @extend %flexBetween;
-    flex-wrap: wrap;
-    gap: 1.6rem;
-    padding: 2.2rem 2.4rem;
-    background-color: var(--primary-soft-bg, var(--bg-surface));
-    border: 1.5px solid var(--primary-color);
-    border-radius: 2.2rem;
-
-    &__main {
-        @extend %flexColumn;
-        gap: 0.45rem;
-    }
-
-    &__tag {
-        font-size: 1.2rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--primary-color);
-    }
-
-    &__solar {
-        font-size: 2.2rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__lunar {
-        font-size: 1.4rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-}
-
-.util-num-hero {
-    @extend %flexColumn;
-    justify-content: space-between;
-    height: 100%;
-    gap: 1.6rem;
-    padding: 2.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-
-    &__top {
-        @extend %flexItemCenter;
-        gap: 1.8rem;
-    }
-
-    &__circle {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 7.6rem;
-        height: 7.6rem;
-        border-radius: 2.2rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 4rem;
-        font-weight: 800;
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-    }
-
-    &__eyebrow {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-
-    &__title {
-        font-size: 2.1rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__desc {
-        font-size: 1.4rem;
-        line-height: 1.6;
-        color: var(--text-color);
-    }
-}
-
-.util-num-Cycles-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.util-num-cycle-box {
-    position: relative;
-    overflow: visible;
-    @extend %flexColumn;
-    gap: 0.25rem;
-    padding: 1.3rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.4rem;
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-    }
-
-    span:first-child {
-        font-size: 1.15rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    strong {
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    small {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--text-color);
-    }
-}
-
-.util-birth-chart-box {
-    @extend %flexColumn;
-    justify-content: space-between;
-    height: 100%;
-    gap: 1.2rem;
-    padding: 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-
-    &__note {
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-}
-
-.util-pythagoras-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.8rem;
-}
-
-.util-pythagoras-cell {
-    position: relative;
-    overflow: visible;
-    @extend %flexColumnCenterAll;
-    min-height: 7.4rem;
-    padding: 0.8rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.4rem;
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &.has-val {
-        border-color: var(--primary-color);
-        background-color: var(--primary-soft-bg);
-    }
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-    }
-
-    small {
-        font-size: 1.05rem;
-        color: var(--text-muted);
-    }
-
-    strong {
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        letter-spacing: 0.08em;
-    }
-}
-
-.util-num-month-grid {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.8rem;
-}
-
-.util-num-day-cell {
-    @extend %flexColumnCenterAll;
-    gap: 0.3rem;
-    min-height: 7.4rem;
-    padding: 0.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.4rem;
-    @extend %transInteractive;
-
-    small {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    strong {
-        font-size: 2.2rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    &.is-muted {
-        opacity: 0.35;
-    }
-
-    &:hover,
-    &:focus-visible,
     &.is-active {
-        background-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--body-bg));
         border-color: var(--primary-color);
-        color: #ffffff;
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
 
-        small,
         strong {
-            color: #ffffff;
+            color: var(--primary-color);
         }
     }
 }
 
-.util-bio-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.2rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.util-bio-stat-card {
-    position: relative;
-    overflow: visible;
+.profile-custom-days {
     @extend %flexColumn;
-    gap: 0.5rem;
-    padding: 1.6rem 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    cursor: pointer;
-    @extend %transInteractive;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        transform: translateY(-2px);
-    }
-
-    &__head {
-        @extend %flexBetween;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-
-    &__val {
-        font-size: 2.8rem;
-        font-weight: 800;
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__advice {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-color);
-    }
-}
-
-.util-bio-chart-stage {
-    width: 100%;
-    padding: 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2.2rem;
-    overflow-x: auto;
-
-    svg {
-        width: 100%;
-        min-width: 68rem;
-        height: auto;
-    }
-
-    .util-bio-wave-path {
-        stroke-dasharray: 1400;
-        stroke-dashoffset: 1400;
-        animation: utilWaveDraw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-}
-
-.util-bio-legend {
-    @extend %flexWrapGap;
-    justify-content: center;
-    gap: 1.8rem;
-    font-size: 1.3rem;
-
-    &__item {
-        @extend %flexItemCenter;
-        gap: 0.6rem;
-    }
-
-    &__dot {
-        width: 1.2rem;
-        height: 1.2rem;
-        border-radius: 50%;
-
-        &--phys {
-            background-color: #2563eb;
-        }
-        &--emo {
-            background-color: #10b981;
-        }
-        &--intel {
-            background-color: #f97316;
-        }
-        &--intuit {
-            background-color: #8b5cf6;
-        }
-    }
-}
-
-.util-search-wrap {
-    flex: 1 1 32rem;
-    max-width: 42rem;
-}
-
-// ==========================================================================
-// 8. SINGLETON MODAL MỞ RỘNG & PREFERS-REDUCED-MOTION TOÀN TRANG
-// ==========================================================================
-.util-modal-dialog {
-    max-width: 78rem;
-    max-height: calc(100vh - 3.2rem);
-    overflow-y: auto;
-}
-
-// Không cần !important nhờ độ đặc hiệu cao hơn .day-term-modal__visual img ở _day.scss
-.day-term-modal__visual .util-modal-tarot-img {
-    width: 15.4rem;
-    height: auto;
-    aspect-ratio: 7 / 12;
-    border-radius: 1.4rem;
-    box-shadow: 0 1rem 2.4rem var(--shadow-color);
-
-    &.is-reversed {
-        transform: rotate(180deg);
-    }
-}
-
-.util-modal-media {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background-color: #000000;
-    border-bottom: 1px solid var(--border-color);
-    overflow: hidden;
+    gap: 1rem;
 
     &[hidden] {
         display: none !important;
     }
 
-    img,
-    video {
-        @extend %imgCover;
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 0.6rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
     }
 
-    &__controls {
-        position: absolute;
-        right: 1.4rem;
-        bottom: 1.4rem;
-        z-index: 3;
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-    }
-
-    &__slide-btn {
-        @extend %inlineFlexCenter;
+    &__btn {
         height: 3.6rem;
-        padding: 0 1.4rem;
-        border-radius: 99.9rem;
-        background-color: rgba(0, 0, 0, 0.68);
-        border: 1px solid rgba(255, 255, 255, 0.4);
-        color: #ffffff;
-        font-size: 1.25rem;
-        font-weight: 800;
-        backdrop-filter: blur(6px);
+        border-radius: 0.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-color);
 
-        &:hover,
-        &:focus-visible {
+        &.is-selected {
             background-color: var(--primary-color);
             border-color: var(--primary-color);
+            color: #ffffff;
         }
     }
 }
 
-// --- List 78 Lá Bài Tarot (Dùng chung cho tab Tarot & khối liên kết trên tarot-detail.html) ---
-.util-tarot-catalog {
-    @extend %flexColumn;
-    gap: 1.6rem;
-    padding-top: 2rem;
-    border-top: 1px dashed var(--border-color);
-}
-
-.util-tarot-filters {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-.util-tarot-catalog-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+.profile-check-row,
+.profile-slot-row {
+    @extend %flexWrapGap;
     gap: 1.4rem;
+}
 
-    @include abs.screen(xl) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+.profile-check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-check {
+    @extend %inlineFlexCenter;
+    gap: 0.8rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-color);
+    cursor: pointer;
+
+    input {
+        width: 1.8rem;
+        height: 1.8rem;
+        accent-color: var(--primary-color);
+    }
+}
+
+.profile-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 1.3rem 1.4rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+    cursor: pointer;
+    @extend %transTheme;
+
+    input {
+        margin-top: 0.3rem;
+        accent-color: var(--primary-color);
     }
 
-    @include abs.screen(lg) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    strong {
+        display: block;
+        font-size: 1.35rem;
+        color: var(--text-color);
+    }
+
+    small {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 1.2rem;
+        color: var(--text-muted);
+    }
+
+    &:has(input:checked) {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--body-bg));
+    }
+}
+
+.profile-mode-detail {
+    @extend %flexColumn;
+    gap: 0.9rem;
+    padding: 1.4rem;
+    background-color: var(--body-bg);
+    border: 1px dashed var(--border-color);
+    border-radius: 1.4rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+}
+
+.profile-upcoming-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-upcoming-pill {
+    @extend %flexColumn;
+    gap: 0.3rem;
+    padding: 1.1rem 1.3rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.4rem;
+
+    strong {
+        font-size: 1.35rem;
+        color: var(--primary-color);
+    }
+
+    span {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    small {
+        font-size: 1.15rem;
+        color: var(--text-muted);
+    }
+}
+
+.profile-pw-meter {
+    width: 100%;
+    height: 0.8rem;
+    margin-top: 0.2rem;
+    accent-color: var(--primary-color);
+}
+
+.profile-backup-box {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 1rem;
+
+    &__actions {
+        @extend %flexWrapGap;
         gap: 1rem;
     }
 }
 
-.util-tarot-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    text-align: left;
-    @extend %transInteractive;
+// Toast nhắc nhở nổi góc dưới phải (Dùng chung toàn site cho reminder-engine.js)
+.fs-reminder-toast {
+    position: fixed;
+    right: 2rem;
+    bottom: 2rem;
+    z-index: 160;
+    width: min(42rem, calc(100vw - 3.2rem));
+    padding: 1.8rem 2rem;
+    background-color: var(--body-bg);
+    border: 2px solid var(--primary-color);
+    border-radius: 2rem;
+    box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
+    @extend %flexColumn;
+    gap: 1rem;
+    @extend %animDropdownFadeIn;
 
-    &:hover,
-    &:focus-visible,
-    &.is-current-highlight {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-3px);
-        box-shadow: 0 1rem 2.2rem var(--shadow-color);
+    &[hidden] {
+        display: none !important;
     }
 
-    &.is-current-highlight {
-        border-width: 2px;
-        background-color: var(--primary-soft-bg, var(--body-bg));
-    }
-
-    &__thumb {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 7 / 12;
-        overflow: hidden;
-        background-color: var(--body-bg);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            transition: transform 0.35s ease;
-        }
-    }
-
-    &:hover &__thumb img {
-        transform: scale(1.04);
-    }
-
-    &__badge {
-        position: absolute;
-        top: 0.7rem;
-        left: 0.7rem;
-        padding: 0.25rem 0.8rem;
-        border-radius: 99.9rem;
-        background-color: rgba(15, 23, 42, 0.78);
-        color: #ffffff;
-        font-size: 1.05rem;
-        font-weight: 800;
-        backdrop-filter: blur(4px);
-    }
-
-    &__body {
-        @extend %flexColumn;
-        gap: 0.3rem;
-        padding: 1.2rem;
+    &__head {
+        @extend %flexBetween;
+        gap: 1rem;
     }
 
     &__title {
-        font-size: 1.4rem;
+        font-size: 1.5rem;
         font-weight: 800;
-        line-height: 1.3;
-        color: var(--text-color);
-        @extend %textEllipsis;
-    }
-
-    &__sub {
-        font-size: 1.15rem;
-        font-weight: 700;
         color: var(--primary-color);
-        @extend %textEllipsis;
     }
 
-    &__desc {
-        margin-top: 0.2rem;
-        font-size: 1.2rem;
-        line-height: 1.45;
-        color: var(--text-muted);
-        @extend %textClamp2;
+    &__close {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        background-color: var(--bg-surface);
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__body {
+        font-size: 1.35rem;
+        line-height: 1.55;
+        color: var(--text-color);
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
     }
 }
+```
 
-@media (prefers-reduced-motion: reduce) {
-    .util-coin__inner,
-    .util-hex-line,
-    .util-tarot-back,
-    .util-tarot-stage__inner,
-    .util-iching-bento.is-sliding .util-iching-cards-stack,
-    .util-tarot-bento.is-sliding .util-iching-cards-stack,
-    .util-alarm-ring-banner,
-    .util-header__logo-img,
-    .util-primary-nav__icon,
-    .util-bento-item__icon-box img {
-        animation: none !important;
-        transition-duration: 0.01ms !important;
-        opacity: 1 !important;
-    }
-
-    .util-bio-chart-stage .util-bio-wave-path {
-        animation: none !important;
-        stroke-dashoffset: 0;
-    }
-}
-```### divination-detail.scss
+### week.scss
 
 ```scss
-// scss/pages/_divination-detail.scss
-// Style bổ trợ riêng cho iching-detail.html & tarot-detail.html (Kế thừa khung _detail.scss)
+// scss/pages/_week.scss
 @use "../abstracts" as abs;
 
-.div-detail-hero {
-    &__iching-grid {
-        display: grid;
-        grid-template-columns: 30rem minmax(0, 1fr);
-        align-items: stretch;
-        gap: 2.6rem;
+.week-page {
+    padding-bottom: abs.$gap-section-default;
+}
+```
 
-        @include abs.screen(lg) {
-            grid-template-columns: 1fr;
-        }
+### year.scss
+
+```scss
+// scss/pages/_year.scss
+@use "../abstracts" as abs;
+
+.year-page {
+    padding-bottom: abs.$gap-section-default;
+}
+
+.year-cal-app {
+    @extend %flexColumn;
+    gap: 2.4rem;
+
+    &__toolbar-card {
+        padding: 1.6rem 2.4rem;
     }
 
-    &__tarot-grid {
+    &__toolbar {
         display: grid;
-        grid-template-columns: 27rem minmax(0, 1fr);
-        align-items: start;
-        gap: 2.8rem;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 1.6rem;
 
-        @include abs.screen(lg) {
+        @include abs.screen(md) {
             grid-template-columns: 1fr;
             justify-items: center;
         }
     }
 
-    &__hex-panel {
-        @extend %flexColumnCenterAll;
-        justify-content: space-between;
-        gap: 1.6rem;
-        padding: 2.2rem;
-        background-color: var(--bg-surface);
-        border: 2px solid var(--primary-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-    }
-
-    &__svg-frame {
-        @extend %flexCenter;
-        width: 12.4rem;
-        height: 12.4rem;
-        padding: 1.4rem;
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border: 1.5px dashed var(--primary-color);
-        border-radius: 2rem;
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-    }
-
-    &__lines-stack {
-        @extend %flexColumn;
-        gap: 0.75rem;
-        width: 100%;
-        padding-top: 1.2rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &__subtitle {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__tarot-col {
-        @extend %flexColumnCenterAll;
-        gap: 1.4rem;
-        width: 100%;
-        max-width: 27rem;
-    }
-}
-
-.div-hao-row {
-    display: grid;
-    grid-template-columns: 4.8rem 1fr 4.4rem;
-    align-items: center;
-    gap: 0.8rem;
-
-    &__label,
-    &__type {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-
-    &__type {
-        text-align: right;
-        color: var(--primary-color);
-    }
-
-    &__bar {
-        width: 100%;
-    }
-}
-
-// Khung ảnh bài Tarot dọc 7:12 & nút gạt Xuôi/Ngược
-.div-tarot-poster {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 7 / 12;
-    border-radius: 2rem;
-    overflow: hidden;
-    border: 2px solid var(--primary-color);
-    box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
-    cursor: zoom-in;
-    @extend %transInteractive;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-        transition: transform 0.55s cubic-bezier(0.34, 1.32, 0.64, 1);
-    }
-
-    &[data-orientation="reversed"] img {
-        transform: rotate(180deg);
-    }
-
-    &:hover,
-    &:focus-visible {
-        transform: translateY(-3px);
-        box-shadow: 0 1.8rem 3.6rem var(--shadow-color);
-    }
-}
-
-.div-orient-switch {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-    width: 100%;
-    padding: 0.45rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.4rem;
-
-    &__btn {
-        height: 3.8rem;
-        padding: 0 0.8rem;
-        border-radius: 1rem;
-        font-size: 1.2rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        @extend %transTheme;
-
-        &:hover,
-        &:focus-visible {
-            color: var(--text-color);
-        }
-
-        &.is-active {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.4rem 1rem var(--shadow-color);
-        }
-
-        &[data-set-orient="reversed"].is-active {
-            background-color: var(--color-danger, #dc2626);
-        }
-    }
-}
-
-.div-orient-pill-row {
-    @extend %flexWrapGap;
-    gap: 0.8rem;
-}
-
-.div-lightbox-tarot-img {
-    aspect-ratio: 7 / 12;
-    object-fit: contain;
-
-    &.is-reversed {
-        transform: rotate(180deg);
-    }
-}
-
-// Các khối luận giải & So sánh 2 chiều
-.div-detail-blocks {
-    @extend %flexColumn;
-    gap: 1.6rem;
-}
-
-.div-tarot-compare-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.6rem;
-
-    @include abs.screen(md) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.div-detail-block {
-    @extend %flexColumn;
-    gap: 0.8rem;
-    padding: 2rem 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2rem;
-    @extend %transTheme;
-
-    &--highlight {
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border-color: var(--primary-color);
-    }
-
-    &__title {
-        font-size: 1.7rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    &__kicker {
-        font-size: 1.4rem;
-        line-height: 1.55;
-        color: var(--text-muted);
-
-        strong {
-            color: var(--text-color);
-        }
-    }
-
-    &__text {
-        font-size: 1.55rem;
-        line-height: 1.75;
-        color: var(--text-color);
-    }
-}
-
-// Khối 3 Quẻ Biến Liên Quan & Các lá Tarot cùng bộ
-.div-related-section {
-    @extend %flexColumn;
-    gap: 1.6rem;
-    padding-top: 2rem;
-    border-top: 1px dashed var(--border-color);
-
-    &__title {
-        font-size: 1.9rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__sub {
-        margin-top: 0.3rem;
-        font-size: 1.35rem;
-        color: var(--text-muted);
-    }
-}
-
-.div-related-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.4rem;
-
-    @include abs.screen(md) {
-        grid-template-columns: 1fr;
-    }
-}
-
-.div-related-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2rem;
-    @extend %transInteractive;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-3px);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-    }
-
-    &__head {
-        @extend %flexBetween;
-        gap: 0.6rem;
-    }
-
-    &__role {
-        font-size: 1.15rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: var(--primary-color);
-    }
-
-    &__num {
-        padding: 0.2rem 0.8rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.1rem;
-        font-weight: 800;
-        color: var(--text-muted);
-    }
-
-    &__main {
+    &__side {
         @extend %flexItemCenter;
-        gap: 1.2rem;
-    }
+        gap: 1rem;
 
-    &__svg-wrap {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 5.2rem;
-        height: 5.2rem;
-        padding: 0.6rem;
-        border-radius: 1.2rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
+        &--left {
+            justify-self: start;
+        }
 
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
+        &--right {
+            justify-self: end;
+        }
+
+        @include abs.screen(md) {
+            justify-self: center;
         }
     }
 
-    &__info {
-        @extend %flexColumn;
-        gap: 0.2rem;
-        min-width: 0;
-
-        strong {
-            font-size: 1.55rem;
-            font-weight: 800;
-            color: var(--text-color);
-        }
-
-        span {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            @extend %textEllipsis;
-        }
-
-        small {
-            font-size: 1.15rem;
-            font-weight: 800;
-            color: var(--primary-color);
-        }
-    }
-
-    &__note {
-        font-size: 1.2rem;
-        line-height: 1.45;
-        color: var(--text-muted);
-        padding-top: 0.8rem;
-        border-top: 1px dashed var(--border-color);
-    }
-}
-
-.div-related-tarot-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.2rem;
-
-    @include abs.screen(md) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-// Sidebar Search + Filter Chips + Thumbnails
-.div-sidebar-search .util-field__input {
-    height: 4.2rem;
-    font-size: 1.35rem;
-}
-
-.div-sidebar-chips {
-    @extend %flexWrapGap;
-    gap: 0.55rem;
-}
-
-.div-sidebar-chip {
-    height: 3.2rem;
-    padding: 0 1.1rem;
-    border-radius: 99.9rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    @extend %transTheme;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        color: var(--text-color);
-    }
-
-    &.is-active {
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-    }
-}
-
-.div-sidebar-item {
-    &__svg {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 4.4rem;
-        height: 4.4rem;
-        padding: 0.5rem;
-        border-radius: 1.1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-    }
-
-    &__tarot-thumb {
-        @extend %flexItemFixed;
-        width: 3.8rem;
-        aspect-ratio: 7 / 12;
-        border-radius: 0.6rem;
-        overflow: hidden;
-        border: 1px solid var(--border-color);
-
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .div-tarot-poster img {
-        transition-duration: 0.01ms !important;
-    }
-}
-````
-
-### auth.scss
-
-```scss
-// scss/pages/_auth.scss
-// Dùng chung cho sign-in.html, sign-up.html và profile.html (Gồm Tabs, Danh sách Người thân & Đổi mật khẩu)
-@use "../abstracts" as abs;
-
-.auth-page {
-    padding-bottom: abs.$gap-section-default;
-}
-
-.auth-bento {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    align-items: start;
-    gap: 2.4rem;
-
-    @include abs.screen(lg) {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-}
-
-.auth-hero {
-    position: relative;
-    overflow: hidden;
-    @extend %flexColumn;
-    justify-content: space-between;
-    gap: 2.4rem;
-    padding: 3.2rem;
-    background-color: var(--primary-color);
-    border: 1px solid var(--primary-hover);
-    border-radius: 2.8rem;
-    color: #ffffff;
-    box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(sm) {
-        padding: 2.2rem 1.8rem;
-        border-radius: 2rem;
-        gap: 1.8rem;
-    }
-
-    &__top,
-    &__perks,
-    &__foot {
-        position: relative;
-        z-index: 2;
-    }
-
-    &__top {
-        @extend %flexColumn;
-        gap: 1.4rem;
-    }
-
-    &__badge {
-        @extend %inlineFlexCenter;
-        gap: 0.7rem;
-        width: fit-content;
-        padding: 0.45rem 1.3rem;
-        background-color: var(--hero-box-bg);
-        border: 1px solid var(--hero-border-color);
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 800;
-
-        .icon {
-            width: 1.6rem;
-            height: 1.6rem;
-            filter: brightness(0) invert(1);
-        }
-    }
-
-    &__title {
-        font-size: clamp(2.6rem, 3.2vw, 3.6rem);
-        font-weight: 800;
-        line-height: 1.2;
-        color: #ffffff;
-    }
-
-    &__desc {
-        font-size: 1.45rem;
-        line-height: 1.6;
-        color: var(--hero-text-soft);
-    }
-
-    &__perks {
-        @extend %flexColumn;
-        gap: 1.2rem;
-    }
-
-    &__perk {
-        display: flex;
-        align-items: flex-start;
-        gap: 1.2rem;
-        padding: 1.4rem 1.6rem;
-        background-color: var(--hero-box-bg);
-        border: 1px solid var(--hero-border-color);
-        border-radius: 1.8rem;
-
-        strong {
-            display: block;
-            font-size: 1.45rem;
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 0.2rem;
-        }
-
-        p {
-            font-size: 1.3rem;
-            line-height: 1.45;
-            color: var(--hero-text-soft);
-        }
-    }
-
-    &__perk-icon {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 3.4rem;
-        height: 3.4rem;
-        border-radius: 1rem;
-        background-color: var(--hero-chip-bg);
-        border: 1px solid var(--hero-border-color);
-        font-size: 1.3rem;
-        font-weight: 800;
-        color: #ffffff;
-    }
-
-    &__foot {
-        @extend %flexBetween;
-        padding-top: 0.6rem;
-    }
-
-    &__back-link {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 4.2rem;
-        padding: 0 1.8rem;
-        background-color: var(--hero-chip-bg);
-        border: 1px solid var(--hero-border-color);
-        border-radius: 99.9rem;
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: #ffffff;
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            background-color: #ffffff;
-            color: var(--primary-active);
-            transform: translateY(-2px);
-        }
-
-        &--danger:hover,
-        &--danger:focus-visible {
-            background-color: var(--color-danger);
-            border-color: var(--color-danger);
-            color: #ffffff;
-        }
-    }
-
-    &__watermark {
-        position: absolute;
-        right: -1.4rem;
-        bottom: -1.4rem;
-        width: 18rem;
-        height: 18rem;
-        object-fit: contain;
-        opacity: 0.14;
-        filter: var(--zodiac-filter-active);
-        pointer-events: none;
-        z-index: 1;
-    }
-}
-
-.profile-summary {
-    @extend %flexItemCenter;
-    gap: 1.6rem;
-
-    @include abs.screen(sm) {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    &__avatar {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 7.2rem;
-        height: 7.2rem;
-        border-radius: 2rem;
-        background-color: #ffffff;
-        color: var(--primary-active);
+    &__heading {
         font-size: 2.6rem;
         font-weight: 800;
-        box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.16);
-    }
-
-    &__name {
-        margin-top: 0.6rem;
-        font-size: 2.4rem;
-    }
-
-    &__email {
-        margin-top: 0.2rem;
-        font-size: 1.35rem;
-        color: var(--hero-text-soft);
-    }
-}
-
-.profile-lunar-box {
-    @extend %flexColumn;
-    gap: 0.4rem;
-    padding: 1.4rem 1.6rem;
-    background-color: var(--hero-box-bg);
-    border: 1px solid var(--hero-border-color);
-    border-radius: 1.6rem;
-
-    &__label {
-        font-size: 1.2rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        color: var(--hero-text-soft);
-    }
-
-    &__val {
-        font-size: 1.45rem;
-        font-weight: 800;
-        line-height: 1.45;
-        color: #ffffff;
-    }
-}
-
-.profile-stats-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-}
-
-.profile-stat-pill {
-    @extend %flexColumn;
-    gap: 0.2rem;
-    padding: 1.2rem 1.4rem;
-    background-color: var(--hero-box-bg);
-    border: 1px solid var(--hero-border-color);
-    border-radius: 1.5rem;
-
-    small {
-        font-size: 1.15rem;
-        color: var(--hero-text-soft);
-    }
-
-    strong {
-        font-size: 1.7rem;
-        font-weight: 800;
-        color: #ffffff;
-    }
-}
-
-.profile-quick-links {
-    position: relative;
-    z-index: 2;
-    @extend %flexWrapGap;
-    gap: 1rem;
-}
-
-.auth-card {
-    @extend %flexColumn;
-    justify-content: flex-start;
-    gap: 2.2rem;
-    padding: 3.2rem 3.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.8rem;
-    box-shadow: 0 0.8rem 2.8rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(sm) {
-        padding: 2.2rem 1.8rem;
-        border-radius: 2rem;
-        gap: 1.8rem;
-    }
-
-    &__head {
-        @extend %flexColumn;
-        gap: 0.6rem;
-    }
-
-    &__eyebrow {
-        font-size: 1.25rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--primary-color);
-    }
-
-    &__title {
-        font-size: clamp(2.3rem, 2.8vw, 2.9rem);
-        font-weight: 800;
-        line-height: 1.2;
         color: var(--text-color);
-    }
-
-    &__sub {
-        font-size: 1.4rem;
-        color: var(--text-muted);
-    }
-
-    &__switch-link {
-        font-weight: 800;
-        color: var(--primary-color);
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-}
-
-// THANH 3 TAB TRÊN TRANG PROFILE
-.profile-tabs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.6rem;
-    padding: 0.5rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.6rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-
-    &__btn {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        height: 4.2rem;
-        padding: 0 1.2rem;
-        border-radius: 1.2rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        @extend %transTheme;
-
-        &:hover {
-            color: var(--text-color);
-        }
-
-        &.is-active,
-        &[aria-selected="true"] {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-
-            .profile-tabs__count {
-                background-color: rgba(255, 255, 255, 0.25);
-                color: #ffffff;
-            }
-        }
-    }
-
-    &__count {
-        padding: 0.15rem 0.7rem;
-        border-radius: 99.9rem;
-        background-color: var(--body-bg);
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-}
-
-.profile-tabpanel {
-    @extend %flexColumn;
-    gap: 2rem;
-
-    &[hidden] {
-        display: none !important;
-    }
-}
-
-// DANH SÁCH NGƯỜI THÂN TRONG PROFILE.HTML
-.family-form {
-    padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 2rem;
-
-    @include abs.screen(sm) {
-        padding: 1.4rem;
-    }
-
-    &__title {
-        font-size: 1.55rem;
-        font-weight: 800;
-        color: var(--text-color);
-        margin-bottom: 0.4rem;
-    }
-}
-
-.family-list {
-    @extend %flexColumn;
-    gap: 1.2rem;
-
-    &__empty {
-        padding: 2.6rem 1.8rem;
         text-align: center;
-        background-color: var(--bg-surface);
-        border: 1.5px dashed var(--border-color);
-        border-radius: 1.8rem;
-        font-size: 1.4rem;
-        color: var(--text-muted);
-    }
-}
-
-.family-card {
-    position: relative;
-    overflow: hidden;
-    @extend %flexBetween;
-    flex-wrap: wrap;
-    gap: 1.4rem;
-    padding: 1.6rem 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
-    @extend %transInteractive;
-
-    &:hover {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        font-variant-numeric: tabular-nums;
     }
 
-    &__left {
-        position: relative;
-        z-index: 2;
-        @extend %flexItemCenter;
-        gap: 1.4rem;
-        min-width: 0;
-        flex: 1 1 24rem;
-    }
+    // Lưới Bento 12 Tháng: 4 cột trên PC -> 3 cột (xl) -> 2 cột (lg) -> 1 cột (sm)
+    &__grid {
+        @extend %gridCols4;
+        gap: 2rem;
 
-    &__zodiac {
-        @extend %inlineFlexCenter;
-        @extend %flexItemFixed;
-        width: 5rem;
-        height: 5rem;
-        border-radius: 1.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-
-        img {
-            width: 3.2rem;
-            height: 3.2rem;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
+        @include abs.screen(xl) {
+            grid-template-columns: repeat(3, 1fr);
         }
-    }
 
-    &__info {
-        @extend %flexColumn;
-        gap: 0.25rem;
-        min-width: 0;
-    }
-
-    &__head {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 0.7rem;
-    }
-
-    &__name {
-        font-size: 1.55rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__rel {
-        padding: 0.2rem 0.9rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border: 1px solid var(--primary-color);
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: var(--primary-color);
-    }
-
-    &__dates {
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-
-    &__napam {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--primary-color);
-    }
-
-    &__actions {
-        position: relative;
-        z-index: 2;
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-    }
-
-    &__bazi-btn {
-        height: 3.8rem;
-        padding: 0 1.4rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1.1rem;
-        font-size: 1.3rem;
-        font-weight: 800;
-
-        &:hover {
-            background-color: var(--primary-hover);
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, 1fr);
         }
-    }
-
-    &__del-btn {
-        @extend %inlineFlexCenter;
-        width: 3.8rem;
-        height: 3.8rem;
-        border-radius: 1.1rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        color: var(--color-danger);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--color-danger);
-            border-color: var(--color-danger);
-            color: #ffffff;
-        }
-    }
-}
-
-.auth-alert {
-    padding: 1.2rem 1.6rem;
-    border-radius: 1.4rem;
-    font-size: 1.35rem;
-    font-weight: 700;
-    background-color: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: var(--color-danger);
-
-    &[data-type="success"] {
-        background-color: rgba(34, 197, 94, 0.1);
-        border-color: rgba(34, 197, 94, 0.35);
-        color: var(--color-success);
-    }
-
-    &[hidden] {
-        display: none !important;
-    }
-}
-
-.auth-form {
-    @extend %flexColumn;
-    gap: 1.6rem;
-
-    &__row-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.4rem;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
         }
     }
 
-    &__group {
-        @extend %flexColumn;
-        gap: 0.65rem;
-        min-width: 0;
+    &__legend {
+        flex-direction: row;
+        padding: 1.6rem 2.4rem;
     }
+}
 
-    &__label-row {
-        @extend %flexBetween;
-        gap: 1rem;
-    }
+// Biến thể thu gọn của .month-cal dành cho 12 thẻ tháng trong Lịch Năm
+// Biến thể thu gọn của .month-cal dành cho 12 thẻ tháng trong Lịch Năm
+.month-cal--mini {
+    gap: 1.2rem;
+    padding: 1.8rem 1.4rem;
+    border-radius: 2rem;
 
-    &__label {
-        font-size: 1.3rem;
+    .month-cal__mini-title {
+        font-size: 1.7rem;
         font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__hint {
-        font-size: 1.2rem;
-        color: var(--text-muted);
-    }
-
-    &__forgot {
-        font-size: 1.3rem;
-        font-weight: 700;
         color: var(--primary-color);
-
-        &:hover {
-            text-decoration: underline;
-        }
+        text-align: center;
     }
 
-    &__input-wrap {
-        position: relative;
-        @extend %flexItemCenter;
+    .month-cal__weekdays,
+    .month-cal__grid {
+        gap: 0.4rem;
     }
 
-    &__input {
-        width: 100%;
-        height: 4.8rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
-        font-size: 1.45rem;
-        font-weight: 600;
-        color: var(--text-color);
-        @extend %transTheme;
-
-        &--password {
-            padding-right: 4.8rem;
-        }
-
-        &:focus {
-            background-color: var(--body-bg);
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px var(--primary-soft-bg);
-        }
-
-        &[aria-invalid="true"] {
-            border-color: var(--color-danger);
-        }
+    .month-cal__weekday {
+        height: 2.8rem;
+        font-size: 1.15rem;
+        border-radius: 0.6rem;
+        background-color: transparent;
+        border: none;
     }
 
-    &__select {
-        appearance: auto;
-        cursor: pointer;
-        background-color: var(--body-bg);
-    }
+    .month-cal__cell {
+        @extend %flexColumnCenterAll;
+        min-height: 3.8rem;
+        padding: 0.4rem 0.2rem;
+        border-radius: 0.8rem;
+        background-color: transparent;
+        border: 1px solid transparent;
 
-    &__eye-btn {
-        position: absolute;
-        right: 0.6rem;
-        @extend %inlineFlexCenter;
-        width: 3.6rem;
-        height: 3.6rem;
-        border-radius: 1rem;
-        color: var(--text-muted);
-        @extend %transTheme;
-
+        // Khi rê chuột hoặc focus bàn phím vào ô ngày
         &:hover,
-        &[aria-pressed="true"] {
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--bg-surface);
+        }
+
+        // NGÀY HIỆN TẠI / ĐANG CHỌN (ACTIVE): Có border và chữ theo màu Theme đang chọn
+        &--today,
+        &--active,
+        &[aria-current="date"] {
             background-color: var(--body-bg);
+            border: 2px solid var(--primary-color);
             color: var(--primary-color);
-        }
-    }
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
 
-    &__error {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--color-danger);
-
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__options {
-        @extend %flexColumn;
-        gap: 0.5rem;
-    }
-
-    &__check {
-        @extend %flexItemCenter;
-        gap: 0.9rem;
-        font-size: 1.35rem;
-        color: var(--text-muted);
-        cursor: pointer;
-
-        input[type="checkbox"] {
-            width: 1.8rem;
-            height: 1.8rem;
-            accent-color: var(--primary-color);
-            @extend %flexItemFixed;
-        }
-    }
-
-    &__submit {
-        width: 100%;
-        height: 4.8rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.5rem;
-        font-weight: 800;
-        border-radius: 1.4rem;
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-        &:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-2px);
-        }
-    }
-
-    &__demo-btn {
-        width: 100%;
-        height: 4.4rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px dashed var(--primary-color);
-        border-radius: 1.4rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--primary-color);
-
-        .icon {
-            width: 1.8rem;
-            height: 1.8rem;
-            filter: var(--zodiac-filter);
-        }
-
-        &:hover {
-            background-color: var(--primary-color);
-            color: #ffffff;
-
-            .icon {
-                filter: brightness(0) invert(1);
+            .month-cal__solar {
+                color: var(--primary-color);
+                font-weight: 800;
             }
         }
     }
-}
 
-.auth-elements {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.8rem;
-
-    @include abs.screen(sm) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    &__btn {
-        @extend %flexColumnCenterAll;
-        gap: 0.4rem;
-        padding: 0.9rem 0.6rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.3rem;
-        font-size: 1.25rem;
-        font-weight: 800;
+    .month-cal__solar {
+        font-size: 1.35rem;
+        font-weight: 600;
         color: var(--text-color);
-        @extend %transInteractive;
-
-        img {
-            width: 2.2rem;
-            height: 2.2rem;
-            object-fit: contain;
-        }
-
-        &:hover {
-            border-color: var(--primary-color);
-            transform: translateY(-2px);
-        }
-
-        &.is-active {
-            background-color: var(--primary-soft-bg, var(--body-bg));
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-        }
-    }
-}
-
-.auth-strength {
-    @extend %flexColumn;
-    gap: 0.4rem;
-    margin-top: 0.2rem;
-
-    &__meter {
-        width: 100%;
-        height: 0.8rem;
-        border-radius: 99.9rem;
-        overflow: hidden;
-        accent-color: var(--primary-color);
-
-        &::-webkit-meter-bar {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 99.9rem;
-        }
-        &::-webkit-meter-optimum-value {
-            background: var(--color-success);
-        }
-        &::-webkit-meter-suboptimum-value {
-            background: var(--color-warning);
-        }
-        &::-webkit-meter-even-less-good-value {
-            background: var(--color-danger);
-        }
     }
 
-    &__label {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
+    .month-cal__dots {
+        margin-top: 0.2rem;
+        justify-content: center;
+        gap: 0.3rem;
+    }
+
+    .month-cal__dot {
+        width: 0.55rem;
+        height: 0.55rem;
+        box-shadow: none;
     }
 }
 ```

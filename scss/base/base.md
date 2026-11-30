@@ -10,140 +10,6 @@
 @forward "./keyframes";
 ```
 
-### reset.scss
-
-```scss
-/* http://meyerweb.com/eric/tools/css/reset/ 
-   v2.0 | 20110126
-   License: none (public domain)
-*/
-
-html,
-body,
-div,
-span,
-applet,
-object,
-iframe,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-pre,
-a,
-abbr,
-acronym,
-address,
-big,
-cite,
-code,
-del,
-dfn,
-em,
-img,
-ins,
-kbd,
-q,
-s,
-samp,
-small,
-strike,
-strong,
-sub,
-sup,
-tt,
-var,
-b,
-u,
-i,
-center,
-dl,
-dt,
-dd,
-ol,
-ul,
-li,
-fieldset,
-form,
-label,
-legend,
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td,
-article,
-aside,
-canvas,
-details,
-embed,
-figure,
-figcaption,
-footer,
-header,
-hgroup,
-menu,
-nav,
-output,
-ruby,
-section,
-summary,
-time,
-mark,
-audio,
-video {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    font-size: 100%;
-    font: inherit;
-    vertical-align: baseline;
-}
-/* HTML5 display-role reset for older browsers */
-article,
-aside,
-details,
-figcaption,
-figure,
-footer,
-header,
-hgroup,
-menu,
-nav,
-section {
-    display: block;
-}
-body {
-    line-height: 1;
-}
-ol,
-ul {
-    list-style: none;
-}
-blockquote,
-q {
-    quotes: none;
-}
-blockquote:before,
-blockquote:after,
-q:before,
-q:after {
-    content: "";
-    content: none;
-}
-table {
-    border-collapse: collapse;
-    border-spacing: 0;
-}
-```
-
 ### base.scss
 
 ```scss
@@ -386,40 +252,6 @@ strong {
                 }
             }
         }
-    }
-}
-```
-
-### utils.scss
-
-```scss
-/* ==========================================================================
-   TIỆN ÍCH (UTILITIES)
-   Tự động sinh các lớp bổ trợ điều khiển hiển thị (display classes).
-   ========================================================================== */
-
-@use "../abstracts" as abs;
-
-@mixin make-display($breakpoint: null) {
-    // Phân tích nội suy tiền tố một cách an toàn
-    $infix: if(
-        sass($breakpoint != null): "-#{$breakpoint}" ; else: "",
-    );
-
-    @each $display in abs.$display-values {
-        .d#{$infix}-#{$display} {
-            display: $display !important;
-        }
-    }
-}
-
-// 1. Gọi lớp tiện ích hiển thị cho viewport tiêu chuẩn
-@include make-display();
-
-// 2. Khởi tạo các lớp tiện ích tương ứng với từng breakpoint
-@each $breakpoint, $dimension in abs.$grid-breakpoints {
-    @media (max-width: ($dimension - 0.02px)) {
-        @include make-display($breakpoint);
     }
 }
 ```
@@ -745,6 +577,174 @@ strong {
     }
     50% {
         transform: translateY(-2.5px) scale(1.15) rotate(8deg);
+    }
+}
+```
+
+### reset.scss
+
+```scss
+/* http://meyerweb.com/eric/tools/css/reset/ 
+   v2.0 | 20110126
+   License: none (public domain)
+*/
+
+html,
+body,
+div,
+span,
+applet,
+object,
+iframe,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+blockquote,
+pre,
+a,
+abbr,
+acronym,
+address,
+big,
+cite,
+code,
+del,
+dfn,
+em,
+img,
+ins,
+kbd,
+q,
+s,
+samp,
+small,
+strike,
+strong,
+sub,
+sup,
+tt,
+var,
+b,
+u,
+i,
+center,
+dl,
+dt,
+dd,
+ol,
+ul,
+li,
+fieldset,
+form,
+label,
+legend,
+table,
+caption,
+tbody,
+tfoot,
+thead,
+tr,
+th,
+td,
+article,
+aside,
+canvas,
+details,
+embed,
+figure,
+figcaption,
+footer,
+header,
+hgroup,
+menu,
+nav,
+output,
+ruby,
+section,
+summary,
+time,
+mark,
+audio,
+video {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 100%;
+    font: inherit;
+    vertical-align: baseline;
+}
+/* HTML5 display-role reset for older browsers */
+article,
+aside,
+details,
+figcaption,
+figure,
+footer,
+header,
+hgroup,
+menu,
+nav,
+section {
+    display: block;
+}
+body {
+    line-height: 1;
+}
+ol,
+ul {
+    list-style: none;
+}
+blockquote,
+q {
+    quotes: none;
+}
+blockquote:before,
+blockquote:after,
+q:before,
+q:after {
+    content: "";
+    content: none;
+}
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+```
+
+### utils.scss
+
+```scss
+/* ==========================================================================
+   TIỆN ÍCH (UTILITIES)
+   Tự động sinh các lớp bổ trợ điều khiển hiển thị (display classes).
+   ========================================================================== */
+
+@use "../abstracts" as abs;
+
+@mixin make-display($breakpoint: null) {
+    // Phân tích nội suy tiền tố một cách an toàn
+    $infix: if(
+        sass($breakpoint != null): "-#{$breakpoint}" ; else: "",
+    );
+
+    @each $display in abs.$display-values {
+        .d#{$infix}-#{$display} {
+            display: $display !important;
+        }
+    }
+}
+
+// 1. Gọi lớp tiện ích hiển thị cho viewport tiêu chuẩn
+@include make-display();
+
+// 2. Khởi tạo các lớp tiện ích tương ứng với từng breakpoint
+@each $breakpoint, $dimension in abs.$grid-breakpoints {
+    @media (max-width: ($dimension - 0.02px)) {
+        @include make-display($breakpoint);
     }
 }
 ```

@@ -24,90 +24,624 @@
 @forward "animations";
 ```
 
-### variables.scss
+### animations.scss
 
 ```scss
-/* ==========================================================================
-   BIẾN HỆ THỐNG TOÀN CỤC (GLOBAL VARIABLES)
-   ========================================================================== */
+// scss/abstracts/_animations.scss
+// Tuân thủ đúng nguyên tắc main.scss: Tầng Abstracts chỉ chứa Placeholders, không tự sinh ra CSS nếu không được @extend
 
-// 1. TYPOGRAPHY (Kiểu Chữ)
-$base-font-size: 62.5% !default; // Thiết lập 1rem = 10px
-$body-font-size: 1.6rem !default;
-$body-font-family:
-    Plus Jakarta Sans,
-    sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    "Open Sans",
-    "Helvetica Neue" !default;
+// ==========================================
+// 1. TRANSITION PLACEHOLDERS (Chuyển tiếp trạng thái khi tương tác)
+// ==========================================
 
-// 2. GRID SYSTEM (Hệ Thống Lưới & Điểm Ngắt Desktop-First: max-width)
-$grid-breakpoints: (
-    xxl: 1400px,
-    xl: 1200px,
-    lg: 992px,
-    md: 768px,
-    sm: 576px,
-) !default;
+// Chuyển màu mượt theo Theme Ngũ hành (Dùng cho Link, Button, Khung viền)
+%transTheme {
+    transition: var(--theme-transition);
+}
 
-// Chiều rộng tối đa của .container theo từng điểm ngắt Desktop-First
-$container-max-widths: (
-    xxl: 1240px,
-    xl: 1024px,
-    lg: 100%,
-    md: 100%,
-    sm: 100%,
-) !default;
+// Chuyển màu Theme kết hợp nhấc nhẹ nút khi Hover (Dùng cho Icon, Button, Ô lịch)
+%transInteractive {
+    transition:
+        var(--theme-transition),
+        transform 0.2s ease;
+}
 
-$grid-columns: 12 !default;
-$grid-gutter-width: 30px !default;
-$container-max-width-custom: 1370px !default;
-$container-padding-sm: 16px !default;
+// Hiệu ứng đổ bóng, đổi viền và thu gọn chiều cao cho Sticky Header khi cuộn trang
+%transHeaderScroll {
+    transition:
+        var(--theme-transition),
+        box-shadow 0.25s ease,
+        border-color 0.25s ease,
+        height 0.25s ease;
+}
 
-$gutters: (
-    0: 0,
-    1: 0.25,
-    2: 0.5,
-    3: 1,
-    4: 1.5,
-    5: 3,
-) !default;
+// Hiệu ứng trượt ngăn kéo Sidebar (Drawer) trên Mobile & đổi màu Theme
+%transSidebarDrawer {
+    transition:
+        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        var(--theme-transition);
+}
 
-// 3. COLORS (Màu Sắc Mặc Định)
-$color-bg-main-light: #ffffff !default;
-$color-bg-surface-light: #f3f4f6 !default;
-$color-text-main-light: #1f2937 !default;
-$color-text-muted-light: #6b7280 !default;
-$color-primary-light: #3b82f6 !default;
+// Hiệu ứng bật/tắt nhãn Tooltip bên phải Icon của Sidebar
+%transTooltip {
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease,
+        visibility 0.2s ease;
+}
 
-$color-bg-main-dark: #111827 !default;
-$color-bg-surface-dark: #1f2937 !default;
-$color-text-main-dark: #f9fafb !default;
-$color-text-muted-dark: #9ca3af !default;
-$color-primary-dark: #60a5fa !default;
+// Hiệu ứng bật/tắt Bento Tooltip 3 tầng (Tắt ngay 0s khi rời chuột, trễ 0.14s khi dừng chuột)
+%transBentoTooltip {
+    transition:
+        opacity 0.2s ease 0s,
+        transform 0.2s ease 0s,
+        visibility 0.2s ease 0s;
+}
 
-$theme-transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease,
-    fill 0.3s ease;
+// Hiệu ứng phóng nhẹ và làm rõ bóng chìm Watermark ở góc dưới thẻ Bento khi Hover
+%transWatermark {
+    transition:
+        transform 0.35s ease,
+        opacity 0.35s ease;
+}
 
-// 4. DISPLAY VALUES & HEADER DIMENSIONS
-$display-values: block, flex, grid, none !default;
+// Hiệu ứng chuyển đổi độ sáng & độ nảy của 5 đỉnh Ngũ Hành trong biểu đồ SVG
+%transWuXingNode {
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
 
-$header-top-offset: 30px !default;
-$header-height-mobile: 60px !default;
-$header-height-pc: 100px !default;
+// Hiệu ứng xoay 3 thanh ngang của nút Hamburger thành dấu X & mũi tên Dropdown
+%transBurgerBar {
+    transition:
+        transform 0.25s ease,
+        opacity 0.25s ease;
+}
 
-$gap-header-main: 30px !default;
-$gap-section-default: 60px !default;
+// Hiệu ứng ẩn/hiện lớp phủ mờ (Backdrop) khi mở Mobile Menu
+%transBackdrop {
+    transition:
+        opacity 0.25s ease,
+        visibility 0.25s ease;
+}
+
+// ==========================================
+// 2. ANIMATION PLACEHOLDERS (Chạy theo @keyframes từ base/_keyframes.scss)
+// ==========================================
+
+// Hiệu ứng xuất hiện mượt cho Dropdown Ngôn ngữ, Theme & Tháng/Năm
+%animDropdownFadeIn {
+    animation: fadeIn 0.2s ease-out forwards;
+}
+
+%animFloat {
+    animation: float 3s ease-in-out infinite;
+}
+
+%animPulse {
+    animation: pulse 2s ease-in-out infinite;
+}
+
+%animShake {
+    animation: shake 0.35s ease-in-out;
+}
+
+// Vòng tròn Ngũ Hành Tứ Trụ
+%animWuXingSpin {
+    animation: wuxingCycleSpin 24s linear infinite;
+}
+
+%animWuXingPulse {
+    animation: pulse 2.4s ease-in-out infinite;
+}
+
+// 6 Cung Khổng Minh Lục Diệu (Dùng chung cho Lưới 12 ô Tầng 1 & Badge Cột 3 Bảng 12 Giờ)
+%animLucDieuDaiAn {
+    animation: lucdieuCloverBreathe 3.2s ease-in-out infinite;
+}
+
+%animLucDieuLuuNien {
+    animation: lucdieuHourglass 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+%animLucDieuTocHy {
+    animation: lucdieuShootingStar 2.4s ease-in-out infinite;
+}
+
+%animLucDieuXichKhau {
+    animation: lucdieuThunderFlash 2.8s ease-in-out infinite;
+}
+
+%animLucDieuTieuCat {
+    transform-origin: bottom center;
+    animation: lucdieuCloverSway 2.8s ease-in-out infinite;
+}
+
+%animLucDieuKhongVong {
+    animation: lucdieuRingSpin 12s linear infinite;
+}
+
+// 6 Nhóm Thời Tiết của 24 Tiết Khí
+%animTermWind {
+    animation: termWindBreeze 3s ease-in-out infinite;
+}
+
+%animTermRain {
+    animation: termRainDrop 2.4s ease-in-out infinite;
+}
+
+%animTermSun {
+    animation: termSunRadiate 3s ease-in-out infinite;
+}
+
+%animTermThunder {
+    animation: termThunderBolt 2.6s ease-in-out infinite;
+}
+
+%animTermSprout {
+    transform-origin: bottom center;
+    animation: termSproutSway 2.8s ease-in-out infinite;
+}
+
+%animTermSnow {
+    animation: termSnowFloat 3.2s ease-in-out infinite;
+}
+
+// 2 Trạng thái Giờ Hoàng Đạo & Giờ Hắc Đạo
+%animHoangDaoSun {
+    animation: daoSunSpin 16s linear infinite;
+}
+
+%animHacDaoMoon {
+    animation: daoMoonRock 3.2s ease-in-out infinite;
+}
+```
+
+### css-grid.scss
+
+```scss
+// abstracts/placeholders/_css-grid.scss
+
+// ==========================================
+// 1. CSS GRID CONTAINERS (Kích hoạt & Bố cục)
+// ==========================================
+
+// Kích hoạt Grid
+%grid {
+    display: grid;
+}
+
+// Căn giữa tuyệt đối mọi thứ CHỈ VỚI 2 DÒNG
+%gridCenter {
+    display: grid;
+    place-items: center;
+}
+
+// Đẩy các phần tử con lên mép trên cùng của ô lưới (giữ nguyên chiều cao tự nhiên, không tự kéo giãn)
+%gridStart {
+    display: grid;
+    align-items: start;
+}
+
+// Căn giữa các phần tử con theo chiều dọc của ô lưới (chiều ngang vẫn tự giãn hết cột)
+%gridItemCenter {
+    display: grid;
+    align-items: center;
+}
+
+// Chia cột đều nhau (Equal Columns)
+%gridCols2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+%gridCols3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+%gridCols4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+%gridCols5 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+}
+
+// Lưới Tự Động Responsive (Tự rớt dòng không cần Media Query)
+%gridAutoSm {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+%gridAutoMd {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+%gridAutoLg {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+}
+
+// ==========================================
+// 2. MACRO LAYOUTS (Bố cục Tổng thể)
+// ==========================================
+
+// Layout có Sidebar cố định bên trái (250px), nội dung bên phải tự co giãn
+%gridSidebarLeft {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+}
+
+// Layout có Sidebar cố định bên phải (250px), nội dung bên trái tự co giãn
+%gridSidebarRight {
+    display: grid;
+    grid-template-columns: 1fr 250px;
+}
+
+// Layout Sidebar tự động ôm nội dung, phần còn lại co giãn
+%gridSidebarAuto {
+    display: grid;
+    grid-template-columns: auto 1fr;
+}
+
+// Cấu trúc Kinh điển: Header - Main - Footer (Main luôn đẩy Footer xuống đáy)
+%gridHolyGrail {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+}
+
+// ==========================================
+// 3. GRID ITEMS (Dành cho thẻ con trong Lưới)
+// ==========================================
+
+// Phóng to phần tử con chiếm toàn bộ chiều ngang của Grid
+%gridColFull {
+    grid-column: 1 / -1;
+}
+
+// Chiếm nhiều cột
+%gridColSpan2 {
+    grid-column: span 2;
+}
+%gridColSpan3 {
+    grid-column: span 3;
+}
+
+// Chiếm nhiều hàng dọc
+%gridRowSpan2 {
+    grid-row: span 2;
+}
+%gridRowSpan3 {
+    grid-row: span 3;
+}
+```
+
+### flex-box.scss
+
+```scss
+// abstracts/placeholders/_flex-box.scss
+
+// 1. FLEXBOX CONTAINERS (Dành cho thẻ cha)
+
+// Flex căn giữa cả 2 chiều
+%flexCenter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+// Căn giữa an toàn (Chống mất chữ khi cuộn trên màn hình nhỏ)
+%flexCenterSafe {
+    display: flex;
+    justify-content: safe center;
+    align-items: safe center;
+}
+
+// Chỉ căn giữa trục dọc (Đẩy sang lề phải)
+%flexYCenterRight {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+// Chỉ căn giữa trục dọc (Giữ nguyên lề trái)
+%flexYCenterLeft {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+// Căn góc trên / dưới
+%flexTopLeft {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+%flexTopCenter {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+%flexTopRight {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+%flexBottomLeft {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+%flexBottomCenter {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+%flexBottomRight {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+
+// Xếp cột dọc
+%flexColumn {
+    display: flex;
+    flex-direction: column;
+}
+
+// Xếp cột dọc và căn giữa theo trục dọc
+%flexColumnCenter {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+// Xếp cột dọc và căn giữa tuyệt đối cả 2 trục
+%flexColumnCenterAll {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+// Flex chỉ căn giữa trục dọc (thường dùng cho các item xếp ngang)
+%flexItemCenter {
+    display: flex;
+    align-items: center;
+}
+
+// Căn giữa trục dọc, đẩy 2 bên ra xa (Thường dùng cho Header, Navbar)
+%flexBetween {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+// Dàn đều 2 bên, các thẻ con dãn hết chiều cao
+%flexBetweenStretch {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+}
+
+// Dàn đều xung quanh
+%flexAround {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+}
+
+%flexEvenly {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+// Xếp cột dọc, nằm sát trên, căn giữa ngang
+%flexColTopCenter {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+// Xếp cột dọc, các thẻ con tự dãn hết chiều ngang
+%flexColStretch {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+// List rớt dòng lề trái, item dãn chiều dọc (Card list)
+%flexWrapStart {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: stretch;
+}
+
+// Wrap kết hợp khoảng cách (Tags, Chips)
+%flexWrapGap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px; // Thay bằng var(--gap) hoặc biến $gap nếu có
+    align-items: center;
+}
+
+// Nút bấm có Icon (Inline flex)
+%inlineFlexCenter {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    vertical-align: middle;
+}
+
+// Đảo ngược
+%flexRowReverse {
+    display: flex;
+    flex-direction: row-reverse;
+}
+%flexColReverse {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+// Khung cuộn ngang (Carousel)
+%flexScrollX {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+// Khung cuộn dọc (Chat, list dài)
+%flexScrollY {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+// 2. FLEXBOX ITEMS (Dành riêng cho thẻ con)
+// Nuốt trọn không gian trống (Dùng cho nội dung chính)
+%flexItemFluid {
+    flex: 1 1 0%;
+    min-width: 0; // Chống tràn text vỡ layout
+}
+
+// Co giãn tự nhiên theo chữ
+%flexItemAuto {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+// Cố định kích thước, cấm bóp méo (Avatar, Icon)
+%flexItemFixed {
+    flex: 0 0 auto;
+}
+
+// Vũ khí Margin Auto trong Flex
+%flexPushRight {
+    margin-left: auto;
+} // Đẩy dạt sang phải
+
+%flexPushBottom {
+    margin-top: auto;
+} // Đẩy cắm xuống đáy
+
+// Lưới giả (Fake Grid) dành cho thẻ con (Đi kèm thẻ cha %flexWrapStart)
+%flexCol50 {
+    flex: 0 0 50%;
+    max-width: 50%;
+}
+%flexCol33 {
+    flex: 0 0 33.333333%;
+    max-width: 33.333333%;
+}
+%flexCol25 {
+    flex: 0 0 25%;
+    max-width: 25%;
+}
+```
+
+### images.scss
+
+```scss
+@use "positioning";
+// ==========================================
+// 5. IMAGES & BACKGROUNDS (Hình ảnh)
+// ==========================================
+
+// --- BACKGROUNDS ---
+// Hình nền: Phủ kín khung, tự cắt phần thừa, không méo[cite: 3]
+%bgCover {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+// Hình nền: Hiển thị trọn vẹn hình ảnh, không cắt xén, căn giữa
+%bgContain {
+    background-size: contain;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+// Lớp phủ đen mờ trên ảnh nền (Dùng cho Header, Banner có chữ trắng)
+%bgOverlay {
+    position: relative;
+    z-index: 1;
+
+    &::before {
+        content: "";
+        @extend %absCover; // Kế thừa từ phần POSITIONING
+        background-color: rgba(#000, 0.4); // Có thể thay bằng biến $color-black
+        z-index: -1;
+    }
+}
+
+// --- IMAGES ---
+// Thẻ <img>: Phủ kín khung cha, tự động cắt phần thừa, không méo
+%imgCover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+// Thẻ <img>: Thu nhỏ để vừa vặn hoàn toàn, không méo, không cắt
+%imgContain {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+// Thẻ <img>: Hình ảnh tự động co giãn theo chiều ngang màn hình, không bị vỡ tỷ lệ
+%imgResponsive {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+```
+
+### mixins.scss
+
+```scss
+// scscss/abstracts/_mixins.scss
+@use "sass:map";
+@use "sass:math";
+@use "sass:string";
+@use "variables" as vars;
+
+// 1. Mixin để xử lý Media Query (Dùng cho @content)
+@mixin screen($key) {
+    $breakpoint: map.get(vars.$grid-breakpoints, $key);
+
+    @if ($breakpoint == 0) {
+        @content;
+    } @else {
+        @media (max-width: ($breakpoint - 0.02px)) {
+            @content;
+        }
+    }
+}
+
+// 2. Function để tạo chuỗi infix (Dùng để tạo class: .col-sm-12)
+// Function trả về giá trị, Mixin thực hiện hành động.
+@function get-infix($key) {
+    $breakpoint: map.get(vars.$grid-breakpoints, $key);
+
+    // Kiểm tra: Nếu breakpoint tồn tại và khác 0, trả về "-key", ngược lại trả về ""
+    @if $breakpoint != null and $breakpoint != 0 {
+        @return string.unquote("-" + $key);
+    } @else {
+        @return "";
+    }
+}
 ```
 
 ### palette.scss
@@ -666,6 +1200,111 @@ $feng-shui-themes: (
 );
 ```
 
+### positioning.scss
+
+```scss
+// abstracts/placeholders/_position.scss
+
+// ==========================================
+// POSITIONING PLACEHOLDERS
+// ==========================================
+
+// 1. CĂN GIỮA TUYỆT ĐỐI
+// Căn giữa 2 trục (Modal, Popup, Icon giữa khung hình)
+%absCenter {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+// Căn giữa dọc (Icon input, Nút mũi tên Slider)
+%absCenterY {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+// Căn giữa ngang (Tooltip, Badge nổi)
+%absCenterX {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+// 2. PHỦ KÍN KHÔNG GIAN (COVER)
+// Phủ kín phần tử cha (Overlay hình ảnh, Lớp phủ thẻ)
+%absCover {
+    position: absolute;
+    inset: 0;
+}
+
+// Phủ kín toàn bộ màn hình trình duyệt (Modal Backdrop, Loading Screen)
+%fixedCover {
+    position: fixed;
+    inset: 0;
+}
+
+// ==========================================
+// BỔ SUNG TỪ KINH NGHIỆM THỰC CHIẾN
+// ==========================================
+
+// 3. PSEUDO-ELEMENTS (Tiết kiệm code khi viết ::before, ::after)
+%absPseudo {
+    content: "";
+    position: absolute;
+    display: block;
+}
+
+// 4. STICKY (Cố định khi cuộn)
+// Dành cho Header, Table Head, hoặc Sidebar bám dính khi user cuộn trang
+%stickyTop {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+```
+
+### reset-placeholders.scss
+
+```scss
+// abstracts/placeholders/_resets.scss
+// dùng cho reactjs
+// ==========================================
+// RESETS (Module tĩnh triệt tiêu style mặc định)
+// ==========================================
+
+// Triệt tiêu style mặc định của thẻ ul, ol
+%listReset {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+// Triệt tiêu style mặc định của thẻ a
+%linkReset {
+    text-decoration: none;
+    color: inherit;
+}
+
+// Triệt tiêu style mặc định của thẻ button
+%buttonReset {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+}
+
+// Triệt tiêu style mặc định của thẻ input
+%inputReset {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+}
+```
+
 ### theme-engine.scss
 
 ```scss
@@ -806,42 +1445,6 @@ $zodiac-active-filters: (
 }
 ```
 
-### mixins.scss
-
-```scss
-// scscss/abstracts/_mixins.scss
-@use "sass:map";
-@use "sass:math";
-@use "sass:string";
-@use "variables" as vars;
-
-// 1. Mixin để xử lý Media Query (Dùng cho @content)
-@mixin screen($key) {
-    $breakpoint: map.get(vars.$grid-breakpoints, $key);
-
-    @if ($breakpoint == 0) {
-        @content;
-    } @else {
-        @media (max-width: ($breakpoint - 0.02px)) {
-            @content;
-        }
-    }
-}
-
-// 2. Function để tạo chuỗi infix (Dùng để tạo class: .col-sm-12)
-// Function trả về giá trị, Mixin thực hiện hành động.
-@function get-infix($key) {
-    $breakpoint: map.get(vars.$grid-breakpoints, $key);
-
-    // Kiểm tra: Nếu breakpoint tồn tại và khác 0, trả về "-key", ngược lại trả về ""
-    @if $breakpoint != null and $breakpoint != 0 {
-        @return string.unquote("-" + $key);
-    } @else {
-        @return "";
-    }
-}
-```
-
 ### typography.scss
 
 ```scss
@@ -933,678 +1536,88 @@ $zodiac-active-filters: (
 }
 ```
 
-### reset-placeholders.scss
+### variables.scss
 
 ```scss
-// abstracts/placeholders/_resets.scss
-// dùng cho reactjs
-// ==========================================
-// RESETS (Module tĩnh triệt tiêu style mặc định)
-// ==========================================
-
-// Triệt tiêu style mặc định của thẻ ul, ol
-%listReset {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-// Triệt tiêu style mặc định của thẻ a
-%linkReset {
-    text-decoration: none;
-    color: inherit;
-}
-
-// Triệt tiêu style mặc định của thẻ button
-%buttonReset {
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-    outline: none;
-}
-
-// Triệt tiêu style mặc định của thẻ input
-%inputReset {
-    border: none;
-    outline: none;
-    background: transparent;
-    width: 100%;
-}
-```
-
-### positioning.scss
-
-```scss
-// abstracts/placeholders/_position.scss
-
-// ==========================================
-// POSITIONING PLACEHOLDERS
-// ==========================================
-
-// 1. CĂN GIỮA TUYỆT ĐỐI
-// Căn giữa 2 trục (Modal, Popup, Icon giữa khung hình)
-%absCenter {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-// Căn giữa dọc (Icon input, Nút mũi tên Slider)
-%absCenterY {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-// Căn giữa ngang (Tooltip, Badge nổi)
-%absCenterX {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-}
-
-// 2. PHỦ KÍN KHÔNG GIAN (COVER)
-// Phủ kín phần tử cha (Overlay hình ảnh, Lớp phủ thẻ)
-%absCover {
-    position: absolute;
-    inset: 0;
-}
-
-// Phủ kín toàn bộ màn hình trình duyệt (Modal Backdrop, Loading Screen)
-%fixedCover {
-    position: fixed;
-    inset: 0;
-}
-
-// ==========================================
-// BỔ SUNG TỪ KINH NGHIỆM THỰC CHIẾN
-// ==========================================
-
-// 3. PSEUDO-ELEMENTS (Tiết kiệm code khi viết ::before, ::after)
-%absPseudo {
-    content: "";
-    position: absolute;
-    display: block;
-}
-
-// 4. STICKY (Cố định khi cuộn)
-// Dành cho Header, Table Head, hoặc Sidebar bám dính khi user cuộn trang
-%stickyTop {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-}
-```
-
-### css-grid.scss
-
-```scss
-// abstracts/placeholders/_css-grid.scss
-
-// ==========================================
-// 1. CSS GRID CONTAINERS (Kích hoạt & Bố cục)
-// ==========================================
-
-// Kích hoạt Grid
-%grid {
-    display: grid;
-}
-
-// Căn giữa tuyệt đối mọi thứ CHỈ VỚI 2 DÒNG
-%gridCenter {
-    display: grid;
-    place-items: center;
-}
-
-// Chia cột đều nhau (Equal Columns)
-%gridCols2 {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-}
-%gridCols3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-}
-%gridCols4 {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-}
-%gridCols5 {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-}
-
-// Lưới Tự Động Responsive (Tự rớt dòng không cần Media Query)
-%gridAutoSm {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-}
-%gridAutoMd {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-}
-%gridAutoLg {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-}
-
-// ==========================================
-// 2. MACRO LAYOUTS (Bố cục Tổng thể)
-// ==========================================
-
-// Layout có Sidebar cố định bên trái (250px), nội dung bên phải tự co giãn
-%gridSidebarLeft {
-    display: grid;
-    grid-template-columns: 250px 1fr;
-}
-
-// Layout có Sidebar cố định bên phải (250px), nội dung bên trái tự co giãn
-%gridSidebarRight {
-    display: grid;
-    grid-template-columns: 1fr 250px;
-}
-
-// Layout Sidebar tự động ôm nội dung, phần còn lại co giãn
-%gridSidebarAuto {
-    display: grid;
-    grid-template-columns: auto 1fr;
-}
-
-// Cấu trúc Kinh điển: Header - Main - Footer (Main luôn đẩy Footer xuống đáy)
-%gridHolyGrail {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    min-height: 100vh;
-}
-
-// ==========================================
-// 3. GRID ITEMS (Dành cho thẻ con trong Lưới)
-// ==========================================
-
-// Phóng to phần tử con chiếm toàn bộ chiều ngang của Grid
-%gridColFull {
-    grid-column: 1 / -1;
-}
-
-// Chiếm nhiều cột
-%gridColSpan2 {
-    grid-column: span 2;
-}
-%gridColSpan3 {
-    grid-column: span 3;
-}
-
-// Chiếm nhiều hàng dọc
-%gridRowSpan2 {
-    grid-row: span 2;
-}
-%gridRowSpan3 {
-    grid-row: span 3;
-}
-```
-
-### flex-box.scss
-
-```scss
-// abstracts/placeholders/_flex-box.scss
-
-// 1. FLEXBOX CONTAINERS (Dành cho thẻ cha)
-
-// Flex căn giữa cả 2 chiều
-%flexCenter {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-// Căn giữa an toàn (Chống mất chữ khi cuộn trên màn hình nhỏ)
-%flexCenterSafe {
-    display: flex;
-    justify-content: safe center;
-    align-items: safe center;
-}
-
-// Chỉ căn giữa trục dọc (Đẩy sang lề phải)
-%flexYCenterRight {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-// Chỉ căn giữa trục dọc (Giữ nguyên lề trái)
-%flexYCenterLeft {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-}
-
-// Căn góc trên / dưới
-%flexTopLeft {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-}
-%flexTopCenter {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-}
-%flexTopRight {
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-}
-%flexBottomLeft {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-}
-%flexBottomCenter {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-}
-%flexBottomRight {
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-}
-
-// Xếp cột dọc
-%flexColumn {
-    display: flex;
-    flex-direction: column;
-}
-
-// Xếp cột dọc và căn giữa theo trục dọc
-%flexColumnCenter {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-// Xếp cột dọc và căn giữa tuyệt đối cả 2 trục
-%flexColumnCenterAll {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-// Flex chỉ căn giữa trục dọc (thường dùng cho các item xếp ngang)
-%flexItemCenter {
-    display: flex;
-    align-items: center;
-}
-
-// Căn giữa trục dọc, đẩy 2 bên ra xa (Thường dùng cho Header, Navbar)
-%flexBetween {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-// Dàn đều 2 bên, các thẻ con dãn hết chiều cao
-%flexBetweenStretch {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-between;
-}
-
-// Dàn đều xung quanh
-%flexAround {
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-
-%flexEvenly {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-}
-
-// Xếp cột dọc, nằm sát trên, căn giữa ngang
-%flexColTopCenter {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-}
-
-// Xếp cột dọc, các thẻ con tự dãn hết chiều ngang
-%flexColStretch {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: stretch;
-}
-
-// List rớt dòng lề trái, item dãn chiều dọc (Card list)
-%flexWrapStart {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    align-items: stretch;
-}
-
-// Wrap kết hợp khoảng cách (Tags, Chips)
-%flexWrapGap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px; // Thay bằng var(--gap) hoặc biến $gap nếu có
-    align-items: center;
-}
-
-// Nút bấm có Icon (Inline flex)
-%inlineFlexCenter {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
-    vertical-align: middle;
-}
-
-// Đảo ngược
-%flexRowReverse {
-    display: flex;
-    flex-direction: row-reverse;
-}
-%flexColReverse {
-    display: flex;
-    flex-direction: column-reverse;
-}
-
-// Khung cuộn ngang (Carousel)
-%flexScrollX {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    -webkit-overflow-scrolling: touch;
-}
-
-// Khung cuộn dọc (Chat, list dài)
-%flexScrollY {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    overflow-y: auto;
-    overflow-x: hidden;
-}
-
-// 2. FLEXBOX ITEMS (Dành riêng cho thẻ con)
-// Nuốt trọn không gian trống (Dùng cho nội dung chính)
-%flexItemFluid {
-    flex: 1 1 0%;
-    min-width: 0; // Chống tràn text vỡ layout
-}
-
-// Co giãn tự nhiên theo chữ
-%flexItemAuto {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-// Cố định kích thước, cấm bóp méo (Avatar, Icon)
-%flexItemFixed {
-    flex: 0 0 auto;
-}
-
-// Vũ khí Margin Auto trong Flex
-%flexPushRight {
-    margin-left: auto;
-} // Đẩy dạt sang phải
-
-%flexPushBottom {
-    margin-top: auto;
-} // Đẩy cắm xuống đáy
-
-// Lưới giả (Fake Grid) dành cho thẻ con (Đi kèm thẻ cha %flexWrapStart)
-%flexCol50 {
-    flex: 0 0 50%;
-    max-width: 50%;
-}
-%flexCol33 {
-    flex: 0 0 33.333333%;
-    max-width: 33.333333%;
-}
-%flexCol25 {
-    flex: 0 0 25%;
-    max-width: 25%;
-}
-```
-
-### images.scss
-
-```scss
-@use "positioning";
-// ==========================================
-// 5. IMAGES & BACKGROUNDS (Hình ảnh)
-// ==========================================
-
-// --- BACKGROUNDS ---
-// Hình nền: Phủ kín khung, tự cắt phần thừa, không méo[cite: 3]
-%bgCover {
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-// Hình nền: Hiển thị trọn vẹn hình ảnh, không cắt xén, căn giữa
-%bgContain {
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-// Lớp phủ đen mờ trên ảnh nền (Dùng cho Header, Banner có chữ trắng)
-%bgOverlay {
-    position: relative;
-    z-index: 1;
-
-    &::before {
-        content: "";
-        @extend %absCover; // Kế thừa từ phần POSITIONING
-        background-color: rgba(#000, 0.4); // Có thể thay bằng biến $color-black
-        z-index: -1;
-    }
-}
-
-// --- IMAGES ---
-// Thẻ <img>: Phủ kín khung cha, tự động cắt phần thừa, không méo
-%imgCover {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-// Thẻ <img>: Thu nhỏ để vừa vặn hoàn toàn, không méo, không cắt
-%imgContain {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-
-// Thẻ <img>: Hình ảnh tự động co giãn theo chiều ngang màn hình, không bị vỡ tỷ lệ
-%imgResponsive {
-    display: block;
-    max-width: 100%;
-    height: auto;
-}
-```
-
-### animations.scss
-
-```scss
-// scss/abstracts/_animations.scss
-
-// ==========================================
-// 1. TRANSITION PLACEHOLDERS (Chuyển tiếp trạng thái khi tương tác)
-// ==========================================
-
-// Chuyển màu mượt theo Theme Ngũ hành (Dùng cho Link, Button, Khung viền)
-%transTheme {
-    transition: var(--theme-transition);
-}
-
-// Chuyển màu Theme kết hợp nhấc nhẹ nút khi Hover (Dùng cho Icon, Button, Ô lịch)
-%transInteractive {
-    transition:
-        var(--theme-transition),
-        transform 0.2s ease;
-}
-
-// Hiệu ứng đổ bóng, đổi viền và thu gọn chiều cao cho Sticky Header khi cuộn trang
-%transHeaderScroll {
-    transition:
-        var(--theme-transition),
-        box-shadow 0.25s ease,
-        border-color 0.25s ease,
-        height 0.25s ease;
-}
-
-// Hiệu ứng trượt ngăn kéo Sidebar (Drawer) trên Mobile & đổi màu Theme
-%transSidebarDrawer {
-    transition:
-        transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-        var(--theme-transition);
-}
-
-// Hiệu ứng bật/tắt nhãn Tooltip bên phải Icon của Sidebar
-%transTooltip {
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease,
-        visibility 0.2s ease;
-}
-
-// Hiệu ứng bật/tắt Bento Tooltip 3 tầng (Tắt ngay 0s khi rời chuột, trễ 0.14s khi dừng chuột)
-%transBentoTooltip {
-    transition:
-        opacity 0.2s ease 0s,
-        transform 0.2s ease 0s,
-        visibility 0.2s ease 0s;
-}
-
-// Hiệu ứng phóng nhẹ và làm rõ bóng chìm Watermark ở góc dưới thẻ Bento khi Hover
-%transWatermark {
-    transition:
-        transform 0.35s ease,
-        opacity 0.35s ease;
-}
-
-// Hiệu ứng chuyển đổi độ sáng & độ nảy của 5 đỉnh Ngũ Hành trong biểu đồ SVG
-%transWuXingNode {
-    transition:
-        opacity 0.3s ease,
-        transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-// Hiệu ứng xoay 3 thanh ngang của nút Hamburger thành dấu X & mũi tên Dropdown
-%transBurgerBar {
-    transition:
-        transform 0.25s ease,
-        opacity 0.25s ease;
-}
-
-// Hiệu ứng ẩn/hiện lớp phủ mờ (Backdrop) khi mở Mobile Menu
-%transBackdrop {
-    transition:
-        opacity 0.25s ease,
-        visibility 0.25s ease;
-}
-
-// ==========================================
-// 2. ANIMATION PLACEHOLDERS (Chạy theo @keyframes từ base/_keyframes.scss)
-// ==========================================
-
-// Hiệu ứng xuất hiện mượt cho Dropdown Ngôn ngữ, Theme & Tháng/Năm
-%animDropdownFadeIn {
-    animation: fadeIn 0.2s ease-out forwards;
-}
-
-%animFloat {
-    animation: float 3s ease-in-out infinite;
-}
-
-%animPulse {
-    animation: pulse 2s ease-in-out infinite;
-}
-
-%animShake {
-    animation: shake 0.35s ease-in-out;
-}
-
-// Vòng tròn Ngũ Hành Tứ Trụ
-%animWuXingSpin {
-    animation: wuxingCycleSpin 24s linear infinite;
-}
-
-%animWuXingPulse {
-    animation: pulse 2.4s ease-in-out infinite;
-}
-
-// 6 Cung Khổng Minh Lục Diệu (Dùng chung cho Lưới 12 ô Tầng 1 & Badge Cột 3 Bảng 12 Giờ)
-%animLucDieuDaiAn {
-    animation: lucdieuCloverBreathe 3.2s ease-in-out infinite;
-}
-
-%animLucDieuLuuNien {
-    animation: lucdieuHourglass 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-
-%animLucDieuTocHy {
-    animation: lucdieuShootingStar 2.4s ease-in-out infinite;
-}
-
-%animLucDieuXichKhau {
-    animation: lucdieuThunderFlash 2.8s ease-in-out infinite;
-}
-
-%animLucDieuTieuCat {
-    transform-origin: bottom center;
-    animation: lucdieuCloverSway 2.8s ease-in-out infinite;
-}
-
-%animLucDieuKhongVong {
-    animation: lucdieuRingSpin 12s linear infinite;
-}
-
-// 6 Nhóm Thời Tiết của 24 Tiết Khí
-%animTermWind {
-    animation: termWindBreeze 3s ease-in-out infinite;
-}
-
-%animTermRain {
-    animation: termRainDrop 2.4s ease-in-out infinite;
-}
-
-%animTermSun {
-    animation: termSunRadiate 3s ease-in-out infinite;
-}
-
-%animTermThunder {
-    animation: termThunderBolt 2.6s ease-in-out infinite;
-}
-
-%animTermSprout {
-    transform-origin: bottom center;
-    animation: termSproutSway 2.8s ease-in-out infinite;
-}
-
-%animTermSnow {
-    animation: termSnowFloat 3.2s ease-in-out infinite;
-}
-
-// 2 Trạng thái Giờ Hoàng Đạo & Giờ Hắc Đạo
-%animHoangDaoSun {
-    animation: daoSunSpin 16s linear infinite;
-}
-
-%animHacDaoMoon {
-    animation: daoMoonRock 3.2s ease-in-out infinite;
-}
+/* ==========================================================================
+   BIẾN HỆ THỐNG TOÀN CỤC (GLOBAL VARIABLES)
+   ========================================================================== */
+
+// 1. TYPOGRAPHY (Kiểu Chữ)
+$base-font-size: 62.5% !default; // Thiết lập 1rem = 10px
+$body-font-size: 1.6rem !default;
+$body-font-family:
+    Plus Jakarta Sans,
+    sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen,
+    Ubuntu,
+    Cantarell,
+    "Open Sans",
+    "Helvetica Neue" !default;
+
+// 2. GRID SYSTEM (Hệ Thống Lưới & Điểm Ngắt Desktop-First: max-width)
+$grid-breakpoints: (
+    xxl: 1400px,
+    xl: 1200px,
+    lg: 992px,
+    md: 768px,
+    sm: 576px,
+) !default;
+
+// Chiều rộng tối đa của .container theo từng điểm ngắt Desktop-First
+$container-max-widths: (
+    xxl: 1240px,
+    xl: 1024px,
+    lg: 100%,
+    md: 100%,
+    sm: 100%,
+) !default;
+
+$grid-columns: 12 !default;
+$grid-gutter-width: 30px !default;
+$container-max-width-custom: 1370px !default;
+$container-padding-sm: 16px !default;
+
+$gutters: (
+    0: 0,
+    1: 0.25,
+    2: 0.5,
+    3: 1,
+    4: 1.5,
+    5: 3,
+) !default;
+
+// 3. COLORS (Màu Sắc Mặc Định)
+$color-bg-main-light: #ffffff !default;
+$color-bg-surface-light: #f3f4f6 !default;
+$color-text-main-light: #1f2937 !default;
+$color-text-muted-light: #6b7280 !default;
+$color-primary-light: #3b82f6 !default;
+
+$color-bg-main-dark: #111827 !default;
+$color-bg-surface-dark: #1f2937 !default;
+$color-text-main-dark: #f9fafb !default;
+$color-text-muted-dark: #9ca3af !default;
+$color-primary-dark: #60a5fa !default;
+
+$theme-transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    fill 0.3s ease;
+
+// 4. DISPLAY VALUES & HEADER DIMENSIONS
+$display-values: block, flex, grid, none !default;
+
+$header-top-offset: 30px !default;
+$header-height-mobile: 60px !default;
+$header-height-pc: 100px !default;
+
+$gap-header-main: 30px !default;
+$gap-section-default: 60px !default;
 ```

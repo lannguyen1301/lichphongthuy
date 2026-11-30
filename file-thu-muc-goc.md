@@ -483,6 +483,8 @@
         <script src="./assets/js/footer.js"></script>
         <script src="./assets/js/converter-modal.js"></script>
         <script src="./assets/js/month-calendar.js"></script>
+
+        <script src="./assets/js/reminder-engine.js"></script>
     </body>
 </html>
 ```
@@ -1272,6 +1274,7 @@
 
         <!-- 5. Bộ 6 Script Modular -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
@@ -1332,6 +1335,7 @@
         <!-- 5. Bộ Script Modular (Đã xóa calendar.js thừa) -->
         <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.min.js"></script>
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
@@ -1906,6 +1910,7 @@
 
         <!-- 5. Bộ 6 Script Modular -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
@@ -2256,6 +2261,7 @@
 
         <!-- 5. Bộ 6 Script Modular -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
@@ -2315,6 +2321,7 @@
 
         <!-- 5. Bộ Script Modular -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
@@ -2324,129 +2331,3471 @@
 </html>
 ```
 
-## week.html
+## iching-detail.html
 
-````HTML
+```html
 <!DOCTYPE html>
 <html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Chi Tiết 64 Quẻ Kinh Dịch (Chu Dịch) - Lịch Phong Thủy</title>
+        <meta
+            name="description"
+            content="Luận giải chi tiết 64 Quẻ Kinh Dịch chuẩn Văn Vương: Thẻ bài Kinh Dịch minh họa, Đồ hình 6 hào, Nội Ngoại quái, Thoán Từ, Tượng Từ, lời khuyên ứng dụng và 3 quẻ biến liên quan."
+        />
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lịch Tuần Phong Thủy - Lịch Vạn Niên 2026</title>
-    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
-    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-    <link rel="stylesheet" href="./assets/css/main.css" />
-    <script src="./assets/js/script.js"></script>
-</head>
+    <body>
+        <!-- 1. Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
 
-<body>
-    <!-- 1. Header dùng chung -->
-    <header id="header" class="header"></header>
-    <script>
-        load("#header", "./templates/header.html");
-    </script>
+        <!-- 2. Sidebar dùng chung -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
 
-    <!-- 2. Sidebar dùng chung -->
-    <div id="sidebar-root"></div>
-    <script>
-        load("#sidebar-root", "./templates/sidebar.html");
-    </script>
+        <!-- 3. Main Bento Detail: Chi Tiết Quẻ Kinh Dịch -->
+        <main id="main" class="main detail-page div-detail-page" itemscope itemtype="https://schema.org/Article">
+            <div class="container">
+                <!-- THANH ĐIỀU HƯỚNG ĐẦU TRANG -->
+                <nav class="detail-page__top-bar" aria-label="Điều hướng chi tiết 64 Quẻ Kinh Dịch">
+                    <div class="detail-page__top-left">
+                        <a
+                            href="./utilities.html#divination/iching"
+                            class="btn detail-page__back-btn"
+                            id="icd-back-link"
+                            title="Quay về trang Gieo Quẻ Kinh Dịch"
+                        >
+                            <span aria-hidden="true">&#8592;</span>
+                            <span>Quay lại Gieo Quẻ</span>
+                        </a>
 
-    <!-- 3. Main Bento Grid: Lịch Tuần (Nạp động từ templates/week-calendar.html) -->
-    <main id="main" class="main week-page">
-        <div class="container">
-            <div id="week-calendar-root" aria-busy="true"></div>
-            <script>
-                load("#week-calendar-root", "./templates/week-calendar.html");
-            </script>
+                        <div class="detail-page__badges">
+                            <span class="detail-page__cat-pill" id="icd-num-badge">Quẻ số 14</span>
+                            <span class="detail-page__date-pill" id="icd-fortune-badge" data-status-code="dai_cat">
+                                Đại Cát
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="detail-page__top-right">
+                        <a
+                            href="./iching-detail.html?slug=13-thien-hoa-dong-nhan&num=13"
+                            class="btn detail-page__step-btn"
+                            id="icd-prev-btn"
+                            title="Xem quẻ đứng trước"
+                        >
+                            <span aria-hidden="true">&#10094;</span>
+                            <span class="detail-page__step-text">Quẻ trước</span>
+                        </a>
+
+                        <a
+                            href="./iching-detail.html?slug=15-dia-son-khiem&num=15"
+                            class="btn detail-page__step-btn"
+                            id="icd-next-btn"
+                            title="Xem quẻ kế tiếp"
+                        >
+                            <span class="detail-page__step-text">Quẻ tiếp</span>
+                            <span aria-hidden="true">&#10095;</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn detail-page__share-btn"
+                            id="icd-share-btn"
+                            title="Sao chép liên kết quẻ Kinh Dịch này"
+                        >
+                            <span id="icd-share-label" aria-live="polite">Chia sẻ</span>
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- TẦNG 1: HERO BENTO QUẺ KINH DỊCH (THẺ BÀI 2:3 800x1200) -->
+                <article class="detail-hero div-detail-hero" aria-labelledby="icd-main-title">
+                    <div class="div-detail-hero__iching-grid iching-hero-grid">
+                        <!-- CỘT TRÁI: THẺ BÀI KINH DỊCH 2:3 & ĐỒ HÌNH 6 HÀO -->
+                        <div
+                            class="iching-card"
+                            id="icd-card-shell"
+                            itemscope
+                            itemtype="https://schema.org/VisualArtwork"
+                            data-hex-id="14"
+                            data-hex-slug="14-hoa-thien-dai-huu"
+                            data-element="metal"
+                            data-fortune-code="dai_cat"
+                            data-ma-hao="111101"
+                        >
+                            <meta itemprop="artform" content="Traditional I Ching Card Illustration" />
+                            <meta itemprop="keywords" id="icd-schema-keywords" content="Đại Hữu, Kinh Dịch" />
+
+                            <figure
+                                class="iching-card__poster"
+                                id="icd-card-figure"
+                                role="button"
+                                tabindex="0"
+                                aria-haspopup="dialog"
+                                aria-controls="detail-lightbox"
+                                aria-label="Phóng to thẻ bài Quẻ số 14: Hỏa Thiên Đại Hữu"
+                                title="Bấm hoặc nhấn Enter để phóng to thẻ bài Kinh Dịch"
+                                data-card-action="zoom"
+                                data-full-src="./assets/icons/iching/14-dai-huu.svg"
+                                data-caption="Quẻ 14: Hỏa Thiên Đại Hữu"
+                            >
+                                <div class="iching-card__top-meta">
+                                    <span class="iching-card__num" id="icd-card-num" title="Số thứ tự quẻ">#14</span>
+                                    <span
+                                        class="iching-card__hanzi"
+                                        id="icd-card-hanzi"
+                                        lang="zh-Hant"
+                                        title="Hán tự Phồn thể của quẻ"
+                                        hidden
+                                    ></span>
+                                    <span class="iching-card__status" id="icd-card-status" data-status-code="dai_cat">
+                                        Đại Cát
+                                    </span>
+                                </div>
+
+                                <img
+                                    id="icd-hero-svg"
+                                    src="./assets/icons/iching/14-dai-huu.svg"
+                                    alt="Thẻ bài Kinh Dịch Quẻ số 14: Hỏa Thiên Đại Hữu"
+                                    width="800"
+                                    height="1200"
+                                    decoding="async"
+                                    itemprop="image"
+                                    class="iching-card__img"
+                                />
+
+                                <figcaption class="iching-card__caption">
+                                    <strong class="iching-card__caption-title" id="icd-card-title" itemprop="name">
+                                        Hỏa Thiên Đại Hữu
+                                    </strong>
+                                    <span class="iching-card__focal" id="icd-card-focal" hidden></span>
+                                    <span class="iching-card__zoom-pill" aria-hidden="true">
+                                        <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                                        <span>Phóng to lá bài</span>
+                                    </span>
+                                </figcaption>
+                            </figure>
+
+                            <!-- 6 Vạch Hào xếp từ dưới lên trên -->
+                            <div
+                                class="div-detail-hero__lines-stack iching-card__lines-box"
+                                id="icd-lines-stack"
+                                aria-hidden="true"
+                            ></div>
+                        </div>
+
+                        <!-- CỘT PHẢI: BENTO THÔNG TIN CHÍNH + THOÁN TỪ + GIẢI NGHĨA 2 VẾ SONG SONG -->
+                        <div class="detail-hero__info">
+                            <div class="iching-hero-head">
+                                <span class="detail-hero__occasion-tag">
+                                    <img
+                                        src="./assets/icons/ying-yang-2.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="detail-hero__occasion-icon icon"
+                                    />
+                                    <span id="icd-trigrams-eyebrow">Thượng ☲ Ly (Lửa) • Hạ ☰ Càn (Trời)</span>
+                                </span>
+
+                                <h1 class="detail-hero__title" id="icd-main-title" itemprop="headline">
+                                    Quẻ 14: Hỏa Thiên Đại Hữu
+                                </h1>
+                                <p class="div-detail-hero__subtitle" id="icd-full-name" itemprop="description">
+                                    Hỏa Thiên Đại Hữu (Càn hạ - Ly thượng)
+                                </p>
+
+                                <!-- Tượng quẻ & Dải Từ khóa -->
+                                <div class="iching-card-meta" id="icd-card-meta-box" hidden>
+                                    <div class="iching-card-meta__omens" id="icd-omen-list"></div>
+                                    <ul
+                                        class="iching-card-meta__keywords"
+                                        id="icd-keywords-list"
+                                        aria-label="Từ khóa cốt lõi của quẻ"
+                                    ></ul>
+                                </div>
+                            </div>
+
+                            <blockquote class="detail-hero__quote-box">
+                                <p class="detail-hero__quote-text" id="icd-hero-quote"></p>
+                                <cite class="detail-hero__quote-author" id="icd-hero-cite">— Chu Dịch • Thoán Từ</cite>
+                            </blockquote>
+
+                            <!-- Giải nghĩa 2 vế Trái / Phải dạng Bento 2 cột luôn hiển thị -->
+                            <div
+                                class="iching-pair-box"
+                                id="icd-pair-wrapper"
+                                role="region"
+                                aria-label="Giải nghĩa 2 vế trái phải của thẻ bài"
+                                hidden
+                            >
+                                <div class="iching-pair-box__panel" id="icd-card-pair-panel">
+                                    <div class="iching-pair-box__col">
+                                        <strong>Vế trái (Tượng Quẻ)</strong>
+                                        <p id="icd-pair-left"></p>
+                                    </div>
+                                    <div class="iching-pair-box__col">
+                                        <strong>Vế phải (Lời Răn)</strong>
+                                        <p id="icd-pair-right"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detail-hero__action-row">
+                                <a
+                                    href="./utilities.html#divination/iching"
+                                    class="btn detail-hero__calendar-btn"
+                                    title="Mở công cụ gieo 3 đồng xu Lục Hào"
+                                >
+                                    <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true" class="icon" />
+                                    <span>Gieo quẻ mới ngay</span>
+                                </a>
+                                <a
+                                    href="./bazi.html"
+                                    class="btn detail-page__step-btn"
+                                    title="Mở công cụ Lập Lá Số Bát Tự Tử Bình"
+                                >
+                                    <span>Đối chiếu Bát Tự <span aria-hidden="true">&#8594;</span></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DẢI 4 THẺ THÔNG SỐ CẤU TRÚC QUẺ (CÓ MICRO-ANIMATION CHO ICON) -->
+                    <div class="detail-hero__stats-grid" aria-label="Thông số cấu trúc quẻ Kinh Dịch">
+                        <div class="detail-stat-card" title="Thứ tự quẻ theo Kinh Dịch Văn Vương">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/ying-yang-2.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--spin"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Thứ tự Văn Vương</span>
+                                <strong class="detail-stat-card__value" id="icd-stat-num">Quẻ #14 / 64</strong>
+                                <span class="detail-stat-card__sub" id="icd-stat-short">Quẻ Đại Hữu</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-stat-card" title="Mức độ cát hung và tỷ lệ hào Dương / Âm">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/sparkle.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--twinkle"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Tính chất cát hung</span>
+                                <strong class="detail-stat-card__value" id="icd-stat-fortune">Đại Cát</strong>
+                                <span class="detail-stat-card__sub" id="icd-stat-ratio">5 Dương • 1 Âm</span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="detail-stat-card"
+                            id="icd-stat-lower-card"
+                            title="Hạ quái đại diện nền tảng bên trong"
+                        >
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/fengshui/lucdieu-daian.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--float"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Nội quái (Hạ quái)</span>
+                                <strong class="detail-stat-card__value" id="icd-stat-lower">☰ Càn (Trời)</strong>
+                                <span class="detail-stat-card__sub" id="icd-stat-lower-sub">
+                                    Hào 1 – 2 – 3 (Nền tảng)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="detail-stat-card"
+                            id="icd-stat-upper-card"
+                            title="Thượng quái đại diện biểu hiện bên ngoài"
+                        >
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/fengshui/hoang-dao.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--sun"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Ngoại quái (Thượng quái)</span>
+                                <strong class="detail-stat-card__value" id="icd-stat-upper">☲ Ly (Lửa)</strong>
+                                <span class="detail-stat-card__sub" id="icd-stat-upper-sub">
+                                    Hào 4 – 5 – 6 (Biểu hiện)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- TẦNG 2: NỘI DUNG LUẬN GIẢI (8 CỘT) & SIDEBAR 64 QUẺ (4 CỘT) -->
+                <div class="row detail-page__content-row">
+                    <div class="col-8 col-lg-12">
+                        <section
+                            class="detail-article"
+                            aria-label="Luận giải chi tiết quẻ Kinh Dịch"
+                            itemprop="articleBody"
+                        >
+                            <header class="detail-article__head">
+                                <h2 class="detail-article__heading">Luận Giải Chi Tiết &amp; Ứng Dụng</h2>
+                                <span class="detail-article__type-tag" id="icd-article-tag">Chu Dịch 64 Quẻ</span>
+                            </header>
+
+                            <!-- BENTO 2 TRÊN – 1 DƯỚI -->
+                            <div class="div-detail-blocks">
+                                <article class="div-detail-block">
+                                    <h3 class="div-detail-block__title">1. Thoán Từ (Lời Phán Chung Của Quẻ)</h3>
+                                    <p class="div-detail-block__text" id="icd-body-judgment"></p>
+                                </article>
+
+                                <article class="div-detail-block">
+                                    <h3 class="div-detail-block__title">
+                                        2. Tượng Từ (Hình Tượng Tự Nhiên &amp; Đạo Lý)
+                                    </h3>
+                                    <p class="div-detail-block__text" id="icd-body-image"></p>
+                                </article>
+
+                                <article class="div-detail-block div-detail-block--highlight">
+                                    <h3 class="div-detail-block__title">
+                                        3. Diễn Giải Thực Tiễn &amp; Lời Khuyên Hành Động
+                                    </h3>
+                                    <p class="div-detail-block__text" id="icd-body-advice"></p>
+                                </article>
+                            </div>
+
+                            <!-- 3 QUẺ BIẾN LIÊN QUAN (TỰ ĐỘNG TÍNH TỪ 6 HÀO) -->
+                            <section class="div-related-section" aria-labelledby="icd-related-heading">
+                                <header class="div-related-section__head">
+                                    <div>
+                                        <h3 class="div-related-section__title" id="icd-related-heading">
+                                            3 Quẻ Biến Liên Quan (Hỗ Quái • Thác Quái • Tống Quái)
+                                        </h3>
+                                        <p class="div-related-section__sub">
+                                            Khám phá diễn biến ẩn sâu bên trong, mặt đối lập và góc nhìn đảo ngược của
+                                            quẻ này
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <div class="div-related-grid" id="icd-related-grid"></div>
+                            </section>
+                        </section>
+                    </div>
+
+                    <!-- SIDEBAR PHẢI STICKY: TRA CỨU NHANH 64 QUẺ -->
+                    <div class="col-4 col-lg-12">
+                        <aside class="detail-sidebar" aria-label="Danh sách tra cứu nhanh 64 Quẻ Kinh Dịch">
+                            <div class="detail-sidebar__card">
+                                <div class="detail-sidebar__head">
+                                    <h2 class="detail-sidebar__title">64 Quẻ Kinh Dịch</h2>
+                                    <span class="detail-sidebar__count" id="icd-sidebar-count">64 quẻ</span>
+                                </div>
+
+                                <div class="div-sidebar-search" role="search">
+                                    <label for="icd-sidebar-search" class="util-sr-only">Tìm nhanh trong 64 quẻ</label>
+                                    <input
+                                        type="search"
+                                        id="icd-sidebar-search"
+                                        class="util-field__input"
+                                        placeholder="Tìm số hoặc tên quẻ..."
+                                    />
+                                </div>
+
+                                <div
+                                    class="div-sidebar-chips"
+                                    id="icd-sidebar-filters"
+                                    role="group"
+                                    aria-label="Lọc 64 quẻ theo cát hung"
+                                >
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip is-active"
+                                        data-icd-filter="all"
+                                        aria-pressed="true"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Tất cả
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-icd-filter="dai_cat"
+                                        aria-pressed="false"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Đại Cát
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-icd-filter="cat"
+                                        aria-pressed="false"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Cát
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-icd-filter="binh_hoa"
+                                        aria-pressed="false"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Bình Hòa
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-icd-filter="tieu_hung"
+                                        aria-pressed="false"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Tiểu Hung
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-icd-filter="hung"
+                                        aria-pressed="false"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Hung
+                                    </button>
+                                </div>
+
+                                <div class="detail-sidebar__list" id="icd-sidebar-list"></div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- LIGHTBOX PHÓNG TO THẺ BÀI KINH DỊCH -->
+        <div
+            class="detail-lightbox"
+            id="detail-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xem thẻ bài Kinh Dịch phóng to"
+            hidden
+        >
+            <div class="detail-lightbox__backdrop" id="detail-lightbox-backdrop" aria-hidden="true"></div>
+            <figure class="detail-lightbox__figure">
+                <button
+                    type="button"
+                    class="detail-lightbox__close"
+                    id="detail-lightbox-close"
+                    aria-label="Đóng ảnh phóng to"
+                    title="Đóng (Esc)"
+                >
+                    &#10005;
+                </button>
+                <img src="" alt="" class="detail-lightbox__img iching-lightbox-img" id="detail-lightbox-img" />
+                <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
+            </figure>
         </div>
-    </main>
 
-    <!-- 4. Footer dùng chung -->
-    <footer id="footer" class="footer"></footer>
-    <script>
-        load("#footer", "./templates/footer.html");
-    </script>
+        <!-- 4. Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
 
-    <!-- 5. Bộ Script Modular: Core Engine + Layout + Trang Tuần -->
-    <script src="./assets/js/lunar-engine.js"></script>
-    <script src="./assets/js/header.js"></script>
-    <script src="./assets/js/sidebar.js"></script>
-    <script src="./assets/js/footer.js"></script>
-    <script src="./assets/js/converter-modal.js"></script>
-    <script src="./assets/js/week-calendar.js"></script>
-</body>
-
+        <!-- 5. Bộ Script Modular -->
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/app-utils.js"></script>
+        <script src="./assets/js/iching-detail.js"></script>
+    </body>
 </html>
-```## year.html
+```
 
-```HTML
+## numerology-detail.html
+
+```html
 <!DOCTYPE html>
 <html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Chi Tiết 60 Lá Bài Thần Số Học Pythagoras - Lịch Phong Thủy</title>
+        <meta
+            name="description"
+            content="Giải nghĩa chi tiết bộ 60 lá bài Thần Số Học Pythagoras: Đường Đời, Số Bậc Thầy, Nợ Nghiệp và Số Hợp cùng nguyên mẫu, hành tinh chủ quản và bài học trưởng thành."
+        />
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lịch Năm 2026 - Lịch Phong Thủy</title>
-    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
-    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-    <link rel="stylesheet" href="./assets/css/main.css" />
-    <script src="./assets/js/script.js"></script>
-</head>
+    <body>
+        <!-- 1. Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
 
-<body>
-    <!-- 1. Header dùng chung -->
-    <header id="header" class="header"></header>
-    <script>
-        load("#header", "./templates/header.html");
-    </script>
+        <!-- 2. Sidebar dùng chung -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
 
-    <!-- 2. Sidebar dùng chung -->
-    <div id="sidebar-root"></div>
-    <script>
-        load("#sidebar-root", "./templates/sidebar.html");
-    </script>
+        <!-- 3. Main Bento Detail: Chi Tiết 60 Lá Thần Số Học -->
+        <main
+            id="main"
+            class="main detail-page div-detail-page numerology-detail-page"
+            itemscope
+            itemtype="https://schema.org/Article"
+        >
+            <div class="container">
+                <!-- THANH ĐIỀU HƯỚNG ĐẦU TRANG -->
+                <nav class="detail-page__top-bar" aria-label="Điều hướng chi tiết 60 Lá Thần Số Học">
+                    <div class="detail-page__top-left">
+                        <a
+                            href="./utilities.html#numerology"
+                            class="btn detail-page__back-btn"
+                            id="nmd-back-link"
+                            title="Quay về công cụ Thần Số Học Pythagoras"
+                        >
+                            <span aria-hidden="true">&#8592;</span>
+                            <span>Quay lại Thần Số Học</span>
+                        </a>
 
-    <!-- 3. Main Bento Grid: Lịch Năm 2026 (Đủ 12 Tháng) -->
-    <main id="main" class="main year-page">
-        <div class="container">
-            <div id="year-calendar-root" aria-busy="true"></div>
-            <script>
-                load("#year-calendar-root", "./templates/year-calendar.html");
-            </script>
+                        <div class="detail-page__badges">
+                            <span class="detail-page__cat-pill" id="nmd-group-badge" data-group-code="life_path">
+                                Đường Đời
+                            </span>
+                            <span class="detail-page__date-pill" id="nmd-id-badge">Số #01 / 60</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-page__top-right">
+                        <a
+                            href="./numerology-detail.html?slug=60-an-nhien"
+                            class="btn detail-page__step-btn"
+                            id="nmd-prev-btn"
+                            title="Xem lá số đứng trước"
+                        >
+                            <span aria-hidden="true">&#10094;</span>
+                            <span class="detail-page__step-text">Số trước</span>
+                        </a>
+
+                        <a
+                            href="./numerology-detail.html?slug=02-hai-hoa"
+                            class="btn detail-page__step-btn"
+                            id="nmd-next-btn"
+                            title="Xem lá số kế tiếp"
+                        >
+                            <span class="detail-page__step-text">Số tiếp</span>
+                            <span aria-hidden="true">&#10095;</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn detail-page__share-btn"
+                            id="nmd-share-btn"
+                            title="Sao chép liên kết lá bài Thần Số Học này"
+                        >
+                            <span id="nmd-share-label" aria-live="polite">Chia sẻ</span>
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- TẦNG 1: HERO BENTO THẺ BÀI THẦN SỐ HỌC 2:3 -->
+                <article class="detail-hero div-detail-hero" aria-labelledby="nmd-main-title">
+                    <div class="numerology-hero-grid">
+                        <!-- CỘT TRÁI: THẺ BÀI 2:3 & CÔNG TẮC STYLE (SẴN SÀNG MỞ KHI CÓ BỘ 2) -->
+                        <div
+                            class="numerology-card"
+                            id="nmd-card-shell"
+                            itemscope
+                            itemtype="https://schema.org/VisualArtwork"
+                            data-group-code="life_path"
+                            data-element="fire"
+                        >
+                            <meta itemprop="artform" content="Pythagoras Numerology Card Illustration" />
+                            <meta itemprop="keywords" id="nmd-schema-keywords" content="Thần Số Học, Tiên Phong" />
+
+                            <figure
+                                class="div-numerology-poster"
+                                id="nmd-poster-figure"
+                                role="button"
+                                tabindex="0"
+                                aria-haspopup="dialog"
+                                aria-controls="detail-lightbox"
+                                aria-label="Phóng to lá bài Thần Số Học Số 01 - Tiên Phong"
+                                title="Bấm hoặc nhấn Enter để phóng to thẻ bài"
+                            >
+                                <img
+                                    id="nmd-hero-img"
+                                    src="./assets/images/numerology/01-tien-phong.webp"
+                                    alt="Tranh minh họa lá bài Tiên Phong"
+                                    width="800"
+                                    height="1200"
+                                    decoding="async"
+                                    itemprop="image"
+                                />
+                                <figcaption class="div-numerology-poster__zoom" aria-hidden="true">
+                                    <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                                    <span>Phóng to thẻ bài</span>
+                                </figcaption>
+                            </figure>
+
+                            <!-- Công tắc đổi 2 bộ Style thẻ (mặc định ẩn, mở 1 dòng trong JS khi có bộ 2) -->
+                            <div
+                                class="numerology-style-switch"
+                                id="nmd-style-switch"
+                                role="group"
+                                aria-label="Chọn phong cách hiển thị thẻ bài Thần Số Học"
+                                hidden
+                            >
+                                <button
+                                    type="button"
+                                    class="numerology-style-switch__btn is-active"
+                                    data-set-num-style="style1"
+                                    aria-pressed="true"
+                                >
+                                    Cổ Điển
+                                </button>
+                                <button
+                                    type="button"
+                                    class="numerology-style-switch__btn"
+                                    data-set-num-style="style2"
+                                    aria-pressed="false"
+                                >
+                                    Tinh Tú
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- CỘT PHẢI: BENTO TIÊU ĐỀ, TỪ KHÓA, CÂU ĐỐI & HÀNH ĐỘNG -->
+                        <div class="detail-hero__info" aria-live="polite">
+                            <div class="numerology-hero-head">
+                                <span class="detail-hero__occasion-tag">
+                                    <img
+                                        src="./assets/icons/sparkle.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="detail-hero__occasion-icon icon"
+                                    />
+                                    <span id="nmd-group-eyebrow">Đường Đời • Người Khởi Xướng</span>
+                                </span>
+
+                                <h1 class="detail-hero__title" id="nmd-main-title" itemprop="headline">
+                                    Số 01 • Tiên Phong
+                                </h1>
+                                <p class="numerology-hero-head__subtitle" id="nmd-subtitle">
+                                    La Mã I • Số gốc 1 • Hành tinh Mặt Trời
+                                </p>
+
+                                <div class="numerology-hero-meta">
+                                    <div class="numerology-hero-meta__row">
+                                        <span
+                                            class="numerology-hero-meta__group-pill"
+                                            id="nmd-meta-group-pill"
+                                            data-group-code="life_path"
+                                        >
+                                            ✦ Đường Đời
+                                        </span>
+                                        <span class="numerology-hero-meta__pill" id="nmd-meta-letters-pill">
+                                            Chữ cái: A • J • S
+                                        </span>
+                                    </div>
+                                    <ul
+                                        class="numerology-hero-meta__keywords"
+                                        id="nmd-keywords-list"
+                                        aria-label="Từ khóa cốt lõi của lá số"
+                                    ></ul>
+                                </div>
+                            </div>
+
+                            <!-- Câu đối 2 vế -->
+                            <div class="numerology-couplet" id="nmd-couplet-box">
+                                <div class="numerology-couplet__item">
+                                    <small>Khai ý</small>
+                                    <strong id="nmd-couplet-opening">Ý chí kiên định</strong>
+                                </div>
+                                <div class="numerology-couplet__item">
+                                    <small>Kết ý</small>
+                                    <strong id="nmd-couplet-closing">Mở lối tiên phong</strong>
+                                </div>
+                            </div>
+
+                            <blockquote class="detail-hero__quote-box">
+                                <p class="detail-hero__quote-text" id="nmd-hero-desc" itemprop="description"></p>
+                                <cite class="detail-hero__quote-author" id="nmd-hero-archetype"></cite>
+                            </blockquote>
+
+                            <div class="detail-hero__action-row">
+                                <a
+                                    href="./utilities.html#numerology"
+                                    class="btn detail-hero__calendar-btn"
+                                    title="Mở máy tính Biểu đồ Ngày Sinh Pythagoras"
+                                >
+                                    <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
+                                    <span>Tính Biểu đồ Ngày Sinh</span>
+                                </a>
+                                <a
+                                    href="./bazi.html"
+                                    class="btn detail-page__step-btn"
+                                    title="Mở công cụ Lập Lá Số Bát Tự Tử Bình"
+                                >
+                                    <span>Đối chiếu Bát Tự <span aria-hidden="true">&#8594;</span></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DẢI 4 THẺ THÔNG SỐ THẦN SỐ HỌC (CÓ MICRO-ANIMATION) -->
+                    <div class="detail-hero__stats-grid" aria-label="Thông số tần số và hành tinh Thần Số Học">
+                        <div class="detail-stat-card" title="Phân nhóm trong hệ thống 60 lá Thần Số Học">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/sparkle.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--twinkle"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Phân nhóm số</span>
+                                <strong class="detail-stat-card__value" id="nmd-stat-group">Đường Đời</strong>
+                                <span class="detail-stat-card__sub" id="nmd-stat-group-sub">Số cơ bản (1 – 9)</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-stat-card" title="Số gốc rút gọn và bộ chữ cái tương ứng bảng Pythagoras">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/calendarCheck.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--float"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Số gốc &amp; Chữ cái</span>
+                                <strong class="detail-stat-card__value" id="nmd-stat-root">Số gốc 1 • I</strong>
+                                <span class="detail-stat-card__sub" id="nmd-stat-letters">A • J • S</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-stat-card" title="Hành tinh chủ quản và nguyên mẫu tính cách">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/theme.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--spin"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Hành tinh chủ quản</span>
+                                <strong class="detail-stat-card__value" id="nmd-stat-planet">Mặt Trời</strong>
+                                <span class="detail-stat-card__sub" id="nmd-stat-archetype">Người Khởi Xướng</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-stat-card" title="Nguyên tố năng lượng tương ứng của lá số">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    id="nmd-stat-elem-icon"
+                                    src="./assets/icons/fire.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__icon"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Nguyên tố năng lượng</span>
+                                <strong class="detail-stat-card__value" id="nmd-stat-element">Nguyên tố Lửa</strong>
+                                <span class="detail-stat-card__sub" id="nmd-stat-domain">Ý chí &amp; Khai phá</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- TẦNG 2: LUẬN GIẢI CHI TIẾT (8 CỘT) & SIDEBAR 60 LÁ (4 CỘT) -->
+                <div class="row detail-page__content-row">
+                    <div class="col-8 col-lg-12">
+                        <section
+                            class="detail-article"
+                            aria-label="Luận giải chi tiết lá bài Thần Số Học"
+                            itemprop="articleBody"
+                        >
+                            <header class="detail-article__head">
+                                <h2 class="detail-article__heading">Giải Mã Tần Số &amp; Bài Học Trưởng Thành</h2>
+                                <span class="detail-article__type-tag" id="nmd-article-tag">Pythagoras Numerology</span>
+                            </header>
+
+                            <!-- BENTO 2 TRÊN – 1 DƯỚI -->
+                            <div class="div-detail-blocks">
+                                <article class="div-detail-block">
+                                    <h3 class="div-detail-block__title">1. Năng Lượng Cốt Lõi &amp; Bản Sắc</h3>
+                                    <p class="div-detail-block__text" id="nmd-body-desc"></p>
+                                </article>
+
+                                <article class="div-detail-block">
+                                    <h3 class="div-detail-block__title">2. Biểu Tượng Nghệ Thuật &amp; Tương Ứng</h3>
+                                    <p class="div-detail-block__text" id="nmd-body-symbol"></p>
+                                </article>
+
+                                <article class="div-detail-block div-detail-block--highlight">
+                                    <h3 class="div-detail-block__title">
+                                        3. Bài Học Trưởng Thành &amp; Lời Khuyên Ứng Dụng
+                                    </h3>
+                                    <p class="div-detail-block__text" id="nmd-body-lesson"></p>
+                                </article>
+                            </div>
+
+                            <!-- CÁC LÁ BÀI CÙNG TẦN SỐ GỐC -->
+                            <section class="div-related-section" aria-labelledby="nmd-related-heading">
+                                <header class="div-related-section__head">
+                                    <div>
+                                        <h3 class="div-related-section__title" id="nmd-related-heading">
+                                            Các Lá Bài Cùng Tần Số Gốc
+                                        </h3>
+                                        <p class="div-related-section__sub" id="nmd-related-sub">
+                                            Khám phá các biến thể năng lượng cùng chung tần số gốc rút gọn
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <div class="div-related-numerology-grid" id="nmd-related-grid"></div>
+                            </section>
+                        </section>
+                    </div>
+
+                    <!-- SIDEBAR PHẢI STICKY: TRA CỨU NHANH 60 LÁ -->
+                    <div class="col-4 col-lg-12">
+                        <aside class="detail-sidebar" aria-label="Danh sách tra cứu nhanh 60 Lá Thần Số Học">
+                            <div class="detail-sidebar__card">
+                                <div class="detail-sidebar__head">
+                                    <h2 class="detail-sidebar__title">60 Lá Thần Số Học</h2>
+                                    <span class="detail-sidebar__count" id="nmd-sidebar-count">60 lá</span>
+                                </div>
+
+                                <div class="div-sidebar-search" role="search">
+                                    <label for="nmd-sidebar-search" class="util-sr-only">
+                                        Tìm nhanh trong 60 lá Thần Số Học
+                                    </label>
+                                    <input
+                                        type="search"
+                                        id="nmd-sidebar-search"
+                                        class="util-field__input"
+                                        placeholder="Tìm số, tên lá, chữ cái, hành tinh..."
+                                    />
+                                </div>
+
+                                <div
+                                    class="div-sidebar-chips"
+                                    id="nmd-sidebar-filters"
+                                    role="group"
+                                    aria-label="Lọc 60 lá Thần Số Học theo nhóm"
+                                >
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip is-active"
+                                        data-nmd-filter="all"
+                                        aria-pressed="true"
+                                        aria-controls="nmd-sidebar-list"
+                                    >
+                                        Tất cả
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-nmd-filter="life_path"
+                                        aria-pressed="false"
+                                        aria-controls="nmd-sidebar-list"
+                                    >
+                                        Đường Đời
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-nmd-filter="master"
+                                        aria-pressed="false"
+                                        aria-controls="nmd-sidebar-list"
+                                    >
+                                        Bậc Thầy
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-nmd-filter="karmic_debt"
+                                        aria-pressed="false"
+                                        aria-controls="nmd-sidebar-list"
+                                    >
+                                        Nợ Nghiệp
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-nmd-filter="compound"
+                                        aria-pressed="false"
+                                        aria-controls="nmd-sidebar-list"
+                                    >
+                                        Số Hợp
+                                    </button>
+                                </div>
+
+                                <div class="detail-sidebar__list" id="nmd-sidebar-list"></div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- LIGHTBOX PHÓNG TO THẺ BÀI THẦN SỐ HỌC -->
+        <div
+            class="detail-lightbox"
+            id="detail-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xem thẻ bài Thần Số Học phóng to"
+            hidden
+        >
+            <div class="detail-lightbox__backdrop" id="detail-lightbox-backdrop" aria-hidden="true"></div>
+            <figure class="detail-lightbox__figure">
+                <button
+                    type="button"
+                    class="detail-lightbox__close"
+                    id="detail-lightbox-close"
+                    aria-label="Đóng ảnh phóng to"
+                    title="Đóng (Esc)"
+                >
+                    &#10005;
+                </button>
+                <img src="" alt="" class="detail-lightbox__img div-lightbox-num-img" id="detail-lightbox-img" />
+                <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
+            </figure>
         </div>
-    </main>
 
-    <!-- 4. Footer dùng chung -->
-    <footer id="footer" class="footer"></footer>
-    <script>
-        load("#footer", "./templates/footer.html");
-    </script>
+        <!-- 4. Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
 
-    <!-- 5. Bộ Script Modular (Đã xóa calendar.js thừa và nhúng year-calendar.js) -->
-    <script src="./assets/js/lunar-engine.js"></script>
-    <script src="./assets/js/header.js"></script>
-    <script src="./assets/js/sidebar.js"></script>
-    <script src="./assets/js/footer.js"></script>
-    <script src="./assets/js/converter-modal.js"></script>
-    <script src="./assets/js/year-calendar.js"></script>
-</body>
-
+        <!-- 5. Bộ Script Modular -->
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/app-utils.js"></script>
+        <script src="./assets/js/numerology-detail.js"></script>
+    </body>
 </html>
-````
+```
+
+## profile.html
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, follow" />
+        <title>Không Gian Bản Mệnh, Thời Vận &amp; Lịch Ăn Chay - Lịch Phong Thủy</title>
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+
+    <body class="profile-body" data-page="profile" itemscope itemtype="https://schema.org/WebPage">
+        <a href="#main" class="profile-skip-link">Bỏ qua đến nội dung chính</a>
+
+        <!-- 1. Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <!-- 2. Sidebar dùng chung -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <!-- 3. Main Bento Dashboard Bản Mệnh -->
+        <main id="main" class="main profile-page">
+            <div class="container">
+                <!-- ==================== TẦNG 1: BANNER BẢN MỆNH FULL-WIDTH (12 CỘT) ==================== -->
+                <section
+                    class="profile-banner"
+                    aria-labelledby="profile-hero-name"
+                    itemscope
+                    itemtype="https://schema.org/Person"
+                >
+                    <div class="profile-banner__left">
+                        <div class="profile-banner__avatar-wrap">
+                            <span class="profile-banner__avatar" id="profile-hero-avatar" aria-hidden="true">NL</span>
+                            <span class="profile-banner__zodiac-badge" aria-hidden="true">
+                                <img src="./assets/icons/zodiac/tiger.svg" alt="" id="profile-hero-zodiac-mini" />
+                            </span>
+                        </div>
+
+                        <div class="profile-banner__identity">
+                            <div class="profile-banner__eyebrow-row">
+                                <span class="profile-banner__pill" id="profile-hero-element-pill">
+                                    Niên mệnh: Lư Trung Hỏa
+                                </span>
+                                <span
+                                    class="profile-banner__pill profile-banner__pill--soft"
+                                    id="profile-hero-bazi-pill"
+                                >
+                                    Dụng Thần: Hành Mộc
+                                </span>
+                                <span
+                                    class="profile-banner__pill profile-banner__pill--soft"
+                                    id="profile-hero-lifepath-pill"
+                                >
+                                    Số chủ đạo 3
+                                </span>
+                            </div>
+
+                            <h1 class="profile-banner__name" id="profile-hero-name" itemprop="name">Nguyễn Ngọc Lân</h1>
+
+                            <p class="profile-banner__meta">
+                                <span id="profile-hero-email" itemprop="email">thanhvien@lichphongthuy.vn</span>
+                                <span aria-hidden="true">•</span>
+                                <strong id="profile-hero-canchi-pill">Bính Dần (14/12/1986 ÂL)</strong>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="profile-banner__actions">
+                        <a
+                            href="./bazi.html"
+                            class="btn profile-banner__btn profile-banner__btn--primary"
+                            id="profile-open-bazi-btn"
+                            title="Mở Lá số Bát Tự theo ngày và giờ sinh đã lưu"
+                        >
+                            <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true" class="icon" />
+                            <span>Xem Bát Tự</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn profile-banner__btn profile-banner__btn--soft"
+                            id="profile-export-ics-btn"
+                            title="Xuất file lịch .ics nạp vào Google Calendar / iPhone"
+                        >
+                            <img src="./assets/icons/calendar.svg" alt="" aria-hidden="true" class="icon" />
+                            <span>Xuất lịch (.ics)</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn profile-banner__btn profile-banner__btn--ghost"
+                            data-auth-action="logout"
+                            title="Đăng xuất khỏi phiên hiện tại"
+                        >
+                            <span>Đăng xuất</span>
+                        </button>
+                    </div>
+
+                    <img
+                        src="./assets/icons/zodiac/tiger.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="profile-banner__watermark"
+                        id="profile-hero-watermark"
+                    />
+                </section>
+
+                <!-- ==================== THANH NHẮC THÔNG MINH GHIM ĐẦU TRANG (T-1 & T-0) ==================== -->
+                <section
+                    class="profile-digest"
+                    id="profile-reminder-banner"
+                    aria-live="polite"
+                    aria-label="Thông báo nhắc trước và nhắc trong ngày"
+                    hidden
+                >
+                    <div class="profile-digest__main">
+                        <div class="profile-digest__head">
+                            <span class="profile-digest__badge" id="profile-reminder-badge">Nhắc trước ngày mai</span>
+                            <strong class="profile-digest__title" id="profile-reminder-title">
+                                Chuẩn bị cho ngày mai
+                            </strong>
+                        </div>
+                        <div class="profile-digest__body" id="profile-reminder-body"></div>
+                    </div>
+
+                    <div class="profile-digest__actions" role="group" aria-label="Tùy chọn hoãn hoặc tắt thông báo">
+                        <button type="button" class="btn profile-digest__btn" id="profile-reminder-snooze-30">
+                            Nhắc lại sau 30p
+                        </button>
+                        <button type="button" class="btn profile-digest__btn" id="profile-reminder-snooze-60">
+                            Sau 1 giờ
+                        </button>
+                        <button
+                            type="button"
+                            class="btn profile-digest__btn profile-digest__btn--done"
+                            id="profile-reminder-done-btn"
+                        >
+                            Đã ghi nhớ &#10003;
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== TẦNG 2: RADAR THỜI VẬN & ĂN CHAY CÁ NHÂN (4 THẺ BENTO) ==================== -->
+                <section class="profile-radar" aria-labelledby="profile-radar-heading">
+                    <header class="profile-radar__header">
+                        <div>
+                            <h2 class="profile-radar__title" id="profile-radar-heading">
+                                Thời Vận Cá Nhân &amp; Lịch Ăn Chay
+                            </h2>
+                            <p class="profile-radar__sub" id="radar-date-label">
+                                Đối chiếu Âm lịch, Can Chi &amp; Dụng Thần Bát Tự theo bản mệnh của bạn
+                            </p>
+                        </div>
+
+                        <div class="profile-radar__switch" role="group" aria-label="Chọn xem Hôm nay hoặc Ngày mai">
+                            <button
+                                type="button"
+                                class="profile-radar__switch-btn is-active"
+                                data-radar-day="today"
+                                aria-pressed="true"
+                            >
+                                Hôm nay
+                            </button>
+                            <button
+                                type="button"
+                                class="profile-radar__switch-btn"
+                                data-radar-day="tomorrow"
+                                aria-pressed="false"
+                            >
+                                Ngày mai (Nhắc trước)
+                            </button>
+                        </div>
+                    </header>
+
+                    <div class="profile-radar__grid">
+                        <!-- Card 1: Hợp / Xung & Cách khắc phục -->
+                        <article class="profile-radar-card" id="radar-card-fortune">
+                            <div class="profile-radar-card__head">
+                                <span class="profile-radar-card__label">Độ Hợp / Xung Bản Mệnh</span>
+                                <span class="profile-radar-card__badge" id="radar-fortune-badge">Cát lành</span>
+                            </div>
+                            <strong class="profile-radar-card__title" id="radar-fortune-title"
+                                >Đang tính toán...</strong
+                            >
+                            <p class="profile-radar-card__desc" id="radar-fortune-desc"></p>
+
+                            <div class="profile-radar-card__remedy" id="radar-remedy-box" hidden>
+                                <strong>Cách khắc phục &amp; hóa giải:</strong>
+                                <p id="radar-remedy-text"></p>
+                            </div>
+
+                            <span class="profile-radar-card__foot" id="radar-next-good-day"></span>
+                        </article>
+
+                        <!-- Card 2: Giờ Tốt & Giờ Cần Tránh (Đã lọc xung tuổi) -->
+                        <article class="profile-radar-card">
+                            <div class="profile-radar-card__head">
+                                <span class="profile-radar-card__label">Giờ Tốt / Giờ Tránh</span>
+                                <span class="profile-radar-card__tag">Đã lọc xung tuổi</span>
+                            </div>
+                            <div class="profile-radar-card__hours-group">
+                                <div class="profile-radar-card__hour-block profile-radar-card__hour-block--good">
+                                    <span>Nên dùng (Hoàng Đạo hợp tuổi):</span>
+                                    <strong id="radar-good-hours">--</strong>
+                                </div>
+                                <div class="profile-radar-card__hour-block profile-radar-card__hour-block--bad">
+                                    <span>Nên tránh (Xung tuổi / Hắc Đạo):</span>
+                                    <strong id="radar-bad-hours">--</strong>
+                                </div>
+                            </div>
+                            <span class="profile-radar-card__foot" id="radar-hour-note"></span>
+                        </article>
+
+                        <!-- Card 3: Hướng Xuất Hành & Nên / Hạn Chế -->
+                        <article class="profile-radar-card">
+                            <div class="profile-radar-card__head">
+                                <span class="profile-radar-card__label">Hướng Đi &amp; Hành Sự</span>
+                                <span class="profile-radar-card__tag" id="radar-best-dir-tag">Hướng đại lợi</span>
+                            </div>
+                            <div class="profile-radar-card__dir-row">
+                                <div>
+                                    <small>Nên đi hướng:</small>
+                                    <strong id="radar-best-dir">--</strong>
+                                </div>
+                                <div>
+                                    <small>Tránh hướng:</small>
+                                    <strong class="is-danger" id="radar-avoid-dir">--</strong>
+                                </div>
+                            </div>
+                            <div class="profile-radar-card__chips-wrap">
+                                <div class="profile-radar-card__chips-line">
+                                    <small>Nên làm:</small>
+                                    <div class="profile-radar-card__chips" id="radar-do-chips"></div>
+                                </div>
+                                <div class="profile-radar-card__chips-line">
+                                    <small>Hạn chế:</small>
+                                    <div class="profile-radar-card__chips" id="radar-dont-chips"></div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- Card 4: Nhắc Ăn Chay & Lễ Phật Giáo -->
+                        <article class="profile-radar-card profile-radar-card--vegan" id="radar-card-vegan">
+                            <div class="profile-radar-card__head">
+                                <span class="profile-radar-card__label">Lịch Ăn Chay &amp; Lễ Phật</span>
+                                <span class="profile-radar-card__badge" id="radar-veg-badge">Đang bật</span>
+                            </div>
+                            <strong class="profile-radar-card__title" id="radar-veg-title"
+                                >Đang đồng bộ Âm lịch...</strong
+                            >
+                            <p class="profile-radar-card__desc" id="radar-veg-desc"></p>
+                            <span class="profile-radar-card__foot" id="radar-veg-next"></span>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- ==================== TẦNG 3: KHÔNG GIAN QUẢN TRỊ (3 CỘT MENU DỌC + 9 CỘT NỘI DUNG) ==================== -->
+                <div class="row profile-workspace">
+                    <!-- CỘT TRÁI (3 CỘT): MENU DỌC 5 MỤC (ROVING TABINDEX) -->
+                    <div class="col-3 col-lg-12">
+                        <aside class="profile-nav-card" aria-label="Danh mục quản trị cá nhân">
+                            <div
+                                class="profile-nav-list"
+                                id="profile-tablist"
+                                role="tablist"
+                                aria-orientation="vertical"
+                                aria-label="Các mục cài đặt bản mệnh và nhắc nhở"
+                            >
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-btn-info"
+                                    class="profile-nav-btn is-active"
+                                    data-profile-tab="info"
+                                    aria-selected="true"
+                                    aria-controls="tab-panel-info"
+                                    tabindex="0"
+                                >
+                                    <span class="profile-nav-btn__label">Hồ sơ &amp; Bản mệnh</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-btn-family"
+                                    class="profile-nav-btn"
+                                    data-profile-tab="family"
+                                    aria-selected="false"
+                                    aria-controls="tab-panel-family"
+                                    tabindex="-1"
+                                >
+                                    <span class="profile-nav-btn__label">Gia đình &amp; Người thân</span>
+                                    <span class="profile-nav-btn__count" id="tab-family-count">0</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-btn-vegan"
+                                    class="profile-nav-btn"
+                                    data-profile-tab="vegan"
+                                    aria-selected="false"
+                                    aria-controls="tab-panel-vegan"
+                                    tabindex="-1"
+                                >
+                                    <span class="profile-nav-btn__label">Ăn chay &amp; Nhắc nhở</span>
+                                    <span class="profile-nav-btn__count" id="tab-vegan-status">Bật</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-btn-anniversary"
+                                    class="profile-nav-btn"
+                                    data-profile-tab="anniversary"
+                                    aria-selected="false"
+                                    aria-controls="tab-panel-anniversary"
+                                    tabindex="-1"
+                                >
+                                    <span class="profile-nav-btn__label">Ngày giỗ Âm lịch</span>
+                                    <span class="profile-nav-btn__count" id="tab-anniv-count">0</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    id="tab-btn-security"
+                                    class="profile-nav-btn"
+                                    data-profile-tab="security"
+                                    aria-selected="false"
+                                    aria-controls="tab-panel-security"
+                                    tabindex="-1"
+                                >
+                                    <span class="profile-nav-btn__label">Bảo mật &amp; Sao lưu</span>
+                                </button>
+                            </div>
+                        </aside>
+                    </div>
+
+                    <!-- CỘT PHẢI (9 CỘT): NỘI DUNG CHI TIẾT TỪNG TAB -->
+                    <div class="col-9 col-lg-12">
+                        <section class="profile-content-card" aria-label="Nội dung cài đặt tài khoản">
+                            <div
+                                class="profile-alert"
+                                id="profile-alert"
+                                role="alert"
+                                aria-live="assertive"
+                                tabindex="-1"
+                                hidden
+                            ></div>
+
+                            <!-- ==================== TAB 1: HỒ SƠ & BẢN MỆNH (CUSTOM BENTO PICKER) ==================== -->
+                            <div
+                                class="profile-tabpanel"
+                                id="tab-panel-info"
+                                role="tabpanel"
+                                aria-labelledby="tab-btn-info"
+                            >
+                                <header class="profile-panel-head">
+                                    <div>
+                                        <h2 class="profile-panel-head__title">Thông Tin Bản Mệnh &amp; Giờ Sinh</h2>
+                                        <p class="profile-panel-head__sub">
+                                            Cập nhật chính xác ngày và canh giờ sinh để đồng bộ Lịch Âm, Bát Tự và Radar
+                                            Thời Vận mỗi ngày.
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <form class="profile-form" id="form-profile" novalidate>
+                                    <div class="profile-form__row-2">
+                                        <div class="profile-form__group">
+                                            <label for="profile-name" class="profile-form__label">
+                                                Họ và tên hiển thị
+                                            </label>
+                                            <input
+                                                type="text"
+                                                id="profile-name"
+                                                name="fullname"
+                                                class="profile-form__input"
+                                                autocomplete="name"
+                                                required
+                                                aria-invalid="false"
+                                                aria-describedby="profile-name-error"
+                                            />
+                                            <p
+                                                class="profile-form__error"
+                                                id="profile-name-error"
+                                                role="alert"
+                                                hidden
+                                            ></p>
+                                        </div>
+
+                                        <div class="profile-form__group">
+                                            <label for="profile-email" class="profile-form__label">Địa chỉ Email</label>
+                                            <input
+                                                type="email"
+                                                id="profile-email"
+                                                name="email"
+                                                class="profile-form__input"
+                                                inputmode="email"
+                                                autocomplete="email"
+                                                required
+                                                aria-invalid="false"
+                                                aria-describedby="profile-email-error"
+                                            />
+                                            <p
+                                                class="profile-form__error"
+                                                id="profile-email-error"
+                                                role="alert"
+                                                hidden
+                                            ></p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Custom Bento Picker Ngày / Tháng / Năm / 12 Canh Giờ -->
+                                    <div class="profile-form__picker-grid">
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label" id="pf-label-day">Ngày sinh (DL)</span>
+                                            <details class="bazi-picker js-cal-dropdown" id="pf-day-dropdown">
+                                                <summary
+                                                    class="bazi-picker__summary"
+                                                    aria-labelledby="pf-label-day pf-day-text"
+                                                >
+                                                    <span class="bazi-picker__summary-text" id="pf-day-text"
+                                                        >Ngày 13</span
+                                                    >
+                                                    <img
+                                                        src="./assets/icons/arrow-down.svg"
+                                                        alt=""
+                                                        aria-hidden="true"
+                                                        class="bazi-picker__arrow icon"
+                                                    />
+                                                </summary>
+                                                <div class="bazi-picker__popover bazi-picker__popover--days">
+                                                    <div class="bazi-picker__popover-head">
+                                                        Chọn ngày sinh Dương lịch
+                                                    </div>
+                                                    <ul
+                                                        class="bazi-picker__grid bazi-picker__grid--days"
+                                                        id="pf-day-list"
+                                                        role="listbox"
+                                                        aria-label="Danh sách ngày sinh"
+                                                    ></ul>
+                                                </div>
+                                            </details>
+                                        </div>
+
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label" id="pf-label-month">Tháng sinh (DL)</span>
+                                            <details class="bazi-picker js-cal-dropdown" id="pf-month-dropdown">
+                                                <summary
+                                                    class="bazi-picker__summary"
+                                                    aria-labelledby="pf-label-month pf-month-text"
+                                                >
+                                                    <span class="bazi-picker__summary-text" id="pf-month-text">
+                                                        Tháng 01
+                                                    </span>
+                                                    <img
+                                                        src="./assets/icons/arrow-down.svg"
+                                                        alt=""
+                                                        aria-hidden="true"
+                                                        class="bazi-picker__arrow icon"
+                                                    />
+                                                </summary>
+                                                <div class="bazi-picker__popover bazi-picker__popover--months">
+                                                    <div class="bazi-picker__popover-head">
+                                                        Chọn tháng sinh (1 - 12)
+                                                    </div>
+                                                    <ul
+                                                        class="bazi-picker__grid bazi-picker__grid--months"
+                                                        id="pf-month-list"
+                                                        role="listbox"
+                                                        aria-label="Danh sách tháng sinh"
+                                                    ></ul>
+                                                </div>
+                                            </details>
+                                        </div>
+
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label" id="pf-label-year">Năm sinh (DL)</span>
+                                            <details class="bazi-picker js-cal-dropdown" id="pf-year-dropdown">
+                                                <summary
+                                                    class="bazi-picker__summary"
+                                                    aria-labelledby="pf-label-year pf-year-text"
+                                                >
+                                                    <span class="bazi-picker__summary-text" id="pf-year-text">
+                                                        Năm 1987
+                                                    </span>
+                                                    <img
+                                                        src="./assets/icons/arrow-down.svg"
+                                                        alt=""
+                                                        aria-hidden="true"
+                                                        class="bazi-picker__arrow icon"
+                                                    />
+                                                </summary>
+                                                <div class="bazi-picker__popover bazi-picker__popover--years">
+                                                    <div class="bazi-picker__year-nav">
+                                                        <button
+                                                            type="button"
+                                                            class="bazi-picker__year-step"
+                                                            id="pf-year-prev-range"
+                                                            aria-label="Lùi 12 năm"
+                                                        >
+                                                            &#10094;
+                                                        </button>
+                                                        <span class="bazi-picker__year-range" id="pf-year-range-label">
+                                                            1980 - 1991
+                                                        </span>
+                                                        <button
+                                                            type="button"
+                                                            class="bazi-picker__year-step"
+                                                            id="pf-year-next-range"
+                                                            aria-label="Tiến 12 năm"
+                                                        >
+                                                            &#10095;
+                                                        </button>
+                                                    </div>
+                                                    <ul
+                                                        class="bazi-picker__grid bazi-picker__grid--years"
+                                                        id="pf-year-list"
+                                                        role="listbox"
+                                                        aria-label="Danh sách năm sinh"
+                                                    ></ul>
+                                                </div>
+                                            </details>
+                                        </div>
+
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label" id="pf-label-hour">Canh giờ sinh</span>
+                                            <details class="bazi-picker js-cal-dropdown" id="pf-hour-dropdown">
+                                                <summary
+                                                    class="bazi-picker__summary"
+                                                    aria-labelledby="pf-label-hour pf-hour-text"
+                                                >
+                                                    <span class="bazi-picker__summary-text" id="pf-hour-text">
+                                                        Giờ Mão (05:00 - 07:00)
+                                                    </span>
+                                                    <img
+                                                        src="./assets/icons/arrow-down.svg"
+                                                        alt=""
+                                                        aria-hidden="true"
+                                                        class="bazi-picker__arrow icon"
+                                                    />
+                                                </summary>
+                                                <div class="bazi-picker__popover bazi-picker__popover--hours">
+                                                    <div class="bazi-picker__popover-head">
+                                                        Chọn 12 Canh Giờ Âm Lịch
+                                                    </div>
+                                                    <ul
+                                                        class="bazi-picker__grid bazi-picker__grid--hours"
+                                                        id="pf-hour-list"
+                                                        role="listbox"
+                                                        aria-label="Danh sách 12 canh giờ sinh"
+                                                    ></ul>
+                                                </div>
+                                            </details>
+                                        </div>
+                                    </div>
+
+                                    <div class="profile-form__row-2">
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label" id="pf-gender-label">
+                                                Giới tính (An Đại Vận Bát Tự)
+                                            </span>
+                                            <div
+                                                class="profile-gender-group"
+                                                id="profile-gender-group"
+                                                role="group"
+                                                aria-labelledby="pf-gender-label"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="profile-gender-btn is-active"
+                                                    data-profile-gender="male"
+                                                    aria-pressed="true"
+                                                >
+                                                    Nam mệnh
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="profile-gender-btn"
+                                                    data-profile-gender="female"
+                                                    aria-pressed="false"
+                                                >
+                                                    Nữ mệnh
+                                                </button>
+                                            </div>
+                                            <input type="hidden" id="profile-gender-input" name="gender" value="male" />
+                                        </div>
+
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label" id="profile-element-label">
+                                                Giao diện Ngũ Hành (Tự động hoặc chọn thủ công)
+                                            </span>
+                                            <div
+                                                class="profile-elements"
+                                                role="group"
+                                                aria-labelledby="profile-element-label"
+                                                id="profile-element-group"
+                                                data-element-picker="profile-element-input"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="profile-elements__btn"
+                                                    data-select-element="metal"
+                                                    aria-pressed="false"
+                                                >
+                                                    <img src="./assets/icons/metal.svg" alt="" aria-hidden="true" />
+                                                    <span>Kim</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="profile-elements__btn"
+                                                    data-select-element="wood"
+                                                    aria-pressed="false"
+                                                >
+                                                    <img src="./assets/icons/wood.svg" alt="" aria-hidden="true" />
+                                                    <span>Mộc</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="profile-elements__btn"
+                                                    data-select-element="water"
+                                                    aria-pressed="false"
+                                                >
+                                                    <img src="./assets/icons/water.svg" alt="" aria-hidden="true" />
+                                                    <span>Thủy</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="profile-elements__btn"
+                                                    data-select-element="fire"
+                                                    aria-pressed="false"
+                                                >
+                                                    <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" />
+                                                    <span>Hỏa</span>
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="profile-elements__btn is-active"
+                                                    data-select-element="earth"
+                                                    aria-pressed="true"
+                                                >
+                                                    <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" />
+                                                    <span>Thổ</span>
+                                                </button>
+                                            </div>
+                                            <input
+                                                type="hidden"
+                                                id="profile-element-input"
+                                                name="element"
+                                                value="fire"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div class="profile-form__actions">
+                                        <button type="submit" class="btn profile-btn-primary">
+                                            <span>Lưu &amp; Đồng bộ Bản mệnh</span>
+                                            <span aria-hidden="true">&#10003;</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- ==================== TAB 2: GIA ĐÌNH & NGƯỜI THÂN (LƯỚI 2X2 PHƯƠNG ÁN 2) ==================== -->
+                            <div
+                                class="profile-tabpanel"
+                                id="tab-panel-family"
+                                role="tabpanel"
+                                aria-labelledby="tab-btn-family"
+                                hidden
+                            >
+                                <header class="profile-panel-head">
+                                    <div>
+                                        <h2 class="profile-panel-head__title">Danh Sách Gia Đình &amp; Người Thân</h2>
+                                        <p class="profile-panel-head__sub">
+                                            Tự quy đổi Âm lịch, Nạp âm, chấm độ Hợp/Xung hôm nay và mở nhanh Lá số Bát
+                                            Tự.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="btn profile-btn-primary"
+                                        id="btn-toggle-family-form"
+                                        aria-expanded="false"
+                                        aria-controls="family-add-panel"
+                                    >
+                                        <span>+ Thêm người thân</span>
+                                    </button>
+                                </header>
+
+                                <!-- Khung thêm người thân thu gọn/mở rộng -->
+                                <div class="profile-subcard" id="family-add-panel" hidden>
+                                    <form class="profile-form" id="form-family-add" novalidate>
+                                        <div class="profile-form__row-2">
+                                            <div class="profile-form__group">
+                                                <label for="family-name" class="profile-form__label">
+                                                    Tên người thân
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    id="family-name"
+                                                    class="profile-form__input"
+                                                    placeholder="Ví dụ: Vợ - Lê Thu Hà"
+                                                    required
+                                                    aria-invalid="false"
+                                                    aria-describedby="family-name-error"
+                                                />
+                                                <p
+                                                    class="profile-form__error"
+                                                    id="family-name-error"
+                                                    role="alert"
+                                                    hidden
+                                                ></p>
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="family-relation" class="profile-form__label">Quan hệ</label>
+                                                <select id="family-relation" class="profile-form__input">
+                                                    <option value="Vợ / Chồng">Vợ / Chồng</option>
+                                                    <option value="Con cái">Con cái</option>
+                                                    <option value="Cha / Mẹ">Cha / Mẹ</option>
+                                                    <option value="Anh / Chị / Em">Anh / Chị / Em</option>
+                                                    <option value="Đối tác / Quý nhân">Đối tác / Quý nhân</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-form__row-3">
+                                            <div class="profile-form__group">
+                                                <label for="family-birthdate" class="profile-form__label">
+                                                    Ngày sinh Dương lịch
+                                                </label>
+                                                <input
+                                                    type="date"
+                                                    id="family-birthdate"
+                                                    class="profile-form__input"
+                                                    required
+                                                    aria-invalid="false"
+                                                    aria-describedby="family-birthdate-error"
+                                                />
+                                                <p
+                                                    class="profile-form__error"
+                                                    id="family-birthdate-error"
+                                                    role="alert"
+                                                    hidden
+                                                ></p>
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="family-hour" class="profile-form__label">
+                                                    Canh giờ sinh (nếu nhớ)
+                                                </label>
+                                                <select id="family-hour" class="profile-form__input">
+                                                    <option value="ty">Giờ Tý (23:00 - 01:00)</option>
+                                                    <option value="suu">Giờ Sửu (01:00 - 03:00)</option>
+                                                    <option value="dan">Giờ Dần (03:00 - 05:00)</option>
+                                                    <option value="mao" selected>Giờ Mão (05:00 - 07:00)</option>
+                                                    <option value="thin">Giờ Thìn (07:00 - 09:00)</option>
+                                                    <option value="ty_snake">Giờ Tỵ (09:00 - 11:00)</option>
+                                                    <option value="ngo">Giờ Ngọ (11:00 - 13:00)</option>
+                                                    <option value="mui">Giờ Mùi (13:00 - 15:00)</option>
+                                                    <option value="than">Giờ Thân (15:00 - 17:00)</option>
+                                                    <option value="dau">Giờ Dậu (17:00 - 19:00)</option>
+                                                    <option value="tuat">Giờ Tuất (19:00 - 21:00)</option>
+                                                    <option value="hoi">Giờ Hợi (21:00 - 23:00)</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="family-gender" class="profile-form__label">Giới tính</label>
+                                                <select id="family-gender" class="profile-form__input">
+                                                    <option value="female">Nữ mệnh</option>
+                                                    <option value="male">Nam mệnh</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-form__actions">
+                                            <button type="submit" class="btn profile-btn-primary">
+                                                <span>Lưu hồ sơ người thân</span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Lưới Bento 2x2 Danh sách người thân -->
+                                <div class="profile-family-grid" id="profile-family-list" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ==================== TAB 3: LỊCH ĂN CHAY & CÀI ĐẶT NHẮC NHỞ (T-1 & T-0) ==================== -->
+                            <div
+                                class="profile-tabpanel"
+                                id="tab-panel-vegan"
+                                role="tabpanel"
+                                aria-labelledby="tab-btn-vegan"
+                                hidden
+                            >
+                                <header class="profile-panel-head">
+                                    <div>
+                                        <h2 class="profile-panel-head__title">
+                                            Lịch Ăn Chay, Lễ Phật Giáo &amp; Nhắc Trước Bản Mệnh
+                                        </h2>
+                                        <p class="profile-panel-head__sub">
+                                            Tự động điều chỉnh ngày chay khi gặp tháng thiếu (29 ngày), kết hợp ngày
+                                            xấu/giờ xấu theo Ngũ hành của bạn.
+                                        </p>
+                                    </div>
+                                    <button type="button" class="btn profile-btn-outline" id="btn-test-reminder">
+                                        <span>Xem thử thông báo</span>
+                                    </button>
+                                </header>
+
+                                <form class="profile-form" id="form-vegan-reminders" novalidate>
+                                    <!-- Khối A: Chế độ Ăn Chay -->
+                                    <div class="profile-subcard">
+                                        <div class="profile-subcard__head">
+                                            <h3 class="profile-subcard__title">1. Chế độ Ăn Chay theo sức</h3>
+                                            <label class="profile-switch">
+                                                <input type="checkbox" id="veg-enabled" checked />
+                                                <span class="profile-switch__track" aria-hidden="true"></span>
+                                                <span class="profile-switch__label">Bật nhắc ăn chay</span>
+                                            </label>
+                                        </div>
+
+                                        <div
+                                            class="profile-veg-plans"
+                                            id="veg-plans-group"
+                                            role="group"
+                                            aria-label="Chọn kỳ ăn chay theo tháng Âm lịch"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card"
+                                                data-veg-plan="nhi_trai"
+                                                aria-pressed="false"
+                                            >
+                                                <strong>Nhị trai (2 ngày)</strong>
+                                                <small>Mùng 1, Rằm (15) ÂL</small>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card is-active"
+                                                data-veg-plan="tu_trai"
+                                                aria-pressed="true"
+                                            >
+                                                <strong>Tứ trai (4 ngày)</strong>
+                                                <small>1, 14, 15, 30 (lùi 29 nếu thiếu)</small>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card"
+                                                data-veg-plan="luc_trai"
+                                                aria-pressed="false"
+                                            >
+                                                <strong>Lục trai (6 ngày)</strong>
+                                                <small>8, 14, 15, 23, 29, 30 ÂL</small>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card"
+                                                data-veg-plan="bat_trai"
+                                                aria-pressed="false"
+                                            >
+                                                <strong>Bát trai (8 ngày)</strong>
+                                                <small>1, 8, 14, 15, 18, 23, 24, 30</small>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card"
+                                                data-veg-plan="thap_trai"
+                                                aria-pressed="false"
+                                            >
+                                                <strong>Thập trai (10 ngày)</strong>
+                                                <small>1, 8, 14, 15, 18, 23, 24, 28, 29, 30</small>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card"
+                                                data-veg-plan="chay_truong"
+                                                aria-pressed="false"
+                                            >
+                                                <strong>Chay trường</strong>
+                                                <small>Ăn chay hằng ngày</small>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="profile-plan-card"
+                                                data-veg-plan="custom"
+                                                aria-pressed="false"
+                                            >
+                                                <strong>Tự chọn ngày</strong>
+                                                <small>Tùy chỉnh theo sức của bạn</small>
+                                            </button>
+                                        </div>
+
+                                        <!-- Lưới tự chọn 30 ngày Âm lịch (Chỉ hiện khi chọn "Tự chọn ngày") -->
+                                        <div class="profile-custom-days" id="veg-custom-days-wrap" hidden>
+                                            <span class="profile-form__label">
+                                                Chọn các ngày Âm lịch ăn chay trong tháng:
+                                            </span>
+                                            <div class="profile-custom-days__grid" id="veg-custom-days-grid"></div>
+                                        </div>
+
+                                        <div class="profile-check-row">
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="veg-include-buddhist" checked />
+                                                <span>Gộp thêm các ngày Lễ / Vía Phật giáo (từ API lịch)</span>
+                                            </label>
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="veg-include-leap" checked />
+                                                <span>Áp dụng ăn chay cả Tháng Nhuận Âm lịch</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Khối B: Cài đặt Nhắc Trước (T-1) & Nhắc Lại Trong Ngày (T-0) -->
+                                    <div class="profile-subcard">
+                                        <div class="profile-subcard__head">
+                                            <h3 class="profile-subcard__title">
+                                                2. Nhắc Trước (Ngày Mai) &amp; Chế Độ Nhắc Lại Trong Ngày
+                                            </h3>
+                                            <label class="profile-switch">
+                                                <input type="checkbox" id="rem-enabled" checked />
+                                                <span class="profile-switch__track" aria-hidden="true"></span>
+                                                <span class="profile-switch__label">Bật trợ lý nhắc</span>
+                                            </label>
+                                        </div>
+
+                                        <div class="profile-check-grid">
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="rem-type-badday" checked />
+                                                <span>Nhắc trước ngày xấu / xung bản mệnh &amp; cách hóa giải</span>
+                                            </label>
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="rem-type-hours" checked />
+                                                <span>Nhắc giờ tốt nên dùng &amp; trước 15p khi vào giờ xấu</span>
+                                            </label>
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="rem-type-veg" checked />
+                                                <span>Nhắc trước tối hôm trước ngày ăn chay &amp; Vía Phật</span>
+                                            </label>
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="rem-type-anniv" checked />
+                                                <span>Nhắc trước Ngày giỗ &amp; Kỷ niệm Âm lịch</span>
+                                            </label>
+                                        </div>
+
+                                        <div class="profile-form__row-3">
+                                            <div class="profile-form__group">
+                                                <label for="rem-pre-time" class="profile-form__label">
+                                                    Giờ nhắc trước tối hôm trước
+                                                </label>
+                                                <select id="rem-pre-time" class="profile-form__input">
+                                                    <option value="18:00">18:00 (Chiều tối)</option>
+                                                    <option value="19:00">19:00 (Tối sớm)</option>
+                                                    <option value="19:30">19:30</option>
+                                                    <option value="20:00" selected>20:00 (Khuyên dùng)</option>
+                                                    <option value="21:00">21:00 (Trước khi ngủ)</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="rem-quiet-start" class="profile-form__label">
+                                                    Yên tĩnh từ (Đêm)
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    id="rem-quiet-start"
+                                                    class="profile-form__input"
+                                                    value="22:00"
+                                                />
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="rem-quiet-end" class="profile-form__label">
+                                                    Đến (Sáng hôm sau)
+                                                </label>
+                                                <input
+                                                    type="time"
+                                                    id="rem-quiet-end"
+                                                    class="profile-form__input"
+                                                    value="06:00"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <!-- Chọn chế độ nhắc lại khi đúng ngày -->
+                                        <div class="profile-form__group">
+                                            <span class="profile-form__label">Chế độ nhắc lại khi đúng ngày:</span>
+                                            <div class="profile-mode-grid">
+                                                <label class="profile-radio-card">
+                                                    <input type="radio" name="remOnDayMode" value="all_day" />
+                                                    <span>
+                                                        <strong>Ghim nhắc cả ngày</strong>
+                                                        <small>Ghim thẻ đầu trang đến khi bạn bấm Đã ghi nhớ</small>
+                                                    </span>
+                                                </label>
+                                                <label class="profile-radio-card">
+                                                    <input type="radio" name="remOnDayMode" value="schedule" checked />
+                                                    <span>
+                                                        <strong>Nhắc theo mốc giờ chọn</strong>
+                                                        <small>Phù hợp nhắc bữa chay sáng / trưa / chiều</small>
+                                                    </span>
+                                                </label>
+                                                <label class="profile-radio-card">
+                                                    <input type="radio" name="remOnDayMode" value="interval" />
+                                                    <span>
+                                                        <strong>Lặp lại theo chu kỳ giờ</strong>
+                                                        <small>Mỗi 2h (1 canh giờ), 3h hoặc 4h</small>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-mode-detail" id="rem-schedule-box">
+                                            <span class="profile-form__label">Chọn các mốc giờ nhắc trong ngày:</span>
+                                            <div class="profile-slot-row">
+                                                <label class="profile-check">
+                                                    <input type="checkbox" data-rem-slot="06:30" checked />
+                                                    <span>06:30 (Sáng)</span>
+                                                </label>
+                                                <label class="profile-check">
+                                                    <input type="checkbox" data-rem-slot="11:15" checked />
+                                                    <span>11:15 (Trưa)</span>
+                                                </label>
+                                                <label class="profile-check">
+                                                    <input type="checkbox" data-rem-slot="17:00" checked />
+                                                    <span>17:00 (Chiều)</span>
+                                                </label>
+                                                <label class="profile-check">
+                                                    <input type="checkbox" data-rem-slot="20:00" />
+                                                    <span>20:00 (Tối)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-mode-detail" id="rem-interval-box" hidden>
+                                            <label for="rem-interval-hours" class="profile-form__label">
+                                                Chu kỳ nhắc lại định kỳ:
+                                            </label>
+                                            <select id="rem-interval-hours" class="profile-form__input">
+                                                <option value="2">Mỗi 2 giờ (Đúng 1 Canh giờ Âm lịch)</option>
+                                                <option value="3">Mỗi 3 giờ</option>
+                                                <option value="4">Mỗi 4 giờ</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="profile-check-row">
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="rem-browser-notif" />
+                                                <span>Bật Thông báo Trình duyệt (Web Notification)</span>
+                                            </label>
+                                            <label class="profile-check">
+                                                <input type="checkbox" id="rem-sound-alert" checked />
+                                                <span>Phát tiếng chuông nhẹ khi hiện nhắc nhở</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <!-- Lịch xem trước 30 ngày chay & lễ Phật tới -->
+                                    <div class="profile-subcard">
+                                        <h3 class="profile-subcard__title">
+                                            3. Các Ngày Ăn Chay &amp; Lễ Phật Giáo Sắp Tới (30 ngày)
+                                        </h3>
+                                        <div class="profile-upcoming-list" id="veg-upcoming-list"></div>
+                                    </div>
+
+                                    <div class="profile-form__actions">
+                                        <button type="submit" class="btn profile-btn-primary">
+                                            <span>Lưu cài đặt Ăn chay &amp; Nhắc nhở</span>
+                                            <span aria-hidden="true">&#10003;</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- ==================== TAB 4: NGÀY GIỖ & KỶ NIỆM ÂM LỊCH ==================== -->
+                            <div
+                                class="profile-tabpanel"
+                                id="tab-panel-anniversary"
+                                role="tabpanel"
+                                aria-labelledby="tab-btn-anniversary"
+                                hidden
+                            >
+                                <header class="profile-panel-head">
+                                    <div>
+                                        <h2 class="profile-panel-head__title">Ngày Giỗ &amp; Kỷ Niệm Âm Lịch</h2>
+                                        <p class="profile-panel-head__sub">
+                                            Chỉ cần nhập ngày/tháng Âm lịch một lần — hệ thống tự quy đổi sang ngày
+                                            Dương lịch sắp tới mỗi năm và nhắc trước.
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <div class="profile-subcard">
+                                    <form class="profile-form" id="form-anniv-add" novalidate>
+                                        <div class="profile-form__row-2">
+                                            <div class="profile-form__group">
+                                                <label for="anniv-title" class="profile-form__label">
+                                                    Tên ngày giỗ / sự kiện
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    id="anniv-title"
+                                                    class="profile-form__input"
+                                                    placeholder="Ví dụ: Giỗ Ông Nội, Cúng Cửu Huyền..."
+                                                    required
+                                                    aria-invalid="false"
+                                                    aria-describedby="anniv-title-error"
+                                                />
+                                                <p
+                                                    class="profile-form__error"
+                                                    id="anniv-title-error"
+                                                    role="alert"
+                                                    hidden
+                                                ></p>
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="anniv-note" class="profile-form__label">
+                                                    Ghi chú chuẩn bị (tùy chọn)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    id="anniv-note"
+                                                    class="profile-form__input"
+                                                    placeholder="Ví dụ: Cúng chay, đặt hoa sen..."
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-form__row-3">
+                                            <div class="profile-form__group">
+                                                <label for="anniv-day" class="profile-form__label">Ngày Âm lịch</label>
+                                                <input
+                                                    type="number"
+                                                    id="anniv-day"
+                                                    class="profile-form__input"
+                                                    min="1"
+                                                    max="30"
+                                                    value="15"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="anniv-month" class="profile-form__label">
+                                                    Tháng Âm lịch
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    id="anniv-month"
+                                                    class="profile-form__input"
+                                                    min="1"
+                                                    max="12"
+                                                    value="7"
+                                                    required
+                                                />
+                                            </div>
+
+                                            <div class="profile-form__group">
+                                                <label for="anniv-remind-before" class="profile-form__label">
+                                                    Nhắc trước
+                                                </label>
+                                                <select id="anniv-remind-before" class="profile-form__input">
+                                                    <option value="1">Trước 1 ngày</option>
+                                                    <option value="3" selected>Trước 3 ngày</option>
+                                                    <option value="7">Trước 7 ngày</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="profile-form__actions">
+                                            <button type="submit" class="btn profile-btn-primary">
+                                                <span>+ Lưu ngày giỗ Âm lịch</span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="profile-family-grid" id="profile-anniv-list" aria-live="polite"></div>
+                            </div>
+
+                            <!-- ==================== TAB 5: BẢO MẬT & SAO LƯU DỮ LIỆU ==================== -->
+                            <div
+                                class="profile-tabpanel"
+                                id="tab-panel-security"
+                                role="tabpanel"
+                                aria-labelledby="tab-btn-security"
+                                hidden
+                            >
+                                <header class="profile-panel-head">
+                                    <div>
+                                        <h2 class="profile-panel-head__title">Bảo Mật Tài Khoản &amp; Sao Lưu</h2>
+                                        <p class="profile-panel-head__sub">
+                                            Đổi mật khẩu hoặc tải bản sao lưu toàn bộ hồ sơ, người thân và ngày giỗ sang
+                                            thiết bị khác.
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <form class="profile-form" id="form-change-password" novalidate>
+                                    <div class="profile-form__group">
+                                        <label for="pw-current" class="profile-form__label">Mật khẩu hiện tại</label>
+                                        <input
+                                            type="password"
+                                            id="pw-current"
+                                            class="profile-form__input"
+                                            autocomplete="current-password"
+                                            required
+                                            aria-invalid="false"
+                                            aria-describedby="pw-current-error"
+                                        />
+                                        <p class="profile-form__error" id="pw-current-error" role="alert" hidden></p>
+                                    </div>
+
+                                    <div class="profile-form__row-2">
+                                        <div class="profile-form__group">
+                                            <label for="pw-new" class="profile-form__label">Mật khẩu mới</label>
+                                            <input
+                                                type="password"
+                                                id="pw-new"
+                                                class="profile-form__input"
+                                                autocomplete="new-password"
+                                                required
+                                                aria-invalid="false"
+                                                aria-describedby="pw-new-error pw-new-strength-text"
+                                            />
+                                            <meter
+                                                id="pw-new-meter"
+                                                class="profile-pw-meter"
+                                                min="0"
+                                                max="4"
+                                                low="2"
+                                                high="3"
+                                                optimum="4"
+                                                value="0"
+                                            >
+                                                0/4
+                                            </meter>
+                                            <small class="profile-form__hint" id="pw-new-strength-text">
+                                                Độ mạnh mật khẩu mới: Chưa nhập
+                                            </small>
+                                            <p class="profile-form__error" id="pw-new-error" role="alert" hidden></p>
+                                        </div>
+
+                                        <div class="profile-form__group">
+                                            <label for="pw-confirm" class="profile-form__label">
+                                                Xác nhận mật khẩu mới
+                                            </label>
+                                            <input
+                                                type="password"
+                                                id="pw-confirm"
+                                                class="profile-form__input"
+                                                autocomplete="new-password"
+                                                required
+                                                aria-invalid="false"
+                                                aria-describedby="pw-confirm-error"
+                                            />
+                                            <p
+                                                class="profile-form__error"
+                                                id="pw-confirm-error"
+                                                role="alert"
+                                                hidden
+                                            ></p>
+                                        </div>
+                                    </div>
+
+                                    <div class="profile-form__actions">
+                                        <button type="submit" class="btn profile-btn-primary">
+                                            <span>Cập nhật mật khẩu</span>
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <div class="profile-subcard profile-backup-box">
+                                    <div>
+                                        <h3 class="profile-subcard__title">Sao lưu &amp; Chuyển dữ liệu thiết bị</h3>
+                                        <p class="profile-panel-head__sub">
+                                            Tải tệp JSON lưu giữ hồ sơ cá nhân, gia đình, cài đặt ăn chay và ngày giỗ.
+                                        </p>
+                                    </div>
+                                    <div class="profile-backup-box__actions">
+                                        <button type="button" class="btn profile-btn-outline" id="btn-export-json">
+                                            Tải bản sao lưu (.json)
+                                        </button>
+                                        <input type="file" id="input-import-json" accept="application/json" hidden />
+                                        <button
+                                            type="button"
+                                            class="btn profile-btn-outline"
+                                            id="btn-import-json-trigger"
+                                        >
+                                            Khôi phục từ tệp
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 4. Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <!-- 5. Bộ Script Modular (profile.js nạp trước auth.js để tránh gắn trùng listener) -->
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
+        <script src="./assets/js/profile.js"></script>
+        <script src="./assets/js/auth.js"></script>
+    </body>
+</html>
+```
+
+## sign-in.html
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, follow" />
+        <title>Đăng Nhập - Lịch Phong Thủy</title>
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+
+    <body class="auth-body" data-page="signin" itemscope itemtype="https://schema.org/WebPage">
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <main id="main" class="main auth-page">
+            <div class="container">
+                <div class="auth-bento" data-auth-view="signin">
+                    <!-- CỘT TRÁI: SHOWCASE NGŨ HÀNH -->
+                    <aside class="auth-hero" aria-label="Quyền lợi thành viên Lịch Phong Thủy">
+                        <div class="auth-hero__top">
+                            <span class="auth-hero__badge">
+                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
+                                <span>Không Gian Cá Nhân Hóa Ngũ Hành</span>
+                            </span>
+
+                            <h1 class="auth-hero__title" itemprop="name">Chào Mừng Trở Lại<br />Lịch Phong Thủy</h1>
+                            <p class="auth-hero__desc">
+                                Đăng nhập để tự động áp dụng bản mệnh Ngũ Hành, quản lý danh sách ngày sinh người thân
+                                và mở nhanh Lá số Bát Tự trên mọi trang.
+                            </p>
+                        </div>
+
+                        <ul class="auth-hero__perks">
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">✦</span>
+                                <div>
+                                    <strong>Đồng bộ giao diện 5 Bản Mệnh</strong>
+                                    <p>Tự động kích hoạt màu sắc tương sinh Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
+                                </div>
+                            </li>
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">✦</span>
+                                <div>
+                                    <strong>Lưu danh sách ngày sinh người thân</strong>
+                                    <p>Tự động quy đổi Âm lịch, Nạp âm và mở nhanh Tứ Trụ chỉ với 1 lần chạm.</p>
+                                </div>
+                            </li>
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">✦</span>
+                                <div>
+                                    <strong>Trọn bộ 10 Tiện ích Cổ học</strong>
+                                    <p>Kinh Dịch 64 quẻ, Tarot 78 lá, Thần số học và Nhịp sinh học cá nhân.</p>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <footer class="auth-hero__foot">
+                            <a
+                                href="./index.html"
+                                class="auth-hero__back-link"
+                                title="Quay về trang chủ xem Lịch Tháng"
+                            >
+                                <span aria-hidden="true">&#8592;</span>
+                                <span>Quay về trang Lịch chính</span>
+                            </a>
+
+                            <img
+                                src="./assets/icons/zodiac/dragon.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="auth-hero__watermark"
+                            />
+                        </footer>
+                    </aside>
+
+                    <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG NHẬP -->
+                    <section class="auth-card" aria-labelledby="signin-heading">
+                        <header class="auth-card__head">
+                            <span class="auth-card__eyebrow">Tài khoản thành viên</span>
+                            <h2 class="auth-card__title" id="signin-heading">Đăng nhập hệ thống</h2>
+                            <p class="auth-card__sub">
+                                Chưa có tài khoản?
+                                <a href="./sign-up.html" class="auth-card__switch-link">Đăng ký miễn phí ngay</a>
+                            </p>
+                        </header>
+
+                        <div
+                            class="auth-alert"
+                            id="signin-alert"
+                            role="alert"
+                            aria-live="assertive"
+                            tabindex="-1"
+                            hidden
+                        ></div>
+
+                        <form class="auth-form" id="form-signin" data-auth-form="signin" novalidate>
+                            <div class="auth-form__group">
+                                <label for="signin-email" class="auth-form__label">Địa chỉ Email</label>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="email"
+                                        id="signin-email"
+                                        name="email"
+                                        class="auth-form__input"
+                                        placeholder="nhap@email.vn"
+                                        inputmode="email"
+                                        autocomplete="email"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signin-email-error"
+                                    />
+                                </div>
+                                <p class="auth-form__error" id="signin-email-error" role="alert" hidden></p>
+                            </div>
+
+                            <div class="auth-form__group">
+                                <div class="auth-form__label-row">
+                                    <label for="signin-password" class="auth-form__label">Mật khẩu</label>
+                                    <a
+                                        href="#!"
+                                        class="auth-form__forgot"
+                                        data-auth-action="forgot-hint"
+                                        title="Nhận hướng dẫn đặt lại mật khẩu"
+                                    >
+                                        Quên mật khẩu?
+                                    </a>
+                                </div>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="password"
+                                        id="signin-password"
+                                        name="password"
+                                        class="auth-form__input auth-form__input--password"
+                                        placeholder="Nhập mật khẩu của bạn"
+                                        autocomplete="current-password"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signin-password-error"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="auth-form__eye-btn"
+                                        data-toggle-password="signin-password"
+                                        aria-label="Hiện mật khẩu"
+                                        aria-pressed="false"
+                                        aria-controls="signin-password"
+                                        title="Bật hoặc tắt hiển thị mật khẩu"
+                                    >
+                                        <svg
+                                            width="20"
+                                            height="20"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="auth-form__error" id="signin-password-error" role="alert" hidden></p>
+                            </div>
+
+                            <div class="auth-form__options">
+                                <label class="auth-form__check">
+                                    <input type="checkbox" id="signin-remember" name="remember" checked />
+                                    <span>Ghi nhớ phiên đăng nhập trên thiết bị này</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="btn auth-form__submit">
+                                <span>Đăng nhập ngay</span>
+                                <span aria-hidden="true">&#8594;</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn auth-form__demo-btn"
+                                data-auth-action="demo-login"
+                                title="Đăng nhập nhanh bằng tài khoản mẫu (Mật khẩu: Demo@1234)"
+                            >
+                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
+                                <span>Dùng thử tài khoản Demo (Xem nhanh Profile Toggle)</span>
+                            </button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/auth.js"></script>
+    </body>
+</html>
+```
+
+## sign-up.html
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, follow" />
+        <title>Đăng Ký Tài Khoản - Lịch Phong Thủy</title>
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+
+    <body class="auth-body" data-page="signup" itemscope itemtype="https://schema.org/WebPage">
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <main id="main" class="main auth-page">
+            <div class="container">
+                <div class="auth-bento" data-auth-view="signup">
+                    <!-- CỘT TRÁI: GIỚI THIỆU -->
+                    <aside class="auth-hero" aria-label="Khởi tạo hồ sơ Bản mệnh Ngũ Hành">
+                        <div class="auth-hero__top">
+                            <span class="auth-hero__badge">
+                                <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true" class="icon" />
+                                <span>Khởi Tạo Hồ Sơ Bản Mệnh</span>
+                            </span>
+
+                            <h1 class="auth-hero__title" itemprop="name">Tạo Tài Khoản<br />Lịch Phong Thủy</h1>
+                            <p class="auth-hero__desc">
+                                Thiết lập nhanh tên hiển thị, ngày sinh Dương lịch và Bản mệnh Ngũ Hành để đồng bộ giao
+                                diện cũng như cá nhân hóa lá số Bát Tự.
+                            </p>
+                        </div>
+
+                        <ul class="auth-hero__perks">
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">01</span>
+                                <div>
+                                    <strong>Chọn Bản Mệnh Ngũ Hành</strong>
+                                    <p>Giao diện toàn trang tự động chuyển sang Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
+                                </div>
+                            </li>
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">02</span>
+                                <div>
+                                    <strong>Kiểm tra độ mạnh mật khẩu trực quan</strong>
+                                    <p>Đánh giá bảo mật theo thời gian thực ngay khi gõ bằng thẻ chuẩn HTML5.</p>
+                                </div>
+                            </li>
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">03</span>
+                                <div>
+                                    <strong>Lưu trữ cục bộ an toàn</strong>
+                                    <p>Quản lý hồ sơ, người thân và mật khẩu ngay trong trang Cá nhân.</p>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <footer class="auth-hero__foot">
+                            <a
+                                href="./index.html"
+                                class="auth-hero__back-link"
+                                title="Quay về trang chủ xem Lịch Tháng"
+                            >
+                                <span aria-hidden="true">&#8592;</span>
+                                <span>Quay về trang Lịch chính</span>
+                            </a>
+
+                            <img
+                                src="./assets/icons/zodiac/horse.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="auth-hero__watermark"
+                            />
+                        </footer>
+                    </aside>
+
+                    <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG KÝ -->
+                    <section class="auth-card" aria-labelledby="signup-heading">
+                        <header class="auth-card__head">
+                            <span class="auth-card__eyebrow">Thành viên mới</span>
+                            <h2 class="auth-card__title" id="signup-heading">Đăng ký tài khoản</h2>
+                            <p class="auth-card__sub">
+                                Đã có tài khoản?
+                                <a href="./sign-in.html" class="auth-card__switch-link">Đăng nhập tại đây</a>
+                            </p>
+                        </header>
+
+                        <div
+                            class="auth-alert"
+                            id="signup-alert"
+                            role="alert"
+                            aria-live="assertive"
+                            tabindex="-1"
+                            hidden
+                        ></div>
+
+                        <form class="auth-form" id="form-signup" data-auth-form="signup" novalidate>
+                            <div class="auth-form__row-2">
+                                <div class="auth-form__group">
+                                    <label for="signup-name" class="auth-form__label">Họ và tên hiển thị</label>
+                                    <div class="auth-form__input-wrap">
+                                        <input
+                                            type="text"
+                                            id="signup-name"
+                                            name="fullname"
+                                            class="auth-form__input"
+                                            placeholder="Ví dụ: Minh Khôi"
+                                            autocomplete="name"
+                                            required
+                                            aria-invalid="false"
+                                            aria-describedby="signup-name-error"
+                                        />
+                                    </div>
+                                    <p class="auth-form__error" id="signup-name-error" role="alert" hidden></p>
+                                </div>
+
+                                <div class="auth-form__group">
+                                    <label for="signup-birthdate" class="auth-form__label">Ngày sinh (Tùy chọn)</label>
+                                    <div class="auth-form__input-wrap">
+                                        <input
+                                            type="date"
+                                            id="signup-birthdate"
+                                            name="birthdate"
+                                            class="auth-form__input"
+                                            autocomplete="bday"
+                                            title="Dùng để mở nhanh Lá số Bát Tự từ Profile"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="auth-form__group">
+                                <label for="signup-email" class="auth-form__label">Địa chỉ Email</label>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="email"
+                                        id="signup-email"
+                                        name="email"
+                                        class="auth-form__input"
+                                        placeholder="nhap@email.vn"
+                                        inputmode="email"
+                                        autocomplete="email"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signup-email-error"
+                                    />
+                                </div>
+                                <p class="auth-form__error" id="signup-email-error" role="alert" hidden></p>
+                            </div>
+
+                            <div class="auth-form__group">
+                                <span class="auth-form__label" id="signup-element-label">
+                                    Bản Mệnh Ngũ Hành (Tự động đổi màu giao diện)
+                                </span>
+                                <div
+                                    class="auth-elements"
+                                    role="group"
+                                    aria-labelledby="signup-element-label"
+                                    id="signup-element-group"
+                                    data-element-picker="signup-element-input"
+                                >
+                                    <button
+                                        type="button"
+                                        class="auth-elements__btn"
+                                        data-select-element="metal"
+                                        aria-pressed="false"
+                                        title="Mệnh Kim (Vàng kim)"
+                                    >
+                                        <img src="./assets/icons/metal.svg" alt="" aria-hidden="true" />
+                                        <span>Kim</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="auth-elements__btn"
+                                        data-select-element="wood"
+                                        aria-pressed="false"
+                                        title="Mệnh Mộc (Xanh lục bảo)"
+                                    >
+                                        <img src="./assets/icons/wood.svg" alt="" aria-hidden="true" />
+                                        <span>Mộc</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="auth-elements__btn"
+                                        data-select-element="water"
+                                        aria-pressed="false"
+                                        title="Mệnh Thủy (Xanh đại dương)"
+                                    >
+                                        <img src="./assets/icons/water.svg" alt="" aria-hidden="true" />
+                                        <span>Thủy</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="auth-elements__btn"
+                                        data-select-element="fire"
+                                        aria-pressed="false"
+                                        title="Mệnh Hỏa (Đỏ chu sa)"
+                                    >
+                                        <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" />
+                                        <span>Hỏa</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="auth-elements__btn is-active"
+                                        data-select-element="earth"
+                                        aria-pressed="true"
+                                        title="Mệnh Thổ (Cam đất)"
+                                    >
+                                        <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" />
+                                        <span>Thổ</span>
+                                    </button>
+                                </div>
+                                <input type="hidden" id="signup-element-input" name="element" value="earth" />
+                            </div>
+
+                            <div class="auth-form__group">
+                                <label for="signup-password" class="auth-form__label">Mật khẩu</label>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="password"
+                                        id="signup-password"
+                                        name="password"
+                                        class="auth-form__input auth-form__input--password"
+                                        placeholder="Tối thiểu 8 ký tự (Hoa, thường, số, ký tự đặc biệt)"
+                                        autocomplete="new-password"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signup-pw-strength-text signup-password-error"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="auth-form__eye-btn"
+                                        data-toggle-password="signup-password"
+                                        aria-label="Hiện mật khẩu"
+                                        aria-pressed="false"
+                                        aria-controls="signup-password"
+                                        title="Bật hoặc tắt hiển thị mật khẩu"
+                                    >
+                                        <svg
+                                            width="20"
+                                            height="20"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <div class="auth-strength">
+                                    <meter
+                                        id="signup-pw-meter"
+                                        class="auth-strength__meter"
+                                        min="0"
+                                        max="4"
+                                        low="2"
+                                        high="3"
+                                        optimum="4"
+                                        value="0"
+                                    >
+                                        0/4
+                                    </meter>
+                                    <span class="auth-strength__label" id="signup-pw-strength-text" aria-live="polite">
+                                        Độ mạnh mật khẩu: Chưa nhập
+                                    </span>
+                                </div>
+                                <p class="auth-form__error" id="signup-password-error" role="alert" hidden></p>
+                            </div>
+
+                            <div class="auth-form__group">
+                                <label for="signup-confirm" class="auth-form__label">Nhập lại mật khẩu</label>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="password"
+                                        id="signup-confirm"
+                                        name="confirmPassword"
+                                        class="auth-form__input auth-form__input--password"
+                                        placeholder="Nhập lại mật khẩu khớp ở trên"
+                                        autocomplete="new-password"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signup-confirm-error"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="auth-form__eye-btn"
+                                        data-toggle-password="signup-confirm"
+                                        aria-label="Hiện mật khẩu xác nhận"
+                                        aria-pressed="false"
+                                        aria-controls="signup-confirm"
+                                        title="Bật hoặc tắt hiển thị mật khẩu xác nhận"
+                                    >
+                                        <svg
+                                            width="20"
+                                            height="20"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="auth-form__error" id="signup-confirm-error" role="alert" hidden></p>
+                            </div>
+
+                            <div class="auth-form__options">
+                                <label class="auth-form__check">
+                                    <input
+                                        type="checkbox"
+                                        id="signup-terms"
+                                        name="terms"
+                                        required
+                                        aria-describedby="signup-terms-error"
+                                    />
+                                    <span>
+                                        Tôi đồng ý với
+                                        <a
+                                            href="./index.html"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="auth-card__switch-link"
+                                        >
+                                            Điều khoản sử dụng
+                                        </a>
+                                        &amp; Chính sách bảo mật.
+                                    </span>
+                                </label>
+                                <p class="auth-form__error" id="signup-terms-error" role="alert" hidden></p>
+                            </div>
+
+                            <button type="submit" class="btn auth-form__submit">
+                                <span>Tạo tài khoản &amp; Vào trang chủ</span>
+                                <span aria-hidden="true">&#8594;</span>
+                            </button>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/auth.js"></script>
+    </body>
+</html>
+```
+
+## tarot-detail.html
+
+```html
+<!DOCTYPE html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Chi Tiết 78 Lá Bài Tarot (Rider-Waite) - Lịch Phong Thủy</title>
+        <meta
+            name="description"
+            content="Giải nghĩa chi tiết 78 lá bài Tarot chuẩn Rider-Waite (Major & Minor Arcana): Chiều Xuôi (Upright), Chiều Ngược (Reversed), công việc, tài chính và thông điệp tổng quan."
+        />
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+
+    <body>
+        <!-- 1. Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <!-- 2. Sidebar dùng chung -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <!-- 3. Main Bento Detail: Chi Tiết Lá Bài Tarot -->
+        <main id="main" class="main detail-page div-detail-page" itemscope itemtype="https://schema.org/Article">
+            <div class="container">
+                <!-- THANH ĐIỀU HƯỚNG ĐẦU TRANG -->
+                <nav class="detail-page__top-bar" aria-label="Điều hướng chi tiết 78 Lá Bài Tarot">
+                    <div class="detail-page__top-left">
+                        <a
+                            href="./utilities.html#divination/tarot"
+                            class="btn detail-page__back-btn"
+                            id="trd-back-link"
+                            title="Quay về trang Rút Bài Tarot"
+                        >
+                            <span aria-hidden="true">&#8592;</span>
+                            <span>Quay lại Rút Bài Tarot</span>
+                        </a>
+
+                        <div class="detail-page__badges">
+                            <span class="detail-page__cat-pill" id="trd-suit-badge" data-suit="major">
+                                Bộ Ẩn Chính
+                            </span>
+                            <span class="detail-page__date-pill" id="trd-id-badge">Lá #14 / 78</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-page__top-right">
+                        <a
+                            href="./tarot-detail.html?slug=13-death"
+                            class="btn detail-page__step-btn"
+                            id="trd-prev-btn"
+                            title="Xem lá bài đứng trước"
+                        >
+                            <span aria-hidden="true">&#10094;</span>
+                            <span class="detail-page__step-text">Lá trước</span>
+                        </a>
+
+                        <a
+                            href="./tarot-detail.html?slug=15-the-devil"
+                            class="btn detail-page__step-btn"
+                            id="trd-next-btn"
+                            title="Xem lá bài kế tiếp"
+                        >
+                            <span class="detail-page__step-text">Lá tiếp</span>
+                            <span aria-hidden="true">&#10095;</span>
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn detail-page__share-btn"
+                            id="trd-share-btn"
+                            title="Sao chép liên kết lá bài Tarot này"
+                        >
+                            <span id="trd-share-label" aria-live="polite">Chia sẻ</span>
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- TẦNG 1: HERO BENTO LÁ BÀI TAROT (7:12 + CÔNG TẮC XUÔI/NGƯỢC) -->
+                <article class="detail-hero div-detail-hero" aria-labelledby="trd-main-title">
+                    <div class="tarot-hero-grid">
+                        <!-- CỘT TRÁI: LÁ BÀI 7:12 & CÔNG TẮC ĐẢO CHIỀU -->
+                        <div
+                            class="tarot-card"
+                            id="trd-card-shell"
+                            itemscope
+                            itemtype="https://schema.org/VisualArtwork"
+                            data-suit="major"
+                            data-element="fire"
+                            data-orientation="upright"
+                        >
+                            <meta itemprop="artform" content="Rider-Waite Tarot Card Illustration" />
+                            <meta itemprop="keywords" id="trd-schema-keywords" content="Tarot, Sự Điều Độ" />
+
+                            <figure
+                                class="div-tarot-poster"
+                                id="trd-poster-figure"
+                                data-orientation="upright"
+                                data-card-action="zoom"
+                                role="button"
+                                tabindex="0"
+                                aria-haspopup="dialog"
+                                aria-controls="detail-lightbox"
+                                aria-label="Phóng to lá bài Tarot XIV - Sự Điều Độ"
+                                title="Bấm hoặc nhấn Enter để phóng to lá bài"
+                            >
+                                <img
+                                    id="trd-hero-img"
+                                    src="./assets/images/tarot/major/14-temperance.webp"
+                                    alt="Lá bài Tarot XIV - Temperance (Sự Điều Độ)"
+                                    width="350"
+                                    height="600"
+                                    decoding="async"
+                                    itemprop="image"
+                                />
+                                <figcaption class="div-tarot-poster__zoom" aria-hidden="true">
+                                    <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                                    <span>Phóng to lá bài</span>
+                                </figcaption>
+                            </figure>
+
+                            <!-- Công tắc gạt Chiều Xuôi ⇄ Chiều Ngược -->
+                            <div
+                                class="div-orient-switch"
+                                role="group"
+                                aria-label="Chuyển đổi góc nhìn Chiều Xuôi hoặc Chiều Ngược"
+                            >
+                                <button
+                                    type="button"
+                                    class="div-orient-switch__btn is-active"
+                                    data-set-orient="upright"
+                                    aria-pressed="true"
+                                >
+                                    Chiều Xuôi
+                                </button>
+                                <button
+                                    type="button"
+                                    class="div-orient-switch__btn"
+                                    data-set-orient="reversed"
+                                    aria-pressed="false"
+                                >
+                                    Chiều Ngược
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- CỘT PHẢI: BENTO TIÊU ĐỀ, TỪ KHÓA, THÔNG ĐIỆP & HÀNH ĐỘNG -->
+                        <div class="detail-hero__info" aria-live="polite">
+                            <div class="tarot-hero-head">
+                                <span class="detail-hero__occasion-tag">
+                                    <img
+                                        src="./assets/icons/sparkle.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="detail-hero__occasion-icon icon"
+                                    />
+                                    <span id="trd-suit-eyebrow">Bộ Ẩn Chính • Major Arcana</span>
+                                </span>
+
+                                <h1 class="detail-hero__title" id="trd-main-title" itemprop="headline">
+                                    XIV. Sự Điều Độ
+                                </h1>
+                                <p class="div-detail-hero__subtitle" id="trd-subtitle">Temperance • Nguyên tố Lửa</p>
+
+                                <div class="tarot-hero-meta">
+                                    <div class="tarot-hero-meta__row">
+                                        <span
+                                            class="tarot-hero-meta__orient-pill"
+                                            id="trd-orient-badge"
+                                            data-orientation="upright"
+                                        >
+                                            ✦ Đang xem: Chiều Xuôi (Upright)
+                                        </span>
+                                    </div>
+                                    <ul
+                                        class="tarot-hero-meta__keywords"
+                                        id="trd-keywords-list"
+                                        aria-label="Từ khóa cốt lõi của lá bài"
+                                    ></ul>
+                                </div>
+                            </div>
+
+                            <blockquote class="detail-hero__quote-box">
+                                <p class="detail-hero__quote-text" id="trd-hero-message" itemprop="description"></p>
+                                <cite class="detail-hero__quote-author" id="trd-hero-summary"></cite>
+                            </blockquote>
+
+                            <div class="detail-hero__action-row">
+                                <a
+                                    href="./utilities.html#divination/tarot"
+                                    class="btn detail-hero__calendar-btn"
+                                    title="Mở công cụ rút bài Tarot 78 lá"
+                                >
+                                    <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
+                                    <span>Rút lá bài Tarot mới</span>
+                                </a>
+                                <a
+                                    href="./bazi.html"
+                                    class="btn detail-page__step-btn"
+                                    title="Mở công cụ Lập Lá Số Bát Tự Tử Bình"
+                                >
+                                    <span>Đối chiếu Bát Tự <span aria-hidden="true">&#8594;</span></span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DẢI 4 THẺ THÔNG SỐ NGUYÊN TỐ & BỘ BÀI (CÓ MICRO-ANIMATION) -->
+                    <div class="detail-hero__stats-grid" aria-label="Thông số bộ bài và nguyên tố Tarot">
+                        <div class="detail-stat-card" title="Nhóm bộ bài trong hệ thống 78 lá Rider-Waite">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/sparkle.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--twinkle"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Nhóm / Bộ bài</span>
+                                <strong class="detail-stat-card__value" id="trd-stat-suit">Major Arcana</strong>
+                                <span class="detail-stat-card__sub" id="trd-stat-suit-vn">Bộ Ẩn Chính (22 lá)</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-stat-card" title="Nguyên tố năng lượng chủ quản của lá bài">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    id="trd-stat-elem-icon"
+                                    src="./assets/icons/fire.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--float"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Nguyên tố chủ quản</span>
+                                <strong class="detail-stat-card__value" id="trd-stat-element">Nguyên tố Lửa</strong>
+                                <span class="detail-stat-card__sub" id="trd-stat-domain">Ý chí &amp; Đam mê</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-stat-card" title="Số hiệu và tên tiếng Anh nguyên bản">
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/calendarCheck.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--float"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Số hiệu lá bài</span>
+                                <strong class="detail-stat-card__value" id="trd-stat-roman">XIV • #14</strong>
+                                <span class="detail-stat-card__sub" id="trd-stat-en">Temperance</span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="detail-stat-card"
+                            id="trd-stat-orient-card"
+                            role="button"
+                            tabindex="0"
+                            title="Bấm để đảo nhanh Chiều Xuôi / Chiều Ngược 180°"
+                        >
+                            <div class="detail-stat-card__icon-box">
+                                <img
+                                    src="./assets/icons/theme.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--spin"
+                                />
+                            </div>
+                            <div class="detail-stat-card__content">
+                                <span class="detail-stat-card__label">Trạng thái đang xem</span>
+                                <strong class="detail-stat-card__value" id="trd-stat-orient">Chiều Xuôi</strong>
+                                <span class="detail-stat-card__sub">Bấm để xoay chiều 180°</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- TẦNG 2: LUẬN GIẢI CHI TIẾT (8 CỘT) & SIDEBAR 78 LÁ (4 CỘT) -->
+                <div class="row detail-page__content-row">
+                    <div class="col-8 col-lg-12">
+                        <section
+                            class="detail-article"
+                            aria-label="Luận giải chi tiết lá bài Tarot"
+                            itemprop="articleBody"
+                        >
+                            <header class="detail-article__head">
+                                <h2 class="detail-article__heading">Giải Nghĩa 2 Chiều &amp; Ứng Dụng Thực Tế</h2>
+                                <span class="detail-article__type-tag" id="trd-article-tag">Tarot Rider-Waite</span>
+                            </header>
+
+                            <!-- Đối chiếu trực diện Chiều Xuôi & Chiều Ngược (Click để đổi chiều) -->
+                            <div class="div-tarot-compare-grid">
+                                <article
+                                    class="div-detail-block is-active-orient"
+                                    id="trd-box-upright"
+                                    data-compare-orient="upright"
+                                    role="button"
+                                    tabindex="0"
+                                    title="Bấm để chuyển lá bài sang Chiều Xuôi"
+                                >
+                                    <h3 class="div-detail-block__title">✦ Khi Lá Bài Ở Chiều Xuôi (Upright)</h3>
+                                    <p class="div-detail-block__kicker">
+                                        <strong>Tóm lược:</strong> <span id="trd-up-keywords"></span>
+                                    </p>
+                                    <p class="div-detail-block__text" id="trd-up-msg"></p>
+                                </article>
+
+                                <article
+                                    class="div-detail-block"
+                                    id="trd-box-reversed"
+                                    data-compare-orient="reversed"
+                                    role="button"
+                                    tabindex="0"
+                                    title="Bấm để chuyển lá bài sang Chiều Ngược"
+                                >
+                                    <h3 class="div-detail-block__title">↺ Khi Lá Bài Ở Chiều Ngược (Reversed)</h3>
+                                    <p class="div-detail-block__kicker">
+                                        <strong>Tóm lược:</strong> <span id="trd-rev-keywords"></span>
+                                    </p>
+                                    <p class="div-detail-block__text" id="trd-rev-msg"></p>
+                                </article>
+                            </div>
+
+                            <!-- BENTO 2 TRÊN – 1 DƯỚI: Công việc 2 chiều + Trường năng lượng Bộ bài -->
+                            <div class="div-detail-blocks">
+                                <article class="div-detail-block">
+                                    <h3 class="div-detail-block__title">1. Công Việc &amp; Tài Chính (Chiều Xuôi)</h3>
+                                    <p class="div-detail-block__text" id="trd-career-up"></p>
+                                </article>
+
+                                <article class="div-detail-block">
+                                    <h3 class="div-detail-block__title">2. Công Việc &amp; Lưu Ý (Chiều Ngược)</h3>
+                                    <p class="div-detail-block__text" id="trd-career-rev"></p>
+                                </article>
+
+                                <article class="div-detail-block div-detail-block--highlight">
+                                    <h3 class="div-detail-block__title" id="trd-suit-guide-title">
+                                        3. Đặc Tính Nguyên Tố &amp; Trường Năng Lượng Bộ Bài
+                                    </h3>
+                                    <p class="div-detail-block__text" id="trd-suit-guide-desc"></p>
+                                </article>
+                            </div>
+
+                            <!-- CÁC LÁ BÀI CÙNG BỘ ĐỂ ĐỌC NỐI TIẾP -->
+                            <section class="div-related-section" aria-labelledby="trd-related-heading">
+                                <header class="div-related-section__head">
+                                    <div>
+                                        <h3 class="div-related-section__title" id="trd-related-heading">
+                                            Các Lá Bài Liên Kết Cùng Bộ
+                                        </h3>
+                                        <p class="div-related-section__sub">
+                                            Khám phá các lá bài kề cận cùng trường năng lượng nguyên tố
+                                        </p>
+                                    </div>
+                                </header>
+
+                                <div class="div-related-tarot-grid" id="trd-related-grid"></div>
+                            </section>
+                        </section>
+                    </div>
+
+                    <!-- SIDEBAR PHẢI STICKY: TRA CỨU NHANH 78 LÁ BÀI -->
+                    <div class="col-4 col-lg-12">
+                        <aside class="detail-sidebar" aria-label="Danh sách tra cứu nhanh 78 Lá Bài Tarot">
+                            <div class="detail-sidebar__card">
+                                <div class="detail-sidebar__head">
+                                    <h2 class="detail-sidebar__title">78 Lá Bài Tarot</h2>
+                                    <span class="detail-sidebar__count" id="trd-sidebar-count">78 lá</span>
+                                </div>
+
+                                <div class="div-sidebar-search" role="search">
+                                    <label for="trd-sidebar-search" class="util-sr-only">
+                                        Tìm nhanh trong 78 lá Tarot
+                                    </label>
+                                    <input
+                                        type="search"
+                                        id="trd-sidebar-search"
+                                        class="util-field__input"
+                                        placeholder="Tìm tên tiếng Việt hoặc tiếng Anh..."
+                                    />
+                                </div>
+
+                                <div
+                                    class="div-sidebar-chips"
+                                    id="trd-sidebar-filters"
+                                    role="group"
+                                    aria-label="Lọc 78 lá Tarot theo 5 Bộ"
+                                >
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip is-active"
+                                        data-trd-filter="all"
+                                        aria-pressed="true"
+                                        aria-controls="trd-sidebar-list"
+                                    >
+                                        Tất cả
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-trd-filter="major"
+                                        aria-pressed="false"
+                                        aria-controls="trd-sidebar-list"
+                                    >
+                                        Ẩn Chính
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-trd-filter="wands"
+                                        aria-pressed="false"
+                                        aria-controls="trd-sidebar-list"
+                                    >
+                                        Gậy
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-trd-filter="swords"
+                                        aria-pressed="false"
+                                        aria-controls="trd-sidebar-list"
+                                    >
+                                        Kiếm
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-trd-filter="cups"
+                                        aria-pressed="false"
+                                        aria-controls="trd-sidebar-list"
+                                    >
+                                        Cốc
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-trd-filter="pentacles"
+                                        aria-pressed="false"
+                                        aria-controls="trd-sidebar-list"
+                                    >
+                                        Tiền
+                                    </button>
+                                </div>
+
+                                <div class="detail-sidebar__list" id="trd-sidebar-list"></div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- LIGHTBOX PHÓNG TO LÁ BÀI TAROT -->
+        <div
+            class="detail-lightbox"
+            id="detail-lightbox"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Xem lá bài Tarot phóng to"
+            hidden
+        >
+            <div class="detail-lightbox__backdrop" id="detail-lightbox-backdrop" aria-hidden="true"></div>
+            <figure class="detail-lightbox__figure">
+                <button
+                    type="button"
+                    class="detail-lightbox__close"
+                    id="detail-lightbox-close"
+                    aria-label="Đóng ảnh phóng to"
+                    title="Đóng (Esc)"
+                >
+                    &#10005;
+                </button>
+                <img src="" alt="" class="detail-lightbox__img div-lightbox-tarot-img" id="detail-lightbox-img" />
+                <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
+            </figure>
+        </div>
+
+        <!-- 4. Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <!-- 5. Bộ Script Modular -->
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/app-utils.js"></script>
+        <script src="./assets/js/tarot-detail.js"></script>
+    </body>
+</html>
+```
 
 ## utilities.html
 
-````html
+```html
 <!DOCTYPE html>
 <html lang="vi">
     <head>
@@ -2966,7 +6315,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC 4: RÚT QUẺ KINH DỊCH (64 QUẺ + 3 XU 3D) & TAROT (78 LÁ + LẬT 3D) -->
+                    <!-- MỤC 4: KINH DỊCH (64 LÁ 800x1200) & TAROT (78 LÁ 800x1200) -->
                     <section
                         class="util-panel"
                         id="panel-divination"
@@ -2974,7 +6323,6 @@
                         aria-label="Gieo Quẻ Kinh Dịch và Rút Bài Tarot"
                         hidden
                     >
-                        <!-- 4.1. GIEO QUẺ KINH DỊCH (Nạp lười từ templates/utilities/util-iching.html) -->
                         <div
                             class="util-subpanel"
                             data-subpanel="iching"
@@ -2983,367 +6331,14 @@
                             aria-busy="true"
                         ></div>
 
-                        <!-- 4.2. RÚT BÀI TAROT (78 LÁ RIDER-WAITE + QUẠT BÀI 9/7 LÁ + LẬT 3D + LIST 78 LÁ) -->
-                        <div class="util-subpanel" data-subpanel="tarot" hidden>
-                            <div class="util-card util-divination-card">
-                                <div class="util-divination-hero">
-                                    <span class="util-header__eyebrow">
-                                        <img
-                                            src="./assets/icons/sparkle.svg"
-                                            alt=""
-                                            aria-hidden="true"
-                                            class="util-header__eyebrow-icon icon"
-                                        />
-                                        <span>Bộ Bài Chuẩn 78 Lá • Major &amp; Minor Arcana</span>
-                                    </span>
-                                    <h2 class="util-card__title">Rút Bài Tarot Nhận Thông Điệp</h2>
-                                    <p class="util-card__sub">
-                                        Tĩnh tâm, chạm trực tiếp vào 1 lá bài trên quạt, nhấn Tráo Bài để lật mở 3D hoặc
-                                        tra cứu trọn bộ 78 lá bên dưới
-                                    </p>
-
-                                    <div
-                                        class="util-tarot-fan"
-                                        id="tr-deck-fan"
-                                        data-deck-state="idle"
-                                        role="group"
-                                        aria-label="Chọn 1 lá bài Tarot đang úp"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back util-tarot-back--edge"
-                                            data-fan-idx="0"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 1"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back"
-                                            data-fan-idx="1"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 2"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back"
-                                            data-fan-idx="2"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 3"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back"
-                                            data-fan-idx="3"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 4"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back is-picked"
-                                            data-fan-idx="4"
-                                            aria-pressed="true"
-                                            aria-label="Chọn lá bài số 5"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back"
-                                            data-fan-idx="5"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 6"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back"
-                                            data-fan-idx="6"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 7"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back"
-                                            data-fan-idx="7"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 8"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-tarot-back util-tarot-back--edge"
-                                            data-fan-idx="8"
-                                            aria-pressed="false"
-                                            aria-label="Chọn lá bài số 9"
-                                        >
-                                            <img
-                                                src="./assets/images/tarot/back.png"
-                                                alt=""
-                                                aria-hidden="true"
-                                                width="350"
-                                                height="600"
-                                                decoding="async"
-                                            />
-                                        </button>
-                                    </div>
-
-                                    <div class="util-divination-actions">
-                                        <button type="button" class="btn util-btn util-btn--primary" id="tr-draw-btn">
-                                            <img
-                                                src="./assets/icons/sparkle.svg"
-                                                alt=""
-                                                aria-hidden="true"
-                                                class="util-btn__svg-icon"
-                                            />
-                                            <span>Tráo Bài &amp; Rút Lá Mới</span>
-                                        </button>
-                                        <a
-                                            href="#tr-catalog-section"
-                                            class="btn util-btn util-btn--outline"
-                                            id="tr-jump-catalog-btn"
-                                        >
-                                            <span>Tra cứu 78 Lá Tarot &#8595;</span>
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div class="util-tarot-bento" id="tr-result-box" aria-live="polite" aria-atomic="true">
-                                    <figure
-                                        class="util-tarot-stage"
-                                        id="tr-card-art"
-                                        data-flipped="true"
-                                        data-orientation="upright"
-                                        data-tarot-modal="true"
-                                        role="button"
-                                        tabindex="0"
-                                        aria-label="Phóng to xem chi tiết lá bài Tarot vừa rút"
-                                        title="Bấm để phóng to ngắm lá bài và đọc luận giải chi tiết"
-                                    >
-                                        <div class="util-tarot-stage__inner">
-                                            <div
-                                                class="util-tarot-stage__face util-tarot-stage__face--back"
-                                                aria-hidden="true"
-                                            >
-                                                <img
-                                                    src="./assets/images/tarot/back.png"
-                                                    alt=""
-                                                    width="350"
-                                                    height="600"
-                                                    decoding="async"
-                                                    id="tr-card-back-img"
-                                                />
-                                            </div>
-                                            <div class="util-tarot-stage__face util-tarot-stage__face--front">
-                                                <img
-                                                    src="./assets/images/tarot/major/14-temperance.png"
-                                                    alt="Lá bài Tarot XIV - Temperance (Sự Điều Độ) - Chiều Xuôi"
-                                                    width="350"
-                                                    height="600"
-                                                    loading="lazy"
-                                                    decoding="async"
-                                                    id="tr-card-front-img"
-                                                />
-                                            </div>
-                                        </div>
-                                        <figcaption class="util-tarot-stage__hint">
-                                            <span id="tr-card-suit-pill">Bộ Ẩn Chính • Major Arcana</span>
-                                            <small>Bấm vào lá bài để phóng to</small>
-                                        </figcaption>
-                                    </figure>
-
-                                    <div class="util-iching-cards-stack">
-                                        <article class="util-div-detail-card">
-                                            <div class="util-div-detail-card__head">
-                                                <span
-                                                    class="util-iching-result__num"
-                                                    id="tr-card-orientation"
-                                                    data-orientation="upright"
-                                                >
-                                                    Lá bài Xuôi (Upright)
-                                                </span>
-                                                <strong id="tr-card-vn">XIV. Sự Điều Độ (Temperance)</strong>
-                                            </div>
-                                            <p id="tr-card-keywords"></p>
-                                        </article>
-
-                                        <article class="util-div-detail-card">
-                                            <strong>Công Việc, Sự Nghiệp &amp; Tài Chính</strong>
-                                            <p id="tr-card-career"></p>
-                                        </article>
-
-                                        <article class="util-div-detail-card util-div-detail-card--highlight">
-                                            <strong>Thông Điệp Tổng Quan &amp; Tinh Thần</strong>
-                                            <p id="tr-card-message"></p>
-                                        </article>
-                                    </div>
-                                </div>
-
-                                <!-- LƯỚI TRA CỨU NHANH TRỌN BỘ 78 LÁ BÀI TAROT -->
-                                <section
-                                    class="util-tarot-catalog"
-                                    id="tr-catalog-section"
-                                    aria-labelledby="tr-catalog-heading"
-                                >
-                                    <header class="util-card__head">
-                                        <div>
-                                            <h3 class="util-card__title" id="tr-catalog-heading">
-                                                Bảng Tra Cứu Trọn Bộ 78 Lá Bài Tarot (Rider-Waite)
-                                            </h3>
-                                            <p class="util-card__sub">
-                                                Bấm vào bất kỳ lá bài nào để xem nhanh trong hộp thoại hoặc giữ Ctrl +
-                                                Click để mở thẳng trang chi tiết
-                                            </p>
-                                        </div>
-
-                                        <div class="util-iching-catalog__tools">
-                                            <div class="util-search-wrap" role="search">
-                                                <label for="tr-search-input" class="util-sr-only"
-                                                    >Tìm kiếm trong 78 lá bài Tarot</label
-                                                >
-                                                <input
-                                                    type="search"
-                                                    id="tr-search-input"
-                                                    class="util-field__input"
-                                                    placeholder="Tìm tên lá bài: The Sun, Temperance, Át Gậy, Vua Tiền..."
-                                                />
-                                            </div>
-                                            <span class="util-card__tag" id="tr-catalog-count">78 / 78 lá</span>
-                                        </div>
-                                    </header>
-
-                                    <div
-                                        class="util-preset-chips util-tarot-filters"
-                                        id="tr-suit-filters"
-                                        role="group"
-                                        aria-label="Lọc 78 lá bài Tarot theo 5 Bộ"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="util-preset-chip is-active"
-                                            data-tr-suit="all"
-                                            aria-pressed="true"
-                                        >
-                                            Tất cả (78)
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-preset-chip"
-                                            data-tr-suit="major"
-                                            aria-pressed="false"
-                                        >
-                                            Ẩn Chính (22)
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-preset-chip"
-                                            data-tr-suit="wands"
-                                            aria-pressed="false"
-                                        >
-                                            Bộ Gậy (14)
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-preset-chip"
-                                            data-tr-suit="swords"
-                                            aria-pressed="false"
-                                        >
-                                            Bộ Kiếm (14)
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-preset-chip"
-                                            data-tr-suit="cups"
-                                            aria-pressed="false"
-                                        >
-                                            Bộ Cốc (14)
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="util-preset-chip"
-                                            data-tr-suit="pentacles"
-                                            aria-pressed="false"
-                                        >
-                                            Bộ Tiền (14)
-                                        </button>
-                                    </div>
-
-                                    <div
-                                        class="util-tarot-catalog-grid"
-                                        id="tr-catalog-grid"
-                                        role="group"
-                                        aria-label="Danh sách 78 lá bài Tarot"
-                                    ></div>
-                                </section>
-                            </div>
-                        </div>
+                        <div
+                            class="util-subpanel"
+                            data-subpanel="tarot"
+                            data-template="./templates/utilities/util-tarot.html"
+                            data-loaded="false"
+                            aria-busy="true"
+                            hidden
+                        ></div>
                     </section>
 
                     <!-- MỤC 5: NGÀY NÀY NĂM XƯA (CUSTOM PICKER + ẢNH NỀN + HOVER PROFILE + MODAL + PHÂN TRANG) -->
@@ -3809,8 +6804,8 @@
                                             Con Số Chủ Đạo (Đường Đời) &amp; Biểu Đồ Ngày Sinh 3x3
                                         </h2>
                                         <p class="util-card__sub">
-                                            Chọn ngày sinh bằng Custom Bento Picker; bấm vào từng ô số để xem giải nghĩa
-                                            chuyên sâu Pythagoras
+                                            Chọn ngày sinh bằng Custom Bento Picker; bấm vào lá bài hoặc từng ô số để
+                                            xem giải nghĩa chuyên sâu Pythagoras
                                         </p>
                                     </div>
 
@@ -3820,19 +6815,58 @@
                                 <div class="row util-page__spotlight-row">
                                     <div class="col-7 col-lg-12 util-page__col">
                                         <article class="util-num-hero" aria-live="polite">
-                                            <div class="util-num-hero__top">
-                                                <div class="util-num-hero__circle" id="num-lifepath-number">3</div>
-                                                <div class="util-num-hero__title-wrap">
+                                            <div class="util-num-hero__showcase">
+                                                <!-- Thẻ bài 2:3 tương ứng với Con Số Chủ Đạo -->
+                                                <a
+                                                    href="./numerology-detail.html?slug=03-sang-tao&num=3"
+                                                    class="util-num-hero__card-poster"
+                                                    id="num-hero-card-link"
+                                                    title="Mở trang giải mã chi tiết lá bài Đường Đời"
+                                                >
+                                                    <img
+                                                        id="num-hero-card-img"
+                                                        src="./assets/images/numerology/03-sang-tao.webp"
+                                                        alt="Thẻ bài Thần Số Học Số 03 - Sáng Tạo"
+                                                        width="800"
+                                                        height="1200"
+                                                        decoding="async"
+                                                    />
+                                                    <span class="util-num-hero__card-badge" id="num-lifepath-number"
+                                                        >03</span
+                                                    >
+                                                </a>
+
+                                                <div class="util-num-hero__main">
                                                     <span class="util-num-hero__eyebrow" id="num-lifepath-formula">
                                                         Ngày sinh: 13/01/1987 (Tổng: 30 &#8594; Số Chủ Đạo 3)
                                                     </span>
                                                     <h3 class="util-num-hero__title" id="num-lifepath-title">
-                                                        Con Số Chủ Đạo 3 • Người Truyền Cảm Hứng &amp; Sáng Tạo
+                                                        Số 03 • Sáng Tạo (Người Truyền Cảm Hứng)
                                                     </h3>
+
+                                                    <div class="util-num-hero__pills" id="num-hero-pills"></div>
+
+                                                    <p class="util-num-hero__desc" id="num-lifepath-desc"></p>
+
+                                                    <div class="util-num-hero__actions">
+                                                        <a
+                                                            href="./numerology-detail.html?slug=03-sang-tao&num=3"
+                                                            class="btn util-btn util-btn--sm util-btn--primary"
+                                                            id="num-hero-detail-btn"
+                                                        >
+                                                            Xem chi tiết lá số &#8594;
+                                                        </a>
+                                                        <a
+                                                            href="./numerology-detail.html?slug=30-tai-hoa&num=30"
+                                                            class="btn util-btn util-btn--sm util-btn--outline"
+                                                            id="num-hero-compound-btn"
+                                                            hidden
+                                                        >
+                                                            Số Hợp gốc #30 &#8599;
+                                                        </a>
+                                                    </div>
                                                 </div>
                                             </div>
-
-                                            <p class="util-num-hero__desc" id="num-lifepath-desc"></p>
 
                                             <div class="util-num-Cycles-grid" id="num-cycles-grid"></div>
                                         </article>
@@ -3851,6 +6885,86 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- BỘ TRA CỨU 60 LÁ BÀI THẦN SỐ HỌC PYTHAGORAS -->
+                                <section class="util-num-catalog" aria-labelledby="num-catalog-heading">
+                                    <header class="util-card__head">
+                                        <div>
+                                            <h3 class="util-card__title" id="num-catalog-heading">
+                                                Kho 60 Lá Bài Thần Số Học Pythagoras
+                                            </h3>
+                                            <p class="util-card__sub">
+                                                Trọn bộ 60 tần số (Đường Đời, Số Bậc Thầy, Nợ Nghiệp &amp; Số Hợp) — bấm
+                                                thẻ để xem nhanh hoặc mở toàn văn
+                                            </p>
+                                        </div>
+                                        <span class="util-card__tag" id="num-catalog-count">60 lá bài</span>
+                                    </header>
+
+                                    <div class="util-num-catalog__tools">
+                                        <div class="util-search-wrap">
+                                            <label for="num-catalog-search" class="util-sr-only"
+                                                >Tìm kiếm trong 60 lá Thần Số Học</label
+                                            >
+                                            <input
+                                                type="search"
+                                                id="num-catalog-search"
+                                                class="util-field__input"
+                                                placeholder="Tìm theo số (1-60), tên lá, chữ cái, hành tinh..."
+                                            />
+                                        </div>
+
+                                        <div
+                                            class="util-num-filters"
+                                            id="num-catalog-filters"
+                                            role="group"
+                                            aria-label="Lọc 60 lá Thần Số Học theo nhóm"
+                                        >
+                                            <button
+                                                type="button"
+                                                class="util-num-filter-btn is-active"
+                                                data-num-group="all"
+                                                aria-pressed="true"
+                                            >
+                                                Tất cả (60)
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="util-num-filter-btn"
+                                                data-num-group="life_path"
+                                                aria-pressed="false"
+                                            >
+                                                Đường Đời
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="util-num-filter-btn"
+                                                data-num-group="master"
+                                                aria-pressed="false"
+                                            >
+                                                Bậc Thầy
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="util-num-filter-btn"
+                                                data-num-group="karmic_debt"
+                                                aria-pressed="false"
+                                            >
+                                                Nợ Nghiệp
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="util-num-filter-btn"
+                                                data-num-group="compound"
+                                                aria-pressed="false"
+                                            >
+                                                Số Hợp
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="util-num-catalog-grid" id="num-catalog-grid"></div>
+                                </section>
                             </div>
                         </div>
 
@@ -3900,7 +7014,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC 9: NHỊP SINH HỌC BIORHYTHM (CUSTOM PICKERS + ANIMATION SÓNG + BẢNG NGÀY GIAO ĐIỂM) -->
+                    <!-- MỤC 9: NHỊP SINH HỌC BIORHYTHM (TƯƠNG TÁC 30 NGÀY + TRỤC NGÀY SVG + NÊN LÀM / NÊN TRÁNH) -->
                     <section
                         class="util-panel"
                         id="panel-biorhythm"
@@ -3915,13 +7029,73 @@
                                         Phân Tích Nhịp Sinh Học (Biorhythm) &amp; Dự Báo 30 Ngày Tới
                                     </h2>
                                     <p class="util-card__sub">
-                                        Theo dõi 4 chu kỳ sinh học tự nhiên, chỉ số tổng hợp và danh sách các Ngày Giao
-                                        Điểm (Critical Days) cần lưu ý
+                                        Kéo thanh thời gian hoặc bấm trực tiếp lên biểu đồ sóng để kiểm tra năng lượng
+                                        từng ngày và các Ngày Giao Điểm (0%)
                                     </p>
                                 </div>
 
                                 <div class="util-inline-custom-pickers" id="bio-birth-pickers"></div>
                             </header>
+
+                            <!-- Thanh chọn ngày tương tác -15 -> +15 ngày quanh Hôm nay -->
+                            <div class="util-bio-toolbar" aria-label="Chọn ngày xem chỉ số nhịp sinh học">
+                                <div class="util-bio-toolbar__info">
+                                    <span class="util-bio-toolbar__label">Đang phân tích:</span>
+                                    <strong class="util-bio-toolbar__date" id="bio-day-badge" aria-live="polite"
+                                        >Hôm nay</strong
+                                    >
+                                </div>
+
+                                <div class="util-bio-toolbar__slider-wrap">
+                                    <label for="bio-day-slider" class="util-sr-only"
+                                        >Chọn ngày trong cửa sổ 30 ngày quanh hôm nay</label
+                                    >
+                                    <input
+                                        type="range"
+                                        id="bio-day-slider"
+                                        class="util-bio-slider"
+                                        min="-15"
+                                        max="15"
+                                        step="1"
+                                        value="0"
+                                    />
+                                    <div class="util-bio-slider-ticks">
+                                        <span id="bio-tick-min">-15n</span>
+                                        <button type="button" class="util-bio-slider-ticks__today" id="bio-tick-today">
+                                            Hôm nay
+                                        </button>
+                                        <span id="bio-tick-max">+15n</span>
+                                    </div>
+                                </div>
+
+                                <div class="util-bio-toolbar__nav">
+                                    <button
+                                        type="button"
+                                        class="util-bio-nav-btn"
+                                        id="bio-prev-day"
+                                        aria-label="Lùi 1 ngày"
+                                        title="Lùi 1 ngày"
+                                    >
+                                        &#10094;
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="util-bio-nav-btn util-bio-nav-btn--today"
+                                        id="bio-today-btn"
+                                    >
+                                        Hôm nay
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="util-bio-nav-btn"
+                                        id="bio-next-day"
+                                        aria-label="Tiến 1 ngày"
+                                        title="Tiến 1 ngày"
+                                    >
+                                        &#10095;
+                                    </button>
+                                </div>
+                            </div>
 
                             <div class="util-bio-stats-grid" id="bio-stats-grid" aria-live="polite"></div>
 
@@ -3950,7 +7124,7 @@
                         </div>
                     </section>
 
-                    <!-- MỤC 10: TỪ ĐIỂN CỔ HỌC PHONG THỦY (ĐỒNG BỘ TRANG DAY + ICON ĐỘNG + TOOLTIP + MODAL) -->
+                    <!-- MỤC 10: TỪ ĐIỂN CỔ HỌC PHONG THỦY (CHIP LỌC NHÓM + ĐẾM KẾT QUẢ + TOOLTIP + MODAL) -->
                     <section
                         class="util-panel"
                         id="panel-fengshui"
@@ -3965,8 +7139,8 @@
                                         Từ Điển Bách Khoa Phong Thủy &amp; Lục Thập Hoa Giáp
                                     </h2>
                                     <p class="util-card__sub">
-                                        Rê chuột vào từng thẻ để xem nhanh giải nghĩa hoặc bấm trực tiếp vào thẻ để mở
-                                        hộp thoại phân tích chuyên sâu
+                                        Lọc nhanh theo hệ thống Nạp Âm, Lục Diệu, Bát Quái hoặc bấm trực tiếp vào thẻ để
+                                        mở luận giải ứng dụng
                                     </p>
                                 </div>
 
@@ -3976,10 +7150,55 @@
                                         id="fs-search-input"
                                         class="util-field__input"
                                         aria-label="Tìm kiếm nhanh thuật ngữ trong Từ điển Phong Thủy"
-                                        placeholder="Tìm nhanh: Hải Trung Kim, Tốc Hỷ, Trực Định, Quẻ Càn..."
+                                        placeholder="Tìm nhanh: Hải Trung Kim, Tốc Hỷ, Quẻ Càn..."
                                     />
                                 </div>
                             </header>
+
+                            <!-- Thanh lọc nhóm trực quan -->
+                            <div class="util-fs-toolbar">
+                                <div
+                                    class="util-fs-chips"
+                                    id="fs-filter-chips"
+                                    role="group"
+                                    aria-label="Lọc nhóm thuật ngữ Từ điển Cổ học"
+                                >
+                                    <button
+                                        type="button"
+                                        class="util-fs-chip is-active"
+                                        data-fs-filter="fs-all"
+                                        aria-pressed="true"
+                                    >
+                                        Tất cả (25)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="util-fs-chip"
+                                        data-fs-filter="fs-napam"
+                                        aria-pressed="false"
+                                    >
+                                        Nạp Âm Ngũ Hành (11)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="util-fs-chip"
+                                        data-fs-filter="fs-lucdieu"
+                                        aria-pressed="false"
+                                    >
+                                        Khổng Minh Lục Diệu (6)
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="util-fs-chip"
+                                        data-fs-filter="fs-bagua"
+                                        aria-pressed="false"
+                                    >
+                                        Bát Quái Hậu Thiên (8)
+                                    </button>
+                                </div>
+
+                                <span class="util-card__tag" id="fs-count-badge" aria-live="polite">25 mục</span>
+                            </div>
 
                             <div class="util-catalog-grid" id="fs-dict-grid"></div>
                         </div>
@@ -4057,29 +7276,35 @@
 
         <!-- 5. Bộ Script Modular Utilities (util-core nạp đầu tiên để khởi tạo window.UtilHub) -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
         <script src="./assets/js/converter-modal.js"></script>
+
         <script src="./assets/js/utilities/util-core.js"></script>
         <script src="./assets/js/utilities/util-clock.js"></script>
         <script src="./assets/js/utilities/util-calendar.js"></script>
         <script src="./assets/js/utilities/util-iching.js"></script>
+        <script src="./assets/js/utilities/util-tarot.js"></script>
         <script src="./assets/js/utilities/util-divination.js"></script>
+
+        <script src="./assets/js/utilities/util-numerology.js"></script>
+
         <script src="./assets/js/utilities/util-explore.js"></script>
     </body>
 </html>
-``` ## tarot-detail.html ```html
+```
+
+## week.html
+
+```html
 <!DOCTYPE html>
 <html lang="vi">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Chi Tiết 78 Lá Bài Tarot (Rider-Waite) - Lịch Phong Thủy</title>
-        <meta
-            name="description"
-            content="Giải nghĩa chi tiết 78 lá bài Tarot chuẩn Rider-Waite (Major & Minor Arcana): Chiều Xuôi (Upright), Chiều Ngược (Reversed), công việc, tài chính và thông điệp tổng quan."
-        />
+        <title>Lịch Tuần Phong Thủy - Lịch Vạn Niên 2026</title>
         <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
         <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
         <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
@@ -4103,400 +7328,15 @@
             load("#sidebar-root", "./templates/sidebar.html");
         </script>
 
-        <!-- 3. Main Bento Detail: Chi Tiết Lá Bài Tarot -->
-        <main id="main" class="main detail-page div-detail-page" itemscope itemtype="https://schema.org/Article">
+        <!-- 3. Main Bento Grid: Lịch Tuần (Nạp động từ templates/week-calendar.html) -->
+        <main id="main" class="main week-page">
             <div class="container">
-                <!-- THANH ĐIỀU HƯỚNG ĐẦU TRANG -->
-                <nav class="detail-page__top-bar" aria-label="Điều hướng chi tiết 78 Lá Bài Tarot">
-                    <div class="detail-page__top-left">
-                        <a
-                            href="./utilities.html#divination/tarot"
-                            class="btn detail-page__back-btn"
-                            id="trd-back-link"
-                        >
-                            <span aria-hidden="true">&#8592;</span>
-                            <span>Quay lại Rút Bài Tarot</span>
-                        </a>
-
-                        <div class="detail-page__badges">
-                            <span class="detail-page__cat-pill" id="trd-suit-badge">Bộ Ẩn Chính</span>
-                            <span class="detail-page__date-pill" id="trd-id-badge">Lá #14 / 78</span>
-                        </div>
-                    </div>
-
-                    <div class="detail-page__top-right">
-                        <a
-                            href="./tarot-detail.html?slug=13-death"
-                            class="btn detail-page__step-btn"
-                            id="trd-prev-btn"
-                            title="Xem lá bài đứng trước"
-                        >
-                            <span aria-hidden="true">&#10094;</span>
-                            <span class="detail-page__step-text">Lá trước</span>
-                        </a>
-
-                        <a
-                            href="./tarot-detail.html?slug=15-the-devil"
-                            class="btn detail-page__step-btn"
-                            id="trd-next-btn"
-                            title="Xem lá bài kế tiếp"
-                        >
-                            <span class="detail-page__step-text">Lá tiếp</span>
-                            <span aria-hidden="true">&#10095;</span>
-                        </a>
-
-                        <button
-                            type="button"
-                            class="btn detail-page__share-btn"
-                            id="trd-share-btn"
-                            title="Sao chép liên kết lá bài Tarot này"
-                        >
-                            <span id="trd-share-label">Chia sẻ</span>
-                        </button>
-                    </div>
-                </nav>
-
-                <!-- TẦNG 1: HERO BENTO LÁ BÀI TAROT (7:12 + CÔNG TẮC XUÔI/NGƯỢC) -->
-                <article class="detail-hero div-detail-hero" aria-labelledby="trd-main-title">
-                    <div class="div-detail-hero__tarot-grid">
-                        <!-- Khung Ảnh Bài Dọc 7:12 (Click phóng to Lightbox) -->
-                        <div class="div-detail-hero__tarot-col">
-                            <figure
-                                class="div-tarot-poster"
-                                id="trd-poster-figure"
-                                data-orientation="upright"
-                                role="button"
-                                tabindex="0"
-                                aria-label="Phóng to hình ảnh lá bài Tarot"
-                                title="Bấm vào lá bài để phóng to toàn màn hình"
-                            >
-                                <img
-                                    id="trd-hero-img"
-                                    src="./assets/images/tarot/major/14-temperance.png"
-                                    alt="Lá bài Tarot XIV - Temperance (Sự Điều Độ)"
-                                    width="350"
-                                    height="600"
-                                    decoding="async"
-                                    itemprop="image"
-                                />
-                                <span class="detail-hero__zoom-badge" aria-hidden="true">🔍 Phóng to</span>
-                            </figure>
-
-                            <!-- Công tắc gạt Chiều Xuôi ⇄ Chiều Ngược -->
-                            <div
-                                class="div-orient-switch"
-                                role="group"
-                                aria-label="Chuyển đổi góc nhìn Chiều Xuôi hoặc Chiều Ngược"
-                            >
-                                <button
-                                    type="button"
-                                    class="div-orient-switch__btn is-active"
-                                    data-set-orient="upright"
-                                    aria-pressed="true"
-                                >
-                                    Chiều Xuôi (Upright)
-                                </button>
-                                <button
-                                    type="button"
-                                    class="div-orient-switch__btn"
-                                    data-set-orient="reversed"
-                                    aria-pressed="false"
-                                >
-                                    Chiều Ngược (Reversed)
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Thông tin tiêu đề, Từ khóa đang chọn & Hành động -->
-                        <div class="detail-hero__info" aria-live="polite">
-                            <div class="detail-hero__eyebrow-group">
-                                <span class="detail-hero__occasion-tag">
-                                    <img
-                                        src="./assets/icons/sparkle.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                        class="detail-hero__occasion-icon icon"
-                                    />
-                                    <span id="trd-suit-eyebrow">Bộ Ẩn Chính • Major Arcana</span>
-                                </span>
-
-                                <h1 class="detail-hero__title" id="trd-main-title" itemprop="headline">
-                                    XIV. Sự Điều Độ (Temperance)
-                                </h1>
-
-                                <div class="div-orient-pill-row">
-                                    <span
-                                        class="util-iching-result__num"
-                                        id="trd-orient-badge"
-                                        data-orientation="upright"
-                                    >
-                                        Đang xem: Lá bài Xuôi (Upright)
-                                    </span>
-                                </div>
-                            </div>
-
-                            <blockquote class="detail-hero__quote-box">
-                                <p class="detail-hero__quote-text" id="trd-hero-message" itemprop="description"></p>
-                                <cite class="detail-hero__quote-author" id="trd-hero-keywords"></cite>
-                            </blockquote>
-
-                            <div class="detail-hero__action-row">
-                                <a href="./utilities.html#divination/tarot" class="btn detail-hero__calendar-btn">
-                                    <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
-                                    <span>Rút lá bài Tarot mới</span>
-                                </a>
-                                <a href="./bazi.html" class="btn detail-page__step-btn">
-                                    <span>Đối chiếu Bát Tự &#8594;</span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DẢI 4 THẺ THÔNG SỐ NGUYÊN TỐ & BỘ BÀI -->
-                    <div class="detail-hero__stats-grid" aria-label="Thông số bộ bài và nguyên tố Tarot">
-                        <div class="detail-stat-card">
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/sparkle.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Nhóm / Bộ bài</span>
-                                <strong class="detail-stat-card__value" id="trd-stat-suit">Major Arcana</strong>
-                                <span class="detail-stat-card__sub" id="trd-stat-suit-vn">Bộ Ẩn Chính (22 lá)</span>
-                            </div>
-                        </div>
-
-                        <div class="detail-stat-card">
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    id="trd-stat-elem-icon"
-                                    src="./assets/icons/fire.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__icon"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Nguyên tố chủ quản</span>
-                                <strong class="detail-stat-card__value" id="trd-stat-element"
-                                    >Tinh thần &amp; Nghiệp lực</strong
-                                >
-                                <span class="detail-stat-card__sub" id="trd-stat-domain"
-                                    >Bước ngoặt &amp; Bài học lớn</span
-                                >
-                            </div>
-                        </div>
-
-                        <div class="detail-stat-card">
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/calendarCheck.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Số hiệu lá bài</span>
-                                <strong class="detail-stat-card__value" id="trd-stat-roman">XIV • #14</strong>
-                                <span class="detail-stat-card__sub" id="trd-stat-en">Temperance</span>
-                            </div>
-                        </div>
-
-                        <div class="detail-stat-card">
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/theme.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Trạng thái đang xem</span>
-                                <strong class="detail-stat-card__value" id="trd-stat-orient">Chiều Xuôi</strong>
-                                <span class="detail-stat-card__sub">Bấm nút gạt để đổi chiều 180°</span>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- TẦNG 2: LUẬN GIẢI CHI TIẾT (8 CỘT) & SIDEBAR 78 LÁ (4 CỘT) -->
-                <div class="row detail-page__content-row">
-                    <div class="col-8 col-lg-12">
-                        <section
-                            class="detail-article"
-                            aria-label="Luận giải chi tiết lá bài Tarot"
-                            itemprop="articleBody"
-                        >
-                            <header class="detail-article__head">
-                                <h2 class="detail-article__heading">Giải Nghĩa 2 Chiều &amp; Ứng Dụng Thực Tế</h2>
-                                <span class="detail-article__type-tag" id="trd-article-tag">Tarot Rider-Waite</span>
-                            </header>
-
-                            <!-- Đối chiếu trực diện Chiều Xuôi & Chiều Ngược -->
-                            <div class="div-tarot-compare-grid">
-                                <article class="div-detail-block" id="trd-box-upright" data-compare-orient="upright">
-                                    <h3 class="div-detail-block__title">✦ Khi Lá Bài Ở Chiều Xuôi (Upright)</h3>
-                                    <p class="div-detail-block__kicker">
-                                        <strong>Từ khóa:</strong> <span id="trd-up-keywords"></span>
-                                    </p>
-                                    <p class="div-detail-block__text" id="trd-up-msg"></p>
-                                </article>
-
-                                <article class="div-detail-block" id="trd-box-reversed" data-compare-orient="reversed">
-                                    <h3 class="div-detail-block__title">↺ Khi Lá Bài Ở Chiều Ngược (Reversed)</h3>
-                                    <p class="div-detail-block__kicker">
-                                        <strong>Từ khóa:</strong> <span id="trd-rev-keywords"></span>
-                                    </p>
-                                    <p class="div-detail-block__text" id="trd-rev-msg"></p>
-                                </article>
-                            </div>
-
-                            <div class="div-detail-blocks">
-                                <article class="div-detail-block div-detail-block--highlight">
-                                    <h3 class="div-detail-block__title">Công Việc, Sự Nghiệp &amp; Tài Chính</h3>
-                                    <p class="div-detail-block__text" id="trd-body-career"></p>
-                                </article>
-
-                                <article class="div-detail-block">
-                                    <h3 class="div-detail-block__title" id="trd-suit-guide-title">
-                                        Đặc Tính Nguyên Tố Của Bộ Bài
-                                    </h3>
-                                    <p class="div-detail-block__text" id="trd-suit-guide-desc"></p>
-                                </article>
-                            </div>
-
-                            <!-- CÁC LÁ BÀI CÙNG BỘ ĐỂ ĐỌC NỐI TIẾP -->
-                            <section class="div-related-section" aria-labelledby="trd-related-heading">
-                                <header class="div-related-section__head">
-                                    <div>
-                                        <h3 class="div-related-section__title" id="trd-related-heading">
-                                            Các Lá Bài Liên Kết Cùng Bộ
-                                        </h3>
-                                        <p class="div-related-section__sub">
-                                            Khám phá các lá bài kề cận cùng trường năng lượng nguyên tố
-                                        </p>
-                                    </div>
-                                </header>
-
-                                <div class="div-related-tarot-grid" id="trd-related-grid"></div>
-                            </section>
-                        </section>
-                    </div>
-
-                    <!-- SIDEBAR PHẢI STICKY: TRA CỨU NHANH 78 LÁ BÀI -->
-                    <div class="col-4 col-lg-12">
-                        <aside class="detail-sidebar" aria-label="Danh sách tra cứu nhanh 78 Lá Bài Tarot">
-                            <div class="detail-sidebar__card">
-                                <div class="detail-sidebar__head">
-                                    <h2 class="detail-sidebar__title">78 Lá Bài Tarot</h2>
-                                    <span class="detail-sidebar__count" id="trd-sidebar-count">78 lá</span>
-                                </div>
-
-                                <div class="div-sidebar-search" role="search">
-                                    <label for="trd-sidebar-search" class="util-sr-only"
-                                        >Tìm nhanh trong 78 lá Tarot</label
-                                    >
-                                    <input
-                                        type="search"
-                                        id="trd-sidebar-search"
-                                        class="util-field__input"
-                                        placeholder="Tìm tên tiếng Việt hoặc tiếng Anh..."
-                                    />
-                                </div>
-
-                                <div
-                                    class="div-sidebar-chips"
-                                    id="trd-sidebar-filters"
-                                    role="group"
-                                    aria-label="Lọc 78 lá Tarot theo 5 Bộ"
-                                >
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip is-active"
-                                        data-trd-filter="all"
-                                        aria-pressed="true"
-                                    >
-                                        Tất cả
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-trd-filter="major"
-                                        aria-pressed="false"
-                                    >
-                                        Ẩn Chính
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-trd-filter="wands"
-                                        aria-pressed="false"
-                                    >
-                                        Gậy
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-trd-filter="swords"
-                                        aria-pressed="false"
-                                    >
-                                        Kiếm
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-trd-filter="cups"
-                                        aria-pressed="false"
-                                    >
-                                        Cốc
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-trd-filter="pentacles"
-                                        aria-pressed="false"
-                                    >
-                                        Tiền
-                                    </button>
-                                </div>
-
-                                <div class="detail-sidebar__list" id="trd-sidebar-list"></div>
-                            </div>
-                        </aside>
-                    </div>
-                </div>
+                <div id="week-calendar-root" aria-busy="true"></div>
+                <script>
+                    load("#week-calendar-root", "./templates/week-calendar.html");
+                </script>
             </div>
         </main>
-
-        <!-- LIGHTBOX PHÓNG TO LÁ BÀI TAROT (Tái sử dụng .detail-lightbox từ _detail.scss) -->
-        <div
-            class="detail-lightbox"
-            id="detail-lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Xem lá bài Tarot phóng to"
-            hidden
-        >
-            <div class="detail-lightbox__backdrop" id="detail-lightbox-backdrop" aria-hidden="true"></div>
-            <figure class="detail-lightbox__figure">
-                <button
-                    type="button"
-                    class="detail-lightbox__close"
-                    id="detail-lightbox-close"
-                    aria-label="Đóng ảnh phóng to"
-                >
-                    &#10005;
-                </button>
-                <img src="" alt="" class="detail-lightbox__img div-lightbox-tarot-img" id="detail-lightbox-img" />
-                <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
-            </figure>
-        </div>
 
         <!-- 4. Footer dùng chung -->
         <footer id="footer" class="footer"></footer>
@@ -4504,18 +7344,19 @@
             load("#footer", "./templates/footer.html");
         </script>
 
-        <!-- 5. Bộ Script Modular -->
+        <!-- 5. Bộ Script Modular: Core Engine + Layout + Trang Tuần -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
         <script src="./assets/js/converter-modal.js"></script>
-        <script src="./assets/js/tarot-detail.js"></script>
+        <script src="./assets/js/week-calendar.js"></script>
     </body>
 </html>
-````
+```
 
-## iching-detail.html
+## year.html
 
 ```html
 <!DOCTYPE html>
@@ -4523,11 +7364,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Chi Tiết 64 Quẻ Kinh Dịch (Chu Dịch) - Lịch Phong Thủy</title>
-        <meta
-            name="description"
-            content="Luận giải chi tiết 64 Quẻ Kinh Dịch chuẩn Văn Vương: Thẻ bài tranh khắc gỗ, Đồ hình 6 hào, Nội Ngoại quái, Thoán Từ, Tượng Từ, lời khuyên ứng dụng và 3 quẻ biến liên quan."
-        />
+        <title>Lịch Năm 2026 - Lịch Phong Thủy</title>
         <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
         <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
         <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
@@ -4551,476 +7388,15 @@
             load("#sidebar-root", "./templates/sidebar.html");
         </script>
 
-        <!-- 3. Main Bento Detail: Chi Tiết Quẻ Kinh Dịch -->
-        <main id="main" class="main detail-page div-detail-page" itemscope itemtype="https://schema.org/Article">
+        <!-- 3. Main Bento Grid: Lịch Năm 2026 (Đủ 12 Tháng) -->
+        <main id="main" class="main year-page">
             <div class="container">
-                <!-- THANH ĐIỀU HƯỚNG ĐẦU TRANG -->
-                <nav class="detail-page__top-bar" aria-label="Điều hướng chi tiết 64 Quẻ Kinh Dịch">
-                    <div class="detail-page__top-left">
-                        <a
-                            href="./utilities.html#divination/iching"
-                            class="btn detail-page__back-btn"
-                            id="icd-back-link"
-                            title="Quay về trang Gieo Quẻ Kinh Dịch"
-                        >
-                            <span aria-hidden="true">&#8592;</span>
-                            <span>Quay lại Gieo Quẻ</span>
-                        </a>
-
-                        <div class="detail-page__badges">
-                            <span class="detail-page__cat-pill" id="icd-num-badge">Quẻ số 14</span>
-                            <span class="detail-page__date-pill" id="icd-fortune-badge">Đại Cát</span>
-                        </div>
-                    </div>
-
-                    <div class="detail-page__top-right">
-                        <a
-                            href="./iching-detail.html?slug=13-dong-nhan"
-                            class="btn detail-page__step-btn"
-                            id="icd-prev-btn"
-                            title="Xem quẻ đứng trước"
-                        >
-                            <span aria-hidden="true">&#10094;</span>
-                            <span class="detail-page__step-text">Quẻ trước</span>
-                        </a>
-
-                        <a
-                            href="./iching-detail.html?slug=15-khiem"
-                            class="btn detail-page__step-btn"
-                            id="icd-next-btn"
-                            title="Xem quẻ kế tiếp"
-                        >
-                            <span class="detail-page__step-text">Quẻ tiếp</span>
-                            <span aria-hidden="true">&#10095;</span>
-                        </a>
-
-                        <button
-                            type="button"
-                            class="btn detail-page__share-btn"
-                            id="icd-share-btn"
-                            title="Sao chép liên kết quẻ Kinh Dịch này"
-                        >
-                            <span id="icd-share-label" aria-live="polite">Chia sẻ</span>
-                        </button>
-                    </div>
-                </nav>
-
-                <!-- TẦNG 1: HERO BENTO QUẺ KINH DỊCH (TÍCH HỢP THẺ BÀI 3:4 TỪ iching-card.json) -->
-                <article class="detail-hero div-detail-hero" aria-labelledby="icd-main-title">
-                    <div class="div-detail-hero__iching-grid iching-hero-grid">
-                        <!-- CỘT TRÁI: THẺ BÀI KINH DỊCH 3:4 CHUẨN DATA-*, A11Y & SCHEMA.ORG/VISUALARTWORK -->
-                        <div
-                            class="iching-card"
-                            id="icd-card-shell"
-                            itemscope
-                            itemtype="https://schema.org/VisualArtwork"
-                            data-hex-id="14"
-                            data-hex-slug="14-dai-huu"
-                            data-element="hoa"
-                            data-fortune-code="dai_cat"
-                            data-ma-hao="111101"
-                        >
-                            <meta itemprop="artform" content="Woodcut Vector Illustration" />
-                            <meta itemprop="keywords" id="icd-schema-keywords" content="Đại Hữu, Kinh Dịch" />
-
-                            <figure
-                                class="iching-card__poster"
-                                id="icd-card-figure"
-                                role="button"
-                                tabindex="0"
-                                aria-haspopup="dialog"
-                                aria-controls="detail-lightbox"
-                                aria-label="Phóng to thẻ bài Quẻ số 14: Hỏa Thiên Đại Hữu"
-                                title="Bấm hoặc nhấn Enter để phóng to thẻ bài Kinh Dịch"
-                                data-card-action="zoom"
-                                data-full-src="./assets/icons/iching/14-dai-huu.svg"
-                                data-caption="Quẻ 14: Hỏa Thiên Đại Hữu"
-                            >
-                                <div class="iching-card__top-meta">
-                                    <span class="iching-card__num" id="icd-card-num" title="Số thứ tự quẻ">#14</span>
-                                    <span
-                                        class="iching-card__hanzi"
-                                        id="icd-card-hanzi"
-                                        lang="zh-Hant"
-                                        title="Hán tự Phồn thể của quẻ"
-                                        hidden
-                                    ></span>
-                                    <span class="iching-card__status" id="icd-card-status">Đại Cát</span>
-                                </div>
-
-                                <img
-                                    id="icd-hero-svg"
-                                    src="./assets/icons/iching/14-dai-huu.svg"
-                                    alt="Đồ hình Quẻ số 14: Hỏa Thiên Đại Hữu"
-                                    width="360"
-                                    height="480"
-                                    decoding="async"
-                                    itemprop="image"
-                                    class="iching-card__img"
-                                />
-
-                                <figcaption class="iching-card__caption">
-                                    <strong class="iching-card__caption-title" id="icd-card-title" itemprop="name">
-                                        Hỏa Thiên Đại Hữu
-                                    </strong>
-                                    <span class="iching-card__focal" id="icd-card-focal" hidden></span>
-                                    <span class="iching-card__zoom-pill" aria-hidden="true">🔍 Phóng to lá bài</span>
-                                </figcaption>
-                            </figure>
-
-                            <!-- 6 Vạch Hào xếp từ dưới lên trên (Ẩn với Screen Reader bằng aria-hidden="true") -->
-                            <div
-                                class="div-detail-hero__lines-stack iching-card__lines-box"
-                                id="icd-lines-stack"
-                                aria-hidden="true"
-                            ></div>
-
-                            <!-- Liên kết mở bản tranh gốc trong tab mới chuẩn bảo mật -->
-                            <a
-                                href="./assets/icons/iching/14-dai-huu.svg"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="iching-card__raw-link"
-                                id="icd-raw-art-link"
-                                title="Mở file tranh minh họa SVG gốc trong tab mới"
-                            >
-                                <span>Mở tranh gốc SVG</span>
-                                <span aria-hidden="true">&#8599;</span>
-                            </a>
-                        </div>
-
-                        <!-- CỘT PHẢI: TIÊU ĐỀ, TƯỢNG QUẺ, TỪ KHÓA, THOÁN TỪ & GIẢI NGHĨA 2 VẾ -->
-                        <div class="detail-hero__info">
-                            <div class="detail-hero__eyebrow-group">
-                                <span class="detail-hero__occasion-tag">
-                                    <img
-                                        src="./assets/icons/ying-yang-2.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                        class="detail-hero__occasion-icon icon"
-                                    />
-                                    <span id="icd-trigrams-eyebrow"> Nội quái: Càn (Trời) • Ngoại quái: Ly (Lửa) </span>
-                                </span>
-
-                                <h1 class="detail-hero__title" id="icd-main-title" itemprop="headline">
-                                    Quẻ 14: Hỏa Thiên Đại Hữu
-                                </h1>
-                                <p class="div-detail-hero__subtitle" id="icd-full-name" itemprop="description">
-                                    Hỏa Thiên Đại Hữu (Càn hạ - Ly thượng)
-                                </p>
-
-                                <!-- Tượng quẻ & Dải Từ khóa (Tự hiện khi quẻ có trong iching-card.json) -->
-                                <div class="iching-card-meta" id="icd-card-meta-box" hidden>
-                                    <div class="iching-card-meta__omens" id="icd-omen-list"></div>
-                                    <ul
-                                        class="iching-card-meta__keywords"
-                                        id="icd-keywords-list"
-                                        aria-label="Từ khóa cốt lõi của quẻ"
-                                    ></ul>
-                                </div>
-                            </div>
-
-                            <blockquote class="detail-hero__quote-box">
-                                <p class="detail-hero__quote-text" id="icd-hero-quote"></p>
-                                <cite class="detail-hero__quote-author" id="icd-hero-cite">— Chu Dịch • Thoán Từ</cite>
-                            </blockquote>
-
-                            <!-- Nút Accordion bật/tắt Giải nghĩa 2 vế Trái / Phải từ iching-card.json -->
-                            <div class="iching-pair-box" id="icd-pair-wrapper" hidden>
-                                <button
-                                    type="button"
-                                    class="btn iching-pair-box__toggle"
-                                    id="icd-pair-toggle-btn"
-                                    data-card-action="toggle-pair"
-                                    aria-expanded="false"
-                                    aria-controls="icd-card-pair-panel"
-                                    title="Bấm để mở hoặc đóng giải nghĩa song hành 2 vế của thẻ bài"
-                                >
-                                    <span>Xem giải nghĩa 2 vế (Tượng &amp; Từ trên thẻ bài)</span>
-                                    <img
-                                        src="./assets/icons/arrow-down.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                        class="iching-pair-box__arrow icon"
-                                    />
-                                </button>
-
-                                <div
-                                    class="iching-pair-box__panel"
-                                    id="icd-card-pair-panel"
-                                    role="region"
-                                    aria-label="Giải nghĩa 2 vế trái phải của thẻ bài"
-                                    tabindex="-1"
-                                    hidden
-                                >
-                                    <div class="iching-pair-box__col">
-                                        <strong>Vế trái (Tượng Quẻ)</strong>
-                                        <p id="icd-pair-left"></p>
-                                    </div>
-                                    <div class="iching-pair-box__col">
-                                        <strong>Vế phải (Lời Răn)</strong>
-                                        <p id="icd-pair-right"></p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="detail-hero__action-row">
-                                <a
-                                    href="./utilities.html#divination/iching"
-                                    class="btn detail-hero__calendar-btn"
-                                    title="Mở công cụ gieo 3 đồng xu Lục Hào"
-                                >
-                                    <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true" class="icon" />
-                                    <span>Gieo quẻ mới ngay</span>
-                                </a>
-                                <a
-                                    href="./bazi.html"
-                                    class="btn detail-page__step-btn"
-                                    title="Mở công cụ Lập Lá Số Bát Tự Tử Bình"
-                                >
-                                    <span>Đối chiếu Bát Tự <span aria-hidden="true">&#8594;</span></span>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- DẢI 4 THẺ THÔNG SỐ CẤU TRÚC QUẺ -->
-                    <div class="detail-hero__stats-grid" aria-label="Thông số cấu trúc quẻ Kinh Dịch">
-                        <div class="detail-stat-card" title="Thứ tự quẻ theo Kinh Dịch Văn Vương">
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/ying-yang-2.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Thứ tự Văn Vương</span>
-                                <strong class="detail-stat-card__value" id="icd-stat-num">Quẻ #14 / 64</strong>
-                                <span class="detail-stat-card__sub" id="icd-stat-short">Quẻ Đại Hữu</span>
-                            </div>
-                        </div>
-
-                        <div class="detail-stat-card" title="Mức độ cát hung và tỷ lệ hào Dương / Âm">
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/sparkle.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Tính chất cát hung</span>
-                                <strong class="detail-stat-card__value" id="icd-stat-fortune">Đại Cát</strong>
-                                <span class="detail-stat-card__sub" id="icd-stat-ratio">5 Dương • 1 Âm</span>
-                            </div>
-                        </div>
-
-                        <div
-                            class="detail-stat-card"
-                            id="icd-stat-lower-card"
-                            title="Hạ quái đại diện nền tảng bên trong"
-                        >
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/fengshui/lucdieu-daian.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Nội quái (Hạ quái)</span>
-                                <strong class="detail-stat-card__value" id="icd-stat-lower">Càn (Trời)</strong>
-                                <span class="detail-stat-card__sub" id="icd-stat-lower-sub"
-                                    >Hào 1 – 2 – 3 (Nền tảng)</span
-                                >
-                            </div>
-                        </div>
-
-                        <div
-                            class="detail-stat-card"
-                            id="icd-stat-upper-card"
-                            title="Thượng quái đại diện biểu hiện bên ngoài"
-                        >
-                            <div class="detail-stat-card__icon-box">
-                                <img
-                                    src="./assets/icons/fengshui/hoang-dao.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
-                                />
-                            </div>
-                            <div class="detail-stat-card__content">
-                                <span class="detail-stat-card__label">Ngoại quái (Thượng quái)</span>
-                                <strong class="detail-stat-card__value" id="icd-stat-upper">Ly (Lửa)</strong>
-                                <span class="detail-stat-card__sub" id="icd-stat-upper-sub"
-                                    >Hào 4 – 5 – 6 (Biểu hiện)</span
-                                >
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- TẦNG 2: NỘI DUNG LUẬN GIẢI (8 CỘT) & SIDEBAR 64 QUẺ (4 CỘT) -->
-                <div class="row detail-page__content-row">
-                    <div class="col-8 col-lg-12">
-                        <section
-                            class="detail-article"
-                            aria-label="Luận giải chi tiết quẻ Kinh Dịch"
-                            itemprop="articleBody"
-                        >
-                            <header class="detail-article__head">
-                                <h2 class="detail-article__heading">Luận Giải Chi Tiết &amp; Ứng Dụng</h2>
-                                <span class="detail-article__type-tag" id="icd-article-tag">Chu Dịch 64 Quẻ</span>
-                            </header>
-
-                            <div class="div-detail-blocks">
-                                <article class="div-detail-block">
-                                    <h3 class="div-detail-block__title">1. Thoán Từ (Lời Phán Chung Của Quẻ)</h3>
-                                    <p class="div-detail-block__text" id="icd-body-judgment"></p>
-                                </article>
-
-                                <article class="div-detail-block">
-                                    <h3 class="div-detail-block__title">
-                                        2. Tượng Từ (Hình Tượng Tự Nhiên &amp; Đạo Lý)
-                                    </h3>
-                                    <p class="div-detail-block__text" id="icd-body-image"></p>
-                                </article>
-
-                                <article class="div-detail-block div-detail-block--highlight">
-                                    <h3 class="div-detail-block__title">
-                                        3. Diễn Giải Thực Tiễn &amp; Lời Khuyên Hành Động
-                                    </h3>
-                                    <p class="div-detail-block__text" id="icd-body-advice"></p>
-                                </article>
-                            </div>
-
-                            <!-- 3 QUẺ BIẾN LIÊN QUAN (TỰ ĐỘNG TÍNH TỪ 6 HÀO) -->
-                            <section class="div-related-section" aria-labelledby="icd-related-heading">
-                                <header class="div-related-section__head">
-                                    <div>
-                                        <h3 class="div-related-section__title" id="icd-related-heading">
-                                            3 Quẻ Biến Liên Quan (Hỗ Quái • Thác Quái • Tống Quái)
-                                        </h3>
-                                        <p class="div-related-section__sub">
-                                            Khám phá diễn biến ẩn sâu bên trong, mặt đối lập và góc nhìn đảo ngược của
-                                            quẻ này
-                                        </p>
-                                    </div>
-                                </header>
-
-                                <div class="div-related-grid" id="icd-related-grid"></div>
-                            </section>
-                        </section>
-                    </div>
-
-                    <!-- SIDEBAR PHẢI STICKY: TRA CỨU NHANH 64 QUẺ -->
-                    <div class="col-4 col-lg-12">
-                        <aside class="detail-sidebar" aria-label="Danh sách tra cứu nhanh 64 Quẻ Kinh Dịch">
-                            <div class="detail-sidebar__card">
-                                <div class="detail-sidebar__head">
-                                    <h2 class="detail-sidebar__title">64 Quẻ Kinh Dịch</h2>
-                                    <span class="detail-sidebar__count" id="icd-sidebar-count">64 quẻ</span>
-                                </div>
-
-                                <div class="div-sidebar-search" role="search">
-                                    <label for="icd-sidebar-search" class="util-sr-only">Tìm nhanh trong 64 quẻ</label>
-                                    <input
-                                        type="search"
-                                        id="icd-sidebar-search"
-                                        class="util-field__input"
-                                        placeholder="Tìm số hoặc tên quẻ..."
-                                    />
-                                </div>
-
-                                <div
-                                    class="div-sidebar-chips"
-                                    id="icd-sidebar-filters"
-                                    role="group"
-                                    aria-label="Lọc 64 quẻ theo cát hung"
-                                >
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip is-active"
-                                        data-icd-filter="all"
-                                        aria-pressed="true"
-                                        aria-controls="icd-sidebar-list"
-                                    >
-                                        Tất cả
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-icd-filter="Đại Cát"
-                                        aria-pressed="false"
-                                        aria-controls="icd-sidebar-list"
-                                    >
-                                        Đại Cát
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-icd-filter="Cát Hanh"
-                                        aria-pressed="false"
-                                        aria-controls="icd-sidebar-list"
-                                    >
-                                        Cát Hanh
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-icd-filter="Bình Hòa"
-                                        aria-pressed="false"
-                                        aria-controls="icd-sidebar-list"
-                                    >
-                                        Bình Hòa
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="div-sidebar-chip"
-                                        data-icd-filter="Thận Trọng"
-                                        aria-pressed="false"
-                                        aria-controls="icd-sidebar-list"
-                                    >
-                                        Thận Trọng
-                                    </button>
-                                </div>
-
-                                <div class="detail-sidebar__list" id="icd-sidebar-list"></div>
-                            </div>
-                        </aside>
-                    </div>
-                </div>
+                <div id="year-calendar-root" aria-busy="true"></div>
+                <script>
+                    load("#year-calendar-root", "./templates/year-calendar.html");
+                </script>
             </div>
         </main>
-
-        <!-- LIGHTBOX PHÓNG TO THẺ BÀI KINH DỊCH (Tái sử dụng .detail-lightbox từ _detail.scss) -->
-        <div
-            class="detail-lightbox"
-            id="detail-lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Xem thẻ bài Kinh Dịch phóng to"
-            hidden
-        >
-            <div class="detail-lightbox__backdrop" id="detail-lightbox-backdrop" aria-hidden="true"></div>
-            <figure class="detail-lightbox__figure">
-                <button
-                    type="button"
-                    class="detail-lightbox__close"
-                    id="detail-lightbox-close"
-                    aria-label="Đóng ảnh phóng to"
-                    title="Đóng (Esc)"
-                >
-                    &#10005;
-                </button>
-                <img src="" alt="" class="detail-lightbox__img iching-lightbox-img" id="detail-lightbox-img" />
-                <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
-            </figure>
-        </div>
 
         <!-- 4. Footer dùng chung -->
         <footer id="footer" class="footer"></footer>
@@ -5028,1214 +7404,14 @@
             load("#footer", "./templates/footer.html");
         </script>
 
-        <!-- 5. Bộ Script Modular -->
+        <!-- 5. Bộ Script Modular (Đã xóa calendar.js thừa và nhúng year-calendar.js) -->
         <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
         <script src="./assets/js/header.js"></script>
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
         <script src="./assets/js/converter-modal.js"></script>
-        <script src="./assets/js/iching-detail.js"></script>
-    </body>
-</html>
-```
-
-## profile.html
-
-```html
-<!DOCTYPE html>
-<html lang="vi">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="robots" content="noindex, follow" />
-        <title>Hồ Sơ Cá Nhân, Người Thân &amp; Bảo Mật - Lịch Phong Thủy</title>
-        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
-        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-        <link rel="stylesheet" href="./assets/css/main.css" />
-        <script src="./assets/js/script.js"></script>
-    </head>
-
-    <body class="auth-body" data-page="profile" itemscope itemtype="https://schema.org/WebPage">
-        <header id="header" class="header"></header>
-        <script>
-            load("#header", "./templates/header.html");
-        </script>
-
-        <div id="sidebar-root"></div>
-        <script>
-            load("#sidebar-root", "./templates/sidebar.html");
-        </script>
-
-        <main id="main" class="main auth-page">
-            <div class="container">
-                <div class="auth-bento" data-auth-view="profile">
-                    <!-- CỘT TRÁI: THẺ HỒ SƠ BẢN MỆNH -->
-                    <aside
-                        class="auth-hero"
-                        aria-label="Tóm tắt hồ sơ bản mệnh thành viên"
-                        itemscope
-                        itemtype="https://schema.org/Person"
-                    >
-                        <div class="auth-hero__top">
-                            <div class="profile-summary">
-                                <span class="profile-summary__avatar" id="profile-hero-avatar" aria-hidden="true">
-                                    TV
-                                </span>
-                                <div>
-                                    <span class="auth-hero__badge">
-                                        <span id="profile-hero-element">Bản mệnh: Hành Thổ</span>
-                                    </span>
-                                    <h1
-                                        class="auth-hero__title profile-summary__name"
-                                        id="profile-hero-name"
-                                        itemprop="name"
-                                    >
-                                        Thành viên Lịch Phong Thủy
-                                    </h1>
-                                    <p class="profile-summary__email" id="profile-hero-email" itemprop="email">
-                                        thanhvien@lichphongthuy.vn
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div class="profile-lunar-box" id="profile-lunar-box">
-                                <span class="profile-lunar-box__label">Thông tin sinh tiêu &amp; Can Chi</span>
-                                <strong class="profile-lunar-box__val" id="profile-lunar-summary">
-                                    Cập nhật ngày sinh để tự động quy đổi Âm lịch &amp; Nạp âm
-                                </strong>
-                            </div>
-
-                            <div class="profile-stats-row">
-                                <div class="profile-stat-pill">
-                                    <small>Người thân đã lưu</small>
-                                    <strong id="profile-hero-family-count">0 hồ sơ</strong>
-                                </div>
-                                <div class="profile-stat-pill">
-                                    <small>Trạng thái bảo mật</small>
-                                    <strong id="profile-hero-security-status">Đã bảo vệ</strong>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="profile-quick-links">
-                            <a
-                                href="./bazi.html"
-                                class="auth-hero__back-link"
-                                id="profile-open-bazi-btn"
-                                title="Mở Lá số Bát Tự theo ngày sinh cá nhân"
-                            >
-                                <span>Xem Lá số Bát Tự của tôi</span>
-                                <span aria-hidden="true">&#8594;</span>
-                            </a>
-
-                            <button
-                                type="button"
-                                class="auth-hero__back-link auth-hero__back-link--danger"
-                                data-auth-action="logout"
-                                title="Đăng xuất khỏi tài khoản trên thiết bị này"
-                            >
-                                <span>Đăng xuất</span>
-                            </button>
-                        </div>
-
-                        <img
-                            src="./assets/icons/zodiac/tiger.svg"
-                            alt=""
-                            aria-hidden="true"
-                            class="auth-hero__watermark"
-                            id="profile-hero-watermark"
-                        />
-                    </aside>
-
-                    <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN 3 TAB CHUẨN A11Y -->
-                    <section class="auth-card" aria-labelledby="profile-heading">
-                        <header class="auth-card__head">
-                            <span class="auth-card__eyebrow">Trung tâm tài khoản</span>
-                            <h2 class="auth-card__title" id="profile-heading">
-                                Quản lý Hồ sơ, Người thân &amp; Mật khẩu
-                            </h2>
-                            <p class="auth-card__sub">
-                                Dữ liệu được lưu riêng tư trong trình duyệt và đồng bộ ngay lập tức với Header &amp; Bát
-                                Tự.
-                            </p>
-                        </header>
-
-                        <!-- Bộ 3 Tab dùng Roving Tabindex (tabindex="0" / "-1") + aria-selected + aria-controls -->
-                        <div
-                            class="profile-tabs"
-                            id="profile-tablist"
-                            role="tablist"
-                            aria-label="Danh mục cài đặt tài khoản"
-                        >
-                            <button
-                                type="button"
-                                role="tab"
-                                id="tab-btn-info"
-                                class="profile-tabs__btn is-active"
-                                data-profile-tab="info"
-                                aria-selected="true"
-                                aria-controls="tab-panel-info"
-                                tabindex="0"
-                            >
-                                <span>Hồ sơ &amp; Bản mệnh</span>
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                id="tab-btn-family"
-                                class="profile-tabs__btn"
-                                data-profile-tab="family"
-                                aria-selected="false"
-                                aria-controls="tab-panel-family"
-                                tabindex="-1"
-                            >
-                                <span>Người thân</span>
-                                <span class="profile-tabs__count" id="tab-family-count">0</span>
-                            </button>
-                            <button
-                                type="button"
-                                role="tab"
-                                id="tab-btn-security"
-                                class="profile-tabs__btn"
-                                data-profile-tab="security"
-                                aria-selected="false"
-                                aria-controls="tab-panel-security"
-                                tabindex="-1"
-                            >
-                                <span>Đổi mật khẩu</span>
-                            </button>
-                        </div>
-
-                        <div
-                            class="auth-alert"
-                            id="profile-alert"
-                            role="alert"
-                            aria-live="assertive"
-                            tabindex="-1"
-                            hidden
-                        ></div>
-
-                        <!-- TAB 1: CHỈNH SỬA HỒ SƠ & BẢN MỆNH -->
-                        <div
-                            class="profile-tabpanel"
-                            id="tab-panel-info"
-                            role="tabpanel"
-                            aria-labelledby="tab-btn-info"
-                        >
-                            <form class="auth-form" id="form-profile" data-auth-form="profile" novalidate>
-                                <div class="auth-form__row-2">
-                                    <div class="auth-form__group">
-                                        <label for="profile-name" class="auth-form__label">Họ và tên hiển thị</label>
-                                        <input
-                                            type="text"
-                                            id="profile-name"
-                                            name="fullname"
-                                            class="auth-form__input"
-                                            autocomplete="name"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="profile-name-error"
-                                        />
-                                        <p class="auth-form__error" id="profile-name-error" role="alert" hidden></p>
-                                    </div>
-
-                                    <div class="auth-form__group">
-                                        <label for="profile-birthdate" class="auth-form__label"
-                                            >Ngày sinh Dương lịch</label
-                                        >
-                                        <input
-                                            type="date"
-                                            id="profile-birthdate"
-                                            name="birthdate"
-                                            class="auth-form__input"
-                                            autocomplete="bday"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div class="auth-form__row-2">
-                                    <div class="auth-form__group">
-                                        <label for="profile-email" class="auth-form__label">Địa chỉ Email</label>
-                                        <input
-                                            type="email"
-                                            id="profile-email"
-                                            name="email"
-                                            class="auth-form__input"
-                                            inputmode="email"
-                                            autocomplete="email"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="profile-email-error"
-                                        />
-                                        <p class="auth-form__error" id="profile-email-error" role="alert" hidden></p>
-                                    </div>
-
-                                    <div class="auth-form__group">
-                                        <label for="profile-gender" class="auth-form__label"
-                                            >Giới tính (An Đại Vận)</label
-                                        >
-                                        <select
-                                            id="profile-gender"
-                                            name="gender"
-                                            class="auth-form__input auth-form__select"
-                                        >
-                                            <option value="male">Nam mệnh</option>
-                                            <option value="female">Nữ mệnh</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="auth-form__group">
-                                    <span class="auth-form__label" id="profile-element-label">
-                                        Bản Mệnh Ngũ Hành (Đồng bộ màu Theme)
-                                    </span>
-                                    <div
-                                        class="auth-elements"
-                                        role="group"
-                                        aria-labelledby="profile-element-label"
-                                        id="profile-element-group"
-                                        data-element-picker="profile-element-input"
-                                    >
-                                        <button
-                                            type="button"
-                                            class="auth-elements__btn"
-                                            data-select-element="metal"
-                                            aria-pressed="false"
-                                            title="Mệnh Kim (Vàng kim)"
-                                        >
-                                            <img src="./assets/icons/metal.svg" alt="" aria-hidden="true" />
-                                            <span>Kim</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="auth-elements__btn"
-                                            data-select-element="wood"
-                                            aria-pressed="false"
-                                            title="Mệnh Mộc (Xanh lục bảo)"
-                                        >
-                                            <img src="./assets/icons/wood.svg" alt="" aria-hidden="true" />
-                                            <span>Mộc</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="auth-elements__btn"
-                                            data-select-element="water"
-                                            aria-pressed="false"
-                                            title="Mệnh Thủy (Xanh đại dương)"
-                                        >
-                                            <img src="./assets/icons/water.svg" alt="" aria-hidden="true" />
-                                            <span>Thủy</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="auth-elements__btn"
-                                            data-select-element="fire"
-                                            aria-pressed="false"
-                                            title="Mệnh Hỏa (Đỏ chu sa)"
-                                        >
-                                            <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" />
-                                            <span>Hỏa</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="auth-elements__btn is-active"
-                                            data-select-element="earth"
-                                            aria-pressed="true"
-                                            title="Mệnh Thổ (Cam đất)"
-                                        >
-                                            <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" />
-                                            <span>Thổ</span>
-                                        </button>
-                                    </div>
-                                    <input type="hidden" id="profile-element-input" name="element" value="earth" />
-                                </div>
-
-                                <button type="submit" class="btn auth-form__submit">
-                                    <span>Lưu thay đổi hồ sơ</span>
-                                    <span aria-hidden="true">&#10003;</span>
-                                </button>
-                            </form>
-                        </div>
-
-                        <!-- TAB 2: QUẢN LÝ DANH SÁCH NGÀY SINH NGƯỜI THÂN -->
-                        <div
-                            class="profile-tabpanel"
-                            id="tab-panel-family"
-                            role="tabpanel"
-                            aria-labelledby="tab-btn-family"
-                            hidden
-                        >
-                            <form class="auth-form family-form" id="form-family-add" data-auth-form="family" novalidate>
-                                <h3 class="family-form__title">Thêm người thân / ngày sinh quan trọng</h3>
-
-                                <div class="auth-form__row-2">
-                                    <div class="auth-form__group">
-                                        <label for="family-name" class="auth-form__label">Họ và tên</label>
-                                        <input
-                                            type="text"
-                                            id="family-name"
-                                            name="memberName"
-                                            class="auth-form__input"
-                                            placeholder="Ví dụ: Bảo An"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="family-name-error"
-                                        />
-                                        <p class="auth-form__error" id="family-name-error" role="alert" hidden></p>
-                                    </div>
-
-                                    <div class="auth-form__group">
-                                        <label for="family-relation" class="auth-form__label">Mối quan hệ</label>
-                                        <select
-                                            id="family-relation"
-                                            name="relation"
-                                            class="auth-form__input auth-form__select"
-                                        >
-                                            <option value="Vợ / Chồng">Vợ / Chồng</option>
-                                            <option value="Con cái">Con cái</option>
-                                            <option value="Cha / Mẹ">Cha / Mẹ</option>
-                                            <option value="Anh / Chị / Em">Anh / Chị / Em</option>
-                                            <option value="Đối tác / Bạn thân">Đối tác / Bạn thân</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="auth-form__row-2">
-                                    <div class="auth-form__group">
-                                        <label for="family-birthdate" class="auth-form__label"
-                                            >Ngày sinh Dương lịch</label
-                                        >
-                                        <input
-                                            type="date"
-                                            id="family-birthdate"
-                                            name="memberBirthdate"
-                                            class="auth-form__input"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="family-birthdate-error"
-                                        />
-                                        <p class="auth-form__error" id="family-birthdate-error" role="alert" hidden></p>
-                                    </div>
-
-                                    <div class="auth-form__group">
-                                        <label for="family-gender" class="auth-form__label"
-                                            >Giới tính (Lập Bát Tự)</label
-                                        >
-                                        <select
-                                            id="family-gender"
-                                            name="memberGender"
-                                            class="auth-form__input auth-form__select"
-                                        >
-                                            <option value="female">Nữ mệnh</option>
-                                            <option value="male">Nam mệnh</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <button type="submit" class="btn auth-form__submit">
-                                    <span>+ Lưu vào danh sách người thân</span>
-                                </button>
-                            </form>
-
-                            <div
-                                class="family-list"
-                                id="profile-family-list"
-                                aria-live="polite"
-                                aria-label="Danh sách hồ sơ người thân đã lưu"
-                            ></div>
-                        </div>
-
-                        <!-- TAB 3: ĐỔI MẬT KHẨU BẢO MẬT -->
-                        <div
-                            class="profile-tabpanel"
-                            id="tab-panel-security"
-                            role="tabpanel"
-                            aria-labelledby="tab-btn-security"
-                            hidden
-                        >
-                            <form class="auth-form" id="form-change-password" data-auth-form="password" novalidate>
-                                <div class="auth-form__group">
-                                    <label for="pw-current" class="auth-form__label">Mật khẩu hiện tại</label>
-                                    <div class="auth-form__input-wrap">
-                                        <input
-                                            type="password"
-                                            id="pw-current"
-                                            name="currentPassword"
-                                            class="auth-form__input auth-form__input--password"
-                                            placeholder="Nhập mật khẩu đang sử dụng"
-                                            autocomplete="current-password"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="pw-current-hint pw-current-error"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="auth-form__eye-btn"
-                                            data-toggle-password="pw-current"
-                                            aria-label="Hiện mật khẩu hiện tại"
-                                            aria-pressed="false"
-                                            aria-controls="pw-current"
-                                            title="Bật hoặc tắt hiển thị mật khẩu"
-                                        >
-                                            <svg
-                                                width="20"
-                                                height="20"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <p class="auth-form__hint" id="pw-current-hint">
-                                        Gợi ý: Nếu dùng tài khoản Demo, mật khẩu mặc định là <strong>Demo@1234</strong>.
-                                    </p>
-                                    <p class="auth-form__error" id="pw-current-error" role="alert" hidden></p>
-                                </div>
-
-                                <div class="auth-form__group">
-                                    <label for="pw-new" class="auth-form__label">Mật khẩu mới</label>
-                                    <div class="auth-form__input-wrap">
-                                        <input
-                                            type="password"
-                                            id="pw-new"
-                                            name="newPassword"
-                                            class="auth-form__input auth-form__input--password"
-                                            placeholder="Tối thiểu 8 ký tự (Hoa, thường, số, ký tự đặc biệt)"
-                                            autocomplete="new-password"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="pw-new-strength-text pw-new-error"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="auth-form__eye-btn"
-                                            data-toggle-password="pw-new"
-                                            aria-label="Hiện mật khẩu mới"
-                                            aria-pressed="false"
-                                            aria-controls="pw-new"
-                                            title="Bật hoặc tắt hiển thị mật khẩu mới"
-                                        >
-                                            <svg
-                                                width="20"
-                                                height="20"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                        </button>
-                                    </div>
-
-                                    <div class="auth-strength">
-                                        <meter
-                                            id="pw-new-meter"
-                                            class="auth-strength__meter"
-                                            min="0"
-                                            max="4"
-                                            low="2"
-                                            high="3"
-                                            optimum="4"
-                                            value="0"
-                                        >
-                                            0/4
-                                        </meter>
-                                        <span class="auth-strength__label" id="pw-new-strength-text" aria-live="polite">
-                                            Độ mạnh mật khẩu mới: Chưa nhập
-                                        </span>
-                                    </div>
-                                    <p class="auth-form__error" id="pw-new-error" role="alert" hidden></p>
-                                </div>
-
-                                <div class="auth-form__group">
-                                    <label for="pw-confirm" class="auth-form__label">Xác nhận mật khẩu mới</label>
-                                    <div class="auth-form__input-wrap">
-                                        <input
-                                            type="password"
-                                            id="pw-confirm"
-                                            name="confirmNewPassword"
-                                            class="auth-form__input auth-form__input--password"
-                                            placeholder="Nhập lại mật khẩu mới khớp ở trên"
-                                            autocomplete="new-password"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="pw-confirm-error"
-                                        />
-                                        <button
-                                            type="button"
-                                            class="auth-form__eye-btn"
-                                            data-toggle-password="pw-confirm"
-                                            aria-label="Hiện xác nhận mật khẩu mới"
-                                            aria-pressed="false"
-                                            aria-controls="pw-confirm"
-                                            title="Bật hoặc tắt hiển thị mật khẩu xác nhận"
-                                        >
-                                            <svg
-                                                width="20"
-                                                height="20"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    <p class="auth-form__error" id="pw-confirm-error" role="alert" hidden></p>
-                                </div>
-
-                                <button type="submit" class="btn auth-form__submit">
-                                    <span>Cập nhật mật khẩu mới</span>
-                                    <span aria-hidden="true">&#10003;</span>
-                                </button>
-                            </form>
-                        </div>
-                    </section>
-                </div>
-            </div>
-        </main>
-
-        <footer id="footer" class="footer"></footer>
-        <script>
-            load("#footer", "./templates/footer.html");
-        </script>
-
-        <script src="./assets/js/lunar-engine.js"></script>
-        <script src="./assets/js/header.js"></script>
-        <script src="./assets/js/sidebar.js"></script>
-        <script src="./assets/js/footer.js"></script>
-        <script src="./assets/js/converter-modal.js"></script>
-        <script src="./assets/js/auth.js"></script>
-    </body>
-</html>
-```
-
-## sign-up.html
-
-```html
-<!DOCTYPE html>
-<html lang="vi">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="robots" content="noindex, follow" />
-        <title>Đăng Ký Tài Khoản - Lịch Phong Thủy</title>
-        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
-        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-        <link rel="stylesheet" href="./assets/css/main.css" />
-        <script src="./assets/js/script.js"></script>
-    </head>
-
-    <body class="auth-body" data-page="signup" itemscope itemtype="https://schema.org/WebPage">
-        <header id="header" class="header"></header>
-        <script>
-            load("#header", "./templates/header.html");
-        </script>
-
-        <div id="sidebar-root"></div>
-        <script>
-            load("#sidebar-root", "./templates/sidebar.html");
-        </script>
-
-        <main id="main" class="main auth-page">
-            <div class="container">
-                <div class="auth-bento" data-auth-view="signup">
-                    <!-- CỘT TRÁI: GIỚI THIỆU -->
-                    <aside class="auth-hero" aria-label="Khởi tạo hồ sơ Bản mệnh Ngũ Hành">
-                        <div class="auth-hero__top">
-                            <span class="auth-hero__badge">
-                                <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true" class="icon" />
-                                <span>Khởi Tạo Hồ Sơ Bản Mệnh</span>
-                            </span>
-
-                            <h1 class="auth-hero__title" itemprop="name">Tạo Tài Khoản<br />Lịch Phong Thủy</h1>
-                            <p class="auth-hero__desc">
-                                Thiết lập nhanh tên hiển thị, ngày sinh Dương lịch và Bản mệnh Ngũ Hành để đồng bộ giao
-                                diện cũng như cá nhân hóa lá số Bát Tự.
-                            </p>
-                        </div>
-
-                        <ul class="auth-hero__perks">
-                            <li class="auth-hero__perk">
-                                <span class="auth-hero__perk-icon" aria-hidden="true">01</span>
-                                <div>
-                                    <strong>Chọn Bản Mệnh Ngũ Hành</strong>
-                                    <p>Giao diện toàn trang tự động chuyển sang Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
-                                </div>
-                            </li>
-                            <li class="auth-hero__perk">
-                                <span class="auth-hero__perk-icon" aria-hidden="true">02</span>
-                                <div>
-                                    <strong>Kiểm tra độ mạnh mật khẩu trực quan</strong>
-                                    <p>Đánh giá bảo mật theo thời gian thực ngay khi gõ bằng thẻ chuẩn HTML5.</p>
-                                </div>
-                            </li>
-                            <li class="auth-hero__perk">
-                                <span class="auth-hero__perk-icon" aria-hidden="true">03</span>
-                                <div>
-                                    <strong>Lưu trữ cục bộ an toàn</strong>
-                                    <p>Quản lý hồ sơ, người thân và mật khẩu ngay trong trang Cá nhân.</p>
-                                </div>
-                            </li>
-                        </ul>
-
-                        <footer class="auth-hero__foot">
-                            <a
-                                href="./index.html"
-                                class="auth-hero__back-link"
-                                title="Quay về trang chủ xem Lịch Tháng"
-                            >
-                                <span aria-hidden="true">&#8592;</span>
-                                <span>Quay về trang Lịch chính</span>
-                            </a>
-
-                            <img
-                                src="./assets/icons/zodiac/horse.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="auth-hero__watermark"
-                            />
-                        </footer>
-                    </aside>
-
-                    <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG KÝ -->
-                    <section class="auth-card" aria-labelledby="signup-heading">
-                        <header class="auth-card__head">
-                            <span class="auth-card__eyebrow">Thành viên mới</span>
-                            <h2 class="auth-card__title" id="signup-heading">Đăng ký tài khoản</h2>
-                            <p class="auth-card__sub">
-                                Đã có tài khoản?
-                                <a href="./sign-in.html" class="auth-card__switch-link">Đăng nhập tại đây</a>
-                            </p>
-                        </header>
-
-                        <div
-                            class="auth-alert"
-                            id="signup-alert"
-                            role="alert"
-                            aria-live="assertive"
-                            tabindex="-1"
-                            hidden
-                        ></div>
-
-                        <form class="auth-form" id="form-signup" data-auth-form="signup" novalidate>
-                            <div class="auth-form__row-2">
-                                <div class="auth-form__group">
-                                    <label for="signup-name" class="auth-form__label">Họ và tên hiển thị</label>
-                                    <div class="auth-form__input-wrap">
-                                        <input
-                                            type="text"
-                                            id="signup-name"
-                                            name="fullname"
-                                            class="auth-form__input"
-                                            placeholder="Ví dụ: Minh Khôi"
-                                            autocomplete="name"
-                                            required
-                                            aria-invalid="false"
-                                            aria-describedby="signup-name-error"
-                                        />
-                                    </div>
-                                    <p class="auth-form__error" id="signup-name-error" role="alert" hidden></p>
-                                </div>
-
-                                <div class="auth-form__group">
-                                    <label for="signup-birthdate" class="auth-form__label">Ngày sinh (Tùy chọn)</label>
-                                    <div class="auth-form__input-wrap">
-                                        <input
-                                            type="date"
-                                            id="signup-birthdate"
-                                            name="birthdate"
-                                            class="auth-form__input"
-                                            autocomplete="bday"
-                                            title="Dùng để mở nhanh Lá số Bát Tự từ Profile"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="auth-form__group">
-                                <label for="signup-email" class="auth-form__label">Địa chỉ Email</label>
-                                <div class="auth-form__input-wrap">
-                                    <input
-                                        type="email"
-                                        id="signup-email"
-                                        name="email"
-                                        class="auth-form__input"
-                                        placeholder="nhap@email.vn"
-                                        inputmode="email"
-                                        autocomplete="email"
-                                        required
-                                        aria-invalid="false"
-                                        aria-describedby="signup-email-error"
-                                    />
-                                </div>
-                                <p class="auth-form__error" id="signup-email-error" role="alert" hidden></p>
-                            </div>
-
-                            <div class="auth-form__group">
-                                <span class="auth-form__label" id="signup-element-label">
-                                    Bản Mệnh Ngũ Hành (Tự động đổi màu giao diện)
-                                </span>
-                                <div
-                                    class="auth-elements"
-                                    role="group"
-                                    aria-labelledby="signup-element-label"
-                                    id="signup-element-group"
-                                    data-element-picker="signup-element-input"
-                                >
-                                    <button
-                                        type="button"
-                                        class="auth-elements__btn"
-                                        data-select-element="metal"
-                                        aria-pressed="false"
-                                        title="Mệnh Kim (Vàng kim)"
-                                    >
-                                        <img src="./assets/icons/metal.svg" alt="" aria-hidden="true" />
-                                        <span>Kim</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="auth-elements__btn"
-                                        data-select-element="wood"
-                                        aria-pressed="false"
-                                        title="Mệnh Mộc (Xanh lục bảo)"
-                                    >
-                                        <img src="./assets/icons/wood.svg" alt="" aria-hidden="true" />
-                                        <span>Mộc</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="auth-elements__btn"
-                                        data-select-element="water"
-                                        aria-pressed="false"
-                                        title="Mệnh Thủy (Xanh đại dương)"
-                                    >
-                                        <img src="./assets/icons/water.svg" alt="" aria-hidden="true" />
-                                        <span>Thủy</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="auth-elements__btn"
-                                        data-select-element="fire"
-                                        aria-pressed="false"
-                                        title="Mệnh Hỏa (Đỏ chu sa)"
-                                    >
-                                        <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" />
-                                        <span>Hỏa</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="auth-elements__btn is-active"
-                                        data-select-element="earth"
-                                        aria-pressed="true"
-                                        title="Mệnh Thổ (Cam đất)"
-                                    >
-                                        <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" />
-                                        <span>Thổ</span>
-                                    </button>
-                                </div>
-                                <input type="hidden" id="signup-element-input" name="element" value="earth" />
-                            </div>
-
-                            <div class="auth-form__group">
-                                <label for="signup-password" class="auth-form__label">Mật khẩu</label>
-                                <div class="auth-form__input-wrap">
-                                    <input
-                                        type="password"
-                                        id="signup-password"
-                                        name="password"
-                                        class="auth-form__input auth-form__input--password"
-                                        placeholder="Tối thiểu 8 ký tự (Hoa, thường, số, ký tự đặc biệt)"
-                                        autocomplete="new-password"
-                                        required
-                                        aria-invalid="false"
-                                        aria-describedby="signup-pw-strength-text signup-password-error"
-                                    />
-                                    <button
-                                        type="button"
-                                        class="auth-form__eye-btn"
-                                        data-toggle-password="signup-password"
-                                        aria-label="Hiện mật khẩu"
-                                        aria-pressed="false"
-                                        aria-controls="signup-password"
-                                        title="Bật hoặc tắt hiển thị mật khẩu"
-                                    >
-                                        <svg
-                                            width="20"
-                                            height="20"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </button>
-                                </div>
-
-                                <div class="auth-strength">
-                                    <meter
-                                        id="signup-pw-meter"
-                                        class="auth-strength__meter"
-                                        min="0"
-                                        max="4"
-                                        low="2"
-                                        high="3"
-                                        optimum="4"
-                                        value="0"
-                                    >
-                                        0/4
-                                    </meter>
-                                    <span class="auth-strength__label" id="signup-pw-strength-text" aria-live="polite">
-                                        Độ mạnh mật khẩu: Chưa nhập
-                                    </span>
-                                </div>
-                                <p class="auth-form__error" id="signup-password-error" role="alert" hidden></p>
-                            </div>
-
-                            <div class="auth-form__group">
-                                <label for="signup-confirm" class="auth-form__label">Nhập lại mật khẩu</label>
-                                <div class="auth-form__input-wrap">
-                                    <input
-                                        type="password"
-                                        id="signup-confirm"
-                                        name="confirmPassword"
-                                        class="auth-form__input auth-form__input--password"
-                                        placeholder="Nhập lại mật khẩu khớp ở trên"
-                                        autocomplete="new-password"
-                                        required
-                                        aria-invalid="false"
-                                        aria-describedby="signup-confirm-error"
-                                    />
-                                    <button
-                                        type="button"
-                                        class="auth-form__eye-btn"
-                                        data-toggle-password="signup-confirm"
-                                        aria-label="Hiện mật khẩu xác nhận"
-                                        aria-pressed="false"
-                                        aria-controls="signup-confirm"
-                                        title="Bật hoặc tắt hiển thị mật khẩu xác nhận"
-                                    >
-                                        <svg
-                                            width="20"
-                                            height="20"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </button>
-                                </div>
-                                <p class="auth-form__error" id="signup-confirm-error" role="alert" hidden></p>
-                            </div>
-
-                            <div class="auth-form__options">
-                                <label class="auth-form__check">
-                                    <input
-                                        type="checkbox"
-                                        id="signup-terms"
-                                        name="terms"
-                                        required
-                                        aria-describedby="signup-terms-error"
-                                    />
-                                    <span>
-                                        Tôi đồng ý với
-                                        <a
-                                            href="./index.html"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="auth-card__switch-link"
-                                        >
-                                            Điều khoản sử dụng
-                                        </a>
-                                        &amp; Chính sách bảo mật.
-                                    </span>
-                                </label>
-                                <p class="auth-form__error" id="signup-terms-error" role="alert" hidden></p>
-                            </div>
-
-                            <button type="submit" class="btn auth-form__submit">
-                                <span>Tạo tài khoản &amp; Vào trang chủ</span>
-                                <span aria-hidden="true">&#8594;</span>
-                            </button>
-                        </form>
-                    </section>
-                </div>
-            </div>
-        </main>
-
-        <footer id="footer" class="footer"></footer>
-        <script>
-            load("#footer", "./templates/footer.html");
-        </script>
-
-        <script src="./assets/js/lunar-engine.js"></script>
-        <script src="./assets/js/header.js"></script>
-        <script src="./assets/js/sidebar.js"></script>
-        <script src="./assets/js/footer.js"></script>
-        <script src="./assets/js/converter-modal.js"></script>
-        <script src="./assets/js/auth.js"></script>
-    </body>
-</html>
-```
-
-## sign-in.html
-
-```html
-<!DOCTYPE html>
-<html lang="vi">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="robots" content="noindex, follow" />
-        <title>Đăng Nhập - Lịch Phong Thủy</title>
-        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
-        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-        <link rel="stylesheet" href="./assets/css/main.css" />
-        <script src="./assets/js/script.js"></script>
-    </head>
-
-    <body class="auth-body" data-page="signin" itemscope itemtype="https://schema.org/WebPage">
-        <header id="header" class="header"></header>
-        <script>
-            load("#header", "./templates/header.html");
-        </script>
-
-        <div id="sidebar-root"></div>
-        <script>
-            load("#sidebar-root", "./templates/sidebar.html");
-        </script>
-
-        <main id="main" class="main auth-page">
-            <div class="container">
-                <div class="auth-bento" data-auth-view="signin">
-                    <!-- CỘT TRÁI: SHOWCASE NGŨ HÀNH -->
-                    <aside class="auth-hero" aria-label="Quyền lợi thành viên Lịch Phong Thủy">
-                        <div class="auth-hero__top">
-                            <span class="auth-hero__badge">
-                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
-                                <span>Không Gian Cá Nhân Hóa Ngũ Hành</span>
-                            </span>
-
-                            <h1 class="auth-hero__title" itemprop="name">Chào Mừng Trở Lại<br />Lịch Phong Thủy</h1>
-                            <p class="auth-hero__desc">
-                                Đăng nhập để tự động áp dụng bản mệnh Ngũ Hành, quản lý danh sách ngày sinh người thân
-                                và mở nhanh Lá số Bát Tự trên mọi trang.
-                            </p>
-                        </div>
-
-                        <ul class="auth-hero__perks">
-                            <li class="auth-hero__perk">
-                                <span class="auth-hero__perk-icon" aria-hidden="true">✦</span>
-                                <div>
-                                    <strong>Đồng bộ giao diện 5 Bản Mệnh</strong>
-                                    <p>Tự động kích hoạt màu sắc tương sinh Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
-                                </div>
-                            </li>
-                            <li class="auth-hero__perk">
-                                <span class="auth-hero__perk-icon" aria-hidden="true">✦</span>
-                                <div>
-                                    <strong>Lưu danh sách ngày sinh người thân</strong>
-                                    <p>Tự động quy đổi Âm lịch, Nạp âm và mở nhanh Tứ Trụ chỉ với 1 lần chạm.</p>
-                                </div>
-                            </li>
-                            <li class="auth-hero__perk">
-                                <span class="auth-hero__perk-icon" aria-hidden="true">✦</span>
-                                <div>
-                                    <strong>Trọn bộ 10 Tiện ích Cổ học</strong>
-                                    <p>Kinh Dịch 64 quẻ, Tarot 78 lá, Thần số học và Nhịp sinh học cá nhân.</p>
-                                </div>
-                            </li>
-                        </ul>
-
-                        <footer class="auth-hero__foot">
-                            <a
-                                href="./index.html"
-                                class="auth-hero__back-link"
-                                title="Quay về trang chủ xem Lịch Tháng"
-                            >
-                                <span aria-hidden="true">&#8592;</span>
-                                <span>Quay về trang Lịch chính</span>
-                            </a>
-
-                            <img
-                                src="./assets/icons/zodiac/dragon.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="auth-hero__watermark"
-                            />
-                        </footer>
-                    </aside>
-
-                    <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG NHẬP -->
-                    <section class="auth-card" aria-labelledby="signin-heading">
-                        <header class="auth-card__head">
-                            <span class="auth-card__eyebrow">Tài khoản thành viên</span>
-                            <h2 class="auth-card__title" id="signin-heading">Đăng nhập hệ thống</h2>
-                            <p class="auth-card__sub">
-                                Chưa có tài khoản?
-                                <a href="./sign-up.html" class="auth-card__switch-link">Đăng ký miễn phí ngay</a>
-                            </p>
-                        </header>
-
-                        <div
-                            class="auth-alert"
-                            id="signin-alert"
-                            role="alert"
-                            aria-live="assertive"
-                            tabindex="-1"
-                            hidden
-                        ></div>
-
-                        <form class="auth-form" id="form-signin" data-auth-form="signin" novalidate>
-                            <div class="auth-form__group">
-                                <label for="signin-email" class="auth-form__label">Địa chỉ Email</label>
-                                <div class="auth-form__input-wrap">
-                                    <input
-                                        type="email"
-                                        id="signin-email"
-                                        name="email"
-                                        class="auth-form__input"
-                                        placeholder="nhap@email.vn"
-                                        inputmode="email"
-                                        autocomplete="email"
-                                        required
-                                        aria-invalid="false"
-                                        aria-describedby="signin-email-error"
-                                    />
-                                </div>
-                                <p class="auth-form__error" id="signin-email-error" role="alert" hidden></p>
-                            </div>
-
-                            <div class="auth-form__group">
-                                <div class="auth-form__label-row">
-                                    <label for="signin-password" class="auth-form__label">Mật khẩu</label>
-                                    <a
-                                        href="#!"
-                                        class="auth-form__forgot"
-                                        data-auth-action="forgot-hint"
-                                        title="Nhận hướng dẫn đặt lại mật khẩu"
-                                    >
-                                        Quên mật khẩu?
-                                    </a>
-                                </div>
-                                <div class="auth-form__input-wrap">
-                                    <input
-                                        type="password"
-                                        id="signin-password"
-                                        name="password"
-                                        class="auth-form__input auth-form__input--password"
-                                        placeholder="Nhập mật khẩu của bạn"
-                                        autocomplete="current-password"
-                                        required
-                                        aria-invalid="false"
-                                        aria-describedby="signin-password-error"
-                                    />
-                                    <button
-                                        type="button"
-                                        class="auth-form__eye-btn"
-                                        data-toggle-password="signin-password"
-                                        aria-label="Hiện mật khẩu"
-                                        aria-pressed="false"
-                                        aria-controls="signin-password"
-                                        title="Bật hoặc tắt hiển thị mật khẩu"
-                                    >
-                                        <svg
-                                            width="20"
-                                            height="20"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                            <circle cx="12" cy="12" r="3"></circle>
-                                        </svg>
-                                    </button>
-                                </div>
-                                <p class="auth-form__error" id="signin-password-error" role="alert" hidden></p>
-                            </div>
-
-                            <div class="auth-form__options">
-                                <label class="auth-form__check">
-                                    <input type="checkbox" id="signin-remember" name="remember" checked />
-                                    <span>Ghi nhớ phiên đăng nhập trên thiết bị này</span>
-                                </label>
-                            </div>
-
-                            <button type="submit" class="btn auth-form__submit">
-                                <span>Đăng nhập ngay</span>
-                                <span aria-hidden="true">&#8594;</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                class="btn auth-form__demo-btn"
-                                data-auth-action="demo-login"
-                                title="Đăng nhập nhanh bằng tài khoản mẫu (Mật khẩu: Demo@1234)"
-                            >
-                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
-                                <span>Dùng thử tài khoản Demo (Xem nhanh Profile Toggle)</span>
-                            </button>
-                        </form>
-                    </section>
-                </div>
-            </div>
-        </main>
-
-        <footer id="footer" class="footer"></footer>
-        <script>
-            load("#footer", "./templates/footer.html");
-        </script>
-
-        <script src="./assets/js/lunar-engine.js"></script>
-        <script src="./assets/js/header.js"></script>
-        <script src="./assets/js/sidebar.js"></script>
-        <script src="./assets/js/footer.js"></script>
-        <script src="./assets/js/converter-modal.js"></script>
-        <script src="./assets/js/auth.js"></script>
+        <script src="./assets/js/year-calendar.js"></script>
     </body>
 </html>
 ```

@@ -19,168 +19,7 @@
 @forward "./iching-card";
 ```
 
-### button.scss
-
-```scss
-// scss/components/_button.scss
-@use "../abstracts" as abs;
-
-.btn {
-    @extend %inlineFlexCenter;
-    gap: 0.8rem;
-    font-size: 1.4rem;
-    font-weight: 600;
-    border-radius: 1.2rem;
-    cursor: pointer;
-    @extend %textNoWrap;
-    @extend %transInteractive;
-
-    &--login {
-        height: 4.2rem;
-        padding: 0 2rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-
-        &:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-        }
-
-        &:active {
-            background-color: var(--primary-active);
-            transform: translateY(0);
-        }
-
-        @include abs.screen(sm) {
-            height: 3.8rem;
-            padding: 0 1.4rem;
-            font-size: 1.3rem;
-        }
-    }
-}
-```
-
-### logo-header.scss
-
-```scss
-// scss/components/_logo-header.scss
-@use "../abstracts" as abs;
-
-.header__logo {
-    @extend %flexItemFixed;
-
-    &-link {
-        @extend %inlineFlexCenter;
-    }
-
-    &-img {
-        height: 4.2rem;
-        width: auto;
-        @extend %imgResponsive;
-
-        @include abs.screen(md) {
-            height: 3.4rem;
-        }
-    }
-}
-
-// Nút Widget Trigger (Thay thế Icon Home trong đảo Bento trái)
-.header__widget {
-    @extend %flexItemFixed;
-    padding-left: 1.2rem;
-    border-left: 1px solid var(--border-color);
-
-    @include abs.screen(sm) {
-        padding-left: 0.8rem;
-    }
-
-    &-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 4.2rem;
-        padding: 0 1.4rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.4rem;
-        font-weight: 600;
-        color: var(--text-color);
-        @extend %textNoWrap;
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-
-        &.is-active {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #ffffff;
-        }
-
-        // Desktop-First: Xuống dưới mốc xl (1200px) thu gọn thành nút Icon vuông để tiết kiệm diện tích
-        @include abs.screen(xl) {
-            width: 4.2rem;
-            padding: 0;
-        }
-
-        @include abs.screen(sm) {
-            width: 3.8rem;
-            height: 3.8rem;
-        }
-    }
-
-    &-icon {
-        width: 2rem;
-        height: 2rem;
-        @extend %flexItemFixed;
-    }
-
-    &-label {
-        @include abs.screen(xl) {
-            display: none;
-        }
-    }
-}
-```
-
-### date-time.scss
-
-```scss
-// scss/components/_date-time.scss
-@use "../abstracts" as abs;
-
-.header__datetime-wrapper {
-    @extend %flexItemCenter;
-    gap: 1.4rem;
-    height: 4.2rem;
-    padding: 0 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 99.9rem;
-    font-size: 1.4rem;
-    font-weight: 600;
-    color: var(--text-color);
-    @extend %transTheme;
-}
-
-.header__date-group,
-.header__time-group {
-    @extend %flexItemCenter;
-    gap: 0.8rem;
-    @extend %textNoWrap;
-}
-
-.header__time-group {
-    padding-left: 1.4rem;
-    border-left: 1px solid var(--border-color);
-    font-variant-numeric: tabular-nums;
-}
-```
-
-### bloc-card.scss
+### block-card.scss
 
 ```scss
 // scss/components/_bloc-card.scss
@@ -591,284 +430,43 @@
 }
 ```
 
-### fengshui-card.scss
+### button.scss
 
 ```scss
-// scss/components/_fengshui-card.scss
+// scss/components/_button.scss
 @use "../abstracts" as abs;
 
-.fengshui-stack {
-    @extend %flexColumn;
-    gap: 1.6rem;
-}
+.btn {
+    @extend %inlineFlexCenter;
+    gap: 0.8rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    border-radius: 1.2rem;
+    cursor: pointer;
+    @extend %textNoWrap;
+    @extend %transInteractive;
 
-// 1. Hai ô Giờ Hoàng Đạo (Vàng Hoàng Kim) & Giờ Hắc Đạo (Xám Đá) đồng bộ 100% với Ảnh 3
-.fengshui-hours {
-    @extend %gridCols2;
-    gap: 1.2rem;
+    &--login {
+        height: 4.2rem;
+        padding: 0 2rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
 
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-
-    &__box {
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-        border: 1px solid var(--border-color);
-        @extend %transTheme;
-
-        // Màu Vàng Hoàng Đạo giống chấm tròn Hoàng Đạo ở Ảnh 3 (#eab308)
-        &--good {
-            background-color: rgba(234, 179, 8, 0.12);
-            border-color: rgba(234, 179, 8, 0.4);
-
-            .fengshui-hours__title {
-                color: #b45309;
-            }
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
         }
 
-        // Màu Xám Hắc Đạo giống chấm tròn Hắc Đạo ở Ảnh 3 (#374151)
-        &--bad {
-            background-color: rgba(55, 65, 81, 0.08);
-            border-color: rgba(55, 65, 81, 0.28);
-
-            .fengshui-hours__title {
-                color: #374151;
-            }
+        &:active {
+            background-color: var(--primary-active);
+            transform: translateY(0);
         }
-    }
-
-    &__title {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        margin-bottom: 0.6rem;
-    }
-
-    &__dot {
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-        @extend %flexItemFixed;
-
-        &--good {
-            background-color: #eab308;
-            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
-        }
-
-        &--bad {
-            background-color: #374151;
-            box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.2);
-        }
-    }
-
-    &__list {
-        font-size: 1.3rem;
-        line-height: 1.55;
-        color: var(--text-color);
-    }
-}
-
-// 2. Thẻ Bento thông số Trực, Sao & Việc nên làm
-.fengshui-card {
-    @extend %flexColumn;
-    gap: 1.4rem;
-    padding: 2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(sm) {
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-    }
-
-    &__group {
-        padding-bottom: 1.2rem;
-        border-bottom: 1px dashed var(--border-color);
-    }
-
-    &__head {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-        font-size: 1.4rem;
-    }
-
-    &__label {
-        font-weight: 700;
-        color: var(--text-color);
-    }
-
-    &__val {
-        color: var(--primary-color);
-    }
-
-    &__badge {
-        padding: 0.2rem 0.8rem;
-        border-radius: 0.6rem;
-        font-size: 1.2rem;
-        font-weight: 700;
-
-        &--bad {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: var(--color-danger);
-        }
-
-        &--good {
-            background-color: rgba(34, 197, 94, 0.15);
-            color: var(--color-success);
-        }
-    }
-
-    &__desc {
-        margin-top: 0.4rem;
-        font-size: 1.35rem;
-        font-style: italic;
-        color: var(--text-muted);
-    }
-
-    &__ages {
-        @extend %gridCols2;
-        gap: 1rem;
 
         @include abs.screen(sm) {
-            grid-template-columns: 1fr;
+            height: 3.8rem;
+            padding: 0 1.4rem;
+            font-size: 1.3rem;
         }
-    }
-
-    &__age-chip {
-        padding: 1rem 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.35rem;
-
-        &--good strong {
-            color: var(--color-success);
-        }
-
-        &--bad strong {
-            color: var(--color-danger);
-        }
-    }
-
-    &__section-title {
-        font-size: 1.6rem;
-        font-weight: 700;
-        color: var(--text-color);
-    }
-}
-
-// 3. Việc Nên Làm / Không Nên Làm thiết kế dạng 2 Hộp Bento Con + Tag Chips (Ảnh 5)
-.fengshui-actions {
-    @extend %gridCols2;
-    gap: 1.2rem;
-    padding-bottom: 1.4rem;
-    border-bottom: 1px solid var(--border-color);
-
-    @include abs.screen(sm) {
-        grid-template-columns: 1fr;
-    }
-
-    &__box {
-        @extend %flexColumn;
-        gap: 1rem;
-        padding: 1.4rem;
-        border-radius: 1.6rem;
-        border: 1px solid var(--border-color);
-
-        &--do {
-            background-color: rgba(34, 197, 94, 0.06);
-            border-color: rgba(34, 197, 94, 0.28);
-
-            .fengshui-actions__badge {
-                color: var(--color-success);
-            }
-            .fengshui-actions__icon {
-                background-color: rgba(34, 197, 94, 0.16);
-                color: var(--color-success);
-            }
-            .fengshui-actions__chip {
-                background-color: var(--body-bg);
-                border-color: rgba(34, 197, 94, 0.35);
-                color: var(--color-success);
-            }
-        }
-
-        &--dont {
-            background-color: rgba(239, 68, 68, 0.06);
-            border-color: rgba(239, 68, 68, 0.28);
-
-            .fengshui-actions__badge {
-                color: var(--color-danger);
-            }
-            .fengshui-actions__icon {
-                background-color: rgba(239, 68, 68, 0.16);
-                color: var(--color-danger);
-            }
-            .fengshui-actions__chip {
-                background-color: var(--body-bg);
-                border-color: rgba(239, 68, 68, 0.35);
-                color: var(--color-danger);
-            }
-        }
-    }
-
-    &__header {
-        @extend %flexBetween;
-    }
-
-    &__badge {
-        font-size: 1.35rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-    }
-
-    &__icon {
-        @extend %inlineFlexCenter;
-        width: 2.4rem;
-        height: 2.4rem;
-        border-radius: 50%;
-        font-size: 1.2rem;
-        font-weight: 800;
-    }
-
-    &__list {
-        @extend %flexWrapGap;
-        gap: 0.8rem;
-    }
-
-    &__chip {
-        padding: 0.5rem 1.1rem;
-        border-radius: 99.9rem;
-        border: 1px solid transparent;
-        font-size: 1.3rem;
-        font-weight: 600;
-        box-shadow: 0 0.2rem 0.6rem var(--shadow-color);
-    }
-}
-
-.fengshui-quote {
-    text-align: center;
-    padding-top: 0.4rem;
-
-    &__text {
-        font-size: 1.4rem;
-        font-style: italic;
-        color: var(--text-muted);
-    }
-
-    &__author {
-        display: block;
-        margin-top: 0.4rem;
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: var(--text-muted);
     }
 }
 ```
@@ -1803,1220 +1401,6 @@
 }
 ```
 
-### week-calendar.scss
-
-```scss
-// scss/components/_week-calendar.scss
-@use "../abstracts" as abs;
-
-.week-cal {
-    @extend %flexColumn;
-    gap: 2rem;
-    // Yêu cầu 4: Tăng padding-bottom (thêm 2.4rem / 24px) cho container chính để Legend không bị sát mép
-    padding: 2.6rem 2.8rem 3.2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.8rem;
-    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    // Yêu cầu 1: Đặt line-height: 1.5 (số thập phân) cho toàn bộ văn bản thường trong layout lịch tuần
-    line-height: 1.5;
-    @extend %transTheme;
-
-    @include abs.screen(md) {
-        padding: 1.8rem 1.8rem 2.4rem;
-        border-radius: 2rem;
-        gap: 1.6rem;
-    }
-
-    // ==========================================================================
-    // 1. HEADER & THANH ĐIỀU HƯỚNG TUẦN (Yêu cầu 4: Giảm padding/margin quanh thanh điều hướng)
-    // ==========================================================================
-    &__header {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 1.2rem;
-        padding-bottom: 0.4rem;
-    }
-
-    &__intro {
-        @extend %flexColumn;
-        gap: 0.4rem;
-    }
-
-    &__title-row {
-        @extend %flexWrapGap;
-    }
-
-    &__week-badge,
-    &__lunar-badge {
-        @extend %inlineFlexCenter;
-        padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        line-height: 1.5;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        color: var(--primary-color);
-    }
-
-    &__lunar-badge {
-        color: var(--text-muted);
-    }
-
-    &__heading {
-        font-size: clamp(2.2rem, 2.8vw, 3rem);
-        font-weight: 800;
-        line-height: 1.25;
-        color: var(--text-color);
-        letter-spacing: -0.02em;
-    }
-
-    // Thanh điều hướng gọn gàng, giảm padding xung quanh
-    &__toolbar {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-        padding: 0.6rem 0.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-
-        @include abs.screen(md) {
-            width: 100%;
-            justify-content: space-between;
-            border-radius: 1.4rem;
-        }
-    }
-
-    &__nav-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.3rem;
-        font-weight: 700;
-        line-height: 1.5;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-    }
-
-    &__toolbar-center {
-        @extend %flexItemCenter;
-        gap: 0.8rem;
-        padding: 0 0.4rem;
-    }
-
-    &__range-label {
-        font-size: 1.4rem;
-        font-weight: 700;
-        line-height: 1.5;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(sm) {
-            display: none;
-        }
-    }
-
-    &__today-btn {
-        height: 3.4rem;
-        padding: 0 1.4rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 1.3rem;
-        font-weight: 700;
-        line-height: 1.5;
-
-        &:hover {
-            background-color: var(--primary-hover);
-        }
-    }
-
-    // ==========================================================================
-    // 2. KHỐI BENTO CHÍNH: CỘT TRÁI (THẺ DETAIL FLAT UI) + CỘT PHẢI (LƯỚI 7 NGÀY)
-    // ==========================================================================
-    &__body {
-        display: grid;
-        grid-template-columns: 38rem 1fr;
-        align-items: stretch;
-        gap: 2rem;
-
-        @include abs.screen(xl) {
-            grid-template-columns: 34rem 1fr;
-        }
-
-        @include abs.screen(lg) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    // YÊU CẦU 5: Cải thiện thẻ Detail (Thẻ to bên trái) theo Flat UI + Flexbox space-between
-    &__hero {
-        position: relative;
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 1.6rem;
-        padding: 2.6rem;
-        background-color: var(--primary-color);
-        border: 1px solid var(--primary-hover);
-        border-radius: 2.4rem;
-        color: #ffffff;
-        line-height: 1.5;
-        box-shadow: 0 1rem 2.8rem var(--shadow-color);
-        @extend %transTheme;
-
-        @include abs.screen(sm) {
-            padding: 2rem;
-            border-radius: 2rem;
-        }
-
-        &-top {
-            position: relative;
-            z-index: 2;
-            @extend %flexColumn;
-            gap: 0.8rem;
-            padding-bottom: 1.6rem;
-            border-bottom: 1px solid var(--hero-border-color);
-        }
-
-        &-badges {
-            @extend %flexBetween;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-        }
-
-        &-pill,
-        &-fortune {
-            @extend %inlineFlexCenter;
-            gap: 0.6rem;
-            padding: 0.35rem 1.2rem;
-            border-radius: 99.9rem;
-            font-size: 1.25rem;
-            font-weight: 800;
-            line-height: 1.5;
-        }
-
-        &-pill {
-            background-color: #ffffff;
-            color: var(--primary-active);
-        }
-
-        &-fortune {
-            background-color: var(--hero-box-bg);
-            border: 1px solid var(--hero-border-color);
-            color: #ffffff;
-        }
-
-        &-date {
-            @extend %flexItemCenter;
-            align-items: baseline;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-top: 0.2rem;
-        }
-
-        &-solar {
-            font-size: clamp(5rem, 5.8vw, 6.4rem);
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: -0.03em;
-            font-variant-numeric: tabular-nums;
-        }
-
-        &-weekday {
-            font-size: 2.2rem;
-            font-weight: 700;
-            line-height: 1.3;
-            color: var(--hero-text-soft);
-        }
-
-        &-lunar {
-            font-size: 1.4rem;
-            line-height: 1.5;
-            color: var(--hero-text-soft);
-        }
-
-        // 2 Tag ngang Tiết khí & Trực đổi màu theo Theme
-        &-meta-pills {
-            @extend %flexWrapGap;
-            gap: 0.8rem;
-            margin-top: 0.4rem;
-        }
-
-        &-meta-badge {
-            @extend %inlineFlexCenter;
-            gap: 0.6rem;
-            padding: 0.35rem 1.1rem;
-            background-color: var(--hero-box-bg);
-            border: 1px solid var(--hero-border-color);
-            border-radius: 99.9rem;
-            font-size: 1.25rem;
-            font-weight: 600;
-            line-height: 1.5;
-            color: #ffffff;
-
-            strong {
-                font-weight: 800;
-            }
-        }
-
-        &-hours {
-            position: relative;
-            z-index: 2;
-        }
-
-        &-label {
-            display: block;
-            margin-bottom: 0.6rem;
-            font-size: 1.25rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            line-height: 1.5;
-            color: var(--hero-text-soft);
-        }
-
-        &-hours-val {
-            font-size: 1.5rem;
-            font-weight: 700;
-            line-height: 1.5;
-        }
-
-        // Yêu cầu 5: Tái sử dụng cụm .fengshui-actions của index.html nhưng theo Flat UI (Xóa nền)
-        &-actions.fengshui-actions {
-            position: relative;
-            z-index: 2;
-            grid-template-columns: 1fr;
-            gap: 1.2rem;
-            padding: 0;
-            border: none;
-        }
-
-        &-footer {
-            position: relative;
-            z-index: 2;
-            @extend %flexBetween;
-            padding-top: 0.4rem;
-        }
-
-        // Nút Subtle Button lấy màu --hero-chip-bg từ _palette.scss
-        &-link {
-            @extend %inlineFlexCenter;
-            gap: 0.8rem;
-            height: 4rem;
-            padding: 0 1.8rem;
-            background-color: var(--hero-chip-bg);
-            color: #ffffff;
-            border: none;
-            border-radius: 99.9rem;
-            font-size: 1.35rem;
-            font-weight: 700;
-            line-height: 1.5;
-            @extend %transInteractive;
-
-            &:hover,
-            &:focus-visible {
-                background-color: var(--primary-active);
-                color: #ffffff;
-                transform: translateY(-2px);
-            }
-        }
-
-        &-zodiac {
-            position: absolute;
-            right: -0.8rem;
-            bottom: -0.8rem;
-            width: 14rem;
-            height: 14rem;
-            object-fit: contain;
-            opacity: 0.14;
-            filter: var(--zodiac-filter-active);
-            pointer-events: none;
-            z-index: 1;
-        }
-    }
-
-    // Tuỳ biến Flat UI cho 2 khối Việc nên làm / Việc nên tránh bên trong thẻ Hero
-    &__flat-action.fengshui-actions__box {
-        gap: 0.8rem;
-        padding: 1.4rem;
-        background-color: var(--hero-box-bg);
-        border: 1px solid var(--hero-border-color);
-        border-radius: 1.6rem;
-        @extend %transTheme;
-
-        .fengshui-actions__header {
-            justify-content: flex-start;
-            gap: 0.8rem;
-            margin-bottom: 0.2rem;
-        }
-
-        .fengshui-actions__badge {
-            font-size: 1.25rem;
-            font-weight: 800;
-            line-height: 1.5;
-            color: #ffffff;
-        }
-
-        .fengshui-actions__icon {
-            width: 2.2rem;
-            height: 2.2rem;
-            font-size: 1.15rem;
-            background-color: var(--hero-chip-bg);
-            border: 1px solid var(--hero-border-color);
-            color: #ffffff;
-        }
-
-        .fengshui-actions__list {
-            gap: 0.6rem;
-        }
-
-        .fengshui-actions__chip {
-            padding: 0.4rem 1.1rem;
-            font-size: 1.25rem;
-            line-height: 1.5;
-            background-color: var(--hero-chip-bg);
-            border: 1px solid var(--hero-border-color);
-            color: #ffffff;
-            box-shadow: none;
-        }
-    }
-
-    // ==========================================================================
-    // 3. CỘT PHẢI: LƯỚI 2 CỘT 7 NGÀY & THẺ CHỦ NHẬT .day-card--full-width
-    // ==========================================================================
-    &__grid {
-        @extend %gridCols2;
-        gap: 1.4rem;
-
-        @include abs.screen(md) {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    &__card {
-        position: relative;
-        overflow: hidden;
-        @extend %flexColumn;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 2rem;
-        text-align: left;
-        line-height: 1.5;
-        cursor: pointer;
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-            .week-cal__card-zodiac {
-                opacity: 0.4;
-                transform: scale(1.08) rotate(0deg);
-            }
-        }
-
-        // YÊU CẦU 3: Trạng thái Active có nền màu chính của theme làm mờ 8-10% (--primary-soft-bg) + viền màu theme
-        &--active,
-        &[aria-current="date"] {
-            background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 9%, var(--body-bg)));
-            border: 2px solid var(--primary-color);
-            box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-
-            .week-cal__card-day {
-                color: var(--primary-color);
-            }
-
-            &:hover,
-            &:focus-visible {
-                background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 12%, var(--body-bg)));
-            }
-        }
-
-        // YÊU CẦU 2: Modifier .day-card--full-width cho thẻ Chủ Nhật (Chia 2 cột: Trái Ngày/Can Chi/Giờ tốt - Phải Nên làm/Nên tránh)
-        &.day-card--full-width {
-            grid-column: span 2;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            align-items: start;
-            gap: 2.4rem;
-
-            @include abs.screen(md) {
-                grid-column: span 1;
-                grid-template-columns: 1fr;
-                gap: 1.2rem;
-            }
-
-            .day-card__col-left {
-                position: relative;
-                z-index: 2;
-                @extend %flexColumn;
-                justify-content: space-between;
-                gap: 1.2rem;
-                height: 100%;
-                padding-right: 2rem;
-                border-right: 1px dashed var(--border-color);
-
-                @include abs.screen(md) {
-                    padding-right: 0;
-                    border-right: none;
-                }
-            }
-
-            .day-card__col-right {
-                position: relative;
-                z-index: 2;
-                @extend %flexColumn;
-                justify-content: center;
-                height: 100%;
-
-                .week-cal__card-meta {
-                    padding-top: 0;
-                    border-top: none;
-                    gap: 1rem;
-                }
-            }
-        }
-
-        &.is-highlighted {
-            border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, var(--body-bg));
-            transform: translateY(-2px);
-        }
-
-        &.is-dimmed {
-            opacity: 0.22;
-            transform: scale(0.98);
-        }
-
-        &-head {
-            position: relative;
-            z-index: 2;
-            @extend %flexBetween;
-            align-items: flex-start;
-            gap: 0.8rem;
-            width: 100%;
-        }
-
-        &-title-group {
-            @extend %flexColumn;
-            gap: 0.2rem;
-        }
-
-        &-day {
-            font-size: 1.7rem;
-            font-weight: 800;
-            line-height: 1.35;
-            color: var(--text-color);
-
-            &--sun {
-                color: var(--color-danger);
-            }
-        }
-
-        &-sub {
-            font-size: 1.3rem;
-            font-weight: 600;
-            line-height: 1.5;
-            color: var(--text-muted);
-        }
-
-        &-section {
-            position: relative;
-            z-index: 2;
-            @extend %flexColumn;
-        }
-
-        // Yêu cầu 1: Tiêu đề nhỏ ('Giờ tốt', 'Nên làm', 'Nên tránh') có margin-bottom 0.5rem (5px) tách biệt nội dung
-        &-label,
-        &-meta-title {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-size: 1.25rem;
-            font-weight: 700;
-            line-height: 1.5;
-            color: var(--text-color);
-        }
-
-        &-hours {
-            font-size: 1.3rem;
-            line-height: 1.5;
-            color: var(--text-muted);
-            @extend %textClamp2;
-        }
-
-        &-meta {
-            position: relative;
-            z-index: 2;
-            @extend %flexColumn;
-            gap: 0.8rem;
-            padding-top: 1rem;
-            border-top: 1px dashed var(--border-color);
-            width: 100%;
-        }
-
-        &-meta-group {
-            @extend %flexColumn;
-        }
-
-        &-do,
-        &-dont {
-            font-size: 1.3rem;
-            font-weight: 600;
-            line-height: 1.5;
-        }
-
-        &-do {
-            color: var(--color-success);
-        }
-
-        &-dont {
-            color: var(--color-danger);
-        }
-
-        &-zodiac {
-            position: absolute;
-            right: 0.8rem;
-            bottom: 0.8rem;
-            width: 4.8rem;
-            height: 4.8rem;
-            object-fit: contain;
-            opacity: 0.14;
-            filter: var(--zodiac-filter);
-            transform: scale(0.88) rotate(-8deg);
-            pointer-events: none;
-            z-index: 1;
-            transition:
-                transform 0.35s ease,
-                opacity 0.35s ease;
-        }
-    }
-
-    // ==========================================================================
-    // 4. ĐỒNG BỘ BADGE TRÊN THẺ VÀ CHÚ THÍCH LEGEND CUỐI TRANG (Yêu cầu 6)
-    // ==========================================================================
-    &__badge,
-    &__legend-badge {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 700;
-        line-height: 1.5;
-        border: 1px solid transparent;
-        @extend %textNoWrap;
-
-        &[hidden] {
-            display: none !important;
-        }
-
-        &--good {
-            background-color: rgba(234, 179, 8, 0.15);
-            border-color: rgba(234, 179, 8, 0.35);
-            color: #b45309;
-        }
-
-        &--bad {
-            background-color: rgba(107, 114, 128, 0.14);
-            border-color: rgba(107, 114, 128, 0.3);
-            color: var(--text-color);
-        }
-
-        &--today {
-            background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.14));
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-    }
-
-    &__legend-badge {
-        height: 3.6rem;
-        padding: 0 1.4rem;
-        font-size: 1.3rem;
-    }
-
-    &__badge-dot {
-        display: inline-block;
-        width: 0.8rem;
-        height: 0.8rem;
-        border-radius: 50%;
-        @extend %flexItemFixed;
-
-        &--good {
-            background-color: #eab308;
-        }
-
-        &--bad {
-            background-color: #374151;
-        }
-
-        &--today {
-            background-color: var(--primary-color);
-        }
-
-        &--light {
-            background-color: #ffffff;
-        }
-    }
-
-    &__footer {
-        @extend %flexBetween;
-        flex-wrap: wrap;
-        gap: 1.4rem;
-        padding-top: 1.2rem;
-        border-top: 1px solid var(--border-color);
-    }
-
-    &__legend {
-        padding-top: 0;
-    }
-
-    &__footnote {
-        padding: 0.6rem 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        line-height: 1.5;
-        color: var(--text-muted);
-    }
-}
-```
-
-### month-calendar.scss
-
-```scss
-// scss/components/_month-calendar.scss
-@use "../abstracts" as abs;
-
-.month-cal {
-    @extend %flexColumn;
-    gap: 1.8rem;
-    padding: 2.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
-
-    @include abs.screen(sm) {
-        padding: 1.4rem;
-        border-radius: 1.8rem;
-        gap: 1.2rem;
-    }
-
-    // 1. Thanh điều khiển Tháng / Năm
-    &__toolbar {
-        @extend %flexBetween;
-        gap: 1.2rem;
-    }
-
-    &__nav-btn {
-        @extend %inlineFlexCenter;
-        width: 4.2rem;
-        height: 4.2rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.4rem;
-        color: var(--text-color);
-        @extend %transInteractive;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
-    }
-
-    &__controls {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 1rem;
-    }
-
-    &__today-btn {
-        height: 4.2rem;
-        padding: 0 1.8rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-
-        &:hover {
-            background-color: var(--primary-hover);
-            transform: translateY(-1px);
-        }
-    }
-
-    // Custom Dropdown <details>
-    &__dropdown {
-        position: relative;
-    }
-
-    &__summary {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 4.2rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: var(--text-color);
-        cursor: pointer;
-        user-select: none;
-        @extend %transTheme;
-
-        &:hover {
-            border-color: var(--primary-color);
-        }
-    }
-
-    &__arrow {
-        width: 1.6rem;
-        height: 1.6rem;
-        @extend %transBurgerBar;
-    }
-
-    &__dropdown[open] &__summary {
-        border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
-    }
-
-    &__dropdown[open] &__arrow {
-        transform: rotate(180deg);
-    }
-
-    &__dropdown-menu {
-        position: absolute;
-        top: calc(100% + 0.8rem);
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 60;
-        padding: 0.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-        box-shadow: 0 1.2rem 3rem var(--shadow-color);
-        @extend %animDropdownFadeIn;
-
-        &--grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.6rem;
-            min-width: 28rem;
-        }
-
-        &--year {
-            @extend %flexColumn;
-            gap: 0.4rem;
-            min-width: 13rem;
-        }
-    }
-
-    &__option {
-        @extend %inlineFlexCenter;
-        width: 100%;
-        padding: 0.8rem 1rem;
-        border-radius: 1rem;
-        font-size: 1.35rem;
-        font-weight: 600;
-        color: var(--text-color);
-        @extend %textNoWrap;
-        @extend %transTheme;
-
-        &:hover {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-        }
-
-        &.is-selected {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
-    }
-
-    // 2. Hàng Thứ trong tuần (Bento Header Cells)
-    &__weekdays {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 0.8rem;
-
-        @include abs.screen(sm) {
-            gap: 0.4rem;
-        }
-    }
-
-    &__weekday {
-        @extend %flexCenter;
-        height: 3.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.35rem;
-        font-weight: 700;
-        color: var(--text-color);
-
-        @include abs.screen(sm) {
-            height: 3.2rem;
-            font-size: 1.15rem;
-            border-radius: 0.8rem;
-        }
-
-        &--sat {
-            color: var(--primary-color);
-        }
-
-        &--sun {
-            color: var(--color-danger);
-            background-color: rgba(239, 68, 68, 0.08);
-            border-color: rgba(239, 68, 68, 0.25);
-        }
-    }
-
-    // 3. Lưới 42 ô ngày theo PHƯƠNG ÁN 1 (Bento Góc Đối Xứng)
-    &__grid {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 0.8rem;
-
-        @include abs.screen(sm) {
-            gap: 0.4rem;
-        }
-    }
-
-    &__cell {
-        position: relative;
-        overflow: hidden;
-        @extend %flexTopLeft;
-        flex-direction: column;
-        justify-content: space-between;
-        min-height: 9.6rem;
-        padding: 1rem 1rem 0.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-        cursor: pointer;
-        z-index: 1;
-        @extend %transInteractive;
-
-        @include abs.screen(xl) {
-            min-height: 8.6rem;
-            padding: 0.8rem;
-        }
-
-        @include abs.screen(sm) {
-            min-height: 6.8rem;
-            border-radius: 1.2rem;
-            padding: 0.6rem 0.5rem;
-        }
-
-        // Ngày của tháng trước / tháng sau
-        &--muted {
-            opacity: 0.45;
-            background-color: transparent;
-
-            .month-cal__zodiac-img {
-                opacity: 0.12;
-            }
-        }
-
-        // Ngày Hôm nay (Khi chưa phải là ô Active)
-        &--today:not(&--active) {
-            border: 2px solid var(--primary-color);
-            background-color: var(--body-bg);
-
-            .month-cal__solar {
-                color: var(--primary-color);
-            }
-        }
-
-        // Hover vào ô thường (Tách biệt khỏi ô --active để không bao giờ bị trắng xoá)
-        &:not(&--active):hover,
-        &:not(&--active):focus-visible {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
-
-            .month-cal__zodiac-img {
-                opacity: 0.9;
-                filter: var(--zodiac-filter);
-                transform: scale(1.12) rotate(0deg) translate(-0.2rem, -0.2rem);
-            }
-        }
-
-        // Trạng thái Đang Chọn (--active): Nền primary-500, Chữ trắng, Con giáp màu trầm primary-900 dương bản
-        &--active {
-            background-color: var(--primary-color);
-            border: 2px solid var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
-
-            .month-cal__solar,
-            .month-cal__lunar {
-                color: #ffffff;
-            }
-
-            .month-cal__badge {
-                background-color: rgba(255, 255, 255, 0.24);
-                color: #ffffff;
-                border-color: rgba(255, 255, 255, 0.45);
-            }
-
-            .month-cal__zodiac-img {
-                opacity: 0.58;
-                filter: var(--zodiac-filter-active);
-                transform: scale(1.06) rotate(0deg);
-            }
-
-            // Khi Hover vào chính ô Active: Giữ nguyên nền đậm, làm nét thêm con giáp
-            &:hover,
-            &:focus-visible {
-                background-color: var(--primary-color);
-                border-color: var(--primary-hover);
-                transform: translateY(-2px);
-                box-shadow: 0 1rem 2.4rem var(--shadow-color);
-
-                .month-cal__zodiac-img {
-                    opacity: 0.78;
-                    filter: var(--zodiac-filter-active);
-                    transform: scale(1.14) rotate(0deg) translate(-0.2rem, -0.2rem);
-                }
-            }
-        }
-
-        // Khi di chuột vào nút chú thích ở chân lịch (Highlight Filter)
-        &.is-highlighted:not(&--active) {
-            opacity: 1 !important;
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-3px) scale(1.03);
-            box-shadow: 0 0.8rem 2rem var(--shadow-color);
-            z-index: 2;
-
-            .month-cal__zodiac-img {
-                opacity: 0.9;
-                filter: var(--zodiac-filter);
-                transform: scale(1.1) rotate(0deg);
-            }
-        }
-
-        &.is-dimmed {
-            opacity: 0.18;
-            transform: scale(0.96);
-        }
-    }
-
-    // Cụm Số Ngày Dương & Ngày Âm xếp dọc trên mọi màn hình (Phương án 1 - Chống đè nhãn Mùng 1 / Rằm)
-    &__date-head {
-        position: relative;
-        z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-        max-width: 55%;
-        line-height: 1.05;
-    }
-
-    &__solar {
-        font-size: 2rem;
-        font-weight: 800;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(xl) {
-            font-size: 1.8rem;
-        }
-
-        @include abs.screen(sm) {
-            font-size: 1.45rem;
-        }
-    }
-
-    &__lunar {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        font-variant-numeric: tabular-nums;
-
-        @include abs.screen(sm) {
-            font-size: 1rem;
-        }
-    }
-
-    // Nhãn Mùng 1 / Rằm / Ngày Lễ ở Góc Trên Phải
-    &__badge {
-        position: absolute;
-        top: 0.6rem;
-        right: 0.6rem;
-        z-index: 3;
-        padding: 0.2rem 0.6rem;
-        background-color: rgba(239, 68, 68, 0.14);
-        border: 1px solid rgba(239, 68, 68, 0.3);
-        color: var(--color-danger);
-        font-size: 1rem;
-        font-weight: 800;
-        border-radius: 0.6rem;
-        line-height: 1.2;
-        @extend %textNoWrap;
-
-        @include abs.screen(sm) {
-            top: 0.35rem;
-            right: 0.35rem;
-            padding: 0.1rem 0.35rem;
-            font-size: 0.85rem;
-        }
-    }
-
-    // Cụm chấm tròn trạng thái (Hoàng Đạo / Hắc Đạo / Ngày Lễ) ở Góc Dưới Trái
-    &__dots {
-        position: relative;
-        z-index: 2;
-        @extend %flexItemCenter;
-        gap: 0.5rem;
-        margin-top: auto;
-    }
-
-    &__dot {
-        display: inline-block;
-        width: 0.8rem;
-        height: 0.8rem;
-        border-radius: 50%;
-
-        @include abs.screen(sm) {
-            width: 0.6rem;
-            height: 0.6rem;
-        }
-
-        &--good {
-            background-color: #eab308;
-            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
-        }
-
-        &--bad {
-            background-color: #374151;
-            box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.2);
-        }
-
-        &--holiday {
-            background-color: #ef4444;
-            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
-        }
-    }
-
-    // Thẻ <img> 12 Con Giáp (128x128px, fill="#000") ở Góc Dưới Phải
-    &__zodiac-img {
-        position: absolute;
-        right: 0.5rem;
-        bottom: 0.4rem;
-        width: 4.6rem;
-        height: 4.6rem;
-        object-fit: contain;
-        opacity: 0.2;
-        filter: var(--zodiac-filter);
-        transform: scale(0.78) rotate(-8deg);
-        transform-origin: bottom right;
-        pointer-events: none;
-        z-index: 1;
-        transition:
-            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-            opacity 0.35s ease,
-            filter 0.3s ease;
-
-        @include abs.screen(xl) {
-            width: 4rem;
-            height: 4rem;
-        }
-
-        @include abs.screen(sm) {
-            width: 2.8rem;
-            height: 2.8rem;
-            right: 0.2rem;
-            bottom: 0.2rem;
-        }
-    }
-
-    // 4. Chú thích cuối bảng (Bo góc Bento 1.2rem)
-    &__legend {
-        @extend %flexCenter;
-        flex-wrap: wrap;
-        gap: 1rem;
-        padding-top: 0.6rem;
-    }
-
-    &__legend-pill {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
-        height: 3.8rem;
-        padding: 0 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1.2rem;
-        font-size: 1.3rem;
-        font-weight: 600;
-        color: var(--text-color);
-        cursor: pointer;
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible,
-        &.is-active {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            transform: translateY(-2px);
-            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
-        }
-    }
-
-    &__legend-dot {
-        display: inline-block;
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-
-        &--good {
-            background-color: #eab308;
-        }
-        &--bad {
-            background-color: #374151;
-        }
-        &--holiday {
-            background-color: #ef4444;
-        }
-        &--today {
-            border: 2px solid var(--primary-color);
-        }
-    }
-}
-```
-
 ### converter-modal.scss
 
 ```scss
@@ -3885,6 +2269,322 @@
             background-color: var(--primary-hover);
             transform: translateY(-1px);
         }
+    }
+}
+```
+
+### date-time.scss
+
+```scss
+// scss/components/_date-time.scss
+@use "../abstracts" as abs;
+
+.header__datetime-wrapper {
+    @extend %flexItemCenter;
+    gap: 1.4rem;
+    height: 4.2rem;
+    padding: 0 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 99.9rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text-color);
+    @extend %transTheme;
+}
+
+.header__date-group,
+.header__time-group {
+    @extend %flexItemCenter;
+    gap: 0.8rem;
+    @extend %textNoWrap;
+}
+
+.header__time-group {
+    padding-left: 1.4rem;
+    border-left: 1px solid var(--border-color);
+    font-variant-numeric: tabular-nums;
+}
+```
+
+### fengshui-card.scss
+
+```scss
+// scss/components/_fengshui-card.scss
+@use "../abstracts" as abs;
+
+.fengshui-stack {
+    @extend %flexColumn;
+    gap: 1.6rem;
+}
+
+// 1. Hai ô Giờ Hoàng Đạo (Vàng Hoàng Kim) & Giờ Hắc Đạo (Xám Đá) đồng bộ 100% với Ảnh 3
+.fengshui-hours {
+    @extend %gridCols2;
+    gap: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    &__box {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+        border: 1px solid var(--border-color);
+        @extend %transTheme;
+
+        // Màu Vàng Hoàng Đạo giống chấm tròn Hoàng Đạo ở Ảnh 3 (#eab308)
+        &--good {
+            background-color: rgba(234, 179, 8, 0.12);
+            border-color: rgba(234, 179, 8, 0.4);
+
+            .fengshui-hours__title {
+                color: #b45309;
+            }
+        }
+
+        // Màu Xám Hắc Đạo giống chấm tròn Hắc Đạo ở Ảnh 3 (#374151)
+        &--bad {
+            background-color: rgba(55, 65, 81, 0.08);
+            border-color: rgba(55, 65, 81, 0.28);
+
+            .fengshui-hours__title {
+                color: #374151;
+            }
+        }
+    }
+
+    &__title {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.6rem;
+    }
+
+    &__dot {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        @extend %flexItemFixed;
+
+        &--good {
+            background-color: #eab308;
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+        }
+
+        &--bad {
+            background-color: #374151;
+            box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.2);
+        }
+    }
+
+    &__list {
+        font-size: 1.3rem;
+        line-height: 1.55;
+        color: var(--text-color);
+    }
+}
+
+// 2. Thẻ Bento thông số Trực, Sao & Việc nên làm
+.fengshui-card {
+    @extend %flexColumn;
+    gap: 1.4rem;
+    padding: 2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__group {
+        padding-bottom: 1.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__head {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 1.4rem;
+    }
+
+    &__label {
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    &__val {
+        color: var(--primary-color);
+    }
+
+    &__badge {
+        padding: 0.2rem 0.8rem;
+        border-radius: 0.6rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+
+        &--bad {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: var(--color-danger);
+        }
+
+        &--good {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: var(--color-success);
+        }
+    }
+
+    &__desc {
+        margin-top: 0.4rem;
+        font-size: 1.35rem;
+        font-style: italic;
+        color: var(--text-muted);
+    }
+
+    &__ages {
+        @extend %gridCols2;
+        gap: 1rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__age-chip {
+        padding: 1rem 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.35rem;
+
+        &--good strong {
+            color: var(--color-success);
+        }
+
+        &--bad strong {
+            color: var(--color-danger);
+        }
+    }
+
+    &__section-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// 3. Việc Nên Làm / Không Nên Làm thiết kế dạng 2 Hộp Bento Con + Tag Chips (Ảnh 5)
+.fengshui-actions {
+    @extend %gridCols2;
+    gap: 1.2rem;
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--border-color);
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    &__box {
+        @extend %flexColumn;
+        gap: 1rem;
+        padding: 1.4rem;
+        border-radius: 1.6rem;
+        border: 1px solid var(--border-color);
+
+        &--do {
+            background-color: rgba(34, 197, 94, 0.06);
+            border-color: rgba(34, 197, 94, 0.28);
+
+            .fengshui-actions__badge {
+                color: var(--color-success);
+            }
+            .fengshui-actions__icon {
+                background-color: rgba(34, 197, 94, 0.16);
+                color: var(--color-success);
+            }
+            .fengshui-actions__chip {
+                background-color: var(--body-bg);
+                border-color: rgba(34, 197, 94, 0.35);
+                color: var(--color-success);
+            }
+        }
+
+        &--dont {
+            background-color: rgba(239, 68, 68, 0.06);
+            border-color: rgba(239, 68, 68, 0.28);
+
+            .fengshui-actions__badge {
+                color: var(--color-danger);
+            }
+            .fengshui-actions__icon {
+                background-color: rgba(239, 68, 68, 0.16);
+                color: var(--color-danger);
+            }
+            .fengshui-actions__chip {
+                background-color: var(--body-bg);
+                border-color: rgba(239, 68, 68, 0.35);
+                color: var(--color-danger);
+            }
+        }
+    }
+
+    &__header {
+        @extend %flexBetween;
+    }
+
+    &__badge {
+        font-size: 1.35rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    &__icon {
+        @extend %inlineFlexCenter;
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 50%;
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    &__list {
+        @extend %flexWrapGap;
+        gap: 0.8rem;
+    }
+
+    &__chip {
+        padding: 0.5rem 1.1rem;
+        border-radius: 99.9rem;
+        border: 1px solid transparent;
+        font-size: 1.3rem;
+        font-weight: 600;
+        box-shadow: 0 0.2rem 0.6rem var(--shadow-color);
+    }
+}
+
+.fengshui-quote {
+    text-align: center;
+    padding-top: 0.4rem;
+
+    &__text {
+        font-size: 1.4rem;
+        font-style: italic;
+        color: var(--text-muted);
+    }
+
+    &__author {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
     }
 }
 ```
@@ -5327,17 +4027,17 @@
 
 ```scss
 // scss/components/_iching-card.scss
-// Component Thẻ bài Kinh Dịch khắc gỗ 3:4 (Dùng cho iching-detail.html & tái sử dụng được ở utilities.html)
+// Component Thẻ bài Kinh Dịch 800x1200 (2:3) & Hero Bento cho iching-detail.html
 @use "../abstracts" as abs;
 
 .iching-hero-grid {
     display: grid;
-    grid-template-columns: 28rem minmax(0, 1fr);
-    align-items: start;
-    gap: 2.8rem;
+    grid-template-columns: 29rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
 
     @include abs.screen(lg) {
-        grid-template-columns: 24rem minmax(0, 1fr);
+        grid-template-columns: 25rem minmax(0, 1fr);
         gap: 2rem;
     }
 
@@ -5345,40 +4045,76 @@
         grid-template-columns: 1fr;
         justify-items: center;
     }
+
+    // Gỡ space-between mặc định của _detail.scss để các thẻ Bento cột phải xếp chặt, không bị hở khoảng trắng
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.iching-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    // Đẩy nền pill lên --body-bg để nổi bật trên nền Bento --bg-surface
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+
+    .iching-card-meta__keyword {
+        background-color: var(--body-bg);
+    }
 }
 
 .iching-card {
     @extend %flexColumn;
     gap: 1.2rem;
     width: 100%;
-    max-width: 28rem;
+    max-width: 29rem;
 
-    // Điểm nhấn viền theo Ngũ Hành đọc từ data-element
-    &[data-element="kim"] {
+    // Điểm nhấn viền theo Ngũ Hành chuẩn tiếng Anh (từ iching-cards.json)
+    &[data-element="metal"] {
         --iching-accent: #eab308;
     }
-    &[data-element="moc"] {
+    &[data-element="wood"] {
         --iching-accent: #10b981;
     }
-    &[data-element="thuy"] {
+    &[data-element="water"] {
         --iching-accent: #3b82f6;
     }
-    &[data-element="hoa"] {
-        --iching-accent: #d92b2b;
+    &[data-element="fire"] {
+        --iching-accent: #ef4444;
     }
-    &[data-element="tho"] {
+    &[data-element="earth"] {
         --iching-accent: #f59e0b;
     }
 
     &__poster {
         position: relative;
         width: 100%;
-        aspect-ratio: 3 / 4;
+        aspect-ratio: 2 / 3;
         border-radius: 2.2rem;
         overflow: hidden;
-        background-color: #0b0b0c;
+        background-color: var(--bg-surface);
         border: 2px solid var(--iching-accent, var(--primary-color));
-        box-shadow: 0 1.2rem 3rem var(--shadow-color);
+        box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
         cursor: zoom-in;
         @extend %transInteractive;
 
@@ -5388,18 +4124,42 @@
             box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
 
             .iching-card__img {
-                transform: scale(1.04);
+                transform: scale(1.03);
             }
 
             .iching-card__zoom-pill {
-                background-color: var(--primary-color);
-                border-color: var(--primary-color);
-                color: #ffffff;
+                opacity: 1;
+                transform: translateY(0);
             }
         }
     }
 
-    // Chế độ fallback khi quẻ chưa có ảnh khắc gỗ 3:4 (hiển thị icon đồ hình 70x70 căn giữa)
+    // Với lá bài 800x1200 đã có sẵn khung + chữ Hán + tên quẻ -> giữ mặt lá bài thoáng 100%, chỉ hiện nút phóng to khi hover
+    &:not(.is-fallback-art) {
+        .iching-card__top-meta,
+        .iching-card__caption-title,
+        .iching-card__focal {
+            display: none;
+        }
+
+        .iching-card__caption {
+            padding: 1.2rem;
+            background: none;
+            align-items: flex-end;
+        }
+
+        .iching-card__zoom-pill {
+            opacity: 0;
+            transform: translateY(0.4rem);
+            background-color: rgba(15, 23, 42, 0.84);
+            border-color: rgba(255, 255, 255, 0.28);
+            transition:
+                opacity 0.25s ease,
+                transform 0.25s ease;
+        }
+    }
+
+    // Chế độ fallback khi chưa có ảnh 800x1200 (hiện icon 70x70 căn giữa + đầy đủ metadata)
     &.is-fallback-art &__poster {
         background-color: var(--bg-surface);
         @extend %flexCenter;
@@ -5440,7 +4200,7 @@
         height: 2.8rem;
         padding: 0 0.9rem;
         border-radius: 99.9rem;
-        background-color: rgba(10, 10, 12, 0.78);
+        background-color: rgba(15, 23, 42, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.22);
         color: #ffffff;
         font-size: 1.15rem;
@@ -5501,52 +4261,64 @@
     }
 
     &__zoom-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
         width: fit-content;
         margin-top: 0.3rem;
-        padding: 0.35rem 1rem;
+        padding: 0.5rem 1.2rem;
         border-radius: 99.9rem;
-        background-color: rgba(255, 255, 255, 0.16);
+        background-color: rgba(15, 23, 42, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.32);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 700;
+        font-weight: 800;
         backdrop-filter: blur(6px);
         @extend %transTheme;
     }
 
     &__lines-box {
-        padding: 1.2rem 1.6rem;
+        @extend %flexColumn;
+        gap: 0.65rem;
+        padding: 1.4rem 1.6rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-    }
-
-    &__raw-link {
-        @extend %flexCenter;
-        gap: 0.6rem;
-        height: 3.8rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
+        border-radius: 1.8rem;
     }
 }
 
-// Tượng quẻ & Dải Từ khóa bên cột phải Hero
+// Badge trạng thái cát hung trên thanh top-bar của iching-detail.html
+#icd-fortune-badge {
+    &[data-status-code="dai_cat"] {
+        background-color: #059669;
+        border-color: #059669;
+        color: #ffffff;
+    }
+    &[data-status-code="cat"] {
+        background-color: #2563eb;
+        border-color: #2563eb;
+        color: #ffffff;
+    }
+    &[data-status-code="binh_hoa"] {
+        background-color: #d97706;
+        border-color: #d97706;
+        color: #ffffff;
+    }
+    &[data-status-code="tieu_hung"] {
+        background-color: #ea580c;
+        border-color: #ea580c;
+        color: #ffffff;
+    }
+    &[data-status-code="hung"] {
+        background-color: #dc2626;
+        border-color: #dc2626;
+        color: #ffffff;
+    }
+}
+
 .iching-card-meta {
     @extend %flexColumn;
-    gap: 1rem;
-    margin-top: 0.4rem;
+    gap: 0.85rem;
+    margin-top: 0.2rem;
 
     &[hidden] {
         display: none !important;
@@ -5561,7 +4333,7 @@
     &__omen-pill {
         padding: 0.4rem 1.2rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg, var(--body-bg));
         border: 1px solid var(--primary-color);
         font-size: 1.25rem;
         font-weight: 800;
@@ -5579,53 +4351,18 @@
     }
 }
 
-// Hộp Accordion Giải nghĩa 2 vế Trái / Phải
+// Giải nghĩa 2 vế (hiển thị trực tiếp dạng Bento 2 cột, không ẩn Accordion)
 .iching-pair-box {
-    @extend %flexColumn;
-    gap: 1rem;
+    width: 100%;
 
     &[hidden] {
         display: none !important;
     }
 
-    &__toggle {
-        @extend %flexBetween;
-        width: 100%;
-        height: 4.4rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-color);
-
-        &:hover,
-        &[aria-expanded="true"] {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            background-color: var(--body-bg);
-        }
-
-        &[aria-expanded="true"] .iching-pair-box__arrow {
-            transform: rotate(180deg);
-        }
-    }
-
-    &__arrow {
-        width: 1.6rem;
-        height: 1.6rem;
-        transition: transform 0.25s ease;
-    }
-
     &__panel {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.2rem;
-
-        &[hidden] {
-            display: none !important;
-        }
+        gap: 1.4rem;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
@@ -5634,35 +4371,1061 @@
 
     &__col {
         @extend %flexColumn;
-        gap: 0.5rem;
-        padding: 1.4rem 1.6rem;
+        gap: 0.6rem;
+        padding: 1.6rem 1.8rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
+        border-radius: 1.8rem;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+        }
 
         strong {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 800;
             text-transform: uppercase;
+            letter-spacing: 0.03em;
             color: var(--primary-color);
         }
 
         p {
-            font-size: 1.4rem;
-            line-height: 1.55;
+            font-size: 1.45rem;
+            line-height: 1.6;
             color: var(--text-color);
         }
     }
 }
 
 .iching-lightbox-img {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 2 / 3;
     object-fit: contain;
     background-color: #0b0b0c;
 }
 ```
 
-### taaot-card.scss
+### logo-header.scss
+
+```scss
+// scss/components/_logo-header.scss
+@use "../abstracts" as abs;
+
+.header__logo {
+    @extend %flexItemFixed;
+
+    &-link {
+        @extend %inlineFlexCenter;
+    }
+
+    &-img {
+        height: 4.2rem;
+        width: auto;
+        @extend %imgResponsive;
+
+        @include abs.screen(md) {
+            height: 3.4rem;
+        }
+    }
+}
+
+// Nút Widget Trigger (Thay thế Icon Home trong đảo Bento trái)
+.header__widget {
+    @extend %flexItemFixed;
+    padding-left: 1.2rem;
+    border-left: 1px solid var(--border-color);
+
+    @include abs.screen(sm) {
+        padding-left: 0.8rem;
+    }
+
+    &-btn {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 4.2rem;
+        padding: 0 1.4rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-color);
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        // Desktop-First: Xuống dưới mốc xl (1200px) thu gọn thành nút Icon vuông để tiết kiệm diện tích
+        @include abs.screen(xl) {
+            width: 4.2rem;
+            padding: 0;
+        }
+
+        @include abs.screen(sm) {
+            width: 3.8rem;
+            height: 3.8rem;
+        }
+    }
+
+    &-icon {
+        width: 2rem;
+        height: 2rem;
+        @extend %flexItemFixed;
+    }
+
+    &-label {
+        @include abs.screen(xl) {
+            display: none;
+        }
+    }
+}
+```
+
+### month-calendar.scss
+
+```scss
+// scss/components/_month-calendar.scss
+@use "../abstracts" as abs;
+
+.month-cal {
+    @extend %flexColumn;
+    gap: 1.8rem;
+    padding: 2.4rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+        border-radius: 1.8rem;
+        gap: 1.2rem;
+    }
+
+    // 1. Thanh điều khiển Tháng / Năm
+    &__toolbar {
+        @extend %flexBetween;
+        gap: 1.2rem;
+    }
+
+    &__nav-btn {
+        @extend %inlineFlexCenter;
+        width: 4.2rem;
+        height: 4.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.4rem;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__controls {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    &__today-btn {
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+
+    // Custom Dropdown <details>
+    &__dropdown {
+        position: relative;
+    }
+
+    &__summary {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 4.2rem;
+        padding: 0 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        user-select: none;
+        @extend %transTheme;
+
+        &:hover {
+            border-color: var(--primary-color);
+        }
+    }
+
+    &__arrow {
+        width: 1.6rem;
+        height: 1.6rem;
+        @extend %transBurgerBar;
+    }
+
+    &__dropdown[open] &__summary {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    &__dropdown[open] &__arrow {
+        transform: rotate(180deg);
+    }
+
+    &__dropdown-menu {
+        position: absolute;
+        top: calc(100% + 0.8rem);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 60;
+        padding: 0.8rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        box-shadow: 0 1.2rem 3rem var(--shadow-color);
+        @extend %animDropdownFadeIn;
+
+        &--grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            min-width: 28rem;
+        }
+
+        &--year {
+            @extend %flexColumn;
+            gap: 0.4rem;
+            min-width: 13rem;
+        }
+    }
+
+    &__option {
+        @extend %inlineFlexCenter;
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: 1rem;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: var(--text-color);
+        @extend %textNoWrap;
+        @extend %transTheme;
+
+        &:hover {
+            background-color: var(--bg-surface);
+            color: var(--primary-color);
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    // 2. Hàng Thứ trong tuần (Bento Header Cells)
+    &__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.8rem;
+
+        @include abs.screen(sm) {
+            gap: 0.4rem;
+        }
+    }
+
+    &__weekday {
+        @extend %flexCenter;
+        height: 3.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        @include abs.screen(sm) {
+            height: 3.2rem;
+            font-size: 1.15rem;
+            border-radius: 0.8rem;
+        }
+
+        &--sat {
+            color: var(--primary-color);
+        }
+
+        &--sun {
+            color: var(--color-danger);
+            background-color: rgba(239, 68, 68, 0.08);
+            border-color: rgba(239, 68, 68, 0.25);
+        }
+    }
+
+    // 3. Lưới 42 ô ngày theo PHƯƠNG ÁN 1 (Bento Góc Đối Xứng)
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 0.8rem;
+
+        @include abs.screen(sm) {
+            gap: 0.4rem;
+        }
+    }
+
+    &__cell {
+        position: relative;
+        overflow: hidden;
+        @extend %flexTopLeft;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 9.6rem;
+        padding: 1rem 1rem 0.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        cursor: pointer;
+        z-index: 1;
+        @extend %transInteractive;
+
+        @include abs.screen(xl) {
+            min-height: 8.6rem;
+            padding: 0.8rem;
+        }
+
+        @include abs.screen(sm) {
+            min-height: 6.8rem;
+            border-radius: 1.2rem;
+            padding: 0.6rem 0.5rem;
+        }
+
+        // Ngày của tháng trước / tháng sau
+        &--muted {
+            opacity: 0.45;
+            background-color: transparent;
+
+            .month-cal__zodiac-img {
+                opacity: 0.12;
+            }
+        }
+
+        // Ngày Hôm nay (Khi chưa phải là ô Active)
+        &--today:not(&--active) {
+            border: 2px solid var(--primary-color);
+            background-color: var(--body-bg);
+
+            .month-cal__solar {
+                color: var(--primary-color);
+            }
+        }
+
+        // Hover vào ô thường (Tách biệt khỏi ô --active để không bao giờ bị trắng xoá)
+        &:not(&--active):hover,
+        &:not(&--active):focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+
+            .month-cal__zodiac-img {
+                opacity: 0.9;
+                filter: var(--zodiac-filter);
+                transform: scale(1.12) rotate(0deg) translate(-0.2rem, -0.2rem);
+            }
+        }
+
+        // Trạng thái Đang Chọn (--active): Nền primary-500, Chữ trắng, Con giáp màu trầm primary-900 dương bản
+        &--active {
+            background-color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+            .month-cal__solar,
+            .month-cal__lunar {
+                color: #ffffff;
+            }
+
+            .month-cal__badge {
+                background-color: rgba(255, 255, 255, 0.24);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.45);
+            }
+
+            .month-cal__zodiac-img {
+                opacity: 0.58;
+                filter: var(--zodiac-filter-active);
+                transform: scale(1.06) rotate(0deg);
+            }
+
+            // Khi Hover vào chính ô Active: Giữ nguyên nền đậm, làm nét thêm con giáp
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-color);
+                border-color: var(--primary-hover);
+                transform: translateY(-2px);
+                box-shadow: 0 1rem 2.4rem var(--shadow-color);
+
+                .month-cal__zodiac-img {
+                    opacity: 0.78;
+                    filter: var(--zodiac-filter-active);
+                    transform: scale(1.14) rotate(0deg) translate(-0.2rem, -0.2rem);
+                }
+            }
+        }
+
+        // Khi di chuột vào nút chú thích ở chân lịch (Highlight Filter)
+        &.is-highlighted:not(&--active) {
+            opacity: 1 !important;
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+            z-index: 2;
+
+            .month-cal__zodiac-img {
+                opacity: 0.9;
+                filter: var(--zodiac-filter);
+                transform: scale(1.1) rotate(0deg);
+            }
+        }
+
+        &.is-dimmed {
+            opacity: 0.18;
+            transform: scale(0.96);
+        }
+    }
+
+    // Cụm Số Ngày Dương & Ngày Âm xếp dọc trên mọi màn hình (Phương án 1 - Chống đè nhãn Mùng 1 / Rằm)
+    &__date-head {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+        max-width: 55%;
+        line-height: 1.05;
+    }
+
+    &__solar {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(xl) {
+            font-size: 1.8rem;
+        }
+
+        @include abs.screen(sm) {
+            font-size: 1.45rem;
+        }
+    }
+
+    &__lunar {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: 1rem;
+        }
+    }
+
+    // Nhãn Mùng 1 / Rằm / Ngày Lễ ở Góc Trên Phải
+    &__badge {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        z-index: 3;
+        padding: 0.2rem 0.6rem;
+        background-color: rgba(239, 68, 68, 0.14);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: var(--color-danger);
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 0.6rem;
+        line-height: 1.2;
+        @extend %textNoWrap;
+
+        @include abs.screen(sm) {
+            top: 0.35rem;
+            right: 0.35rem;
+            padding: 0.1rem 0.35rem;
+            font-size: 0.85rem;
+        }
+    }
+
+    // Cụm chấm tròn trạng thái (Hoàng Đạo / Hắc Đạo / Ngày Lễ) ở Góc Dưới Trái
+    &__dots {
+        position: relative;
+        z-index: 2;
+        @extend %flexItemCenter;
+        gap: 0.5rem;
+        margin-top: auto;
+    }
+
+    &__dot {
+        display: inline-block;
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+
+        @include abs.screen(sm) {
+            width: 0.6rem;
+            height: 0.6rem;
+        }
+
+        &--good {
+            background-color: #eab308;
+            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.25);
+        }
+
+        &--bad {
+            background-color: #374151;
+            box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.2);
+        }
+
+        &--holiday {
+            background-color: #ef4444;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+        }
+    }
+
+    // Thẻ <img> 12 Con Giáp (128x128px, fill="#000") ở Góc Dưới Phải
+    &__zodiac-img {
+        position: absolute;
+        right: 0.5rem;
+        bottom: 0.4rem;
+        width: 4.6rem;
+        height: 4.6rem;
+        object-fit: contain;
+        opacity: 0.2;
+        filter: var(--zodiac-filter);
+        transform: scale(0.78) rotate(-8deg);
+        transform-origin: bottom right;
+        pointer-events: none;
+        z-index: 1;
+        transition:
+            transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.35s ease,
+            filter 0.3s ease;
+
+        @include abs.screen(xl) {
+            width: 4rem;
+            height: 4rem;
+        }
+
+        @include abs.screen(sm) {
+            width: 2.8rem;
+            height: 2.8rem;
+            right: 0.2rem;
+            bottom: 0.2rem;
+        }
+    }
+
+    // 4. Chú thích cuối bảng (Bo góc Bento 1.2rem)
+    &__legend {
+        @extend %flexCenter;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 0.6rem;
+    }
+
+    &__legend-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.8rem;
+        height: 3.8rem;
+        padding: 0 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1.2rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-color);
+        cursor: pointer;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible,
+        &.is-active {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+        }
+    }
+
+    &__legend-dot {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+
+        &--good {
+            background-color: #eab308;
+        }
+        &--bad {
+            background-color: #374151;
+        }
+        &--holiday {
+            background-color: #ef4444;
+        }
+        &--today {
+            border: 2px solid var(--primary-color);
+        }
+    }
+}
+```
+
+### numerology-card.scss
+
+```scss
+// scss/components/_numerology-card.scss
+// Component Thẻ bài Thần Số Học Pythagoras 2:3 (800x1200) & Hero Bento cho numerology-detail.html
+@use "../abstracts" as abs;
+
+.numerology-hero-grid {
+    display: grid;
+    grid-template-columns: 28rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 24rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.numerology-card {
+    @extend %flexColumn;
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 28rem;
+
+    // Màu viền điểm nhấn theo Nguyên tố (fire / water / air / earth / metal)
+    &[data-element="fire"] {
+        --num-accent: #ef4444;
+    }
+    &[data-element="water"] {
+        --num-accent: #3b82f6;
+    }
+    &[data-element="air"] {
+        --num-accent: #8b5cf6;
+    }
+    &[data-element="earth"] {
+        --num-accent: #10b981;
+    }
+    &[data-element="metal"] {
+        --num-accent: #eab308;
+    }
+}
+
+.div-numerology-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 2.2rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--num-accent, var(--primary-color));
+    box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
+    cursor: zoom-in;
+    @extend %transInteractive;
+
+    img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
+
+        img {
+            transform: scale(1.03);
+        }
+
+        .div-numerology-poster__zoom {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    &__zoom {
+        position: absolute;
+        right: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 3;
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(0.4rem);
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+    }
+}
+
+// Công tắc chuyển Style 1 / Style 2 (ẩn sẵn cho tới khi kích hoạt bộ ảnh Style 2)
+.numerology-style-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.6rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        height: 4rem;
+        padding: 0 1rem;
+        border-radius: 1.2rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            color: var(--text-color);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+}
+
+// Khối Bento đầu cột phải
+.numerology-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+
+    &__subtitle {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+.numerology-hero-meta {
+    @extend %flexColumn;
+    gap: 0.9rem;
+    margin-top: 0.2rem;
+
+    &__row {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.42rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+    }
+
+    &__group-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.42rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+
+        &[data-group-code="life_path"] {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #059669;
+        }
+        &[data-group-code="master"] {
+            background-color: rgba(217, 119, 6, 0.14);
+            border-color: rgba(217, 119, 6, 0.42);
+            color: #b45309;
+        }
+        &[data-group-code="karmic_debt"] {
+            background-color: rgba(220, 38, 38, 0.13);
+            border-color: rgba(220, 38, 38, 0.38);
+            color: #b91c1c;
+        }
+        &[data-group-code="compound"] {
+            background-color: rgba(79, 70, 229, 0.13);
+            border-color: rgba(79, 70, 229, 0.38);
+            color: #4f46e5;
+        }
+    }
+
+    &__keywords {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__keyword {
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// Khối câu đối 2 vế song song trong Hero Bento
+.numerology-couplet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    padding: 1.4rem 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+    border-radius: 1.6rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    &__item {
+        @extend %flexColumn;
+        gap: 0.25rem;
+
+        small {
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        strong {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.35;
+        }
+    }
+}
+
+// Badge nhóm số trên Top Bar
+#nmd-group-badge {
+    &[data-group-code="life_path"] {
+        background-color: #059669;
+        color: #ffffff;
+    }
+    &[data-group-code="master"] {
+        background-color: #d97706;
+        color: #ffffff;
+    }
+    &[data-group-code="karmic_debt"] {
+        background-color: #b91c1c;
+        color: #ffffff;
+    }
+    &[data-group-code="compound"] {
+        background-color: #4f46e5;
+        color: #ffffff;
+    }
+}
+
+// Giữ màu gốc icon hành (fire/water/earth/metal), chỉ áp filter cho sparkle.svg (air)
+#nmd-stat-elem-icon {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    will-change: transform;
+    animation: detailIconFloat 3s ease-in-out infinite;
+
+    &.is-filtered {
+        filter: var(--zodiac-filter);
+    }
+}
+
+// Lưới 4 lá bài cùng Số Gốc
+.div-related-numerology-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.num-rel-card {
+    @extend %flexColumn;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.2rem var(--shadow-color);
+
+        .num-rel-card__img {
+            transform: scale(1.04);
+        }
+    }
+
+    &__thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        overflow: hidden;
+        background-color: var(--body-bg);
+    }
+
+    &__img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &__badge {
+        position: absolute;
+        top: 0.8rem;
+        left: 0.8rem;
+        padding: 0.3rem 0.85rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        font-size: 1.1rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        padding: 1.1rem 1.2rem 1.3rem;
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+}
+
+.div-lightbox-num-img {
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+    background-color: #0b0b0c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #nmd-stat-elem-icon {
+        animation: none;
+    }
+}
+```
+
+### tarot-card.scss
 
 ```scss
 // scss/components/_tarot-card.scss
@@ -6049,6 +5812,707 @@
 
     &.is-reversed {
         transform: rotate(180deg);
+    }
+}
+```
+
+### week-calendar.scss
+
+```scss
+// scss/components/_week-calendar.scss
+@use "../abstracts" as abs;
+
+.week-cal {
+    @extend %flexColumn;
+    gap: 2rem;
+    // Yêu cầu 4: Tăng padding-bottom (thêm 2.4rem / 24px) cho container chính để Legend không bị sát mép
+    padding: 2.6rem 2.8rem 3.2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.8rem;
+    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+    // Yêu cầu 1: Đặt line-height: 1.5 (số thập phân) cho toàn bộ văn bản thường trong layout lịch tuần
+    line-height: 1.5;
+    @extend %transTheme;
+
+    @include abs.screen(md) {
+        padding: 1.8rem 1.8rem 2.4rem;
+        border-radius: 2rem;
+        gap: 1.6rem;
+    }
+
+    // ==========================================================================
+    // 1. HEADER & THANH ĐIỀU HƯỚNG TUẦN (Yêu cầu 4: Giảm padding/margin quanh thanh điều hướng)
+    // ==========================================================================
+    &__header {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 1.2rem;
+        padding-bottom: 0.4rem;
+    }
+
+    &__intro {
+        @extend %flexColumn;
+        gap: 0.4rem;
+    }
+
+    &__title-row {
+        @extend %flexWrapGap;
+    }
+
+    &__week-badge,
+    &__lunar-badge {
+        @extend %inlineFlexCenter;
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.5;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--primary-color);
+    }
+
+    &__lunar-badge {
+        color: var(--text-muted);
+    }
+
+    &__heading {
+        font-size: clamp(2.2rem, 2.8vw, 3rem);
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+        letter-spacing: -0.02em;
+    }
+
+    // Thanh điều hướng gọn gàng, giảm padding xung quanh
+    &__toolbar {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        padding: 0.6rem 0.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+
+        @include abs.screen(md) {
+            width: 100%;
+            justify-content: space-between;
+            border-radius: 1.4rem;
+        }
+    }
+
+    &__nav-btn {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__toolbar-center {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        padding: 0 0.4rem;
+    }
+
+    &__range-label {
+        font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.5;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            display: none;
+        }
+    }
+
+    &__today-btn {
+        height: 3.4rem;
+        padding: 0 1.4rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.5;
+
+        &:hover {
+            background-color: var(--primary-hover);
+        }
+    }
+
+    // ==========================================================================
+    // 2. KHỐI BENTO CHÍNH: CỘT TRÁI (THẺ DETAIL FLAT UI) + CỘT PHẢI (LƯỚI 7 NGÀY)
+    // ==========================================================================
+    &__body {
+        display: grid;
+        grid-template-columns: 38rem 1fr;
+        align-items: stretch;
+        gap: 2rem;
+
+        @include abs.screen(xl) {
+            grid-template-columns: 34rem 1fr;
+        }
+
+        @include abs.screen(lg) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    // YÊU CẦU 5: Cải thiện thẻ Detail (Thẻ to bên trái) theo Flat UI + Flexbox space-between
+    &__hero {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 1.6rem;
+        padding: 2.6rem;
+        background-color: var(--primary-color);
+        border: 1px solid var(--primary-hover);
+        border-radius: 2.4rem;
+        color: #ffffff;
+        line-height: 1.5;
+        box-shadow: 0 1rem 2.8rem var(--shadow-color);
+        @extend %transTheme;
+
+        @include abs.screen(sm) {
+            padding: 2rem;
+            border-radius: 2rem;
+        }
+
+        &-top {
+            position: relative;
+            z-index: 2;
+            @extend %flexColumn;
+            gap: 0.8rem;
+            padding-bottom: 1.6rem;
+            border-bottom: 1px solid var(--hero-border-color);
+        }
+
+        &-badges {
+            @extend %flexBetween;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        &-pill,
+        &-fortune {
+            @extend %inlineFlexCenter;
+            gap: 0.6rem;
+            padding: 0.35rem 1.2rem;
+            border-radius: 99.9rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.5;
+        }
+
+        &-pill {
+            background-color: #ffffff;
+            color: var(--primary-active);
+        }
+
+        &-fortune {
+            background-color: var(--hero-box-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+        }
+
+        &-date {
+            @extend %flexItemCenter;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.2rem;
+        }
+
+        &-solar {
+            font-size: clamp(5rem, 5.8vw, 6.4rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        &-weekday {
+            font-size: 2.2rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--hero-text-soft);
+        }
+
+        &-lunar {
+            font-size: 1.4rem;
+            line-height: 1.5;
+            color: var(--hero-text-soft);
+        }
+
+        // 2 Tag ngang Tiết khí & Trực đổi màu theo Theme
+        &-meta-pills {
+            @extend %flexWrapGap;
+            gap: 0.8rem;
+            margin-top: 0.4rem;
+        }
+
+        &-meta-badge {
+            @extend %inlineFlexCenter;
+            gap: 0.6rem;
+            padding: 0.35rem 1.1rem;
+            background-color: var(--hero-box-bg);
+            border: 1px solid var(--hero-border-color);
+            border-radius: 99.9rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: #ffffff;
+
+            strong {
+                font-weight: 800;
+            }
+        }
+
+        &-hours {
+            position: relative;
+            z-index: 2;
+        }
+
+        &-label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            line-height: 1.5;
+            color: var(--hero-text-soft);
+        }
+
+        &-hours-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.5;
+        }
+
+        // Yêu cầu 5: Tái sử dụng cụm .fengshui-actions của index.html nhưng theo Flat UI (Xóa nền)
+        &-actions.fengshui-actions {
+            position: relative;
+            z-index: 2;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            padding: 0;
+            border: none;
+        }
+
+        &-footer {
+            position: relative;
+            z-index: 2;
+            @extend %flexBetween;
+            padding-top: 0.4rem;
+        }
+
+        // Nút Subtle Button lấy màu --hero-chip-bg từ _palette.scss
+        &-link {
+            @extend %inlineFlexCenter;
+            gap: 0.8rem;
+            height: 4rem;
+            padding: 0 1.8rem;
+            background-color: var(--hero-chip-bg);
+            color: #ffffff;
+            border: none;
+            border-radius: 99.9rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            line-height: 1.5;
+            @extend %transInteractive;
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-active);
+                color: #ffffff;
+                transform: translateY(-2px);
+            }
+        }
+
+        &-zodiac {
+            position: absolute;
+            right: -0.8rem;
+            bottom: -0.8rem;
+            width: 14rem;
+            height: 14rem;
+            object-fit: contain;
+            opacity: 0.14;
+            filter: var(--zodiac-filter-active);
+            pointer-events: none;
+            z-index: 1;
+        }
+    }
+
+    // Tuỳ biến Flat UI cho 2 khối Việc nên làm / Việc nên tránh bên trong thẻ Hero
+    &__flat-action.fengshui-actions__box {
+        gap: 0.8rem;
+        padding: 1.4rem;
+        background-color: var(--hero-box-bg);
+        border: 1px solid var(--hero-border-color);
+        border-radius: 1.6rem;
+        @extend %transTheme;
+
+        .fengshui-actions__header {
+            justify-content: flex-start;
+            gap: 0.8rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .fengshui-actions__badge {
+            font-size: 1.25rem;
+            font-weight: 800;
+            line-height: 1.5;
+            color: #ffffff;
+        }
+
+        .fengshui-actions__icon {
+            width: 2.2rem;
+            height: 2.2rem;
+            font-size: 1.15rem;
+            background-color: var(--hero-chip-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+        }
+
+        .fengshui-actions__list {
+            gap: 0.6rem;
+        }
+
+        .fengshui-actions__chip {
+            padding: 0.4rem 1.1rem;
+            font-size: 1.25rem;
+            line-height: 1.5;
+            background-color: var(--hero-chip-bg);
+            border: 1px solid var(--hero-border-color);
+            color: #ffffff;
+            box-shadow: none;
+        }
+    }
+
+    // ==========================================================================
+    // 3. CỘT PHẢI: LƯỚI 2 CỘT 7 NGÀY & THẺ CHỦ NHẬT .day-card--full-width
+    // ==========================================================================
+    &__grid {
+        @extend %gridCols2;
+        gap: 1.4rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__card {
+        position: relative;
+        overflow: hidden;
+        @extend %flexColumn;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.8rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 2rem;
+        text-align: left;
+        line-height: 1.5;
+        cursor: pointer;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+            .week-cal__card-zodiac {
+                opacity: 0.4;
+                transform: scale(1.08) rotate(0deg);
+            }
+        }
+
+        // YÊU CẦU 3: Trạng thái Active có nền màu chính của theme làm mờ 8-10% (--primary-soft-bg) + viền màu theme
+        &--active,
+        &[aria-current="date"] {
+            background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 9%, var(--body-bg)));
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+
+            .week-cal__card-day {
+                color: var(--primary-color);
+            }
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-soft-bg, color-mix(in srgb, var(--primary-color) 12%, var(--body-bg)));
+            }
+        }
+
+        // YÊU CẦU 2: Modifier .day-card--full-width cho thẻ Chủ Nhật (Chia 2 cột: Trái Ngày/Can Chi/Giờ tốt - Phải Nên làm/Nên tránh)
+        &.day-card--full-width {
+            grid-column: span 2;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: start;
+            gap: 2.4rem;
+
+            @include abs.screen(md) {
+                grid-column: span 1;
+                grid-template-columns: 1fr;
+                gap: 1.2rem;
+            }
+
+            .day-card__col-left {
+                position: relative;
+                z-index: 2;
+                @extend %flexColumn;
+                justify-content: space-between;
+                gap: 1.2rem;
+                height: 100%;
+                padding-right: 2rem;
+                border-right: 1px dashed var(--border-color);
+
+                @include abs.screen(md) {
+                    padding-right: 0;
+                    border-right: none;
+                }
+            }
+
+            .day-card__col-right {
+                position: relative;
+                z-index: 2;
+                @extend %flexColumn;
+                justify-content: center;
+                height: 100%;
+
+                .week-cal__card-meta {
+                    padding-top: 0;
+                    border-top: none;
+                    gap: 1rem;
+                }
+            }
+        }
+
+        &.is-highlighted {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            transform: translateY(-2px);
+        }
+
+        &.is-dimmed {
+            opacity: 0.22;
+            transform: scale(0.98);
+        }
+
+        &-head {
+            position: relative;
+            z-index: 2;
+            @extend %flexBetween;
+            align-items: flex-start;
+            gap: 0.8rem;
+            width: 100%;
+        }
+
+        &-title-group {
+            @extend %flexColumn;
+            gap: 0.2rem;
+        }
+
+        &-day {
+            font-size: 1.7rem;
+            font-weight: 800;
+            line-height: 1.35;
+            color: var(--text-color);
+
+            &--sun {
+                color: var(--color-danger);
+            }
+        }
+
+        &-sub {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        &-section {
+            position: relative;
+            z-index: 2;
+            @extend %flexColumn;
+        }
+
+        // Yêu cầu 1: Tiêu đề nhỏ ('Giờ tốt', 'Nên làm', 'Nên tránh') có margin-bottom 0.5rem (5px) tách biệt nội dung
+        &-label,
+        &-meta-title {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text-color);
+        }
+
+        &-hours {
+            font-size: 1.3rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+            @extend %textClamp2;
+        }
+
+        &-meta {
+            position: relative;
+            z-index: 2;
+            @extend %flexColumn;
+            gap: 0.8rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border-color);
+            width: 100%;
+        }
+
+        &-meta-group {
+            @extend %flexColumn;
+        }
+
+        &-do,
+        &-dont {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        &-do {
+            color: var(--color-success);
+        }
+
+        &-dont {
+            color: var(--color-danger);
+        }
+
+        &-zodiac {
+            position: absolute;
+            right: 0.8rem;
+            bottom: 0.8rem;
+            width: 4.8rem;
+            height: 4.8rem;
+            object-fit: contain;
+            opacity: 0.14;
+            filter: var(--zodiac-filter);
+            transform: scale(0.88) rotate(-8deg);
+            pointer-events: none;
+            z-index: 1;
+            transition:
+                transform 0.35s ease,
+                opacity 0.35s ease;
+        }
+    }
+
+    // ==========================================================================
+    // 4. ĐỒNG BỘ BADGE TRÊN THẺ VÀ CHÚ THÍCH LEGEND CUỐI TRANG (Yêu cầu 6)
+    // ==========================================================================
+    &__badge,
+    &__legend-badge {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.5;
+        border: 1px solid transparent;
+        @extend %textNoWrap;
+
+        &[hidden] {
+            display: none !important;
+        }
+
+        &--good {
+            background-color: rgba(234, 179, 8, 0.15);
+            border-color: rgba(234, 179, 8, 0.35);
+            color: #b45309;
+        }
+
+        &--bad {
+            background-color: rgba(107, 114, 128, 0.14);
+            border-color: rgba(107, 114, 128, 0.3);
+            color: var(--text-color);
+        }
+
+        &--today {
+            background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.14));
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__legend-badge {
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        font-size: 1.3rem;
+    }
+
+    &__badge-dot {
+        display: inline-block;
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        @extend %flexItemFixed;
+
+        &--good {
+            background-color: #eab308;
+        }
+
+        &--bad {
+            background-color: #374151;
+        }
+
+        &--today {
+            background-color: var(--primary-color);
+        }
+
+        &--light {
+            background-color: #ffffff;
+        }
+    }
+
+    &__footer {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    &__legend {
+        padding-top: 0;
+    }
+
+    &__footnote {
+        padding: 0.6rem 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        line-height: 1.5;
+        color: var(--text-muted);
     }
 }
 ```
