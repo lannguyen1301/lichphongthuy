@@ -1,20 +1,13 @@
 // assets/js/utilities/util-explore.js
-// Mục 5 (Ngày Này Năm Xưa + Slideshow Modal), Mục 8 (Thần số học Pythagoras 3x3),
-// Mục 9 (Nhịp sinh học SVG 30 ngày + Ngày Giao Điểm), Mục 10 (Từ điển Cổ học 25 mục)
+// Mục 5 (Ngày Này Năm Xưa + Slideshow Modal),
+// Mục 9 (Nhịp sinh học SVG -15..+15 ngày tương tác + Modal Liquid Capsule & ECG),
+// Mục 10 (Từ điển Cổ học 25 mục + Chip lọc nhóm)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
 
-    const {
-        DEFAULT_COVER_IMG,
-        pad,
-        setText,
-        setAttr,
-        toSlug,
-        buildBentoTooltipHtml,
-        openUtilModal,
-        createBentoDatePicker,
-    } = Hub;
+    const { DEFAULT_COVER_IMG, pad, setText, toSlug, buildBentoTooltipHtml, openUtilModal, createBentoDatePicker } =
+        Hub;
 
     // ==================== MỤC 5: NGÀY NÀY NĂM XƯA ====================
     let hiMonth = 11;
@@ -131,385 +124,386 @@
         }
     };
 
-    // ==================== MỤC 8: THẦN SỐ HỌC PYTHAGORAS ====================
-    let numBirthPicker = null;
-
-    const NUMEROLOGY_MEANINGS = {
-        1: {
-            title: "Nhà Tiên Phong Độc Lập",
-            desc: "Đại diện cho khả năng lãnh đạo bẩm sinh, tự chủ, quyết đoán và bản lĩnh mở đường.",
-            advice: "Phát huy tinh thần chủ động dẫn dắt, đồng thời học cách lắng nghe ý kiến từ đội ngũ cộng sự.",
-        },
-        2: {
-            title: "Người Hòa Giải Tinh Tế",
-            desc: "Đại diện cho sự lắng nghe, ngoại giao khéo léo, trực giác nhạy bén và tinh thần hợp tác.",
-            advice: "Rất hợp vai trò kết nối, cố vấn chiến lược và xây dựng sự đồng thuận trong tập thể.",
-        },
-        3: {
-            title: "Người Truyền Cảm Hứng & Sáng Tạo",
-            desc: "Đại diện cho tư duy nhạy bén, ngôn từ sắc sảo, óc thẩm mỹ nghệ thuật và năng lượng tích cực.",
-            advice: "Tập trung năng lượng vào việc sáng tạo sản phẩm, thuyết trình và hoàn tất mục tiêu đến cùng.",
-        },
-        4: {
-            title: "Kiến Trúc Sư Thực Tế & Kỷ Luật",
-            desc: "Đại diện cho tính hệ thống, quy trình chuẩn mực, nền tảng kỹ thuật vững chắc và sự bền bỉ.",
-            advice: "Rất xuất sắc trong việc xây dựng cấu trúc dữ liệu, quản trị dự án và tích lũy tài sản an toàn.",
-        },
-        5: {
-            title: "Người Tự Do & Đổi Mới Đột Phá",
-            desc: "Đại diện cho sự linh hoạt, thích nghi nhanh, kết nối đa chiều và dám vượt qua giới hạn cũ.",
-            advice: "Giữ kỷ luật cá nhân song hành cùng khát vọng đổi mới để biến trải nghiệm thành thành tựu.",
-        },
-        6: {
-            title: "Người Nuôi Dưỡng & Trách Nhiệm",
-            desc: "Đại diện cho tình yêu thương gia đình, sự tận tâm, gu thẩm mỹ tinh tế và tinh thần phụng sự.",
-            advice: "Cân bằng giữa việc chăm lo cho người khác và dành thời gian tái tạo năng lượng cho bản thân.",
-        },
-        7: {
-            title: "Nhà Triết Học & Nghiên Cứu Chuyên Sâu",
-            desc: "Đại diện cho chiều sâu học thuật, tư duy phân tích gốc rễ, trực giác tâm linh và tự chiêm nghiệm.",
-            advice: "Phù hợp tuyệt vời với nghiên cứu chuyên môn sâu, lập trình hệ thống, cổ học và chiến lược.",
-        },
-        8: {
-            title: "Nhà Điều Hành & Thịnh Vượng Tài Chính",
-            desc: "Đại diện cho năng lực quản trị vĩ mô, nhạy bén thương mại, quyền lực và hiệu quả thực tiễn.",
-            advice: "Kết hợp mục tiêu tài chính với giá trị bền vững cho cộng đồng sẽ mang lại thành công lớn.",
-        },
-        9: {
-            title: "Nhà Nhân Đạo & Lý Tưởng Lớn",
-            desc: "Đại diện cho tầm nhìn bao dung, trách nhiệm xã hội, trí tuệ tổng hợp và sự viên mãn.",
-            advice: "Lan tỏa tri thức, dẫn dắt thế hệ kế cận và theo đuổi những dự án mang lại giá trị lâu dài.",
-        },
-        11: {
-            title: "Số Master 11/2 • Trực Giác Tâm Linh Cao",
-            desc: "Bậc thầy truyền cảm hứng tinh thần, nhạy cảm với trường năng lượng và có tầm nhìn thấu thị.",
-            advice: "Giữ tâm tĩnh tại để chuyển hóa trực giác nhạy bén thành những tác phẩm hoặc giải pháp giá trị.",
-        },
-        22: {
-            title: "Số Master 22/4 • Kiến Tạo Đại Sự",
-            desc: "Kết hợp tầm nhìn vĩ mô của số 11 với năng lực thực thi kỷ luật của số 4 để tạo di sản bền vững.",
-            advice: "Hãy mạnh dạn đặt ra những mục tiêu lớn lao và kiên trì thực hiện từng bước vững chắc.",
-        },
-    };
-
-    const reduceNum = (n, keepMaster = true) => {
-        let cur = Number(n);
-        while (cur > 9) {
-            if (keepMaster && (cur === 11 || cur === 22)) return cur;
-            cur = String(cur)
-                .split("")
-                .reduce((a, b) => a + Number(b), 0);
-        }
-        return cur || 1;
-    };
-
-    const renderNumerologyPersonal = () => {
-        if (!numBirthPicker) return;
-        const { day: d, month: m, year: y } = numBirthPicker.getState();
-        const allDigits = `${pad(d)}${pad(m)}${y}`.split("").map(Number);
-        const rawSum = allDigits.reduce((a, b) => a + b, 0);
-        const lifePath = reduceNum(rawSum, true);
-        const info = NUMEROLOGY_MEANINGS[lifePath] || NUMEROLOGY_MEANINGS[3];
-
-        setText("num-lifepath-number", String(lifePath));
-        setText(
-            "num-lifepath-formula",
-            `Ngày sinh: ${pad(d)}/${pad(m)}/${y} (Tổng các chữ số: ${rawSum} → Số Chủ Đạo ${lifePath})`,
-        );
-        setText("num-lifepath-title", `Con Số Chủ Đạo ${lifePath} • ${info.title}`);
-        setText("num-lifepath-desc", `${info.desc} ${info.advice}`);
-
-        const now = new Date();
-        const pYear = reduceNum(d + m + now.getFullYear(), false);
-        const pMonth = reduceNum(pYear + (now.getMonth() + 1), false);
-        const pDay = reduceNum(pMonth + now.getDate(), false);
-
-        const cyclesGrid = document.getElementById("num-cycles-grid");
-        if (cyclesGrid) {
-            const cList = [
-                { label: `Năm Cá Nhân (${now.getFullYear()})`, num: pYear },
-                { label: `Tháng Cá Nhân (T${now.getMonth() + 1})`, num: pMonth },
-                { label: "Ngày Cá Nhân Hôm Nay", num: pDay },
-            ];
-            cyclesGrid.innerHTML = cList
-                .map((c) => {
-                    const mObj = NUMEROLOGY_MEANINGS[c.num] || NUMEROLOGY_MEANINGS[1];
-                    return `
-                        <article
-                            class="util-num-cycle-box has-bento-tooltip"
-                            data-num-modal="${c.num}"
-                            data-num-role="${c.label}"
-                            role="button"
-                            tabindex="0"
-                            aria-label="${c.label}: Số ${c.num}, ${mObj.title}"
-                        >
-                            <span>${c.label}</span>
-                            <strong>Số ${c.num}</strong>
-                            <small>${mObj.title}</small>
-                            ${buildBentoTooltipHtml(`${c.label}: Số ${c.num}`, mObj.desc, "✦ Bấm để mở giải nghĩa chi tiết")}
-                        </article>
-                    `;
-                })
-                .join("");
-        }
-
-        const counts = {};
-        allDigits.forEach((digit) => {
-            if (digit > 0) counts[digit] = (counts[digit] || "") + String(digit);
-        });
-        const layoutOrder = [
-            [3, "Trí nhớ"],
-            [6, "Sáng tạo"],
-            [9, "Lý tưởng"],
-            [2, "Trực giác"],
-            [5, "Cân bằng"],
-            [8, "Trí tuệ"],
-            [1, "Thể chất"],
-            [4, "Thực tế"],
-            [7, "Trải nghiệm"],
-        ];
-
-        const chartGrid = document.getElementById("num-pythagoras-grid");
-        if (chartGrid) {
-            chartGrid.innerHTML = layoutOrder
-                .map(([num, label]) => {
-                    const str = counts[num] || "—";
-                    const mObj = NUMEROLOGY_MEANINGS[num];
-                    return `
-                        <div
-                            class="util-pythagoras-cell ${counts[num] ? "has-val" : ""} has-bento-tooltip"
-                            data-num-modal="${num}"
-                            data-num-role="Ô số ${num} (${label})"
-                            role="button"
-                            tabindex="0"
-                            aria-label="Ô số ${num} (${label}): ${counts[num] ? str : "Đang khuyết"}"
-                        >
-                            <small>Ô số ${num} (${label})</small>
-                            <strong>${str}</strong>
-                            ${buildBentoTooltipHtml(`Ô số ${num} (${label}): ${counts[num] ? `Xuất hiện ${counts[num].length} lần` : "Đang khuyết"}`, mObj.desc, `✦ Bấm để xem ý nghĩa Ô số ${num}`)}
-                        </div>
-                    `;
-                })
-                .join("");
-        }
-    };
-
-    const renderNumerologyMonthCalendar = (selectedDay = 15) => {
-        const year = 2026;
-        const month = 11;
-        const leading = (new Date(year, month - 1, 1).getDay() + 6) % 7;
-        const maxDays = 30;
-        const grid = document.getElementById("num-month-grid");
-        if (!grid) return;
-
-        const updateSelectedNumDay = (d) => {
-            const raw = `${pad(d)}${pad(month)}${year}`.split("").reduce((a, b) => a + Number(b), 0);
-            const num = reduceNum(raw, true);
-            const info = NUMEROLOGY_MEANINGS[num] || NUMEROLOGY_MEANINGS[8];
-            setText("num-cal-selected-badge", `Ngày ${pad(d)}/11/2026 • Số ${num}`);
-            setText("num-day-tag", `Con số năng lượng của ngày ${pad(d)}/11/2026 là: Số ${num}`);
-            setText("num-day-title", `Tần Số ${num}: ${info.title}`);
-            setText("num-day-meaning", `${info.desc} ${info.advice}`);
-            setAttr("num-day-link", "href", `./day.html?date=${year}-${pad(month)}-${pad(d)}`);
-        };
-
-        let html = "";
-        for (let i = 0; i < 35; i++) {
-            const d = i - leading + 1;
-            if (d < 1 || d > maxDays) {
-                html += `<div class="util-num-day-cell is-muted" aria-hidden="true"><small>—</small><strong>•</strong></div>`;
-            } else {
-                const raw = `${pad(d)}${pad(month)}${year}`.split("").reduce((a, b) => a + Number(b), 0);
-                const num = reduceNum(raw, true);
-                const isSel = d === selectedDay;
-                html += `
-                    <button
-                        type="button"
-                        class="util-num-day-cell ${isSel ? "is-active" : ""}"
-                        data-num-cal-day="${d}"
-                        aria-pressed="${isSel}"
-                        aria-label="Ngày ${d} tháng 11, con số năng lượng ${num}"
-                    >
-                        <small>${d}/11</small>
-                        <strong>${num}</strong>
-                    </button>
-                `;
-            }
-        }
-        grid.innerHTML = html;
-        updateSelectedNumDay(selectedDay);
-
-        grid.querySelectorAll("[data-num-cal-day]").forEach((btn) => {
-            btn.onclick = () => renderNumerologyMonthCalendar(Number(btn.dataset.numCalDay));
-        });
-    };
-
     // ==================== MỤC 9: NHỊP SINH HỌC BIORHYTHM ====================
     let bioBirthPicker = null;
+    let bioDayOffset = 0;
+    const BIO_MIN_OFFSET = -15;
+    const BIO_MAX_OFFSET = 15;
+    const BIO_SPAN = BIO_MAX_OFFSET - BIO_MIN_OFFSET;
+
+    const BIO_CYCLES = [
+        {
+            key: "phys",
+            shortName: "Thể chất",
+            name: "Thể chất (23 ngày)",
+            period: 23,
+            color: "#2563eb",
+            desc: "Chu kỳ 23 ngày chi phối sức bền cơ bắp, thể lực, hệ miễn dịch và khả năng vận động.",
+            highTip: "Rất hợp tập luyện cường độ tốt, đi công tác hoặc xử lý việc đòi hỏi sức bền.",
+            lowTip: "Ưu tiên ngủ đủ giấc, hạn chế thức khuya và tránh mang vác quá sức.",
+        },
+        {
+            key: "emo",
+            shortName: "Tình cảm",
+            name: "Tình cảm (28 ngày)",
+            period: 28,
+            color: "#10b981",
+            desc: "Chu kỳ 28 ngày chi phối cảm xúc, tâm trạng, sự đồng cảm, trực giác giao tiếp và nghệ thuật.",
+            highTip: "Thuận lợi gặp gỡ đối tác, gắn kết gia đình, thuyết trình và làm việc sáng tạo.",
+            lowTip: "Giữ khoảng lặng cảm xúc, tránh tranh luận gay gắt hoặc quyết định theo cảm tính.",
+        },
+        {
+            key: "intel",
+            shortName: "Trí tuệ",
+            name: "Trí tuệ (33 ngày)",
+            period: 33,
+            color: "#f97316",
+            desc: "Chu kỳ 33 ngày chi phối tư duy logic, khả năng tập trung, phân tích giải quyết vấn đề và trí nhớ.",
+            highTip: "Thời điểm vàng để học kiến thức mới, lập kế hoạch, chốt hợp đồng hoặc giải bài toán khó.",
+            lowTip: "Rà soát kỹ số liệu, chia nhỏ đầu việc thay vì ôm đồm nhiều tác vụ phức tạp cùng lúc.",
+        },
+        {
+            key: "intuit",
+            shortName: "Trực giác",
+            name: "Trực giác (38 ngày)",
+            period: 38,
+            color: "#8b5cf6",
+            desc: "Chu kỳ 38 ngày chi phối linh cảm vô thức, khả năng nắm bắt cơ hội và sáng tạo đột phá.",
+            highTip: "Linh cảm nhạy bén, hợp lên ý tưởng mới, đánh giá cơ hội và tìm hướng đi đột phá.",
+            lowTip: "Dựa vào dữ liệu thực tế và tham khảo thêm ý kiến người tin cậy trước khi chốt việc lớn.",
+        },
+    ];
+
+    // Hàm tính thuần dùng chung cho cả Utilities & trang Profile sau này
+    const calcBiorhythmSnapshot = (birthYear, birthMonth, birthDay, targetDate = new Date()) => {
+        const birth = new Date(birthYear, birthMonth - 1, birthDay);
+        const target = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+        const daysAlive = Math.floor((target - birth) / 86400000);
+
+        let sumPct = 0;
+        const items = BIO_CYCLES.map((c) => {
+            const rad = (2 * Math.PI * daysAlive) / c.period;
+            const raw = Math.sin(rad);
+            const pct = Math.round(raw * 100);
+            const isRising = Math.cos(rad) >= 0;
+            sumPct += pct;
+
+            let status = "stable";
+            let stateText = "Ổn định";
+            if (Math.abs(pct) <= 12) {
+                status = "critical";
+                stateText = "⚠️ Ngày Giao Điểm";
+            } else if (pct >= 50) {
+                status = "peak";
+                stateText = "🌟 Năng lượng đỉnh cao";
+            } else if (pct < 0) {
+                status = "recharge";
+                stateText = "🌙 Pha nạp năng lượng";
+            }
+
+            return { ...c, raw, pct, isRising, status, stateText };
+        });
+
+        return {
+            daysAlive,
+            avgPct: Math.round(sumPct / items.length),
+            items,
+        };
+    };
+
+    Hub.calcBiorhythm = calcBiorhythmSnapshot;
+
+    const getBioTargetDate = (offset = 0) => {
+        const now = new Date();
+        const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return new Date(base.getTime() + offset * 86400000);
+    };
+
+    const setBioDayOffset = (nextOffset) => {
+        bioDayOffset = Math.max(BIO_MIN_OFFSET, Math.min(BIO_MAX_OFFSET, Number(nextOffset) || 0));
+        renderBiorhythm();
+    };
 
     const renderBiorhythm = () => {
         if (!bioBirthPicker) return;
         const { day: bd, month: bm, year: by } = bioBirthPicker.getState();
-        const birthDate = new Date(by, bm - 1, bd);
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        const daysAlive = Math.floor((todayStart - birthDate) / 86400000);
+        const selectedDate = getBioTargetDate(bioDayOffset);
+        const selectedLabel = `${pad(selectedDate.getDate())}/${pad(selectedDate.getMonth() + 1)}/${selectedDate.getFullYear()}`;
+        const shortSelectedLabel = `${pad(selectedDate.getDate())}/${pad(selectedDate.getMonth() + 1)}`;
 
-        const cycles = [
-            {
-                key: "phys",
-                name: "Thể chất (23 ngày)",
-                period: 23,
-                color: "#2563eb",
-                desc: "Chu kỳ 23 ngày chi phối sức bền cơ bắp, thể lực, hệ miễn dịch và khả năng vận động.",
-            },
-            {
-                key: "emo",
-                name: "Tình cảm (28 ngày)",
-                period: 28,
-                color: "#10b981",
-                desc: "Chu kỳ 28 ngày chi phối cảm xúc, tâm trạng, sự đồng cảm, trực giác giao tiếp và nghệ thuật.",
-            },
-            {
-                key: "intel",
-                name: "Trí tuệ (33 ngày)",
-                period: 33,
-                color: "#f97316",
-                desc: "Chu kỳ 33 ngày chi phối tư duy logic, khả năng tập trung, phân tích giải quyết vấn đề và trí nhớ.",
-            },
-            {
-                key: "intuit",
-                name: "Trực giác (38 ngày)",
-                period: 38,
-                color: "#8b5cf6",
-                desc: "Chu kỳ 38 ngày chi phối linh cảm vô thức, khả năng nắm bắt cơ hội và sáng tạo đột phá.",
-            },
-        ];
+        const minDateObj = getBioTargetDate(BIO_MIN_OFFSET);
+        const maxDateObj = getBioTargetDate(BIO_MAX_OFFSET);
+        const minTickStr = `${pad(minDateObj.getDate())}/${pad(minDateObj.getMonth() + 1)} (-15n)`;
+        const todayTickStr = `${pad(todayStart.getDate())}/${pad(todayStart.getMonth() + 1)} (Hôm nay)`;
+        const maxTickStr = `${pad(maxDateObj.getDate())}/${pad(maxDateObj.getMonth() + 1)} (+15n)`;
 
-        let totalPct = 0;
+        const todaySnap = calcBiorhythmSnapshot(by, bm, bd, todayStart);
+        const activeSnap = calcBiorhythmSnapshot(by, bm, bd, selectedDate);
+
+        // Đồng bộ thanh chọn ngày & 3 mốc dưới thanh trượt
+        const offsetTag = bioDayOffset > 0 ? `+${bioDayOffset} ngày` : `${bioDayOffset} ngày`;
+        setText("bio-day-badge", bioDayOffset === 0 ? `Hôm nay (${selectedLabel})` : `${selectedLabel} (${offsetTag})`);
+        setText("bio-tick-min", minTickStr);
+        setText("bio-tick-today", todayTickStr);
+        setText("bio-tick-max", maxTickStr);
+
+        const sliderEl = document.getElementById("bio-day-slider");
+        if (sliderEl && Number(sliderEl.value) !== bioDayOffset) {
+            sliderEl.value = String(bioDayOffset);
+        }
+        const prevBtn = document.getElementById("bio-prev-day");
+        const nextBtn = document.getElementById("bio-next-day");
+        const todayBtn = document.getElementById("bio-today-btn");
+        if (prevBtn) prevBtn.disabled = bioDayOffset <= BIO_MIN_OFFSET;
+        if (nextBtn) nextBtn.disabled = bioDayOffset >= BIO_MAX_OFFSET;
+        if (todayBtn) todayBtn.classList.toggle("is-active", bioDayOffset === 0);
+
+        // 4 thẻ chỉ số theo ngày đang chọn
         const statsGrid = document.getElementById("bio-stats-grid");
         if (statsGrid) {
-            statsGrid.innerHTML = cycles
+            statsGrid.innerHTML = activeSnap.items
                 .map((c) => {
-                    const pct = Math.round(Math.sin((2 * Math.PI * daysAlive) / c.period) * 100);
-                    totalPct += pct;
-                    let state = "Trạng thái ổn định";
-                    if (Math.abs(pct) <= 12) state = "⚠️ Ngày giao điểm (Cần lưu ý)";
-                    else if (pct >= 50) state = "🌟 Năng lượng đỉnh cao";
-                    else if (pct < 0) state = "🌙 Giai đoạn nạp năng lượng";
+                    const barWidth = Math.round(((c.pct + 100) / 200) * 100);
+                    const trendLabel = c.isRising ? "↗ Đang tăng" : "↘ Đang giảm";
 
                     return `
                         <article
-                            class="util-bio-stat-card has-bento-tooltip"
+                            class="util-bio-stat-card has-bento-tooltip ${c.status === "critical" ? "is-critical" : ""}"
                             data-bio-key="${c.key}"
-                            data-bio-pct="${pct}"
+                            data-bio-pct="${c.pct}"
+                            data-bio-date="${bioDayOffset === 0 ? "Hôm nay" : selectedLabel}"
                             role="button"
                             tabindex="0"
-                            aria-label="${c.name}: ${pct > 0 ? `+${pct}%` : `${pct}%`}, ${state}"
+                            aria-label="${c.name}: ${c.pct > 0 ? `+${c.pct}%` : `${c.pct}%`}, ${c.stateText}"
                         >
-                            <div class="util-bio-stat-card__head"><span>${c.name}</span></div>
-                            <strong class="util-bio-stat-card__val" style="color:${c.color}">${pct > 0 ? `+${pct}%` : `${pct}%`}</strong>
-                            <span class="util-bio-stat-card__advice">${state}</span>
-                            ${buildBentoTooltipHtml(`${c.name}: ${pct}%`, c.desc, "✦ Bấm để xem khuyến nghị chi tiết")}
+                            <div class="util-bio-stat-card__head">
+                                <span>${c.name}</span>
+                                <small class="util-bio-stat-card__trend ${c.isRising ? "is-up" : "is-down"}">${trendLabel}</small>
+                            </div>
+                            <strong class="util-bio-stat-card__val" style="color:${c.color}">
+                                ${c.pct > 0 ? `+${c.pct}%` : `${c.pct}%`}
+                            </strong>
+                            <div class="util-bio-meter" aria-hidden="true">
+                                <span class="util-bio-meter__mid"></span>
+                                <span class="util-bio-meter__fill" style="width:${barWidth}%;background-color:${c.color}"></span>
+                            </div>
+                            <span class="util-bio-stat-card__advice">${c.stateText}</span>
+                            ${buildBentoTooltipHtml(
+                                `${c.name}: ${c.pct > 0 ? `+${c.pct}%` : `${c.pct}%`}`,
+                                c.desc,
+                                "✦ Bấm để xem khuyến nghị chi tiết",
+                            )}
                         </article>
                     `;
                 })
                 .join("");
         }
 
-        const svgW = 820;
-        const svgH = 260;
-        const leftPad = 68;
+        // Biểu đồ SVG cửa sổ 30 ngày quanh Hôm nay (-15n -> 0 -> +15n)
+        const svgW = 840;
+        const svgH = 290;
+        const leftPad = 62;
         const rightPad = 24;
-        const topPad = 32;
+        const topPad = 34;
+        const bottomPad = 42;
         const plotW = svgW - leftPad - rightPad;
-        const plotH = svgH - topPad * 2;
+        const plotH = svgH - topPad - bottomPad;
         const midY = topPad + plotH / 2;
+        const quarterH = plotH / 4;
+        const mapOffsetToX = (offset) => leftPad + ((offset - BIO_MIN_OFFSET) / BIO_SPAN) * plotW;
 
         const criticalDaysList = [];
         const peakDaysList = [];
 
-        const pathsHtml = cycles
-            .map((c) => {
-                const pts = [];
-                for (let i = 0; i <= 30; i++) {
-                    const x = leftPad + (i / 30) * plotW;
-                    const v = Math.sin((2 * Math.PI * (daysAlive + i)) / c.period);
-                    const y = midY - v * (plotH / 2);
-                    pts.push(`${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
+        const pathsHtml = BIO_CYCLES.map((c) => {
+            const pts = [];
+            for (let d = BIO_MIN_OFFSET; d <= BIO_MAX_OFFSET; d++) {
+                const x = mapOffsetToX(d);
+                const v = Math.sin((2 * Math.PI * (todaySnap.daysAlive + d)) / c.period);
+                const y = midY - v * (plotH / 2);
+                pts.push(`${d === BIO_MIN_OFFSET ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`);
 
-                    if (i > 0 && i <= 15) {
-                        const dTarget = new Date(todayStart.getTime() + i * 86400000);
-                        const dStr = `${pad(dTarget.getDate())}/${pad(dTarget.getMonth() + 1)}`;
-                        if (Math.abs(v) < 0.13 && criticalDaysList.length < 4) {
-                            criticalDaysList.push(`${dStr} (${c.name.split("(")[0].trim()})`);
-                        }
-                        if (v > 0.94 && peakDaysList.length < 4) {
-                            peakDaysList.push(`${dStr} (${c.name.split("(")[0].trim()})`);
-                        }
+                if (d >= 0 && d <= BIO_MAX_OFFSET) {
+                    const dTarget = getBioTargetDate(d);
+                    const dStr = `${pad(dTarget.getDate())}/${pad(dTarget.getMonth() + 1)}`;
+                    if (Math.abs(v) < 0.13 && criticalDaysList.length < 6) {
+                        criticalDaysList.push({ offset: d, label: dStr, cycle: c.shortName, color: c.color });
+                    }
+                    if (v > 0.95 && peakDaysList.length < 6) {
+                        peakDaysList.push({ offset: d, label: dStr, cycle: c.shortName, color: c.color });
                     }
                 }
-                return `<path class="util-bio-wave-path" d="${pts.join(" ")}" fill="none" stroke="${c.color}" stroke-width="2.8" stroke-linecap="round" />`;
+            }
+            return `<path class="util-bio-wave-path" d="${pts.join(" ")}" fill="none" stroke="${c.color}" stroke-width="2.6" stroke-linecap="round" />`;
+        }).join("");
+
+        // Mốc ngày trên trục X (-15, -10, -5, 0 [Hôm nay], +5, +10, +15)
+        const xTicksHtml = [-15, -10, -5, 0, 5, 10, 15]
+            .map((dayIdx) => {
+                const x = mapOffsetToX(dayIdx);
+                const dTick = getBioTargetDate(dayIdx);
+                const label = dayIdx === 0 ? "Hôm nay" : `${pad(dTick.getDate())}/${pad(dTick.getMonth() + 1)}`;
+                const isToday = dayIdx === 0;
+                return `
+                    <line x1="${x.toFixed(1)}" y1="${topPad}" x2="${x.toFixed(1)}" y2="${topPad + plotH}" stroke="var(--border-color)" stroke-opacity="${isToday ? "0.8" : "0.45"}" />
+                    <text x="${x.toFixed(1)}" y="${topPad + plotH + 22}" text-anchor="middle" font-size="11" font-weight="${isToday ? "800" : "700"}" fill="${isToday ? "var(--primary-color)" : "var(--text-muted)"}">${label}</text>
+                `;
             })
             .join("");
+
+        // Đường kẻ tâm "Hôm nay" ở chính giữa & con trỏ ngày đang chọn
+        const todayX = mapOffsetToX(0);
+        const cursorX = mapOffsetToX(bioDayOffset);
+        const cursorDotsHtml = activeSnap.items
+            .map((c) => {
+                const cy = midY - c.raw * (plotH / 2);
+                return `<circle cx="${cursorX.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.2" fill="${c.color}" stroke="#ffffff" stroke-width="2" />`;
+            })
+            .join("");
+
+        const cursorTextAnchor = bioDayOffset > 9 ? "end" : bioDayOffset < -9 ? "start" : "middle";
+        const cursorTextX = bioDayOffset > 9 ? cursorX - 8 : bioDayOffset < -9 ? cursorX + 8 : cursorX;
 
         const container = document.getElementById("bio-svg-container");
         if (container) {
             container.innerHTML = `
-                <svg viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Biểu đồ Nhịp sinh học 30 ngày tới">
+                <svg id="bio-interactive-svg" class="util-bio-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Biểu đồ Nhịp sinh học 30 ngày quanh hôm nay, bấm để chọn ngày">
+                    ${xTicksHtml}
                     <line x1="${leftPad}" y1="${topPad}" x2="${svgW - rightPad}" y2="${topPad}" stroke="var(--border-color)" stroke-dasharray="4 4" />
+                    <line x1="${leftPad}" y1="${midY - quarterH}" x2="${svgW - rightPad}" y2="${midY - quarterH}" stroke="var(--border-color)" stroke-dasharray="2 5" stroke-opacity="0.6" />
                     <line x1="${leftPad}" y1="${midY}" x2="${svgW - rightPad}" y2="${midY}" stroke="var(--text-muted)" stroke-width="1.2" />
+                    <line x1="${leftPad}" y1="${midY + quarterH}" x2="${svgW - rightPad}" y2="${midY + quarterH}" stroke="var(--border-color)" stroke-dasharray="2 5" stroke-opacity="0.6" />
                     <line x1="${leftPad}" y1="${topPad + plotH}" x2="${svgW - rightPad}" y2="${topPad + plotH}" stroke="var(--border-color)" stroke-dasharray="4 4" />
-                    <line x1="${leftPad}" y1="${topPad - 10}" x2="${leftPad}" y2="${topPad + plotH + 10}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3" />
+
                     <text x="${leftPad - 10}" y="${topPad + 4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--text-muted)">+100%</text>
                     <text x="${leftPad - 10}" y="${midY + 4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--text-muted)">0%</text>
                     <text x="${leftPad - 10}" y="${topPad + plotH + 4}" text-anchor="end" font-size="11" font-weight="700" fill="var(--text-muted)">-100%</text>
-                    <text x="${leftPad + 8}" y="${topPad - 10}" font-size="11.5" font-weight="800" fill="#ef4444">Hôm nay (${pad(now.getDate())}/${pad(now.getMonth() + 1)})</text>
+
                     ${pathsHtml}
+
+                    ${
+                        bioDayOffset !== 0
+                            ? `<line x1="${todayX.toFixed(1)}" y1="${topPad}" x2="${todayX.toFixed(1)}" y2="${topPad + plotH}" stroke="var(--primary-color)" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.7" />`
+                            : ""
+                    }
+                    <line x1="${cursorX.toFixed(1)}" y1="${topPad - 10}" x2="${cursorX.toFixed(1)}" y2="${topPad + plotH + 6}" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="4 3" />
+                    <text x="${cursorTextX.toFixed(1)}" y="${topPad - 12}" text-anchor="${cursorTextAnchor}" font-size="11.5" font-weight="800" fill="#ef4444">
+                        ${bioDayOffset === 0 ? `Hôm nay (${shortSelectedLabel})` : `Ngày ${shortSelectedLabel} (${offsetTag})`}
+                    </text>
+                    ${cursorDotsHtml}
                 </svg>
             `;
+
+            const svgEl = document.getElementById("bio-interactive-svg");
+            if (svgEl) {
+                svgEl.addEventListener("click", (e) => {
+                    const rect = svgEl.getBoundingClientRect();
+                    if (!rect.width) return;
+                    const svgX = ((e.clientX - rect.left) / rect.width) * svgW;
+                    const ratio = Math.max(0, Math.min(1, (svgX - leftPad) / plotW));
+                    const clickedOffset = Math.round(BIO_MIN_OFFSET + ratio * BIO_SPAN);
+                    setBioDayOffset(clickedOffset);
+                });
+            }
         }
 
-        const avgPct = Math.round(totalPct / 4);
+        // Gợi ý Nên làm / Nên tránh cụ thể theo 4 chỉ số của ngày đang chọn
+        const highItems = activeSnap.items.filter((i) => i.pct >= 35).sort((a, b) => b.pct - a.pct);
+        const cautionItems = activeSnap.items.filter((i) => i.status === "critical" || i.pct <= -35);
+
+        const shouldDoText = highItems.length
+            ? highItems
+                  .slice(0, 2)
+                  .map((i) => `<strong>${i.shortName} (+${i.pct}%):</strong> ${i.highTip}`)
+                  .join(" ")
+            : "Năng lượng các chu kỳ đang ở mức cân bằng nhẹ. Thích hợp duy trì tiến độ công việc đều đặn và củng cố kế hoạch hiện có.";
+
+        const shouldAvoidText = cautionItems.length
+            ? cautionItems
+                  .slice(0, 2)
+                  .map(
+                      (i) => `<strong>${i.shortName} (${i.pct > 0 ? `+${i.pct}%` : `${i.pct}%`}):</strong> ${i.lowTip}`,
+                  )
+                  .join(" ")
+            : "Không có chu kỳ nào chạm vùng cảnh báo sâu. Giữ nhịp sinh hoạt điều độ để bảo toàn phong độ.";
+
+        const renderJumpChips = (list, type) => {
+            if (!list.length) return `<span class="util-bio-jump-empty">Không có trong 15 ngày tới</span>`;
+            return list
+                .map(
+                    (item) => `
+                        <button
+                            type="button"
+                            class="util-bio-jump-chip util-bio-jump-chip--${type} ${item.offset === bioDayOffset ? "is-active" : ""}"
+                            data-bio-jump-offset="${item.offset}"
+                            title="Bấm để xem chi tiết ngày ${item.label}"
+                        >
+                            <strong>${item.label}</strong>
+                            <span>${item.cycle}</span>
+                        </button>
+                    `,
+                )
+                .join("");
+        };
+
         const insightsEl = document.getElementById("bio-insights-grid");
         if (insightsEl) {
             insightsEl.innerHTML = `
                 <article class="util-bento-item is-current-highlight">
                     <div class="util-bento-item__top">
                         <span class="util-bento-item__icon-box"><img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" /></span>
-                        <span class="util-bento-item__badge">Chỉ Số Tổng Hợp Hôm Nay</span>
+                        <span class="util-bento-item__badge">
+                            ${bioDayOffset === 0 ? "Khuyến Nghị Hôm Nay" : `Khuyến Nghị Ngày ${shortSelectedLabel}`}
+                        </span>
                     </div>
                     <div class="util-bento-item__body">
-                        <strong class="util-bento-item__title">Mức Năng Lượng Trung Bình: ${avgPct > 0 ? `+${avgPct}%` : `${avgPct}%`}</strong>
-                        <span class="util-bento-item__sub">Đã sống: ${daysAlive.toLocaleString("vi-VN")} ngày tính từ ngày sinh</span>
+                        <strong class="util-bento-item__title">
+                            Năng Lượng Trung Bình: ${activeSnap.avgPct > 0 ? `+${activeSnap.avgPct}%` : `${activeSnap.avgPct}%`}
+                        </strong>
+                        <span class="util-bento-item__sub">
+                            Tổng thời gian sống: ${activeSnap.daysAlive.toLocaleString("vi-VN")} ngày
+                        </span>
                     </div>
-                    <p class="util-bento-item__desc">
-                        ${
-                            avgPct >= 20
-                                ? "Tổng hòa 4 chu kỳ đang ở pha Dương tích cực. Rất thuận lợi để giải quyết các công việc đòi hỏi sự tập trung và ra quyết định quan trọng."
-                                : "Cơ thể đang trong giai đoạn điều hòa và tích lũy nội lực. Hãy phân bổ thời gian làm việc vừa sức và ưu tiên giấc ngủ sâu."
-                        }
-                    </p>
+                    <div class="util-bio-advice-list">
+                        <p class="util-bento-item__desc">✅ <strong>Nên ưu tiên:</strong> ${shouldDoText}</p>
+                        <p class="util-bento-item__desc">⚠️ <strong>Cần lưu ý:</strong> ${shouldAvoidText}</p>
+                    </div>
                 </article>
+
                 <article class="util-bento-item">
                     <div class="util-bento-item__top">
                         <span class="util-bento-item__icon-box"><img src="./assets/icons/calendarCheck.svg" alt="" aria-hidden="true" /></span>
-                        <span class="util-bento-item__badge">Dự Báo 15 Ngày Tới</span>
+                        <span class="util-bento-item__badge">Mốc Quan Trọng 15 Ngày Tới</span>
                     </div>
                     <div class="util-bento-item__body">
-                        <strong class="util-bento-item__title">Cảnh Báo Ngày Giao Điểm (0%) &amp; Đỉnh Cao</strong>
-                        <span class="util-bento-item__sub">Ngày Giao Điểm: ${criticalDaysList.join(", ") || "Không có"}</span>
+                        <strong class="util-bento-item__title">Bấm vào mốc ngày để soi trực tiếp trên biểu đồ</strong>
+                        <span class="util-bento-item__sub">Lọc nhanh ngày chạm Đỉnh Cao (+100%) và Ngày Giao Điểm (0%)</span>
                     </div>
-                    <p class="util-bento-item__desc">
-                        🌟 <strong>Các ngày đạt đỉnh (+100%):</strong> ${peakDaysList.join(", ") || "Đang tiến dần lên đỉnh"}. Vào Ngày Giao Điểm (khi đường sóng cắt trục 0%), bạn nên tránh làm việc quá sức hoặc tranh luận căng thẳng.
-                    </p>
+                    <div class="util-bio-jumps">
+                        <div class="util-bio-jumps__group">
+                            <span class="util-bio-jumps__label">🌟 Ngày Đỉnh Cao (+95% trở lên):</span>
+                            <div class="util-bio-jumps__chips">${renderJumpChips(peakDaysList, "peak")}</div>
+                        </div>
+                        <div class="util-bio-jumps__group">
+                            <span class="util-bio-jumps__label">⚠️ Ngày Giao Điểm (Cắt trục 0%):</span>
+                            <div class="util-bio-jumps__chips">${renderJumpChips(criticalDaysList, "critical")}</div>
+                        </div>
+                    </div>
                 </article>
             `;
         }
     };
 
-    // ==================== MỤC 10: TỪ ĐIỂN CỔ HỌC (ĐỦ 25 MỤC NGUYÊN BẢN) ====================
+    // ==================== MỤC 10: TỪ ĐIỂN CỔ HỌC (ĐỦ 25 MỤC + LỌC NHÓM TRỰC QUAN) ====================
     let fsFilterKey = "fs-all";
+
+    const FS_GROUP_META = {
+        "fs-napam": { label: "Nạp Âm Ngũ Hành", code: "napam" },
+        "fs-lucdieu": { label: "Khổng Minh Lục Diệu", code: "lucdieu" },
+        "fs-bagua": { label: "Bát Quái Hậu Thiên", code: "bagua" },
+    };
 
     const FENGSHUI_DICT = [
         [
@@ -739,27 +733,53 @@
         ],
     ];
 
+    const syncFsFilterChips = () => {
+        document.querySelectorAll("#fs-filter-chips [data-fs-filter]").forEach((btn) => {
+            const isMatch = btn.dataset.fsFilter === fsFilterKey;
+            btn.classList.toggle("is-active", isMatch);
+            btn.setAttribute("aria-pressed", String(isMatch));
+        });
+    };
+
     const renderFengShuiDict = (highlightSlug = "") => {
         const grid = document.getElementById("fs-dict-grid");
         const q = (document.getElementById("fs-search-input")?.value || "").trim().toLowerCase();
         if (!grid) return;
 
-        const items = FENGSHUI_DICT.filter(([title, sub, group, , , desc]) => {
-            if (q) return `${title} ${sub} ${desc}`.toLowerCase().includes(q);
+        syncFsFilterChips();
+
+        const items = FENGSHUI_DICT.filter(([title, sub, group, , , desc, advice]) => {
             if (fsFilterKey !== "fs-all" && group !== fsFilterKey) return false;
+            if (q) return `${title} ${sub} ${desc} ${advice}`.toLowerCase().includes(q);
             return true;
         });
 
+        setText("fs-count-badge", `${items.length} mục`);
+
+        if (!items.length) {
+            grid.innerHTML = `
+                <div class="util-fs-empty">
+                    <p>Không tìm thấy thuật ngữ phù hợp với từ khóa hiện tại.</p>
+                    <button type="button" class="util-fs-chip is-active" id="fs-reset-btn">
+                        Hiển thị lại toàn bộ 25 mục
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
         grid.innerHTML = items
-            .map(([title, sub, , icon, isFiltered, desc, advice]) => {
+            .map(([title, sub, group, icon, isFiltered, desc, advice]) => {
                 const slug = toSlug(title);
                 const isSel = highlightSlug && (slug.includes(highlightSlug) || highlightSlug.includes(slug));
                 const idx = FENGSHUI_DICT.findIndex((x) => x[0] === title);
+                const groupMeta = FS_GROUP_META[group] || { label: "Cổ Học Tinh Hoa", code: "other" };
 
                 return `
                     <article
                         class="util-bento-item ${isSel ? "is-current-highlight" : ""} has-bento-tooltip"
                         data-fs-idx="${idx}"
+                        data-fs-group="${groupMeta.code}"
                         role="button"
                         tabindex="0"
                         aria-label="${title}, ${sub}"
@@ -771,7 +791,9 @@
                             <span class="util-bento-item__icon-box ${isFiltered ? "util-bento-item__icon-box--filtered" : ""}">
                                 <img src="${icon}" alt="" aria-hidden="true" />
                             </span>
-                            <span class="util-bento-item__badge">Cổ Học Tinh Hoa</span>
+                            <span class="util-bento-item__badge util-fs-badge--${groupMeta.code}">
+                                ${groupMeta.label}
+                            </span>
                         </div>
                         <div class="util-bento-item__body">
                             <strong class="util-bento-item__title">${title}</strong>
@@ -796,7 +818,7 @@
         renderFengShuiDict(highlight || "");
     });
 
-    // Ủy quyền Modal cho Mục 5, 8, 9, 10
+    // Ủy quyền Modal cho Mục 5, 9 (Liquid Capsule + ECG), 10
     Hub.registerModalHandler((e) => {
         const hiCard = e.target.closest("[data-hi-idx]");
         if (hiCard) {
@@ -840,41 +862,82 @@
             return true;
         }
 
-        const numCell = e.target.closest("[data-num-modal]");
-        if (numCell) {
-            const num = Number(numCell.dataset.numModal || 1);
-            const role = numCell.dataset.numRole || `Con số ${num}`;
-            const mObj = NUMEROLOGY_MEANINGS[num] || NUMEROLOGY_MEANINGS[1];
-            openUtilModal({
-                category: "Thần Số Học Pythagoras",
-                title: `${role} • ${mObj.title}`,
-                visualHtml: `<strong style="font-size:4.8rem;line-height:1">${num}</strong><strong>Tần số ${num}</strong>`,
-                pills: [role, mObj.title],
-                desc: mObj.desc,
-                advice: mObj.advice,
-                actionHref: "./bazi.html",
-                actionLabel: "Khám phá thêm Bát Tự Tử Bình",
-            });
-            return true;
-        }
-
         const bioCard = e.target.closest("[data-bio-key]");
         if (bioCard) {
             const pct = Number(bioCard.dataset.bioPct || 0);
-            const title = bioCard.querySelector(".util-bio-stat-card__head span")?.textContent || "Nhịp sinh học";
-            const tipDesc = bioCard.querySelector(".bento-tooltip__desc")?.textContent || "";
+            const dateLabel = bioCard.dataset.bioDate || "Hôm nay";
+            const key = bioCard.dataset.bioKey || "phys";
+            const cycleObj = BIO_CYCLES.find((c) => c.key === key);
+            const title = cycleObj?.name || "Nhịp sinh học";
+            const accent = cycleObj?.color || "#2563eb";
+            const fillPct = Math.max(14, Math.min(88, Math.round(((pct + 100) / 200) * 74 + 14)));
+            const phaseShort = Math.abs(pct) <= 12 ? "Ngày Giao Điểm" : pct > 0 ? "Pha Dương" : "Pha Âm";
+
+            const bioIconSvg = {
+                phys: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" /></svg>`,
+                emo: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-6.8-4.4-9-8.7C1.4 8.4 3.6 4.8 7.1 4.8c2 0 3.7 1.1 4.9 2.6 1.2-1.5 2.9-2.6 4.9-2.6 3.5 0 5.7 3.6 4.1 7-2.2 4.3-9 8.7-9 8.7z" /></svg>`,
+                intel: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 2a7 7 0 0 0-4 12.7V16a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1.3A7 7 0 0 0 12 2z" /></svg>`,
+                intuit: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z" /><circle cx="12" cy="12" r="2.8" /></svg>`,
+            };
+
             openUtilModal({
-                category: "Nhịp Sinh Học Biorhythm",
+                category: `Nhịp Sinh Học Biorhythm • ${dateLabel}`,
                 title: `${title}: ${pct > 0 ? `+${pct}%` : `${pct}%`}`,
-                visualHtml: `<strong style="font-size:3.8rem">${pct > 0 ? `+${pct}%` : `${pct}%`}</strong><strong>Hôm nay</strong>`,
+                visualHtml: `
+                    <div class="util-bio-capsule" style="--bio-color:${accent};--bio-fill:${fillPct}%">
+                        <div class="util-bio-liquid" aria-hidden="true">
+                            <div class="util-bio-liquid__layer util-bio-liquid__layer--back">
+                                <svg class="util-bio-liquid__wave" viewBox="0 0 240 24" preserveAspectRatio="none">
+                                    <path d="M0 12 Q30 0 60 12 T120 12 T180 12 T240 12 L240 24 L0 24 Z" />
+                                </svg>
+                                <div class="util-bio-liquid__body"></div>
+                            </div>
+                            <div class="util-bio-liquid__layer util-bio-liquid__layer--front">
+                                <svg class="util-bio-liquid__wave" viewBox="0 0 240 24" preserveAspectRatio="none">
+                                    <path d="M0 12 Q30 2 60 12 T120 12 T180 12 T240 12 L240 24 L0 24 Z" />
+                                </svg>
+                                <div class="util-bio-liquid__body"></div>
+                            </div>
+                        </div>
+
+                        <div class="util-bio-capsule__content">
+                            <div class="util-bio-emblem" aria-hidden="true">
+                                ${bioIconSvg[key] || bioIconSvg.phys}
+                            </div>
+
+                            <div class="util-bio-capsule__metric">
+                                <strong class="util-bio-capsule__val">${pct > 0 ? `+${pct}%` : `${pct}%`}</strong>
+                                <span class="util-bio-capsule__phase">${phaseShort}</span>
+                            </div>
+
+                            <span class="util-bio-capsule__date">${dateLabel}</span>
+
+                            <div class="util-bio-ecg" aria-hidden="true">
+                                <svg viewBox="0 0 180 36" preserveAspectRatio="none">
+                                    <path
+                                        class="util-bio-ecg__track"
+                                        d="M0 20 L38 20 L46 15 L54 20 L62 20 L67 26 L74 4 L82 32 L89 16 L95 20 L108 20 L116 14 L125 20 L180 20"
+                                    />
+                                    <path
+                                        class="util-bio-ecg__pulse"
+                                        pathLength="100"
+                                        d="M0 20 L38 20 L46 15 L54 20 L62 20 L67 26 L74 4 L82 32 L89 16 L95 20 L108 20 L116 14 L125 20 L180 20"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                `,
                 pills: [title, pct >= 0 ? "Pha Dương (Phát tiết)" : "Pha Âm (Tích lũy)"],
-                desc: tipDesc,
+                desc: cycleObj?.desc || "",
                 advice:
                     Math.abs(pct) <= 12
-                        ? "Hôm nay chỉ số này đang đi qua vùng Giao Điểm (0%). Bạn nên làm việc điều độ, tránh căng thẳng và nghỉ ngơi sớm."
+                        ? "Chỉ số này đang đi qua vùng Giao Điểm (0%). Bạn nên làm việc điều độ, tránh căng thẳng và nghỉ ngơi sớm."
                         : pct > 0
-                          ? "Chỉ số đang ở nửa chu kỳ cao. Hãy tận dụng nguồn năng lượng này cho các hoạt động trọng tâm."
-                          : "Chỉ số đang ở pha nạp lại năng lượng. Thích hợp duy trì nhịp độ ổn định và bồi dưỡng sức khỏe.",
+                          ? cycleObj?.highTip ||
+                            "Chỉ số đang ở nửa chu kỳ cao. Hãy tận dụng nguồn năng lượng này cho các hoạt động trọng tâm."
+                          : cycleObj?.lowTip ||
+                            "Chỉ số đang ở pha nạp lại năng lượng. Thích hợp duy trì nhịp độ ổn định và bồi dưỡng sức khỏe.",
                 actionHref: "./day.html",
                 actionLabel: "Xem thêm Giờ Hoàng Đạo hôm nay",
             });
@@ -885,13 +948,14 @@
         if (fsCard) {
             const item = FENGSHUI_DICT[Number(fsCard.dataset.fsIdx)];
             if (!item) return true;
-            const [title, sub, , icon, isFiltered, desc, advice] = item;
+            const [title, sub, group, icon, isFiltered, desc, advice] = item;
+            const groupMeta = FS_GROUP_META[group] || { label: "Cổ Học Tinh Hoa" };
             openUtilModal({
-                category: "Từ Điển Bách Khoa Phong Thủy",
+                category: `Từ Điển Bách Khoa Phong Thủy • ${groupMeta.label}`,
                 title,
                 visualHtml: `<img src="${icon}" alt="" /><strong>${sub.split("•")[0].trim()}</strong>`,
                 isFilteredVisual: Boolean(isFiltered),
-                pills: [sub, "Cổ Học Tinh Hoa"],
+                pills: [sub, groupMeta.label],
                 desc,
                 advice,
                 actionHref: "./bazi.html",
@@ -904,18 +968,10 @@
     });
 
     Hub.registerModule(() => {
-        const now = new Date();
-        numBirthPicker = createBentoDatePicker(
-            "num-birth-pickers",
-            { day: 13, month: 1, year: 1987 },
-            renderNumerologyPersonal,
-        );
         bioBirthPicker = createBentoDatePicker("bio-birth-pickers", { day: 13, month: 1, year: 1987 }, renderBiorhythm);
 
         renderHistoryMonthPicker();
         fetchAndRenderHistory();
-        renderNumerologyPersonal();
-        renderNumerologyMonthCalendar(now.getDate());
         renderBiorhythm();
         renderFengShuiDict();
 
@@ -947,7 +1003,37 @@
             fetchAndRenderHistory();
         });
 
-        // Sự kiện Mục 10: Từ điển Cổ học
+        // Sự kiện Mục 9: Nhịp Sinh Học (Slider -15..+15, nút lùi/tiến, Hôm nay, chip nhảy ngày)
+        document.getElementById("bio-day-slider")?.addEventListener("input", (e) => {
+            setBioDayOffset(Number(e.target.value));
+        });
+        document.getElementById("bio-prev-day")?.addEventListener("click", () => setBioDayOffset(bioDayOffset - 1));
+        document.getElementById("bio-next-day")?.addEventListener("click", () => setBioDayOffset(bioDayOffset + 1));
+        document.getElementById("bio-today-btn")?.addEventListener("click", () => setBioDayOffset(0));
+        document.getElementById("bio-tick-today")?.addEventListener("click", () => setBioDayOffset(0));
+
+        document.getElementById("bio-insights-grid")?.addEventListener("click", (e) => {
+            const chip = e.target.closest("[data-bio-jump-offset]");
+            if (!chip) return;
+            setBioDayOffset(Number(chip.dataset.bioJumpOffset));
+        });
+
+        // Sự kiện Mục 10: Từ điển Cổ học (Tìm kiếm, Chip lọc nhóm, Nút reset)
         document.getElementById("fs-search-input")?.addEventListener("input", () => renderFengShuiDict());
+
+        document.getElementById("fs-filter-chips")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-fs-filter]");
+            if (!btn) return;
+            fsFilterKey = btn.dataset.fsFilter || "fs-all";
+            renderFengShuiDict();
+        });
+
+        document.getElementById("fs-dict-grid")?.addEventListener("click", (e) => {
+            if (!e.target.closest("#fs-reset-btn")) return;
+            const input = document.getElementById("fs-search-input");
+            if (input) input.value = "";
+            fsFilterKey = "fs-all";
+            renderFengShuiDict();
+        });
     });
 })();

@@ -1,0 +1,413 @@
+// scss/components/_numerology-card.scss
+// Component Thẻ bài Thần Số Học Pythagoras 2:3 (800x1200) & Hero Bento cho numerology-detail.html
+@use "../abstracts" as abs;
+
+.numerology-hero-grid {
+    display: grid;
+    grid-template-columns: 28rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 24rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.numerology-card {
+    @extend %flexColumn;
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 28rem;
+
+    // Màu viền điểm nhấn theo Nguyên tố (fire / water / air / earth / metal)
+    &[data-element="fire"] {
+        --num-accent: #ef4444;
+    }
+    &[data-element="water"] {
+        --num-accent: #3b82f6;
+    }
+    &[data-element="air"] {
+        --num-accent: #8b5cf6;
+    }
+    &[data-element="earth"] {
+        --num-accent: #10b981;
+    }
+    &[data-element="metal"] {
+        --num-accent: #eab308;
+    }
+}
+
+.div-numerology-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 2.2rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--num-accent, var(--primary-color));
+    box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
+    cursor: zoom-in;
+    @extend %transInteractive;
+
+    img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
+
+        img {
+            transform: scale(1.03);
+        }
+
+        .div-numerology-poster__zoom {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    &__zoom {
+        position: absolute;
+        right: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 3;
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(0.4rem);
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+    }
+}
+
+// Công tắc chuyển Style 1 / Style 2 (ẩn sẵn cho tới khi kích hoạt bộ ảnh Style 2)
+.numerology-style-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.6rem;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        height: 4rem;
+        padding: 0 1rem;
+        border-radius: 1.2rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            color: var(--text-color);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+}
+
+// Khối Bento đầu cột phải
+.numerology-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+
+    &__subtitle {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+.numerology-hero-meta {
+    @extend %flexColumn;
+    gap: 0.9rem;
+    margin-top: 0.2rem;
+
+    &__row {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.42rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+    }
+
+    &__group-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.42rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+
+        &[data-group-code="life_path"] {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #059669;
+        }
+        &[data-group-code="master"] {
+            background-color: rgba(217, 119, 6, 0.14);
+            border-color: rgba(217, 119, 6, 0.42);
+            color: #b45309;
+        }
+        &[data-group-code="karmic_debt"] {
+            background-color: rgba(220, 38, 38, 0.13);
+            border-color: rgba(220, 38, 38, 0.38);
+            color: #b91c1c;
+        }
+        &[data-group-code="compound"] {
+            background-color: rgba(79, 70, 229, 0.13);
+            border-color: rgba(79, 70, 229, 0.38);
+            color: #4f46e5;
+        }
+    }
+
+    &__keywords {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__keyword {
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// Khối câu đối 2 vế song song trong Hero Bento
+.numerology-couplet {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+    padding: 1.4rem 1.8rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--primary-color);
+    border-radius: 1.6rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+    }
+
+    &__item {
+        @extend %flexColumn;
+        gap: 0.25rem;
+
+        small {
+            font-size: 1.1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        strong {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.35;
+        }
+    }
+}
+
+// Badge nhóm số trên Top Bar
+#nmd-group-badge {
+    &[data-group-code="life_path"] {
+        background-color: #059669;
+        color: #ffffff;
+    }
+    &[data-group-code="master"] {
+        background-color: #d97706;
+        color: #ffffff;
+    }
+    &[data-group-code="karmic_debt"] {
+        background-color: #b91c1c;
+        color: #ffffff;
+    }
+    &[data-group-code="compound"] {
+        background-color: #4f46e5;
+        color: #ffffff;
+    }
+}
+
+// Giữ màu gốc icon hành (fire/water/earth/metal), chỉ áp filter cho sparkle.svg (air)
+#nmd-stat-elem-icon {
+    width: 3rem;
+    height: 3rem;
+    object-fit: contain;
+    will-change: transform;
+    animation: detailIconFloat 3s ease-in-out infinite;
+
+    &.is-filtered {
+        filter: var(--zodiac-filter);
+    }
+}
+
+// Lưới 4 lá bài cùng Số Gốc
+.div-related-numerology-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.num-rel-card {
+    @extend %flexColumn;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.2rem var(--shadow-color);
+
+        .num-rel-card__img {
+            transform: scale(1.04);
+        }
+    }
+
+    &__thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        overflow: hidden;
+        background-color: var(--body-bg);
+    }
+
+    &__img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &__badge {
+        position: absolute;
+        top: 0.8rem;
+        left: 0.8rem;
+        padding: 0.3rem 0.85rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        font-size: 1.1rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        padding: 1.1rem 1.2rem 1.3rem;
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+}
+
+.div-lightbox-num-img {
+    aspect-ratio: 2 / 3;
+    object-fit: contain;
+    background-color: #0b0b0c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #nmd-stat-elem-icon {
+        animation: none;
+    }
+}

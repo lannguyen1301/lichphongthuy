@@ -1,5 +1,3 @@
-## iching-detail.html
-
 ```html
 <!DOCTYPE html>
 <html lang="vi">
@@ -9,7 +7,7 @@
         <title>Chi Tiết 64 Quẻ Kinh Dịch (Chu Dịch) - Lịch Phong Thủy</title>
         <meta
             name="description"
-            content="Luận giải chi tiết 64 Quẻ Kinh Dịch chuẩn Văn Vương: Thẻ bài tranh khắc gỗ, Đồ hình 6 hào, Nội Ngoại quái, Thoán Từ, Tượng Từ, lời khuyên ứng dụng và 3 quẻ biến liên quan."
+            content="Luận giải chi tiết 64 Quẻ Kinh Dịch chuẩn Văn Vương: Thẻ bài Kinh Dịch minh họa, Đồ hình 6 hào, Nội Ngoại quái, Thoán Từ, Tượng Từ, lời khuyên ứng dụng và 3 quẻ biến liên quan."
         />
         <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
         <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
@@ -52,13 +50,15 @@
 
                         <div class="detail-page__badges">
                             <span class="detail-page__cat-pill" id="icd-num-badge">Quẻ số 14</span>
-                            <span class="detail-page__date-pill" id="icd-fortune-badge">Đại Cát</span>
+                            <span class="detail-page__date-pill" id="icd-fortune-badge" data-status-code="dai_cat">
+                                Đại Cát
+                            </span>
                         </div>
                     </div>
 
                     <div class="detail-page__top-right">
                         <a
-                            href="./iching-detail.html?slug=13-dong-nhan"
+                            href="./iching-detail.html?slug=13-thien-hoa-dong-nhan&num=13"
                             class="btn detail-page__step-btn"
                             id="icd-prev-btn"
                             title="Xem quẻ đứng trước"
@@ -68,7 +68,7 @@
                         </a>
 
                         <a
-                            href="./iching-detail.html?slug=15-khiem"
+                            href="./iching-detail.html?slug=15-dia-son-khiem&num=15"
                             class="btn detail-page__step-btn"
                             id="icd-next-btn"
                             title="Xem quẻ kế tiếp"
@@ -88,22 +88,22 @@
                     </div>
                 </nav>
 
-                <!-- TẦNG 1: HERO BENTO QUẺ KINH DỊCH (TÍCH HỢP THẺ BÀI 3:4 TỪ iching-card.json) -->
+                <!-- TẦNG 1: HERO BENTO QUẺ KINH DỊCH (THẺ BÀI 2:3 800x1200) -->
                 <article class="detail-hero div-detail-hero" aria-labelledby="icd-main-title">
                     <div class="div-detail-hero__iching-grid iching-hero-grid">
-                        <!-- CỘT TRÁI: THẺ BÀI KINH DỊCH 3:4 CHUẨN DATA-*, A11Y & SCHEMA.ORG/VISUALARTWORK -->
+                        <!-- CỘT TRÁI: THẺ BÀI KINH DỊCH 2:3 & ĐỒ HÌNH 6 HÀO -->
                         <div
                             class="iching-card"
                             id="icd-card-shell"
                             itemscope
                             itemtype="https://schema.org/VisualArtwork"
                             data-hex-id="14"
-                            data-hex-slug="14-dai-huu"
-                            data-element="hoa"
+                            data-hex-slug="14-hoa-thien-dai-huu"
+                            data-element="metal"
                             data-fortune-code="dai_cat"
                             data-ma-hao="111101"
                         >
-                            <meta itemprop="artform" content="Woodcut Vector Illustration" />
+                            <meta itemprop="artform" content="Traditional I Ching Card Illustration" />
                             <meta itemprop="keywords" id="icd-schema-keywords" content="Đại Hữu, Kinh Dịch" />
 
                             <figure
@@ -128,15 +128,17 @@
                                         title="Hán tự Phồn thể của quẻ"
                                         hidden
                                     ></span>
-                                    <span class="iching-card__status" id="icd-card-status">Đại Cát</span>
+                                    <span class="iching-card__status" id="icd-card-status" data-status-code="dai_cat">
+                                        Đại Cát
+                                    </span>
                                 </div>
 
                                 <img
                                     id="icd-hero-svg"
                                     src="./assets/icons/iching/14-dai-huu.svg"
-                                    alt="Đồ hình Quẻ số 14: Hỏa Thiên Đại Hữu"
-                                    width="360"
-                                    height="480"
+                                    alt="Thẻ bài Kinh Dịch Quẻ số 14: Hỏa Thiên Đại Hữu"
+                                    width="800"
+                                    height="1200"
                                     decoding="async"
                                     itemprop="image"
                                     class="iching-card__img"
@@ -147,34 +149,24 @@
                                         Hỏa Thiên Đại Hữu
                                     </strong>
                                     <span class="iching-card__focal" id="icd-card-focal" hidden></span>
-                                    <span class="iching-card__zoom-pill" aria-hidden="true">🔍 Phóng to lá bài</span>
+                                    <span class="iching-card__zoom-pill" aria-hidden="true">
+                                        <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                                        <span>Phóng to lá bài</span>
+                                    </span>
                                 </figcaption>
                             </figure>
 
-                            <!-- 6 Vạch Hào xếp từ dưới lên trên (Ẩn với Screen Reader bằng aria-hidden="true") -->
+                            <!-- 6 Vạch Hào xếp từ dưới lên trên -->
                             <div
                                 class="div-detail-hero__lines-stack iching-card__lines-box"
                                 id="icd-lines-stack"
                                 aria-hidden="true"
                             ></div>
-
-                            <!-- Liên kết mở bản tranh gốc trong tab mới chuẩn bảo mật -->
-                            <a
-                                href="./assets/icons/iching/14-dai-huu.svg"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="iching-card__raw-link"
-                                id="icd-raw-art-link"
-                                title="Mở file tranh minh họa SVG gốc trong tab mới"
-                            >
-                                <span>Mở tranh gốc SVG</span>
-                                <span aria-hidden="true">&#8599;</span>
-                            </a>
                         </div>
 
-                        <!-- CỘT PHẢI: TIÊU ĐỀ, TƯỢNG QUẺ, TỪ KHÓA, THOÁN TỪ & GIẢI NGHĨA 2 VẾ -->
+                        <!-- CỘT PHẢI: BENTO THÔNG TIN CHÍNH + THOÁN TỪ + GIẢI NGHĨA 2 VẾ SONG SONG -->
                         <div class="detail-hero__info">
-                            <div class="detail-hero__eyebrow-group">
+                            <div class="iching-hero-head">
                                 <span class="detail-hero__occasion-tag">
                                     <img
                                         src="./assets/icons/ying-yang-2.svg"
@@ -182,7 +174,7 @@
                                         aria-hidden="true"
                                         class="detail-hero__occasion-icon icon"
                                     />
-                                    <span id="icd-trigrams-eyebrow"> Nội quái: Càn (Trời) • Ngoại quái: Ly (Lửa) </span>
+                                    <span id="icd-trigrams-eyebrow">Thượng ☲ Ly (Lửa) • Hạ ☰ Càn (Trời)</span>
                                 </span>
 
                                 <h1 class="detail-hero__title" id="icd-main-title" itemprop="headline">
@@ -192,7 +184,7 @@
                                     Hỏa Thiên Đại Hữu (Càn hạ - Ly thượng)
                                 </p>
 
-                                <!-- Tượng quẻ & Dải Từ khóa (Tự hiện khi quẻ có trong iching-card.json) -->
+                                <!-- Tượng quẻ & Dải Từ khóa -->
                                 <div class="iching-card-meta" id="icd-card-meta-box" hidden>
                                     <div class="iching-card-meta__omens" id="icd-omen-list"></div>
                                     <ul
@@ -208,34 +200,15 @@
                                 <cite class="detail-hero__quote-author" id="icd-hero-cite">— Chu Dịch • Thoán Từ</cite>
                             </blockquote>
 
-                            <!-- Nút Accordion bật/tắt Giải nghĩa 2 vế Trái / Phải từ iching-card.json -->
-                            <div class="iching-pair-box" id="icd-pair-wrapper" hidden>
-                                <button
-                                    type="button"
-                                    class="btn iching-pair-box__toggle"
-                                    id="icd-pair-toggle-btn"
-                                    data-card-action="toggle-pair"
-                                    aria-expanded="false"
-                                    aria-controls="icd-card-pair-panel"
-                                    title="Bấm để mở hoặc đóng giải nghĩa song hành 2 vế của thẻ bài"
-                                >
-                                    <span>Xem giải nghĩa 2 vế (Tượng &amp; Từ trên thẻ bài)</span>
-                                    <img
-                                        src="./assets/icons/arrow-down.svg"
-                                        alt=""
-                                        aria-hidden="true"
-                                        class="iching-pair-box__arrow icon"
-                                    />
-                                </button>
-
-                                <div
-                                    class="iching-pair-box__panel"
-                                    id="icd-card-pair-panel"
-                                    role="region"
-                                    aria-label="Giải nghĩa 2 vế trái phải của thẻ bài"
-                                    tabindex="-1"
-                                    hidden
-                                >
+                            <!-- Giải nghĩa 2 vế Trái / Phải dạng Bento 2 cột luôn hiển thị -->
+                            <div
+                                class="iching-pair-box"
+                                id="icd-pair-wrapper"
+                                role="region"
+                                aria-label="Giải nghĩa 2 vế trái phải của thẻ bài"
+                                hidden
+                            >
+                                <div class="iching-pair-box__panel" id="icd-card-pair-panel">
                                     <div class="iching-pair-box__col">
                                         <strong>Vế trái (Tượng Quẻ)</strong>
                                         <p id="icd-pair-left"></p>
@@ -267,7 +240,7 @@
                         </div>
                     </div>
 
-                    <!-- DẢI 4 THẺ THÔNG SỐ CẤU TRÚC QUẺ -->
+                    <!-- DẢI 4 THẺ THÔNG SỐ CẤU TRÚC QUẺ (CÓ MICRO-ANIMATION CHO ICON) -->
                     <div class="detail-hero__stats-grid" aria-label="Thông số cấu trúc quẻ Kinh Dịch">
                         <div class="detail-stat-card" title="Thứ tự quẻ theo Kinh Dịch Văn Vương">
                             <div class="detail-stat-card__icon-box">
@@ -275,7 +248,7 @@
                                     src="./assets/icons/ying-yang-2.svg"
                                     alt=""
                                     aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--spin"
                                 />
                             </div>
                             <div class="detail-stat-card__content">
@@ -291,7 +264,7 @@
                                     src="./assets/icons/sparkle.svg"
                                     alt=""
                                     aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--twinkle"
                                 />
                             </div>
                             <div class="detail-stat-card__content">
@@ -311,15 +284,15 @@
                                     src="./assets/icons/fengshui/lucdieu-daian.svg"
                                     alt=""
                                     aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--float"
                                 />
                             </div>
                             <div class="detail-stat-card__content">
                                 <span class="detail-stat-card__label">Nội quái (Hạ quái)</span>
-                                <strong class="detail-stat-card__value" id="icd-stat-lower">Càn (Trời)</strong>
-                                <span class="detail-stat-card__sub" id="icd-stat-lower-sub"
-                                    >Hào 1 – 2 – 3 (Nền tảng)</span
-                                >
+                                <strong class="detail-stat-card__value" id="icd-stat-lower">☰ Càn (Trời)</strong>
+                                <span class="detail-stat-card__sub" id="icd-stat-lower-sub">
+                                    Hào 1 – 2 – 3 (Nền tảng)
+                                </span>
                             </div>
                         </div>
 
@@ -333,15 +306,15 @@
                                     src="./assets/icons/fengshui/hoang-dao.svg"
                                     alt=""
                                     aria-hidden="true"
-                                    class="detail-stat-card__zodiac"
+                                    class="detail-stat-card__zodiac detail-stat-card__zodiac--sun"
                                 />
                             </div>
                             <div class="detail-stat-card__content">
                                 <span class="detail-stat-card__label">Ngoại quái (Thượng quái)</span>
-                                <strong class="detail-stat-card__value" id="icd-stat-upper">Ly (Lửa)</strong>
-                                <span class="detail-stat-card__sub" id="icd-stat-upper-sub"
-                                    >Hào 4 – 5 – 6 (Biểu hiện)</span
-                                >
+                                <strong class="detail-stat-card__value" id="icd-stat-upper">☲ Ly (Lửa)</strong>
+                                <span class="detail-stat-card__sub" id="icd-stat-upper-sub">
+                                    Hào 4 – 5 – 6 (Biểu hiện)
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -360,6 +333,7 @@
                                 <span class="detail-article__type-tag" id="icd-article-tag">Chu Dịch 64 Quẻ</span>
                             </header>
 
+                            <!-- BENTO 2 TRÊN – 1 DƯỚI -->
                             <div class="div-detail-blocks">
                                 <article class="div-detail-block">
                                     <h3 class="div-detail-block__title">1. Thoán Từ (Lời Phán Chung Của Quẻ)</h3>
@@ -437,7 +411,7 @@
                                     <button
                                         type="button"
                                         class="div-sidebar-chip"
-                                        data-icd-filter="Đại Cát"
+                                        data-icd-filter="dai_cat"
                                         aria-pressed="false"
                                         aria-controls="icd-sidebar-list"
                                     >
@@ -446,16 +420,16 @@
                                     <button
                                         type="button"
                                         class="div-sidebar-chip"
-                                        data-icd-filter="Cát Hanh"
+                                        data-icd-filter="cat"
                                         aria-pressed="false"
                                         aria-controls="icd-sidebar-list"
                                     >
-                                        Cát Hanh
+                                        Cát
                                     </button>
                                     <button
                                         type="button"
                                         class="div-sidebar-chip"
-                                        data-icd-filter="Bình Hòa"
+                                        data-icd-filter="binh_hoa"
                                         aria-pressed="false"
                                         aria-controls="icd-sidebar-list"
                                     >
@@ -464,11 +438,20 @@
                                     <button
                                         type="button"
                                         class="div-sidebar-chip"
-                                        data-icd-filter="Thận Trọng"
+                                        data-icd-filter="tieu_hung"
                                         aria-pressed="false"
                                         aria-controls="icd-sidebar-list"
                                     >
-                                        Thận Trọng
+                                        Tiểu Hung
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="div-sidebar-chip"
+                                        data-icd-filter="hung"
+                                        aria-pressed="false"
+                                        aria-controls="icd-sidebar-list"
+                                    >
+                                        Hung
                                     </button>
                                 </div>
 
@@ -480,7 +463,7 @@
             </div>
         </main>
 
-        <!-- LIGHTBOX PHÓNG TO THẺ BÀI KINH DỊCH (Tái sử dụng .detail-lightbox từ _detail.scss) -->
+        <!-- LIGHTBOX PHÓNG TO THẺ BÀI KINH DỊCH -->
         <div
             class="detail-lightbox"
             id="detail-lightbox"
@@ -517,6 +500,7 @@
         <script src="./assets/js/sidebar.js"></script>
         <script src="./assets/js/footer.js"></script>
         <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/app-utils.js"></script>
         <script src="./assets/js/iching-detail.js"></script>
     </body>
 </html>

@@ -692,8 +692,8 @@
                                         Con Số Chủ Đạo (Đường Đời) &amp; Biểu Đồ Ngày Sinh 3x3
                                     </h2>
                                     <p class="util-card__sub">
-                                        Chọn ngày sinh bằng Custom Bento Picker; bấm vào từng ô số để xem giải nghĩa
-                                        chuyên sâu Pythagoras
+                                        Chọn ngày sinh bằng Custom Bento Picker; bấm vào lá bài hoặc từng ô số để xem
+                                        giải nghĩa chuyên sâu Pythagoras
                                     </p>
                                 </div>
 
@@ -703,19 +703,45 @@
                             <div class="row util-page__spotlight-row">
                                 <div class="col-7 col-lg-12 util-page__col">
                                     <article class="util-num-hero" aria-live="polite">
-                                        <div class="util-num-hero__top">
-                                            <div class="util-num-hero__circle" id="num-lifepath-number">3</div>
-                                            <div class="util-num-hero__title-wrap">
+                                        <div class="util-num-hero__showcase">
+                                            <!-- Thẻ bài 2:3 tương ứng với Con Số Chủ Đạo -->
+                                            <a href="./numerology-detail.html?slug=03-sang-tao&num=3"
+                                                class="util-num-hero__card-poster" id="num-hero-card-link"
+                                                title="Mở trang giải mã chi tiết lá bài Đường Đời">
+                                                <img id="num-hero-card-img"
+                                                    src="./assets/images/numerology/03-sang-tao.webp"
+                                                    alt="Thẻ bài Thần Số Học Số 03 - Sáng Tạo" width="800" height="1200"
+                                                    decoding="async" />
+                                                <span class="util-num-hero__card-badge"
+                                                    id="num-lifepath-number">03</span>
+                                            </a>
+
+                                            <div class="util-num-hero__main">
                                                 <span class="util-num-hero__eyebrow" id="num-lifepath-formula">
                                                     Ngày sinh: 13/01/1987 (Tổng: 30 &#8594; Số Chủ Đạo 3)
                                                 </span>
                                                 <h3 class="util-num-hero__title" id="num-lifepath-title">
-                                                    Con Số Chủ Đạo 3 • Người Truyền Cảm Hứng &amp; Sáng Tạo
+                                                    Số 03 • Sáng Tạo (Người Truyền Cảm Hứng)
                                                 </h3>
+
+                                                <div class="util-num-hero__pills" id="num-hero-pills"></div>
+
+                                                <p class="util-num-hero__desc" id="num-lifepath-desc"></p>
+
+                                                <div class="util-num-hero__actions">
+                                                    <a href="./numerology-detail.html?slug=03-sang-tao&num=3"
+                                                        class="btn util-btn util-btn--sm util-btn--primary"
+                                                        id="num-hero-detail-btn">
+                                                        Xem chi tiết lá số &#8594;
+                                                    </a>
+                                                    <a href="./numerology-detail.html?slug=30-tai-hoa&num=30"
+                                                        class="btn util-btn util-btn--sm util-btn--outline"
+                                                        id="num-hero-compound-btn" hidden>
+                                                        Số Hợp gốc #30 &#8599;
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
-
-                                        <p class="util-num-hero__desc" id="num-lifepath-desc"></p>
 
                                         <div class="util-num-Cycles-grid" id="num-cycles-grid"></div>
                                     </article>
@@ -728,12 +754,63 @@
                                         </h3>
                                         <div class="util-pythagoras-grid" id="num-pythagoras-grid"></div>
                                         <p class="util-birth-chart-box__note" id="num-arrows-note">
-                                            Các ô sáng màu biểu thị tần suất xuất hiện của các con số trong ngày
-                                            sinh Dương lịch.
+                                            Các ô sáng màu biểu thị tần suất xuất hiện của các con số trong ngày sinh
+                                            Dương lịch.
                                         </p>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- BỘ TRA CỨU 60 LÁ BÀI THẦN SỐ HỌC PYTHAGORAS -->
+                            <section class="util-num-catalog" aria-labelledby="num-catalog-heading">
+                                <header class="util-card__head">
+                                    <div>
+                                        <h3 class="util-card__title" id="num-catalog-heading">
+                                            Kho 60 Lá Bài Thần Số Học Pythagoras
+                                        </h3>
+                                        <p class="util-card__sub">
+                                            Trọn bộ 60 tần số (Đường Đời, Số Bậc Thầy, Nợ Nghiệp &amp; Số Hợp) — bấm thẻ
+                                            để xem nhanh hoặc mở toàn văn
+                                        </p>
+                                    </div>
+                                    <span class="util-card__tag" id="num-catalog-count">60 lá bài</span>
+                                </header>
+
+                                <div class="util-num-catalog__tools">
+                                    <div class="util-search-wrap">
+                                        <label for="num-catalog-search" class="util-sr-only">Tìm kiếm trong 60 lá Thần
+                                            Số Học</label>
+                                        <input type="search" id="num-catalog-search" class="util-field__input"
+                                            placeholder="Tìm theo số (1-60), tên lá, chữ cái, hành tinh..." />
+                                    </div>
+
+                                    <div class="util-num-filters" id="num-catalog-filters" role="group"
+                                        aria-label="Lọc 60 lá Thần Số Học theo nhóm">
+                                        <button type="button" class="util-num-filter-btn is-active" data-num-group="all"
+                                            aria-pressed="true">
+                                            Tất cả (60)
+                                        </button>
+                                        <button type="button" class="util-num-filter-btn" data-num-group="life_path"
+                                            aria-pressed="false">
+                                            Đường Đời
+                                        </button>
+                                        <button type="button" class="util-num-filter-btn" data-num-group="master"
+                                            aria-pressed="false">
+                                            Bậc Thầy
+                                        </button>
+                                        <button type="button" class="util-num-filter-btn" data-num-group="karmic_debt"
+                                            aria-pressed="false">
+                                            Nợ Nghiệp
+                                        </button>
+                                        <button type="button" class="util-num-filter-btn" data-num-group="compound"
+                                            aria-pressed="false">
+                                            Số Hợp
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="util-num-catalog-grid" id="num-catalog-grid"></div>
+                            </section>
                         </div>
                     </div>
 
@@ -783,7 +860,7 @@
                     </div>
                 </section>
 
-                <!-- MỤC 9: NHỊP SINH HỌC BIORHYTHM (CUSTOM PICKERS + ANIMATION SÓNG + BẢNG NGÀY GIAO ĐIỂM) -->
+                <!-- MỤC 9: NHỊP SINH HỌC BIORHYTHM (TƯƠNG TÁC 30 NGÀY + TRỤC NGÀY SVG + NÊN LÀM / NÊN TRÁNH) -->
                 <section class="util-panel" id="panel-biorhythm" data-panel-cat="biorhythm"
                     aria-label="Tính Nhịp Sinh Học" hidden>
                     <div class="util-card">
@@ -793,13 +870,50 @@
                                     Phân Tích Nhịp Sinh Học (Biorhythm) &amp; Dự Báo 30 Ngày Tới
                                 </h2>
                                 <p class="util-card__sub">
-                                    Theo dõi 4 chu kỳ sinh học tự nhiên, chỉ số tổng hợp và danh sách các Ngày Giao
-                                    Điểm (Critical Days) cần lưu ý
+                                    Kéo thanh thời gian hoặc bấm trực tiếp lên biểu đồ sóng để kiểm tra năng lượng từng
+                                    ngày và các Ngày Giao Điểm (0%)
                                 </p>
                             </div>
 
                             <div class="util-inline-custom-pickers" id="bio-birth-pickers"></div>
                         </header>
+
+                        <!-- Thanh chọn ngày tương tác -15 -> +15 ngày quanh Hôm nay -->
+                        <div class="util-bio-toolbar" aria-label="Chọn ngày xem chỉ số nhịp sinh học">
+                            <div class="util-bio-toolbar__info">
+                                <span class="util-bio-toolbar__label">Đang phân tích:</span>
+                                <strong class="util-bio-toolbar__date" id="bio-day-badge" aria-live="polite">Hôm
+                                    nay</strong>
+                            </div>
+
+                            <div class="util-bio-toolbar__slider-wrap">
+                                <label for="bio-day-slider" class="util-sr-only">Chọn ngày trong cửa sổ 30 ngày quanh
+                                    hôm nay</label>
+                                <input type="range" id="bio-day-slider" class="util-bio-slider" min="-15" max="15"
+                                    step="1" value="0" />
+                                <div class="util-bio-slider-ticks">
+                                    <span id="bio-tick-min">-15n</span>
+                                    <button type="button" class="util-bio-slider-ticks__today" id="bio-tick-today">Hôm
+                                        nay</button>
+                                    <span id="bio-tick-max">+15n</span>
+                                </div>
+                            </div>
+
+                            <div class="util-bio-toolbar__nav">
+                                <button type="button" class="util-bio-nav-btn" id="bio-prev-day" aria-label="Lùi 1 ngày"
+                                    title="Lùi 1 ngày">
+                                    &#10094;
+                                </button>
+                                <button type="button" class="util-bio-nav-btn util-bio-nav-btn--today"
+                                    id="bio-today-btn">
+                                    Hôm nay
+                                </button>
+                                <button type="button" class="util-bio-nav-btn" id="bio-next-day"
+                                    aria-label="Tiến 1 ngày" title="Tiến 1 ngày">
+                                    &#10095;
+                                </button>
+                            </div>
+                        </div>
 
                         <div class="util-bio-stats-grid" id="bio-stats-grid" aria-live="polite"></div>
 
@@ -828,7 +942,7 @@
                     </div>
                 </section>
 
-                <!-- MỤC 10: TỪ ĐIỂN CỔ HỌC PHONG THỦY (ĐỒNG BỘ TRANG DAY + ICON ĐỘNG + TOOLTIP + MODAL) -->
+                <!-- MỤC 10: TỪ ĐIỂN CỔ HỌC PHONG THỦY (CHIP LỌC NHÓM + ĐẾM KẾT QUẢ + TOOLTIP + MODAL) -->
                 <section class="util-panel" id="panel-fengshui" data-panel-cat="fengshui"
                     aria-label="Từ điển Cổ học Phong Thủy" hidden>
                     <div class="util-card">
@@ -838,17 +952,42 @@
                                     Từ Điển Bách Khoa Phong Thủy &amp; Lục Thập Hoa Giáp
                                 </h2>
                                 <p class="util-card__sub">
-                                    Rê chuột vào từng thẻ để xem nhanh giải nghĩa hoặc bấm trực tiếp vào thẻ để mở
-                                    hộp thoại phân tích chuyên sâu
+                                    Lọc nhanh theo hệ thống Nạp Âm, Lục Diệu, Bát Quái hoặc bấm trực tiếp vào thẻ để mở
+                                    luận giải ứng dụng
                                 </p>
                             </div>
 
                             <div class="util-search-wrap" role="search">
                                 <input type="search" id="fs-search-input" class="util-field__input"
                                     aria-label="Tìm kiếm nhanh thuật ngữ trong Từ điển Phong Thủy"
-                                    placeholder="Tìm nhanh: Hải Trung Kim, Tốc Hỷ, Trực Định, Quẻ Càn..." />
+                                    placeholder="Tìm nhanh: Hải Trung Kim, Tốc Hỷ, Quẻ Càn..." />
                             </div>
                         </header>
+
+                        <!-- Thanh lọc nhóm trực quan -->
+                        <div class="util-fs-toolbar">
+                            <div class="util-fs-chips" id="fs-filter-chips" role="group"
+                                aria-label="Lọc nhóm thuật ngữ Từ điển Cổ học">
+                                <button type="button" class="util-fs-chip is-active" data-fs-filter="fs-all"
+                                    aria-pressed="true">
+                                    Tất cả (25)
+                                </button>
+                                <button type="button" class="util-fs-chip" data-fs-filter="fs-napam"
+                                    aria-pressed="false">
+                                    Nạp Âm Ngũ Hành (11)
+                                </button>
+                                <button type="button" class="util-fs-chip" data-fs-filter="fs-lucdieu"
+                                    aria-pressed="false">
+                                    Khổng Minh Lục Diệu (6)
+                                </button>
+                                <button type="button" class="util-fs-chip" data-fs-filter="fs-bagua"
+                                    aria-pressed="false">
+                                    Bát Quái Hậu Thiên (8)
+                                </button>
+                            </div>
+
+                            <span class="util-card__tag" id="fs-count-badge" aria-live="polite">25 mục</span>
+                        </div>
 
                         <div class="util-catalog-grid" id="fs-dict-grid"></div>
                     </div>
@@ -915,6 +1054,7 @@
 
     <!-- 5. Bộ Script Modular Utilities (util-core nạp đầu tiên để khởi tạo window.UtilHub) -->
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
@@ -926,7 +1066,12 @@
     <script src="./assets/js/utilities/util-iching.js"></script>
     <script src="./assets/js/utilities/util-tarot.js"></script>
     <script src="./assets/js/utilities/util-divination.js"></script>
+
+    <script src="./assets/js/utilities/util-numerology.js"></script>
+
     <script src="./assets/js/utilities/util-explore.js"></script>
+
+
 </body>
 
 </html>

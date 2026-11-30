@@ -1,6 +1,37 @@
 // scss/pages/_detail.scss
 @use "../abstracts" as abs;
 
+@keyframes detailIconSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes detailIconTwinkle {
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.14) rotate(8deg);
+        opacity: 0.72;
+    }
+}
+
+@keyframes detailIconFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-2.5px) scale(1.05);
+    }
+}
+
 .detail-page {
     padding-bottom: abs.$gap-section-default;
 
@@ -200,6 +231,7 @@
     &__quote-box {
         padding: 1.8rem 2rem;
         background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
         border-left: 4px solid var(--primary-color);
         border-radius: 0 1.8rem 1.8rem 0;
     }
@@ -304,6 +336,23 @@
         height: 3.4rem;
         object-fit: contain;
         filter: var(--zodiac-filter);
+        will-change: transform;
+
+        &--spin {
+            animation: detailIconSpin 14s linear infinite;
+        }
+
+        &--twinkle {
+            animation: detailIconTwinkle 2.4s ease-in-out infinite;
+        }
+
+        &--float {
+            animation: detailIconFloat 3s ease-in-out infinite;
+        }
+
+        &--sun {
+            animation: detailIconSpin 20s linear infinite;
+        }
     }
 
     &__icon {
@@ -355,7 +404,18 @@
     }
 }
 
-// 3. Cột Trái (8 cột): Nội dung Bài viết & Thư viện Ảnh
+@media (prefers-reduced-motion: reduce) {
+    .detail-stat-card__zodiac {
+        &--spin,
+        &--twinkle,
+        &--float,
+        &--sun {
+            animation: none;
+        }
+    }
+}
+
+// 3. Cột Trái (8 cột): Nội dung Bài viết, Bento Luận Giải & Thư viện Ảnh
 .detail-article {
     @extend %flexColumn;
     gap: 2.4rem;
@@ -411,6 +471,41 @@
             margin-top: 0.4rem;
         }
     }
+
+    // Luận giải chi tiết dạng Bento Grid: 2 ô trên (Thoán Từ • Tượng Từ) + 1 ô dưới full-width (Diễn Giải & Lời Khuyên)
+    .div-detail-blocks {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.6rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .div-detail-block {
+        @extend %flexColumn;
+        gap: 0.9rem;
+        height: 100%;
+        padding: 2rem 2.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 2rem;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        }
+
+        &--highlight {
+            grid-column: 1 / -1;
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+            border-color: var(--primary-color);
+        }
+    }
 }
 
 .detail-gallery {
@@ -444,7 +539,6 @@
         color: var(--text-muted);
     }
 
-    // Badge hướng dẫn phóng to thay cho đường dẫn code cũ
     &__hint-badge {
         @extend %inlineFlexCenter;
         gap: 0.6rem;
@@ -470,7 +564,6 @@
         }
     }
 
-    // Khung ảnh khóa tỷ lệ 16:9 và định vị tương đối để ảnh chiếm trọn 100% diện tích
     &__item {
         position: relative;
         width: 100%;
@@ -504,13 +597,11 @@
         }
     }
 
-    // Ảnh phủ kín 100% toàn bộ khung (chiếm luôn cả không gian của caption cũ)
     &__img {
         @extend %imgCover;
         transition: transform 0.45s ease;
     }
 
-    // Caption nằm đè lên trên ảnh ở góc dưới phải (Đồng bộ với Bento Overlay của trang chủ)
     &__caption {
         position: absolute;
         right: 1.2rem;
@@ -559,6 +650,7 @@
         }
     }
 }
+
 .detail-sources {
     padding: 2rem 2.2rem;
     background-color: var(--bg-surface);
@@ -593,7 +685,7 @@
     }
 }
 
-// 4. Cột Phải Sticky: Danh sách sự kiện cùng tháng & Bộ lọc
+// 4. Cột Phải Sticky: Danh sách tra cứu & Bộ lọc
 .detail-sidebar {
     position: sticky;
     top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
@@ -661,12 +753,13 @@
         }
     }
 
+    // Chừa padding top/bottom đủ rộng để hover translateY(-2px) trên item đầu & cuối không bị cắt viền/bóng
     &__list {
         @extend %flexColumn;
         gap: 1rem;
         max-height: 60rem;
         overflow-y: auto;
-        padding-right: 0.4rem;
+        padding: 0.6rem 0.6rem 1rem 0.2rem;
     }
 
     &__item {

@@ -1,0 +1,818 @@
+// scss/pages/utilities/_util-iching.scss
+// Mục 4.1: Kinh Dịch 64 Quẻ (3 Xu SVG 3D, Đồ hình 6 Hào, Lưới 4 cột Variant 2B) + Khung Bento chung Bộ bài
+@use "../../abstracts" as abs;
+
+// ==========================================================================
+// KHUNG BENTO & LƯỚI TRA CỨU 4 CỘT DÙNG CHUNG CHO KINH DỊCH & TAROT
+// ==========================================================================
+.util-divination-actions {
+    @extend %flexCenter;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+}
+
+.util-iching-bento,
+.util-tarot-bento {
+    display: grid;
+    align-items: stretch;
+    gap: 1.8rem;
+    padding: 2rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    @include abs.screen(md) {
+        padding: 1.5rem;
+        gap: 1.5rem;
+    }
+}
+
+// Đồng bộ sticky offset thoát gầm header cho cả Kinh Dịch và Tarot
+.util-ic-poster-col,
+.util-tr-poster-col {
+    position: sticky;
+    top: calc(var(--header-height, 8.4rem) + 5.6rem);
+    @extend %flexColumn;
+    justify-content: flex-start;
+    gap: 1.2rem;
+    padding: 1.4rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(lg) {
+        position: static;
+        max-width: none;
+        width: 100%;
+        align-items: center;
+        padding: 1.8rem;
+
+        .util-ic-poster,
+        .util-tarot-stage,
+        .util-tr-orient-switch,
+        .util-ic-poster-actions {
+            width: 100%;
+            max-width: 38rem;
+        }
+    }
+}
+
+.util-ic-poster-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem;
+    padding-top: 0.4rem;
+}
+
+.util-iching-cards-stack {
+    @extend %flexColumn;
+    gap: 1.2rem;
+    min-width: 0;
+}
+
+.util-div-detail-card {
+    @extend %flexColumn;
+    gap: 0.7rem;
+    padding: 1.6rem 1.8rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transTheme;
+
+    &--highlight {
+        flex: 1;
+        justify-content: center;
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border-color: var(--primary-color);
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    > strong {
+        font-size: 1.25rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--primary-color);
+    }
+
+    p {
+        font-size: 1.4rem;
+        line-height: 1.6;
+        color: var(--text-color);
+    }
+}
+
+.util-iching-result__num {
+    @extend %inlineFlexCenter;
+    padding: 0.35rem 1.2rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 800;
+
+    &[data-orientation="upright"] {
+        background-color: #059669;
+    }
+
+    &[data-orientation="reversed"] {
+        background-color: #d97706;
+    }
+}
+
+.util-iching-result__name {
+    font-size: clamp(2.1rem, 2.4vw, 2.7rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text-color);
+}
+
+// ==========================================================================
+// KINH DỊCH 64 QUẺ: 3 ĐỒNG XU + ĐỒ HÌNH 6 HÀO + 4 THÔNG SỐ + BỘ MÀU ẤN TRIỆN
+// ==========================================================================
+.util-iching-bento {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+
+    @include abs.screen(xl) {
+        grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+        align-items: start;
+    }
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    &[data-element="metal"] {
+        --ic-accent: #eab308;
+    }
+    &[data-element="wood"] {
+        --ic-accent: #10b981;
+    }
+    &[data-element="water"] {
+        --ic-accent: #3b82f6;
+    }
+    &[data-element="fire"] {
+        --ic-accent: #ef4444;
+    }
+    &[data-element="earth"] {
+        --ic-accent: #f59e0b;
+    }
+
+    &.is-sliding .util-iching-cards-stack {
+        animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+}
+
+.util-coins-stage {
+    @extend %flexCenter;
+    gap: 1.2rem;
+    perspective: 900px;
+
+    &--compact {
+        gap: 0.8rem;
+
+        .util-coin {
+            width: 4.8rem;
+            height: 4.8rem;
+        }
+    }
+}
+
+.util-coin {
+    width: 6.8rem;
+    height: 6.8rem;
+    transform-style: preserve-3d;
+
+    &__inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &[data-face="yin"] &__inner {
+        transform: rotateY(180deg);
+    }
+
+    &.is-tossing {
+        animation: coinToss3D 0.82s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+    }
+
+    &__face {
+        @extend %absCover;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 50%;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+
+        &--yin {
+            transform: rotateY(180deg);
+        }
+    }
+}
+
+.util-ic-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 1.4rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: none;
+    box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    cursor: zoom-in;
+    @extend %transInteractive;
+
+    img {
+        @extend %imgCover;
+        display: block;
+    }
+
+    &.is-fallback-art {
+        @extend %flexCenter;
+        padding: 3.6rem;
+
+        img {
+            width: 13rem;
+            height: 13rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__zoom {
+        @extend %flexItemCenter;
+        gap: 0.55rem;
+        position: absolute;
+        right: 1rem;
+        bottom: 1rem;
+        z-index: 3;
+        padding: 0.4rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+        opacity: 0;
+        transform: translateY(0.4rem);
+        pointer-events: none;
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+    }
+
+    &:hover .util-ic-poster__zoom,
+    &:focus-visible .util-ic-poster__zoom {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.util-ic-cast-strip {
+    @extend %flexColumn;
+    gap: 1rem;
+    padding: 1.3rem 1.6rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.8rem;
+
+    &__row {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__left {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__status {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__actions {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+}
+
+.util-ic-history {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--border-color);
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__list {
+        @extend %flexWrapGap;
+        gap: 0.55rem;
+    }
+}
+
+.util-ic-mid-bento {
+    display: grid;
+    align-items: stretch;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.2rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-ic-identity-card {
+    justify-content: center;
+    gap: 0.9rem;
+}
+
+.util-ic-structure-box {
+    justify-content: flex-start;
+    gap: 1.2rem;
+}
+
+.util-ic-structure-card__code {
+    padding: 0.25rem 0.9rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.util-ic-structure-card__lines {
+    @extend %flexColumn;
+    flex: 1;
+    justify-content: center;
+    gap: 0.7rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.3rem;
+}
+
+.util-ic-hao-row {
+    display: grid;
+    grid-template-columns: 2.4rem 1fr 4.4rem;
+    align-items: center;
+    gap: 0.8rem;
+
+    &__num,
+    &__type {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__type {
+        text-align: right;
+        color: var(--primary-color);
+    }
+}
+
+.util-hex-line {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    height: 0.95rem;
+    animation: hexLineReveal 0.35s ease both;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+    }
+
+    &--yang span {
+        width: 100%;
+    }
+
+    &--yin span {
+        flex: 1;
+    }
+}
+
+.util-ic-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.util-ic-stat-tile {
+    @extend %flexColumn;
+    gap: 0.35rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.5rem;
+
+    span {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-color);
+        line-height: 1.25;
+    }
+}
+
+.util-ic-hanzi-badge {
+    padding: 0.35rem 1.2rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-color);
+    letter-spacing: 0.06em;
+}
+
+.util-ic-tags-row,
+.util-ic-keywords {
+    @extend %flexWrapGap;
+    gap: 0.6rem;
+}
+
+.util-ic-omen-pill {
+    padding: 0.3rem 1rem;
+    border-radius: 99.9rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px solid var(--primary-color);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.util-ic-keyword {
+    padding: 0.32rem 1rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.util-ic-couplet {
+    @extend %flexColumn;
+    gap: 0.3rem;
+    margin-top: 0.2rem;
+    padding: 1rem 1.3rem;
+    background-color: var(--bg-surface);
+    border-left: 3.5px solid var(--ic-accent, var(--primary-color));
+    border-radius: 0 1.2rem 1.2rem 0;
+
+    &[hidden] {
+        display: none !important;
+    }
+
+    p {
+        font-size: 1.3rem;
+        line-height: 1.5;
+    }
+
+    p:first-child {
+        font-weight: 800;
+    }
+
+    p:last-child {
+        font-style: italic;
+        color: var(--text-muted);
+    }
+}
+
+.util-ic-meaning-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.util-iching-result__num,
+.util-hex-card__status-tag {
+    &[data-status-code="dai_cat"] {
+        background-color: #a3261d; // Đỏ son Đại Cát
+        color: #ffffff;
+    }
+    &[data-status-code="cat"],
+    &[data-status-code="cat_hanh"] {
+        background-color: #1f6b4b; // Xanh ngọc đậm Cát
+        color: #ffffff;
+    }
+    &[data-status-code="binh_hoa"] {
+        background-color: #966d2f; // Vàng nâu đồng Bình Hòa
+        color: #ffffff;
+    }
+    &[data-status-code="tieu_hung"],
+    &[data-status-code="than_trong"] {
+        background-color: #7c482b; // Nâu đất trầm Tiểu Hung
+        color: #ffffff;
+    }
+    &[data-status-code="hung"] {
+        background-color: #333c47; // Xám than đậm Hung
+        color: #ffffff;
+    }
+}
+
+// ==========================================================================
+// BẢNG TRA CỨU 4 CỘT KHUNG VIỀN TRONG (CHUNG KINH DỊCH 64 QUẺ & TAROT 78 LÁ)
+// ==========================================================================
+.util-iching-catalog,
+.util-tarot-catalog {
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--border-color);
+}
+
+.util-iching-catalog__tools {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.util-ic-filter-bar {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+}
+
+.util-ic-filter-group {
+    @extend %flexWrapGap;
+    gap: 0.7rem;
+
+    .util-al-quick-chip.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+.util-iching-catalog-grid,
+.util-tarot-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.util-hex-card,
+.util-tr-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 2rem;
+    text-align: left;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible,
+    &.is-current-highlight {
+        border-color: var(--primary-color);
+        transform: translateY(-4px);
+        box-shadow: 0 1.2rem 2.6rem var(--shadow-color);
+    }
+
+    &.is-current-highlight {
+        border-width: 2px;
+        background-color: var(--primary-soft-bg, var(--body-bg));
+    }
+
+    &__thumb {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        border-radius: 1.2rem;
+        overflow: hidden;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+
+        img {
+            @extend %imgCover;
+            display: block;
+            transition: transform 0.35s ease;
+        }
+
+        &.is-fallback-svg {
+            @extend %flexCenter;
+            padding: 3rem;
+
+            img {
+                width: 7.2rem;
+                height: 7.2rem;
+                object-fit: contain;
+                filter: var(--zodiac-filter);
+            }
+        }
+    }
+
+    &:hover &__thumb img {
+        transform: scale(1.015);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.45rem;
+        padding: 0.2rem 0.4rem 0.4rem;
+    }
+}
+
+.util-tr-card__meta {
+    @extend %flexBetween;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.util-tr-card__num {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.util-tr-card__suit,
+.util-hex-card__status-tag {
+    padding: 0.22rem 0.85rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.util-hex-card__status-tag {
+    border-color: transparent;
+}
+
+.util-hex-card__title-row {
+    @extend %flexBetween;
+    align-items: baseline;
+    gap: 0.6rem;
+}
+
+.util-hex-card__title,
+.util-tr-card__title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text-color);
+    @extend %textEllipsis;
+}
+
+.util-hex-card__hanzi {
+    @extend %flexItemFixed;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--primary-color);
+}
+
+.util-hex-card__sub,
+.util-tr-card__en {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    @extend %textEllipsis;
+}
+
+// Chân thẻ 2 hàng (Variant 2B) riêng cho Kinh Dịch
+.util-hex-card {
+    gap: 1.2rem;
+    padding: 1.2rem;
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.75rem;
+        padding: 0.3rem 0.4rem 0.5rem;
+    }
+
+    &__meta {
+        @extend %flexBetween;
+        align-items: center;
+        gap: 0.8rem;
+        min-width: 0;
+    }
+
+    &__meta-left {
+        @extend %flexItemCenter;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    &__trigrams {
+        font-size: 1.35rem;
+        font-weight: 600;
+        line-height: 1.3;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+
+    &__title-row {
+        @extend %flexBetween;
+        align-items: baseline;
+        gap: 0.8rem;
+        min-width: 0;
+    }
+
+    &__title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__hanzi {
+        @extend %flexItemFixed;
+        font-size: 1.6rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text-muted);
+    }
+
+    .util-tr-card__num {
+        @extend %flexItemFixed;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .util-hex-card__status-tag {
+        @extend %flexItemFixed;
+        padding: 0.3rem 0.95rem;
+        border-radius: 99.9rem;
+        border-color: transparent;
+        font-size: 1.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-coin__inner,
+    .util-hex-line,
+    .util-iching-bento.is-sliding .util-iching-cards-stack {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        opacity: 1 !important;
+    }
+}

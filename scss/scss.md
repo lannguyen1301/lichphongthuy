@@ -8058,6 +8058,397 @@ strong {
 }
 ```
 
+### taaot-card.scss
+
+```scss
+// scss/components/_tarot-card.scss
+// Component Lá bài Tarot Rider-Waite 7:12 & Bento Detail cho tarot-detail.html
+@use "../abstracts" as abs;
+
+.tarot-hero-grid {
+    display: grid;
+    grid-template-columns: 28rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 24rem minmax(0, 1fr);
+        gap: 2rem;
+    }
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+        justify-items: center;
+    }
+
+    // Xóa khoảng trống do space-between mặc định của _detail.scss để các khối Bento xếp chặt
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.tarot-card {
+    @extend %flexColumn;
+    gap: 1.2rem;
+    width: 100%;
+    max-width: 28rem;
+
+    // Màu viền điểm nhấn theo Nguyên tố (fire / water / air / earth)
+    &[data-element="fire"] {
+        --tarot-accent: #ef4444;
+    }
+    &[data-element="water"] {
+        --tarot-accent: #3b82f6;
+    }
+    &[data-element="air"] {
+        --tarot-accent: #8b5cf6;
+    }
+    &[data-element="earth"] {
+        --tarot-accent: #10b981;
+    }
+}
+
+.div-tarot-poster {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 7 / 12;
+    border-radius: 2.2rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--tarot-accent, var(--primary-color));
+    box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
+    cursor: zoom-in;
+    @extend %transInteractive;
+
+    img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &[data-orientation="reversed"] img {
+        transform: rotate(180deg);
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: translateY(-4px);
+        box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
+
+        img {
+            transform: scale(1.03);
+        }
+
+        &[data-orientation="reversed"] img {
+            transform: rotate(180deg) scale(1.03);
+        }
+
+        .div-tarot-poster__zoom {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    &__zoom {
+        position: absolute;
+        right: 1.2rem;
+        bottom: 1.2rem;
+        z-index: 3;
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        padding: 0.5rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        color: #ffffff;
+        font-size: 1.15rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(0.4rem);
+        transition:
+            opacity 0.25s ease,
+            transform 0.25s ease;
+    }
+}
+
+// Công tắc chuyển Chiều Xuôi ⇄ Chiều Ngược dưới chân lá bài
+.div-orient-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    padding: 0.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.6rem;
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        height: 4rem;
+        padding: 0 1rem;
+        border-radius: 1.2rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            color: var(--text-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+
+        &[data-set-orient="reversed"].is-active {
+            background-color: #7c3aed;
+        }
+    }
+}
+
+// Khối Bento đầu cột phải (Tiêu đề + Nhãn chiều + Dải từ khóa)
+.tarot-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+}
+
+.tarot-hero-meta {
+    @extend %flexColumn;
+    gap: 0.9rem;
+    margin-top: 0.2rem;
+
+    &__row {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__orient-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.45rem 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        border: 1px solid transparent;
+        @extend %transTheme;
+
+        &[data-orientation="upright"] {
+            background-color: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #059669;
+        }
+
+        &[data-orientation="reversed"] {
+            background-color: rgba(124, 58, 237, 0.14);
+            border-color: rgba(124, 58, 237, 0.4);
+            color: #7c3aed;
+        }
+    }
+
+    &__keywords {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__keyword {
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// Badge bộ bài trên Top Bar
+#trd-suit-badge {
+    &[data-suit="major"] {
+        background-color: #d97706;
+        color: #ffffff;
+    }
+    &[data-suit="wands"] {
+        background-color: #dc2626;
+        color: #ffffff;
+    }
+    &[data-suit="swords"] {
+        background-color: #4f46e5;
+        color: #ffffff;
+    }
+    &[data-suit="cups"] {
+        background-color: #0284c7;
+        color: #ffffff;
+    }
+    &[data-suit="pentacles"] {
+        background-color: #059669;
+        color: #ffffff;
+    }
+}
+
+// Thẻ thông số trạng thái có thể bấm để đảo chiều nhanh
+#trd-stat-orient-card {
+    cursor: pointer;
+}
+
+// Cặp thẻ Bento đối chiếu Chiều Xuôi & Chiều Ngược
+.div-tarot-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+
+    .div-detail-block {
+        cursor: pointer;
+
+        &.is-active-orient {
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            border-color: var(--primary-color);
+            box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        }
+
+        &[data-compare-orient="reversed"].is-active-orient {
+            border-color: #7c3aed;
+        }
+    }
+
+    .div-detail-block__kicker {
+        font-size: 1.35rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+        }
+    }
+}
+
+// Lưới các lá bài liên kết cùng bộ (4 cột desktop -> 2 cột tablet/mobile)
+.div-related-tarot-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+}
+
+.tarot-rel-card {
+    @extend %flexColumn;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.2rem var(--shadow-color);
+
+        .tarot-rel-card__img {
+            transform: scale(1.04);
+        }
+    }
+
+    &__thumb {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 7 / 12;
+        overflow: hidden;
+        background-color: var(--body-bg);
+    }
+
+    &__img {
+        @extend %imgCover;
+        display: block;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    &__badge {
+        position: absolute;
+        top: 0.8rem;
+        left: 0.8rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: rgba(15, 23, 42, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        font-size: 1.1rem;
+        font-weight: 800;
+        backdrop-filter: blur(6px);
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        padding: 1.1rem 1.2rem 1.3rem;
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
+
+    &__sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+}
+
+// Ảnh Tarot trong Lightbox (Hỗ trợ xoay 180° khi xem chiều ngược)
+.div-lightbox-tarot-img {
+    aspect-ratio: 7 / 12;
+    object-fit: contain;
+    background-color: #0b0b0c;
+    transition: transform 0.4s ease;
+
+    &.is-reversed {
+        transform: rotate(180deg);
+    }
+}
+```
+
 ## layout folder
 
 ### index.scss

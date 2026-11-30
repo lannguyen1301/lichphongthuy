@@ -1,0 +1,22 @@
+# Lịch sử lưu tự động của VS Code (Local History)
+.history/
+
+# Thư mục thư viện (nếu có dùng Node/Dart Sass CLI)
+node_modules/
+
+# File map sinh ra khi biên dịch Sass
+assets/css/*.map
+
+# File rác hệ điều hành
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# File backup/tạm
+*.bak
+*.log
+
+# Các file .md gộp code (bỏ dấu # ở đầu nếu không muốn đẩy lên Git)
+# scss.md
+# components.md
+# pages.md

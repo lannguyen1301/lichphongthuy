@@ -1,15 +1,15 @@
 // scss/components/_iching-card.scss
-// Component Thẻ bài Kinh Dịch 800x1200 (2:3) cho iching-detail.html
+// Component Thẻ bài Kinh Dịch 800x1200 (2:3) & Hero Bento cho iching-detail.html
 @use "../abstracts" as abs;
 
 .iching-hero-grid {
     display: grid;
-    grid-template-columns: 30rem minmax(0, 1fr);
-    align-items: start;
-    gap: 2.8rem;
+    grid-template-columns: 29rem minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2.4rem;
 
     @include abs.screen(lg) {
-        grid-template-columns: 26rem minmax(0, 1fr);
+        grid-template-columns: 25rem minmax(0, 1fr);
         gap: 2rem;
     }
 
@@ -17,13 +17,49 @@
         grid-template-columns: 1fr;
         justify-items: center;
     }
+
+    // Gỡ space-between mặc định của _detail.scss để các thẻ Bento cột phải xếp chặt, không bị hở khoảng trắng
+    .detail-hero__info {
+        justify-content: flex-start;
+        gap: 1.4rem;
+        width: 100%;
+    }
+
+    .detail-hero__action-row {
+        margin-top: auto;
+        padding-top: 0.4rem;
+        flex-wrap: wrap;
+    }
+}
+
+.iching-hero-head {
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    // Đẩy nền pill lên --body-bg để nổi bật trên nền Bento --bg-surface
+    .detail-hero__occasion-tag {
+        background-color: var(--body-bg);
+    }
+
+    .iching-card-meta__keyword {
+        background-color: var(--body-bg);
+    }
 }
 
 .iching-card {
     @extend %flexColumn;
     gap: 1.2rem;
     width: 100%;
-    max-width: 30rem;
+    max-width: 29rem;
 
     // Điểm nhấn viền theo Ngũ Hành chuẩn tiếng Anh (từ iching-cards.json)
     &[data-element="metal"] {
@@ -197,9 +233,11 @@
     }
 
     &__zoom-pill {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
         width: fit-content;
         margin-top: 0.3rem;
-        padding: 0.45rem 1.1rem;
+        padding: 0.5rem 1.2rem;
         border-radius: 99.9rem;
         background-color: rgba(15, 23, 42, 0.8);
         border: 1px solid rgba(255, 255, 255, 0.32);
@@ -213,30 +251,10 @@
     &__lines-box {
         @extend %flexColumn;
         gap: 0.65rem;
-        padding: 1.3rem 1.6rem;
+        padding: 1.4rem 1.6rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
-    }
-
-    &__raw-link {
-        @extend %flexCenter;
-        gap: 0.6rem;
-        height: 4rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.3rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        @extend %transInteractive;
-
-        &:hover,
-        &:focus-visible {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            transform: translateY(-1px);
-        }
+        border-radius: 1.8rem;
     }
 }
 
@@ -271,8 +289,8 @@
 
 .iching-card-meta {
     @extend %flexColumn;
-    gap: 1rem;
-    margin-top: 0.4rem;
+    gap: 0.85rem;
+    margin-top: 0.2rem;
 
     &[hidden] {
         display: none !important;
@@ -287,7 +305,7 @@
     &__omen-pill {
         padding: 0.4rem 1.2rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg, var(--body-bg));
         border: 1px solid var(--primary-color);
         font-size: 1.25rem;
         font-weight: 800;
@@ -305,52 +323,18 @@
     }
 }
 
+// Giải nghĩa 2 vế (hiển thị trực tiếp dạng Bento 2 cột, không ẩn Accordion)
 .iching-pair-box {
-    @extend %flexColumn;
-    gap: 1rem;
+    width: 100%;
 
     &[hidden] {
         display: none !important;
     }
 
-    &__toggle {
-        @extend %flexBetween;
-        width: 100%;
-        height: 4.4rem;
-        padding: 0 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-color);
-
-        &:hover,
-        &[aria-expanded="true"] {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-            background-color: var(--body-bg);
-        }
-
-        &[aria-expanded="true"] .iching-pair-box__arrow {
-            transform: rotate(180deg);
-        }
-    }
-
-    &__arrow {
-        width: 1.6rem;
-        height: 1.6rem;
-        transition: transform 0.25s ease;
-    }
-
     &__panel {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.2rem;
-
-        &[hidden] {
-            display: none !important;
-        }
+        gap: 1.4rem;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
@@ -359,22 +343,31 @@
 
     &__col {
         @extend %flexColumn;
-        gap: 0.5rem;
-        padding: 1.4rem 1.6rem;
+        gap: 0.6rem;
+        padding: 1.6rem 1.8rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 1.6rem;
+        border-radius: 1.8rem;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+        }
 
         strong {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 800;
             text-transform: uppercase;
+            letter-spacing: 0.03em;
             color: var(--primary-color);
         }
 
         p {
-            font-size: 1.4rem;
-            line-height: 1.55;
+            font-size: 1.45rem;
+            line-height: 1.6;
             color: var(--text-color);
         }
     }

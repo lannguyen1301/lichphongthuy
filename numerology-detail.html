@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi Tiết 60 Lá Bài Thần Số Học Pythagoras - Lịch Phong Thủy</title>
+    <meta name="description"
+        content="Giải nghĩa chi tiết bộ 60 lá bài Thần Số Học Pythagoras: Đường Đời, Số Bậc Thầy, Nợ Nghiệp và Số Hợp cùng nguyên mẫu, hành tinh chủ quản và bài học trưởng thành." />
+    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <script src="./assets/js/script.js"></script>
+</head>
+
+<body>
+    <!-- 1. Header dùng chung -->
+    <header id="header" class="header"></header>
+    <script>
+        load("#header", "./templates/header.html");
+    </script>
+
+    <!-- 2. Sidebar dùng chung -->
+    <div id="sidebar-root"></div>
+    <script>
+        load("#sidebar-root", "./templates/sidebar.html");
+    </script>
+
+    <!-- 3. Main Bento Detail: Chi Tiết 60 Lá Thần Số Học -->
+    <main id="main" class="main detail-page div-detail-page numerology-detail-page" itemscope
+        itemtype="https://schema.org/Article">
+        <div class="container">
+            <!-- THANH ĐIỀU HƯỚNG ĐẦU TRANG -->
+            <nav class="detail-page__top-bar" aria-label="Điều hướng chi tiết 60 Lá Thần Số Học">
+                <div class="detail-page__top-left">
+                    <a href="./utilities.html#numerology" class="btn detail-page__back-btn" id="nmd-back-link"
+                        title="Quay về công cụ Thần Số Học Pythagoras">
+                        <span aria-hidden="true">&#8592;</span>
+                        <span>Quay lại Thần Số Học</span>
+                    </a>
+
+                    <div class="detail-page__badges">
+                        <span class="detail-page__cat-pill" id="nmd-group-badge" data-group-code="life_path">
+                            Đường Đời
+                        </span>
+                        <span class="detail-page__date-pill" id="nmd-id-badge">Số #01 / 60</span>
+                    </div>
+                </div>
+
+                <div class="detail-page__top-right">
+                    <a href="./numerology-detail.html?slug=60-an-nhien" class="btn detail-page__step-btn"
+                        id="nmd-prev-btn" title="Xem lá số đứng trước">
+                        <span aria-hidden="true">&#10094;</span>
+                        <span class="detail-page__step-text">Số trước</span>
+                    </a>
+
+                    <a href="./numerology-detail.html?slug=02-hai-hoa" class="btn detail-page__step-btn"
+                        id="nmd-next-btn" title="Xem lá số kế tiếp">
+                        <span class="detail-page__step-text">Số tiếp</span>
+                        <span aria-hidden="true">&#10095;</span>
+                    </a>
+
+                    <button type="button" class="btn detail-page__share-btn" id="nmd-share-btn"
+                        title="Sao chép liên kết lá bài Thần Số Học này">
+                        <span id="nmd-share-label" aria-live="polite">Chia sẻ</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- TẦNG 1: HERO BENTO THẺ BÀI THẦN SỐ HỌC 2:3 -->
+            <article class="detail-hero div-detail-hero" aria-labelledby="nmd-main-title">
+                <div class="numerology-hero-grid">
+                    <!-- CỘT TRÁI: THẺ BÀI 2:3 & CÔNG TẮC STYLE (SẴN SÀNG MỞ KHI CÓ BỘ 2) -->
+                    <div class="numerology-card" id="nmd-card-shell" itemscope
+                        itemtype="https://schema.org/VisualArtwork" data-group-code="life_path" data-element="fire">
+                        <meta itemprop="artform" content="Pythagoras Numerology Card Illustration" />
+                        <meta itemprop="keywords" id="nmd-schema-keywords" content="Thần Số Học, Tiên Phong" />
+
+                        <figure class="div-numerology-poster" id="nmd-poster-figure" role="button" tabindex="0"
+                            aria-haspopup="dialog" aria-controls="detail-lightbox"
+                            aria-label="Phóng to lá bài Thần Số Học Số 01 - Tiên Phong"
+                            title="Bấm hoặc nhấn Enter để phóng to thẻ bài">
+                            <img id="nmd-hero-img" src="./assets/images/numerology/01-tien-phong.webp"
+                                alt="Tranh minh họa lá bài Tiên Phong" width="800" height="1200" decoding="async"
+                                itemprop="image" />
+                            <figcaption class="div-numerology-poster__zoom" aria-hidden="true">
+                                <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                                <span>Phóng to thẻ bài</span>
+                            </figcaption>
+                        </figure>
+
+                        <!-- Công tắc đổi 2 bộ Style thẻ (mặc định ẩn, mở 1 dòng trong JS khi có bộ 2) -->
+                        <div class="numerology-style-switch" id="nmd-style-switch" role="group"
+                            aria-label="Chọn phong cách hiển thị thẻ bài Thần Số Học" hidden>
+                            <button type="button" class="numerology-style-switch__btn is-active"
+                                data-set-num-style="style1" aria-pressed="true">
+                                Cổ Điển
+                            </button>
+                            <button type="button" class="numerology-style-switch__btn" data-set-num-style="style2"
+                                aria-pressed="false">
+                                Tinh Tú
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CỘT PHẢI: BENTO TIÊU ĐỀ, TỪ KHÓA, CÂU ĐỐI & HÀNH ĐỘNG -->
+                    <div class="detail-hero__info" aria-live="polite">
+                        <div class="numerology-hero-head">
+                            <span class="detail-hero__occasion-tag">
+                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                                    class="detail-hero__occasion-icon icon" />
+                                <span id="nmd-group-eyebrow">Đường Đời • Người Khởi Xướng</span>
+                            </span>
+
+                            <h1 class="detail-hero__title" id="nmd-main-title" itemprop="headline">
+                                Số 01 • Tiên Phong
+                            </h1>
+                            <p class="numerology-hero-head__subtitle" id="nmd-subtitle">
+                                La Mã I • Số gốc 1 • Hành tinh Mặt Trời
+                            </p>
+
+                            <div class="numerology-hero-meta">
+                                <div class="numerology-hero-meta__row">
+                                    <span class="numerology-hero-meta__group-pill" id="nmd-meta-group-pill"
+                                        data-group-code="life_path">
+                                        ✦ Đường Đời
+                                    </span>
+                                    <span class="numerology-hero-meta__pill" id="nmd-meta-letters-pill">
+                                        Chữ cái: A • J • S
+                                    </span>
+                                </div>
+                                <ul class="numerology-hero-meta__keywords" id="nmd-keywords-list"
+                                    aria-label="Từ khóa cốt lõi của lá số"></ul>
+                            </div>
+                        </div>
+
+                        <!-- Câu đối 2 vế -->
+                        <div class="numerology-couplet" id="nmd-couplet-box">
+                            <div class="numerology-couplet__item">
+                                <small>Khai ý</small>
+                                <strong id="nmd-couplet-opening">Ý chí kiên định</strong>
+                            </div>
+                            <div class="numerology-couplet__item">
+                                <small>Kết ý</small>
+                                <strong id="nmd-couplet-closing">Mở lối tiên phong</strong>
+                            </div>
+                        </div>
+
+                        <blockquote class="detail-hero__quote-box">
+                            <p class="detail-hero__quote-text" id="nmd-hero-desc" itemprop="description"></p>
+                            <cite class="detail-hero__quote-author" id="nmd-hero-archetype"></cite>
+                        </blockquote>
+
+                        <div class="detail-hero__action-row">
+                            <a href="./utilities.html#numerology" class="btn detail-hero__calendar-btn"
+                                title="Mở máy tính Biểu đồ Ngày Sinh Pythagoras">
+                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
+                                <span>Tính Biểu đồ Ngày Sinh</span>
+                            </a>
+                            <a href="./bazi.html" class="btn detail-page__step-btn"
+                                title="Mở công cụ Lập Lá Số Bát Tự Tử Bình">
+                                <span>Đối chiếu Bát Tự <span aria-hidden="true">&#8594;</span></span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DẢI 4 THẺ THÔNG SỐ THẦN SỐ HỌC (CÓ MICRO-ANIMATION) -->
+                <div class="detail-hero__stats-grid" aria-label="Thông số tần số và hành tinh Thần Số Học">
+                    <div class="detail-stat-card" title="Phân nhóm trong hệ thống 60 lá Thần Số Học">
+                        <div class="detail-stat-card__icon-box">
+                            <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                                class="detail-stat-card__zodiac detail-stat-card__zodiac--twinkle" />
+                        </div>
+                        <div class="detail-stat-card__content">
+                            <span class="detail-stat-card__label">Phân nhóm số</span>
+                            <strong class="detail-stat-card__value" id="nmd-stat-group">Đường Đời</strong>
+                            <span class="detail-stat-card__sub" id="nmd-stat-group-sub">Số cơ bản (1 – 9)</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-stat-card" title="Số gốc rút gọn và bộ chữ cái tương ứng bảng Pythagoras">
+                        <div class="detail-stat-card__icon-box">
+                            <img src="./assets/icons/calendarCheck.svg" alt="" aria-hidden="true"
+                                class="detail-stat-card__zodiac detail-stat-card__zodiac--float" />
+                        </div>
+                        <div class="detail-stat-card__content">
+                            <span class="detail-stat-card__label">Số gốc &amp; Chữ cái</span>
+                            <strong class="detail-stat-card__value" id="nmd-stat-root">Số gốc 1 • I</strong>
+                            <span class="detail-stat-card__sub" id="nmd-stat-letters">A • J • S</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-stat-card" title="Hành tinh chủ quản và nguyên mẫu tính cách">
+                        <div class="detail-stat-card__icon-box">
+                            <img src="./assets/icons/theme.svg" alt="" aria-hidden="true"
+                                class="detail-stat-card__zodiac detail-stat-card__zodiac--spin" />
+                        </div>
+                        <div class="detail-stat-card__content">
+                            <span class="detail-stat-card__label">Hành tinh chủ quản</span>
+                            <strong class="detail-stat-card__value" id="nmd-stat-planet">Mặt Trời</strong>
+                            <span class="detail-stat-card__sub" id="nmd-stat-archetype">Người Khởi Xướng</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-stat-card" title="Nguyên tố năng lượng tương ứng của lá số">
+                        <div class="detail-stat-card__icon-box">
+                            <img id="nmd-stat-elem-icon" src="./assets/icons/fire.svg" alt="" aria-hidden="true"
+                                class="detail-stat-card__icon" />
+                        </div>
+                        <div class="detail-stat-card__content">
+                            <span class="detail-stat-card__label">Nguyên tố năng lượng</span>
+                            <strong class="detail-stat-card__value" id="nmd-stat-element">Nguyên tố Lửa</strong>
+                            <span class="detail-stat-card__sub" id="nmd-stat-domain">Ý chí &amp; Khai phá</span>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- TẦNG 2: LUẬN GIẢI CHI TIẾT (8 CỘT) & SIDEBAR 60 LÁ (4 CỘT) -->
+            <div class="row detail-page__content-row">
+                <div class="col-8 col-lg-12">
+                    <section class="detail-article" aria-label="Luận giải chi tiết lá bài Thần Số Học"
+                        itemprop="articleBody">
+                        <header class="detail-article__head">
+                            <h2 class="detail-article__heading">Giải Mã Tần Số &amp; Bài Học Trưởng Thành</h2>
+                            <span class="detail-article__type-tag" id="nmd-article-tag">Pythagoras Numerology</span>
+                        </header>
+
+                        <!-- BENTO 2 TRÊN – 1 DƯỚI -->
+                        <div class="div-detail-blocks">
+                            <article class="div-detail-block">
+                                <h3 class="div-detail-block__title">1. Năng Lượng Cốt Lõi &amp; Bản Sắc</h3>
+                                <p class="div-detail-block__text" id="nmd-body-desc"></p>
+                            </article>
+
+                            <article class="div-detail-block">
+                                <h3 class="div-detail-block__title">2. Biểu Tượng Nghệ Thuật &amp; Tương Ứng</h3>
+                                <p class="div-detail-block__text" id="nmd-body-symbol"></p>
+                            </article>
+
+                            <article class="div-detail-block div-detail-block--highlight">
+                                <h3 class="div-detail-block__title">
+                                    3. Bài Học Trưởng Thành &amp; Lời Khuyên Ứng Dụng
+                                </h3>
+                                <p class="div-detail-block__text" id="nmd-body-lesson"></p>
+                            </article>
+                        </div>
+
+                        <!-- CÁC LÁ BÀI CÙNG TẦN SỐ GỐC -->
+                        <section class="div-related-section" aria-labelledby="nmd-related-heading">
+                            <header class="div-related-section__head">
+                                <div>
+                                    <h3 class="div-related-section__title" id="nmd-related-heading">
+                                        Các Lá Bài Cùng Tần Số Gốc
+                                    </h3>
+                                    <p class="div-related-section__sub" id="nmd-related-sub">
+                                        Khám phá các biến thể năng lượng cùng chung tần số gốc rút gọn
+                                    </p>
+                                </div>
+                            </header>
+
+                            <div class="div-related-numerology-grid" id="nmd-related-grid"></div>
+                        </section>
+                    </section>
+                </div>
+
+                <!-- SIDEBAR PHẢI STICKY: TRA CỨU NHANH 60 LÁ -->
+                <div class="col-4 col-lg-12">
+                    <aside class="detail-sidebar" aria-label="Danh sách tra cứu nhanh 60 Lá Thần Số Học">
+                        <div class="detail-sidebar__card">
+                            <div class="detail-sidebar__head">
+                                <h2 class="detail-sidebar__title">60 Lá Thần Số Học</h2>
+                                <span class="detail-sidebar__count" id="nmd-sidebar-count">60 lá</span>
+                            </div>
+
+                            <div class="div-sidebar-search" role="search">
+                                <label for="nmd-sidebar-search" class="util-sr-only">
+                                    Tìm nhanh trong 60 lá Thần Số Học
+                                </label>
+                                <input type="search" id="nmd-sidebar-search" class="util-field__input"
+                                    placeholder="Tìm số, tên lá, chữ cái, hành tinh..." />
+                            </div>
+
+                            <div class="div-sidebar-chips" id="nmd-sidebar-filters" role="group"
+                                aria-label="Lọc 60 lá Thần Số Học theo nhóm">
+                                <button type="button" class="div-sidebar-chip is-active" data-nmd-filter="all"
+                                    aria-pressed="true" aria-controls="nmd-sidebar-list">
+                                    Tất cả
+                                </button>
+                                <button type="button" class="div-sidebar-chip" data-nmd-filter="life_path"
+                                    aria-pressed="false" aria-controls="nmd-sidebar-list">
+                                    Đường Đời
+                                </button>
+                                <button type="button" class="div-sidebar-chip" data-nmd-filter="master"
+                                    aria-pressed="false" aria-controls="nmd-sidebar-list">
+                                    Bậc Thầy
+                                </button>
+                                <button type="button" class="div-sidebar-chip" data-nmd-filter="karmic_debt"
+                                    aria-pressed="false" aria-controls="nmd-sidebar-list">
+                                    Nợ Nghiệp
+                                </button>
+                                <button type="button" class="div-sidebar-chip" data-nmd-filter="compound"
+                                    aria-pressed="false" aria-controls="nmd-sidebar-list">
+                                    Số Hợp
+                                </button>
+                            </div>
+
+                            <div class="detail-sidebar__list" id="nmd-sidebar-list"></div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- LIGHTBOX PHÓNG TO THẺ BÀI THẦN SỐ HỌC -->
+    <div class="detail-lightbox" id="detail-lightbox" role="dialog" aria-modal="true"
+        aria-label="Xem thẻ bài Thần Số Học phóng to" hidden>
+        <div class="detail-lightbox__backdrop" id="detail-lightbox-backdrop" aria-hidden="true"></div>
+        <figure class="detail-lightbox__figure">
+            <button type="button" class="detail-lightbox__close" id="detail-lightbox-close"
+                aria-label="Đóng ảnh phóng to" title="Đóng (Esc)">
+                &#10005;
+            </button>
+            <img src="" alt="" class="detail-lightbox__img div-lightbox-num-img" id="detail-lightbox-img" />
+            <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
+        </figure>
+    </div>
+
+    <!-- 4. Footer dùng chung -->
+    <footer id="footer" class="footer"></footer>
+    <script>
+        load("#footer", "./templates/footer.html");
+    </script>
+
+    <!-- 5. Bộ Script Modular -->
+    <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/header.js"></script>
+    <script src="./assets/js/sidebar.js"></script>
+    <script src="./assets/js/footer.js"></script>
+    <script src="./assets/js/converter-modal.js"></script>
+    <script src="./assets/js/app-utils.js"></script>
+    <script src="./assets/js/numerology-detail.js"></script>
+</body>
+
+</html>

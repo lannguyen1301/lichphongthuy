@@ -11,6 +11,16 @@
 
     const pad = (n) => String(n).padStart(2, "0");
 
+    const setConvText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value ?? "";
+    };
+
+    const setConvAttr = (id, attr, value) => {
+        const el = document.getElementById(id);
+        if (el && value !== undefined && value !== null) el.setAttribute(attr, value);
+    };
+
     const VI_SOLAR_MONTH_NAMES = [
         "",
         "Tháng Một",
@@ -65,10 +75,6 @@
         const dayListEl = document.getElementById("conv-day-list");
         const monthListEl = document.getElementById("conv-month-list");
         const yearListEl = document.getElementById("conv-year-list");
-        const dayTextEl = document.getElementById("conv-day-text");
-        const monthTextEl = document.getElementById("conv-month-text");
-        const yearTextEl = document.getElementById("conv-year-text");
-        const yearRangeLabel = document.getElementById("conv-year-range-label");
 
         if (!dayListEl || !monthListEl || !yearListEl) return;
 
@@ -77,9 +83,9 @@
 
         if (selectedInputDay > maxDays) selectedInputDay = maxDays;
 
-        if (dayTextEl) dayTextEl.textContent = `Ngày ${pad(selectedInputDay)}`;
-        if (monthTextEl) monthTextEl.textContent = `Tháng ${pad(selectedInputMonth)}`;
-        if (yearTextEl) yearTextEl.textContent = `Năm ${selectedInputYear}`;
+        setConvText("conv-day-text", `Ngày ${pad(selectedInputDay)}`);
+        setConvText("conv-month-text", `Tháng ${pad(selectedInputMonth)}`);
+        setConvText("conv-year-text", `Năm ${selectedInputYear}`);
 
         let daysHtml = "";
         for (let d = 1; d <= maxDays; d++) {
@@ -95,7 +101,7 @@
         }
         monthListEl.innerHTML = monthsHtml;
 
-        if (yearRangeLabel) yearRangeLabel.textContent = `${yearGridStart} - ${yearGridStart + 11}`;
+        setConvText("conv-year-range-label", `${yearGridStart} - ${yearGridStart + 11}`);
         let yearsHtml = "";
         for (let y = yearGridStart; y < yearGridStart + 12; y++) {
             const isSel = y === selectedInputYear;
@@ -160,70 +166,74 @@
 
         resolvedSolarDate = { day: sDay, month: sMonth, year: sYear };
         const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
+        if (!info) return;
 
         syncLeapToggleUI(info.lunarLeap);
 
-        document.getElementById("conv-res-solar").textContent = `${pad(sDay)}/${pad(sMonth)}/${sYear}`;
-        document.getElementById("conv-res-weekday").textContent = info.bilingualWeekday;
-        document.getElementById("conv-res-solar-full").textContent =
-            `${VI_SOLAR_MONTH_NAMES[sMonth]} (${info.solarMonthEnLabel}) • Năm ${sYear}`;
+        setConvText("conv-res-solar", `${pad(sDay)}/${pad(sMonth)}/${sYear}`);
+        setConvText("conv-res-weekday", info.bilingualWeekday);
+        setConvText(
+            "conv-res-solar-full",
+            `${VI_SOLAR_MONTH_NAMES[sMonth]} (${info.solarMonthEnLabel}) • Năm ${sYear}`,
+        );
 
-        const lunarTagEl = document.getElementById("conv-res-lunar-tag");
-        if (lunarTagEl) {
-            const sizeText = info.isFullMonth ? "Tháng Đủ" : "Tháng Thiếu";
-            const leapText = info.lunarLeap ? " • Nhuận" : "";
-            lunarTagEl.textContent = `Âm lịch • ${sizeText}${leapText}`;
-        }
+        const sizeText = info.isFullMonth ? "Tháng Đủ" : "Tháng Thiếu";
+        const leapText = info.lunarLeap ? " • Nhuận" : "";
+        setConvText("conv-res-lunar-tag", `Âm lịch • ${sizeText}${leapText}`);
 
-        document.getElementById("conv-res-lunar").textContent =
-            `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}`;
-        document.getElementById("conv-res-year-canchi").textContent = `Năm ${info.yearCanChi}`;
-        document.getElementById("conv-res-year-napam").textContent = `Mệnh năm: ${info.yearNapAm}`;
-        document
-            .getElementById("conv-res-year-zodiac")
-            ?.setAttribute("src", `./assets/icons/zodiac/${info.yearZodiacFile}.svg`);
+        setConvText("conv-res-lunar", `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}`);
+        setConvText("conv-res-year-canchi", `Năm ${info.yearCanChi}`);
+        setConvText("conv-res-year-napam", `Mệnh năm: ${info.yearNapAm}`);
+        setConvAttr("conv-res-year-zodiac", "src", `./assets/icons/zodiac/${info.yearZodiacFile}.svg`);
 
         const dayZodiacPath = `./assets/icons/zodiac/${info.zodiacFile}.svg`;
         const monthZodiacPath = `./assets/icons/zodiac/${info.monthZodiacFile}.svg`;
 
-        document.getElementById("conv-icon-day-zodiac")?.setAttribute("src", dayZodiacPath);
-        document.getElementById("conv-bg-day-zodiac")?.setAttribute("src", dayZodiacPath);
-        document.getElementById("conv-res-day-canchi").textContent = info.dayCanChi;
-        document.getElementById("conv-res-day-status-sub").textContent =
+        setConvAttr("conv-icon-day-zodiac", "src", dayZodiacPath);
+        setConvAttr("conv-bg-day-zodiac", "src", dayZodiacPath);
+        setConvText("conv-res-day-canchi", info.dayCanChi);
+        setConvText(
+            "conv-res-day-status-sub",
             info.fortuneStatus === "good"
                 ? "Ngày Hoàng Đạo"
                 : info.fortuneStatus === "bad"
                   ? "Ngày Hắc Đạo"
-                  : "Ngày Bình Thường";
+                  : "Ngày Bình Thường",
+        );
 
-        document.getElementById("conv-icon-month-zodiac")?.setAttribute("src", monthZodiacPath);
-        document.getElementById("conv-bg-month-zodiac")?.setAttribute("src", monthZodiacPath);
-        document.getElementById("conv-res-month-canchi").textContent = info.monthCanChi;
-        document.getElementById("conv-res-month-lunar-sub").textContent =
-            `${VI_LUNAR_MONTH_NAMES[info.lunarMonth]} (${info.isFullMonth ? "Đủ" : "Thiếu"})`;
+        setConvAttr("conv-icon-month-zodiac", "src", monthZodiacPath);
+        setConvAttr("conv-bg-month-zodiac", "src", monthZodiacPath);
+        setConvText("conv-res-month-canchi", info.monthCanChi);
+        setConvText(
+            "conv-res-month-lunar-sub",
+            `${VI_LUNAR_MONTH_NAMES[info.lunarMonth]} (${info.isFullMonth ? "Đủ" : "Thiếu"})`,
+        );
 
-        document.getElementById("conv-icon-element")?.setAttribute("src", `./assets/icons/${info.elementInfo.icon}`);
-        document.getElementById("conv-res-napam").textContent = info.dayNapAm;
-        document.getElementById("conv-res-element-sub").textContent = info.elementInfo.label;
+        if (info.elementInfo?.icon) {
+            setConvAttr("conv-icon-element", "src", `./assets/icons/${info.elementInfo.icon}`);
+        }
+        setConvText("conv-res-napam", info.dayNapAm);
+        setConvText("conv-res-element-sub", info.elementInfo?.label || "");
 
-        document.getElementById("conv-res-term").textContent = info.solarTerm;
-        document.getElementById("conv-res-truc").textContent = `Trực ${info.trucObj.name} • ${info.trucObj.short}`;
+        setConvText("conv-res-term", info.solarTerm);
+        if (info.trucObj) {
+            setConvText("conv-res-truc", `Trực ${info.trucObj.name} • ${info.trucObj.short}`);
+        }
 
         const fortunePill = document.getElementById("conv-res-fortune-pill");
-        const fortuneTitle = document.getElementById("conv-res-fortune-title");
         const hoursGrid = document.getElementById("conv-res-hours-grid");
 
         if (fortunePill) fortunePill.dataset.fortune = info.fortuneStatus || "normal";
-        if (fortuneTitle) {
-            fortuneTitle.textContent =
-                info.fortuneStatus === "good"
-                    ? "Ngày Hoàng Đạo (Tốt)"
-                    : info.fortuneStatus === "bad"
-                      ? "Ngày Hắc Đạo (Xấu)"
-                      : "Ngày Bình Thường";
-        }
+        setConvText(
+            "conv-res-fortune-title",
+            info.fortuneStatus === "good"
+                ? "Ngày Hoàng Đạo (Tốt)"
+                : info.fortuneStatus === "bad"
+                  ? "Ngày Hắc Đạo (Xấu)"
+                  : "Ngày Bình Thường",
+        );
 
-        if (hoursGrid) {
+        if (hoursGrid && Array.isArray(info.goodHourCards)) {
             hoursGrid.innerHTML = info.goodHourCards
                 .map(
                     (card) => `
@@ -314,8 +324,8 @@
             });
 
             const isLunarInput = convertMode === "lunar2solar";
-            document.getElementById("conv-day-label").textContent = isLunarInput ? "Ngày Âm" : "Ngày Dương";
-            document.getElementById("conv-month-label").textContent = isLunarInput ? "Tháng Âm" : "Tháng Dương";
+            setConvText("conv-day-label", isLunarInput ? "Ngày Âm" : "Ngày Dương");
+            setConvText("conv-month-label", isLunarInput ? "Tháng Âm" : "Tháng Dương");
             if (!isLunarInput && leapCheckbox) leapCheckbox.checked = false;
 
             renderCustomBentoPickers();

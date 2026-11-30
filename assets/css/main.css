@@ -2,9 +2,9 @@
 /* ==========================================================================
    BIẾN HỆ THỐNG TOÀN CỤC (GLOBAL VARIABLES)
    ========================================================================== */
-.div-related-card__info span, .util-header__title, .util-sound-bento__name, .util-cd-history-tile__info strong, .util-alarm-item__title, .util-hex-card__title,
+.util-num-card__title, .util-num-card__sub, .util-hex-card__title,
 .util-tr-card__title, .util-hex-card__sub,
-.util-tr-card__en, .util-hex-card__trigrams, .util-tarot-card__title, .util-tarot-card__sub, .bazi-picker__summary-text, .bazi-pillar-col__stage-pill, .detail-sidebar__item-name, .festival-countdown-bar__heading, .festival-countdown-bar__sub-line, .festival-hero__pill, .festival-hero__title, .festival-hero__lunar, .festival-hero__hours-val, .converter-modal__leap-text, .clock-world-card__city, .header__profile-name, .header__profile-card-name, .header__profile-card-email {
+.util-tr-card__en, .util-hex-card__trigrams, .util-sound-bento__name, .util-cd-history-tile__info strong, .util-alarm-item__title, .util-header__title, .bazi-picker__summary-text, .bazi-pillar-col__stage-pill, .detail-sidebar__item-name, .num-rel-card__title, .num-rel-card__sub, .tarot-rel-card__title, .tarot-rel-card__sub, .festival-countdown-bar__heading, .festival-countdown-bar__sub-line, .festival-hero__pill, .festival-hero__title, .festival-hero__lunar, .festival-hero__hours-val, .converter-modal__leap-text, .clock-world-card__city, .header__profile-name, .header__profile-card-name, .header__profile-card-email {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -18,7 +18,7 @@
   text-overflow: ellipsis;
 }
 
-.util-al-hero__title, .util-history-card__sub, .util-tarot-card__desc, .detail-gallery__caption-text, .detail-sidebar__item-occasion, .festival-hero__desc, .festival-tile__name, .week-cal__card-hours, .bloc-card__caption-text {
+.util-history-card__sub, .util-al-hero__title, .detail-gallery__caption-text, .detail-sidebar__item-occasion, .festival-hero__desc, .festival-tile__name, .week-cal__card-hours, .bloc-card__caption-text {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -32,12 +32,12 @@
   overflow: hidden;
 }
 
-.util-primary-nav__link, .util-sub-nav__link, .util-card__tag, .bazi-card__tag, .bazi-card__badge, .bazi-toolbar__gender-btn, .bazi-pillar-col__pillar-name, .bazi-pillar-col__ten-god, .bazi-tengods-row__label, .bazi-remedy-box__tag, .bazi-luck-card__step, .bazi-luck-card__ages, .bazi-luck-card__canchi, .bazi-luck-card__stage, .day-bento-card__tag, .day-bento-card__badge, .iching-card__num, .iching-card__hanzi, .iching-card__status, .festival-countdown-bar__badge, .festival-countdown-bar__select-label, .festival-hero__type-badge, .festival-seasons-bento__master, .festival-seasons-bento__q-label, .converter-modal__tab, .converter-modal__stat-label, .month-cal__option, .month-cal__badge, .week-cal__badge, .week-cal__legend-badge, .clock-pillar-card__badge, .clock-world-card__utc, .clock-world-card__tag, .bloc-card__event-btn, .header__date-group,
-.header__time-group, .header__widget-btn, .btn, .sidebar__tooltip, .footer__version-badge {
+.profile-radar-card__badge, .profile-radar-card__tag, .util-primary-nav__link, .util-sub-nav__link, .util-card__tag, .bazi-card__tag, .bazi-card__badge, .bazi-toolbar__gender-btn, .bazi-pillar-col__pillar-name, .bazi-pillar-col__ten-god, .bazi-tengods-row__label, .bazi-remedy-box__tag, .bazi-luck-card__step, .bazi-luck-card__ages, .bazi-luck-card__canchi, .bazi-luck-card__stage, .day-bento-card__tag, .day-bento-card__badge, .numerology-style-switch__btn, .div-orient-switch__btn, .iching-card__num, .iching-card__hanzi, .iching-card__status, .festival-countdown-bar__badge, .festival-countdown-bar__select-label, .festival-hero__type-badge, .festival-seasons-bento__master, .festival-seasons-bento__q-label, .converter-modal__tab, .converter-modal__stat-label, .month-cal__option, .month-cal__badge, .week-cal__badge, .week-cal__legend-badge, .clock-pillar-card__badge, .clock-world-card__utc, .clock-world-card__tag, .bloc-card__event-btn, .header__date-group,
+.header__time-group, .header__widget-btn, .btn, .sidebar__tooltip, .header__notif-tag {
   white-space: nowrap;
 }
 
-.util-sr-only, .clock-page__sr-only, .festival-picker__sr-only, .footer__sr-only {
+.profile-skip-link, .profile-switch input, .util-sr-only, .clock-page__sr-only, .festival-picker__sr-only, .footer__sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -55,7 +55,7 @@
   transform: translateY(-50%);
 }
 
-.util-cd-ring, .util-bento-item__bg-wrap, .util-coin__face, .util-tarot-stage__face, .util-history-card__media, .util-history-card__media::after, .util-horoscope-hero__bg-wrap, .bazi-pillar-col__bg-wrap, .bazi-god-box__bg-wrap, .bazi-luck-card__bg-wrap, .detail-lightbox__backdrop, .day-dir-box__card-bg, .day-solarterm-box__card-bg, .day-lucdieu-cell__card-bg, .day-term-modal__backdrop, .converter-modal__backdrop {
+.util-history-card__media, .util-history-card__media::after, .util-horoscope-hero__bg-wrap, .util-tarot-stage__face, .util-coin__face, .util-bento-item__bg-wrap, .util-cd-ring, .bazi-pillar-col__bg-wrap, .bazi-god-box__bg-wrap, .bazi-luck-card__bg-wrap, .detail-lightbox__backdrop, .day-dir-box__card-bg, .day-solarterm-box__card-bg, .day-lucdieu-cell__card-bg, .day-term-modal__backdrop, .converter-modal__backdrop {
   position: absolute;
   inset: 0;
 }
@@ -77,7 +77,7 @@
   z-index: 10;
 }
 
-.detail-gallery__grid, .day-sun-summary, .week-cal__grid, .clock-location-card__stats, .clock-pillars__grid, .fengshui-hours, .fengshui-card__ages, .fengshui-actions, .footer__card--links {
+.detail-gallery__grid, .day-sun-summary, .week-cal__grid, .clock-location-card__stats, .clock-pillars__grid, .fengshui-hours, .fengshui-card__ages, .fengshui-actions {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
 }
@@ -92,8 +92,8 @@
   grid-template-columns: repeat(4, 1fr);
 }
 
-.div-detail-hero__svg-frame, .util-header__sub-bar, .util-sw-hero__stage, .util-cd-ring-stage, .util-divination-actions, .util-coins-stage, .util-ic-poster.is-fallback-art, .util-hex-card__thumb.is-fallback-svg,
-.util-tr-card__thumb.is-fallback-svg, .util-pagination, .bazi-wuxing-card__svg-box, .detail-lightbox, .day-hour-row__col-wuxing, .iching-card.is-fallback-art .iching-card__poster, .iching-card__raw-link, .converter-modal, .month-cal__weekday, .month-cal__legend, .clock-hero__stage, .bloc-card__ribbon-year, .bloc-card__ribbon-weekday, .sidebar__link, .header__profile-logout {
+.util-pagination, .util-divination-actions, .util-coins-stage, .util-ic-poster.is-fallback-art, .util-hex-card__thumb.is-fallback-svg,
+.util-tr-card__thumb.is-fallback-svg, .util-sw-hero__stage, .util-cd-ring-stage, .util-header__sub-bar, .bazi-wuxing-card__svg-box, .detail-lightbox, .day-hour-row__col-wuxing, .iching-card.is-fallback-art .iching-card__poster, .converter-modal, .month-cal__weekday, .month-cal__legend, .clock-hero__stage, .bloc-card__ribbon-year, .bloc-card__ribbon-weekday, .sidebar__link, .header__notif-profile-link, .header__profile-logout {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -123,43 +123,44 @@
   justify-content: flex-start;
 }
 
-.auth-hero, .auth-hero__top, .auth-hero__perks, .profile-lunar-box, .profile-stat-pill, .auth-card, .auth-card__head, .profile-tabpanel, .family-list, .family-card__info, .auth-form, .auth-form__group, .auth-form__options, .auth-strength, .div-detail-hero__lines-stack, .div-detail-blocks, .div-detail-block, .div-related-section, .div-related-card__info, .util-header, .util-header__top-card, .util-header__title-group, .util-card, .util-field, .util-stepper-box, .util-sw-hero, .util-sw-side, .util-sw-stat, .util-sw-stat__avg-info, .util-sw-laps, .util-sw-laps__body, .util-sw-lap-row, .util-cd-hero, .util-cd-presets-card, .util-preset-tile, .util-cd-steppers-card, .util-sound-bento, .util-sound-bento__info, .util-cd-history-card, .util-cd-history-tile__info, .util-alarm-ring-banner__info, .util-al-hero, .util-al-hero__body, .util-al-composer, .util-al-composer__sound, .util-al-deck, .util-alarm-item, .util-alarm-item__main, .util-conv-dashboard, .util-bento-item__body, .util-ic-poster-col,
-.util-tr-poster-col, .util-iching-cards-stack, .util-div-detail-card, .util-ic-cast-strip, .util-ic-structure-card__lines, .util-ic-stat-tile, .util-ic-couplet, .util-tr-title-block, .util-iching-catalog,
+.profile-banner__identity, .profile-digest__main, .profile-digest__body, .profile-radar, .profile-radar-card, .profile-radar-card__hours-group, .profile-radar-card__hour-block, .profile-radar-card__chips-wrap, .profile-radar-card__chips-line, .profile-nav-list, .profile-tabpanel, .profile-form, .profile-form__group, .profile-subcard, .profile-member-card, .profile-member-card__info, .profile-plan-card, .profile-custom-days, .profile-mode-detail, .profile-upcoming-pill, .fs-reminder-toast, .auth-hero, .auth-hero__top, .auth-hero__perks, .profile-lunar-box, .profile-stat-pill, .auth-card, .auth-card__head, .family-list, .family-card__info, .auth-form, .auth-form__group, .auth-form__options, .auth-strength, .div-related-section, .util-history-card__body, .util-horoscope-hero__main, .util-bio-stat-card, .util-num-hero, .util-num-hero__main, .util-num-cycle-box, .util-birth-chart-box, .util-num-catalog, .util-num-card__body, .util-tr-title-block, .util-ic-poster-col,
+.util-tr-poster-col, .util-iching-cards-stack, .util-div-detail-card, .util-ic-cast-strip, .util-ic-structure-card__lines, .util-ic-stat-tile, .util-ic-couplet, .util-iching-catalog,
 .util-tarot-catalog, .util-hex-card__body,
-.util-tr-card__body, .util-history-card__body, .util-date-picker-card, .util-horoscope-hero__main, .util-diff-stat, .util-date-result-banner__main, .util-num-hero, .util-num-cycle-box, .util-birth-chart-box, .util-bio-stat-card, .util-tarot-card__body, .bazi-page__pairs-wrapper, .bazi-card, .bazi-toolbar__title-wrap, .bazi-toolbar__field, .bazi-picker__list, .bazi-master-card__top, .bazi-master-card__title-group, .bazi-master-card__meta-item, .bazi-pillar-col__main-chars, .bazi-pillar-col__char-info, .bazi-pillar-col__hidden-stems, .bazi-pillar-col__foot, .bazi-wuxing-card__legend, .bazi-elements-bars, .bazi-element-row, .bazi-tengods-summary, .bazi-tengods-summary__grid, .bazi-luck-card__canchi-group, .bazi-luck-card__wide-left, .bazi-luck-card__wide-right, .detail-hero, .detail-hero__info, .detail-hero__eyebrow-group, .detail-stat-card__content, .detail-article, .detail-article__body, .detail-gallery, .detail-sources__list, .detail-sidebar__card, .detail-sidebar__list, .detail-sidebar__item-info, .year-cal-app, .day-page__pairs-wrapper, .day-bento-card, .day-dir-box__body, .day-solarterm-box__body, .day-hourly-table, .day-hourly-table__list, .day-hour-row__col-time, .day-hour-row__napam-info, .day-hour-row__col-lucdieu, .day-hour-row__bagua-text, .day-term-modal__title-group, .day-term-modal__content, .day-term-modal__box, .clock-page__wrapper, .home-page__left, .iching-card, .iching-card__caption, .iching-card__lines-box, .iching-card-meta, .iching-pair-box, .iching-pair-box__col, .festival-cal, .festival-cal__main-right, .festival-countdown-bar__info, .festival-countdown-bar__subtitles, .festival-picker__popover, .festival-picker__list, .festival-hero, .festival-hero__top, .festival-hero__weekday-group, .festival-hero__detail-box, .festival-hero__hours-line, .festival-controls, .festival-controls__intro, .festival-seasons-bento__quarter, .festival-bento-box, .festival-bento-box__footer, .festival-tile__body, .festival-tile__main, .festival-tile__big-date, .converter-modal__dialog, .converter-modal__title-wrap, .converter-modal__field, .converter-modal__bento-body, .converter-modal__date-card, .converter-modal__stat-content, .converter-modal__hours-section, .converter-modal__hour-card, .month-cal, .month-cal__dropdown-menu--year, .week-cal, .week-cal__intro, .week-cal__hero-top, .week-cal__card, .week-cal__card.day-card--full-width .day-card__col-left, .week-cal__card.day-card--full-width .day-card__col-right, .week-cal__card-title-group, .week-cal__card-section, .week-cal__card-meta, .week-cal__card-meta-group, .clock-zodiac-section, .clock-zodiac-card, .clock-zodiac-card__mid, .clock-location-card, .clock-location-card__stat-box, .clock-energy, .clock-pillar-card, .clock-pillar-card__title-group, .clock-hero, .clock-hero__loc-menu, .clock-world-card, .fengshui-stack, .fengshui-card, .fengshui-actions__box, .bloc-card, .bloc-card__month-box, .bloc-card__date-hero, .bloc-card__overlay, .bloc-card__canchi-list, .bloc-card__quick-fengshui, .sidebar__list, .footer__card, .footer__list, .header__profile-meta, .header__profile-popover, .header__profile-card-info, .header__profile-menu {
+.util-tr-card__body, .util-conv-dashboard, .util-bento-item__body, .util-date-picker-card, .util-diff-stat, .util-date-result-banner__main, .util-sw-hero, .util-sw-side, .util-sw-stat, .util-sw-stat__avg-info, .util-sw-laps, .util-sw-laps__body, .util-sw-lap-row, .util-cd-hero, .util-cd-presets-card, .util-preset-tile, .util-cd-steppers-card, .util-sound-bento, .util-sound-bento__info, .util-cd-history-card, .util-cd-history-tile__info, .util-alarm-ring-banner__info, .util-al-hero, .util-al-hero__body, .util-al-composer, .util-al-composer__sound, .util-al-deck, .util-alarm-item, .util-alarm-item__main, .util-header, .util-header__top-card, .util-header__title-group, .util-card, .util-field, .util-stepper-box, .bazi-page__pairs-wrapper, .bazi-card, .bazi-toolbar__title-wrap, .bazi-toolbar__field, .bazi-picker__list, .bazi-master-card__top, .bazi-master-card__title-group, .bazi-master-card__meta-item, .bazi-pillar-col__main-chars, .bazi-pillar-col__char-info, .bazi-pillar-col__hidden-stems, .bazi-pillar-col__foot, .bazi-wuxing-card__legend, .bazi-elements-bars, .bazi-element-row, .bazi-tengods-summary, .bazi-tengods-summary__grid, .bazi-luck-card__canchi-group, .bazi-luck-card__wide-left, .bazi-luck-card__wide-right, .detail-hero, .detail-hero__info, .detail-hero__eyebrow-group, .detail-stat-card__content, .detail-article, .detail-article__body, .detail-article .div-detail-block, .detail-gallery, .detail-sources__list, .detail-sidebar__card, .detail-sidebar__list, .detail-sidebar__item-info, .year-cal-app, .day-page__pairs-wrapper, .day-bento-card, .day-dir-box__body, .day-solarterm-box__body, .day-hourly-table, .day-hourly-table__list, .day-hour-row__col-time, .day-hour-row__napam-info, .day-hour-row__col-lucdieu, .day-hour-row__bagua-text, .day-term-modal__title-group, .day-term-modal__content, .day-term-modal__box, .clock-page__wrapper, .home-page__left, .numerology-card, .numerology-hero-head, .numerology-hero-meta, .numerology-couplet__item, .num-rel-card, .num-rel-card__body, .tarot-card, .tarot-hero-head, .tarot-hero-meta, .tarot-rel-card, .tarot-rel-card__body, .iching-hero-head, .iching-card, .iching-card__caption, .iching-card__lines-box, .iching-card-meta, .iching-pair-box__col, .festival-cal, .festival-cal__main-right, .festival-countdown-bar__info, .festival-countdown-bar__subtitles, .festival-picker__popover, .festival-picker__list, .festival-hero, .festival-hero__top, .festival-hero__weekday-group, .festival-hero__detail-box, .festival-hero__hours-line, .festival-controls, .festival-controls__intro, .festival-seasons-bento__quarter, .festival-bento-box, .festival-bento-box__footer, .festival-tile__body, .festival-tile__main, .festival-tile__big-date, .converter-modal__dialog, .converter-modal__title-wrap, .converter-modal__field, .converter-modal__bento-body, .converter-modal__date-card, .converter-modal__stat-content, .converter-modal__hours-section, .converter-modal__hour-card, .month-cal, .month-cal__dropdown-menu--year, .week-cal, .week-cal__intro, .week-cal__hero-top, .week-cal__card, .week-cal__card.day-card--full-width .day-card__col-left, .week-cal__card.day-card--full-width .day-card__col-right, .week-cal__card-title-group, .week-cal__card-section, .week-cal__card-meta, .week-cal__card-meta-group, .clock-zodiac-section, .clock-zodiac-card, .clock-zodiac-card__mid, .clock-location-card, .clock-location-card__stat-box, .clock-energy, .clock-pillar-card, .clock-pillar-card__title-group, .clock-hero, .clock-hero__loc-menu, .clock-world-card, .fengshui-stack, .fengshui-card, .fengshui-actions__box, .bloc-card, .bloc-card__month-box, .bloc-card__date-hero, .bloc-card__overlay, .bloc-card__canchi-list, .bloc-card__quick-fengshui, .sidebar__list, .footer__top-box, .footer__card, .footer__brand-top, .footer__brand-bottom, .footer__list, .header__notif-popover, .header__notif-title-wrap, .header__notif-list, .header__notif-item, .header__notif-foot, .header__profile-meta, .header__profile-popover, .header__profile-card-info, .header__profile-menu {
   display: flex;
   flex-direction: column;
 }
 
-.auth-elements__btn, .div-detail-hero__hex-panel, .div-detail-hero__tarot-col, .util-cd-ring-stage__inner, .util-tr-deck-bar, .util-pythagoras-cell, .util-num-day-cell, .bazi-pillar-col__head, .detail-sidebar__date-box, .detail-lightbox__figure, .month-cal--mini .month-cal__cell, .day-term-modal__visual, .festival-countdown-bar__unit, .clock-hero__meta-col--center, .bloc-card__lunar-num-box {
+.auth-elements__btn, .util-pythagoras-cell, .util-num-day-cell, .util-tr-deck-bar, .util-cd-ring-stage__inner, .bazi-pillar-col__head, .detail-sidebar__date-box, .detail-lightbox__figure, .month-cal--mini .month-cal__cell, .day-term-modal__visual, .festival-countdown-bar__unit, .clock-hero__meta-col--center, .bloc-card__lunar-num-box, .footer__element-dot {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
-.profile-summary, .family-card__left, .family-card__head, .family-card__actions, .auth-form__input-wrap, .auth-form__check, .div-related-card__main, .util-header__brand-box, .util-header__brand-link, .util-header__actions, .util-sw-lap-row__left, .util-sw-lap-row__times, .util-alarm-item__right, .util-year-Step-bar, .util-ic-poster__zoom, .util-ic-cast-strip__left, .util-ic-cast-strip__actions, .util-ic-history, .util-iching-catalog__tools, .util-hex-card__meta-left, .util-history-controls, .util-inline-custom-pickers,
-.util-inline-birth-picker, .util-num-hero__top, .util-bio-legend__item, .util-modal-media__controls, .bazi-master-card__hero, .bazi-wuxing-card__legend-item, .bazi-element-row__name, .bazi-element-row__meta, .bazi-remedy-box__title-wrap, .bazi-luck-card__mid, .detail-page__top-left, .detail-page__top-right, .detail-page__badges, .detail-hero__action-row, .detail-stat-card, .detail-gallery__caption, .detail-sidebar__item, .year-cal-app__side, .day-page__center-group, .day-sun-table__th, .day-sun-table__time, .day-hour-row__col-napam, .day-hour-row__dao-sub, .day-hour-row__col-bagua, .festival-hero__date-row, .festival-controls__year-toolbar, .converter-modal__summary-main, .converter-modal__stat-card, .converter-modal__hours-title-group, .converter-modal__hour-top, .month-cal__controls, .month-cal__dots, .week-cal__toolbar, .week-cal__toolbar-center, .week-cal__hero-date, .clock-energy__title-wrap, .clock-pillar-card__body, .clock-hero__meta-col, .fengshui-hours__title, .fengshui-card__head, .bloc-card__event-pills, .bloc-card__caption-btn, .header__datetime-wrapper, .header__date-group,
-.header__time-group, .footer__elements, .footer__input-group, .footer__social-list, .header__left, .header__right, .header__auth, .header__auth-guest, .header__profile-card {
+.profile-banner__left, .profile-form__actions, .profile-member-card__top, .profile-summary, .family-card__left, .family-card__head, .family-card__actions, .auth-form__input-wrap, .auth-form__check, .util-history-controls, .util-bio-legend__item, .util-ic-poster__zoom, .util-ic-cast-strip__left, .util-ic-cast-strip__actions, .util-ic-history, .util-iching-catalog__tools, .util-hex-card__meta-left, .util-year-Step-bar, .util-inline-custom-pickers,
+.util-inline-birth-picker, .util-sw-lap-row__left, .util-sw-lap-row__times, .util-alarm-item__right, .util-header__brand-box, .util-header__brand-link, .util-header__actions, .util-modal-media__controls, .bazi-master-card__hero, .bazi-wuxing-card__legend-item, .bazi-element-row__name, .bazi-element-row__meta, .bazi-remedy-box__title-wrap, .bazi-luck-card__mid, .detail-page__top-left, .detail-page__top-right, .detail-page__badges, .detail-hero__action-row, .detail-stat-card, .detail-gallery__caption, .detail-sidebar__item, .year-cal-app__side, .day-page__center-group, .day-sun-table__th, .day-sun-table__time, .day-hour-row__col-napam, .day-hour-row__dao-sub, .day-hour-row__col-bagua, .numerology-hero-meta__row, .tarot-hero-meta__row, .festival-hero__date-row, .festival-controls__year-toolbar, .converter-modal__summary-main, .converter-modal__stat-card, .converter-modal__hours-title-group, .converter-modal__hour-top, .month-cal__controls, .month-cal__dots, .week-cal__toolbar, .week-cal__toolbar-center, .week-cal__hero-date, .clock-energy__title-wrap, .clock-pillar-card__body, .clock-hero__meta-col, .fengshui-hours__title, .fengshui-card__head, .bloc-card__event-pills, .bloc-card__caption-btn, .header__datetime-wrapper, .header__date-group,
+.header__time-group, .footer__contact-item, .footer__social-list, .footer__input-group, .header__left, .header__right, .header__notif-group, .header__auth, .header__auth-guest, .header__profile-card {
   display: flex;
   align-items: center;
 }
 
-.auth-hero__foot, .family-card, .auth-form__label-row, .div-related-card__head, .util-header__brand-row, .util-card__head, .util-sw-hero__top, .util-sw-stat__head, .util-sw-laps__head, .util-sw-lap-row__top, .util-cd-hero__top, .util-cd-presets-card__head, .util-preset-tile__head, .util-sound-bento__row, .util-cd-history-tile, .util-alarm-ring-banner, .util-al-hero__top, .util-al-composer__top, .util-al-composer__footer, .util-alarm-item__head, .util-alarm-item__foot, .util-bento-item__top, .util-bento-item__foot, .util-div-detail-card__head, .util-ic-cast-strip__row, .util-ic-filter-bar, .util-tr-card__meta, .util-hex-card__title-row, .util-hex-card__meta, .util-history-card__top, .util-date-result-banner, .util-bio-stat-card__head, .bazi-card__head, .bazi-toolbar__head, .bazi-picker__summary, .bazi-picker__year-nav, .bazi-master-card__badges, .bazi-master-card__footer, .bazi-pillar-col__stem-box, .bazi-pillar-col__branch-box, .bazi-element-row__top, .bazi-tengods-summary__head, .bazi-god-box__top, .bazi-remedy-box__head, .bazi-luck-card__top, .bazi-luck-card__foot, .detail-page__top-bar, .detail-article__head, .detail-gallery__head, .detail-sidebar__head, .day-page__toolbar, .day-bento-card__head, .day-dir-box__top, .day-solarterm-box__top, .day-lucdieu-cell__head, .day-sun-summary__pill, .day-hourly-section__header, .day-term-modal__header, .day-term-modal__footer, .iching-card__top-meta, .iching-pair-box__toggle, .festival-picker__summary, .festival-picker__option, .festival-hero__footer, .festival-controls__head, .festival-controls__filter-row, .festival-bento-box__bar, .festival-bento-box__subnote, .festival-tile__head, .festival-tile__foot, .converter-modal__header, .converter-modal__summary, .converter-modal__year-nav, .converter-modal__date-top, .converter-modal__hours-head, .converter-modal__footer, .month-cal__toolbar, .week-cal__header, .week-cal__hero-badges, .week-cal__hero-footer, .week-cal__card-head, .week-cal__footer, .clock-zodiac-section__header, .clock-zodiac-card__top, .clock-zodiac-card__bottom, .clock-energy__head, .clock-pillar-card__head, .clock-pillar-card__foot, .clock-hero__header, .clock-hero__loc-option, .clock-world-card__top, .clock-world-card__bottom, .fengshui-actions__header, .bloc-card__top, .footer__brand-head, .footer__contact, .footer__social, .footer__bottom-bar, .header__container {
+.profile-banner, .profile-digest, .profile-radar__header, .profile-radar-card__head, .profile-nav-btn, .profile-panel-head, .profile-subcard__head, .profile-member-card__foot, .fs-reminder-toast__head, .auth-hero__foot, .family-card, .auth-form__label-row, .div-related-section__head, .util-history-card__top, .util-bio-stat-card__head, .util-num-catalog__tools, .util-num-card__meta, .util-div-detail-card__head, .util-ic-cast-strip__row, .util-ic-filter-bar, .util-tr-card__meta, .util-hex-card__title-row, .util-hex-card__meta, .util-bento-item__top, .util-bento-item__foot, .util-date-result-banner, .util-sw-hero__top, .util-sw-stat__head, .util-sw-laps__head, .util-sw-lap-row__top, .util-cd-hero__top, .util-cd-presets-card__head, .util-preset-tile__head, .util-sound-bento__row, .util-cd-history-tile, .util-alarm-ring-banner, .util-al-hero__top, .util-al-composer__top, .util-al-composer__footer, .util-alarm-item__head, .util-alarm-item__foot, .util-header__brand-row, .util-card__head, .bazi-card__head, .bazi-toolbar__head, .bazi-picker__summary, .bazi-picker__year-nav, .bazi-master-card__badges, .bazi-master-card__footer, .bazi-pillar-col__stem-box, .bazi-pillar-col__branch-box, .bazi-element-row__top, .bazi-tengods-summary__head, .bazi-god-box__top, .bazi-remedy-box__head, .bazi-luck-card__top, .bazi-luck-card__foot, .detail-page__top-bar, .detail-article__head, .detail-gallery__head, .detail-sidebar__head, .day-page__toolbar, .day-bento-card__head, .day-dir-box__top, .day-solarterm-box__top, .day-lucdieu-cell__head, .day-sun-summary__pill, .day-hourly-section__header, .day-term-modal__header, .day-term-modal__footer, .iching-card__top-meta, .festival-picker__summary, .festival-picker__option, .festival-hero__footer, .festival-controls__head, .festival-controls__filter-row, .festival-bento-box__bar, .festival-bento-box__subnote, .festival-tile__head, .festival-tile__foot, .converter-modal__header, .converter-modal__summary, .converter-modal__year-nav, .converter-modal__date-top, .converter-modal__hours-head, .converter-modal__footer, .month-cal__toolbar, .week-cal__header, .week-cal__hero-badges, .week-cal__hero-footer, .week-cal__card-head, .week-cal__footer, .clock-zodiac-section__header, .clock-zodiac-card__top, .clock-zodiac-card__bottom, .clock-energy__head, .clock-pillar-card__head, .clock-pillar-card__foot, .clock-hero__header, .clock-hero__loc-option, .clock-world-card__top, .clock-world-card__bottom, .fengshui-actions__header, .bloc-card__top, .footer__contact, .footer__social, .footer__bottom-bar, .header__container, .header__notif-head, .header__notif-item-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.profile-quick-links, .div-orient-pill-row, .div-sidebar-chips, .util-sound-bento__actions, .util-alarm-ring-banner__btns, .util-al-quick-chips, .util-season-filters, .util-ic-history__list, .util-ic-tags-row,
-.util-ic-keywords, .util-tr-meta-pills, .util-tr-alt-kws, .util-ic-filter-group, .util-horoscope-hero__pills, .util-bio-legend, .bazi-toolbar__quick-actions, .bazi-pillar-col__hidden-list, .day-hourly-section__filters, .day-term-modal__meta-pills, .iching-card-meta__omens, .iching-card-meta__keywords, .festival-controls__eyebrow-row, .festival-controls__filter-bar, .week-cal__title-row, .week-cal__hero-meta-pills, .clock-zodiac-section__filters, .fengshui-actions__list, .footer__elements-list {
+.profile-banner__eyebrow-row, .profile-banner__meta, .profile-banner__actions, .profile-digest__head, .profile-digest__actions, .profile-radar-card__chips, .profile-member-card__name-row, .profile-check-row,
+.profile-slot-row, .profile-backup-box__actions, .fs-reminder-toast__actions, .profile-quick-links, .util-horoscope-hero__pills, .util-bio-legend, .util-num-hero__pills, .util-num-hero__actions, .util-num-filters, .util-tr-meta-pills, .util-tr-alt-kws, .util-ic-history__list, .util-ic-tags-row,
+.util-ic-keywords, .util-ic-filter-group, .util-season-filters, .util-sound-bento__actions, .util-alarm-ring-banner__btns, .util-al-quick-chips, .bazi-toolbar__quick-actions, .bazi-pillar-col__hidden-list, .day-hourly-section__filters, .day-term-modal__meta-pills, .numerology-hero-meta__keywords, .tarot-hero-meta__keywords, .iching-card-meta__omens, .iching-card-meta__keywords, .festival-controls__eyebrow-row, .festival-controls__filter-bar, .week-cal__title-row, .week-cal__hero-meta-pills, .clock-zodiac-section__filters, .fengshui-actions__list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
 }
 
-.auth-hero__badge, .auth-hero__perk-icon, .auth-hero__back-link, .profile-summary__avatar, .profile-tabs__btn, .family-card__zodiac, .family-card__del-btn, .auth-form__eye-btn, .div-related-card__svg-wrap, .div-sidebar-item__svg, .util-header__logo-box, .util-header__eyebrow, .util-primary-nav__step, .util-primary-nav__link, .util-primary-nav__icon-box, .util-sub-nav__link, .util-stepper-box__btn, .util-clock-stage__tag, .util-sw-hero__digits, .util-sw-hero__digits small, .util-cd-hero__pct, .util-cd-history-tile__replay, .util-alarm-item__del, .util-subfilter-btn, .util-year-step__btn, .util-bento-item__icon-box, .util-iching-result__num, .util-pagination__btn, .util-horoscope-hero__badge, .util-num-hero__circle, .util-modal-media__slide-btn, .bazi-toolbar__eyebrow, .bazi-toolbar__preset-icon-box, .bazi-toolbar__gender-btn, .bazi-picker__year-step, .bazi-picker__option, .bazi-master-card__icon-box, .bazi-pillar-col__char-icon, .bazi-god-box__icon-wrap, .bazi-remedy-box__icon-wrap, .bazi-luck-card__zodiac-box, .detail-page__cat-pill, .detail-page__date-pill, .detail-hero__occasion-tag, .detail-stat-card__icon-box, .detail-gallery__hint-badge, .detail-gallery__caption-badge, .detail-lightbox__close, .day-dir-box__icon-wrap, .day-solarterm-box__icon-wrap, .day-hourly-section__filter-btn, .day-hour-row__napam-icon-box, .day-hour-row__badge, .day-hour-row__bagua-ring, .day-term-modal__close, .day-term-modal__pill, .iching-card__num, .iching-card__hanzi, .iching-card__status, .festival-countdown-bar__badge, .festival-picker__tab, .festival-hero__type-badge, .festival-hero__link, .festival-controls__filter-btn, .festival-controls__reset-btn, .festival-seasons-bento__master, .festival-seasons-bento__btn, .festival-bento-box__more-btn, .festival-bento-box__ext-link, .festival-tile__cta, .converter-modal__badge, .converter-modal__tab, .converter-modal__close-btn, .converter-modal__year-step, .converter-modal__option-btn, .converter-modal__swap-btn, .converter-modal__stat-icon-box, .converter-modal__fortune-pill, .month-cal__nav-btn, .month-cal__summary, .month-cal__option, .month-cal__legend-pill, .week-cal__week-badge, .week-cal__lunar-badge, .week-cal__nav-btn, .week-cal__hero-pill, .week-cal__hero-fortune, .week-cal__hero-meta-badge, .week-cal__hero-link, .week-cal__badge, .week-cal__legend-badge, .clock-zodiac-section__filter-btn, .clock-zodiac-card__fortune, .clock-pillar-card__icon-box, .clock-hero__status-pill, .clock-hero__loc-summary, .clock-hero__format-switch, .clock-hero__digits, .clock-hero__utc-badge, .clock-hero__weather-chip, .clock-hero__lunar-pill, .fengshui-actions__icon, .bloc-card__share-btn, .bloc-card__event-btn, .bloc-card__caption-badge, .header__logo-link, .header__widget-btn, .btn, .footer__logo-link, .footer__social-link, .footer__top-btn, .header__lang-summary, .header__theme-summary, .header__profile-summary, .header__profile-avatar, .header__profile-card-avatar {
+.profile-banner__avatar, .profile-banner__zodiac-badge, .profile-radar__switch, .profile-elements__btn, .profile-member-card__icon, .profile-member-card__del, .profile-switch, .profile-check, .auth-hero__badge, .auth-hero__perk-icon, .auth-hero__back-link, .profile-summary__avatar, .profile-tabs__btn, .family-card__zodiac, .family-card__del-btn, .auth-form__eye-btn, .div-sidebar-chip, .util-pagination__btn, .util-horoscope-hero__badge, .util-num-hero__card-badge, .util-num-filter-btn, .util-iching-result__num, .util-subfilter-btn, .util-year-step__btn, .util-bento-item__icon-box, .util-clock-stage__tag, .util-sw-hero__digits, .util-sw-hero__digits small, .util-cd-hero__pct, .util-cd-history-tile__replay, .util-alarm-item__del, .util-header__logo-box, .util-header__eyebrow, .util-primary-nav__step, .util-primary-nav__link, .util-primary-nav__icon-box, .util-sub-nav__link, .util-stepper-box__btn, .util-modal-media__slide-btn, .bazi-toolbar__eyebrow, .bazi-toolbar__preset-icon-box, .bazi-toolbar__gender-btn, .bazi-picker__year-step, .bazi-picker__option, .bazi-master-card__icon-box, .bazi-pillar-col__char-icon, .bazi-god-box__icon-wrap, .bazi-remedy-box__icon-wrap, .bazi-luck-card__zodiac-box, .detail-page__cat-pill, .detail-page__date-pill, .detail-hero__occasion-tag, .detail-stat-card__icon-box, .detail-gallery__hint-badge, .detail-gallery__caption-badge, .detail-lightbox__close, .day-dir-box__icon-wrap, .day-solarterm-box__icon-wrap, .day-hourly-section__filter-btn, .day-hour-row__napam-icon-box, .day-hour-row__badge, .day-hour-row__bagua-ring, .day-term-modal__close, .day-term-modal__pill, .div-numerology-poster__zoom, .numerology-style-switch__btn, .numerology-hero-meta__pill, .numerology-hero-meta__group-pill, .div-tarot-poster__zoom, .div-orient-switch__btn, .tarot-hero-meta__orient-pill, .iching-card__num, .iching-card__hanzi, .iching-card__status, .iching-card__zoom-pill, .festival-countdown-bar__badge, .festival-picker__tab, .festival-hero__type-badge, .festival-hero__link, .festival-controls__filter-btn, .festival-controls__reset-btn, .festival-seasons-bento__master, .festival-seasons-bento__btn, .festival-bento-box__more-btn, .festival-bento-box__ext-link, .festival-tile__cta, .converter-modal__badge, .converter-modal__tab, .converter-modal__close-btn, .converter-modal__year-step, .converter-modal__option-btn, .converter-modal__swap-btn, .converter-modal__stat-icon-box, .converter-modal__fortune-pill, .month-cal__nav-btn, .month-cal__summary, .month-cal__option, .month-cal__legend-pill, .week-cal__week-badge, .week-cal__lunar-badge, .week-cal__nav-btn, .week-cal__hero-pill, .week-cal__hero-fortune, .week-cal__hero-meta-badge, .week-cal__hero-link, .week-cal__badge, .week-cal__legend-badge, .clock-zodiac-section__filter-btn, .clock-zodiac-card__fortune, .clock-pillar-card__icon-box, .clock-hero__status-pill, .clock-hero__loc-summary, .clock-hero__format-switch, .clock-hero__digits, .clock-hero__utc-badge, .clock-hero__weather-chip, .clock-hero__lunar-pill, .fengshui-actions__icon, .bloc-card__share-btn, .bloc-card__event-btn, .bloc-card__caption-badge, .header__logo-link, .header__widget-btn, .btn, .footer__logo-link, .footer__social-link, .footer__top-btn, .header__lang-summary, .header__theme-summary, .header__notif-summary, .header__notif-badge, .header__profile-summary, .header__profile-avatar, .header__profile-card-avatar {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -171,31 +172,31 @@
   min-width: 0;
 }
 
-.auth-hero__perk-icon, .profile-summary__avatar, .family-card__zodiac, .auth-form__check input[type=checkbox], .div-related-card__svg-wrap, .div-sidebar-item__svg, .div-sidebar-item__tarot-thumb, .util-header__logo-box, .util-primary-nav__step, .util-primary-nav__item, .util-primary-nav__icon-box, .util-live-dot, .util-cd-history-tile__replay, .util-bento-item__icon-box, .util-tarot-back, .util-hex-card__hanzi, .util-hex-card .util-tr-card__num, .util-hex-card .util-hex-card__status-tag, .util-num-hero__circle, .bazi-card__tag, .bazi-card__badge, .bazi-toolbar__gender-dot, .bazi-picker__arrow, .bazi-master-card__icon-box, .bazi-pillar-col__char-icon, .bazi-wuxing-card__dot, .bazi-god-box__icon-wrap, .bazi-remedy-box__icon-wrap, .bazi-remedy-box__tag, .bazi-luck-card__zodiac-box, .detail-stat-card__icon-box, .detail-gallery__caption-badge, .detail-sidebar__date-box, .day-page__hours-icon, .day-dir-box__icon-wrap, .day-solarterm-box__icon-wrap, .day-lucdieu-cell__icon, .day-sun-table__th-icon, .day-sun-table__time-icon, .day-hourly-section__dao-icon, .day-hour-row__napam-icon-box, .day-hour-row__dao-icon, .day-hour-row__bagua-ring, .wuxing-mini, .festival-cal__dot, .festival-countdown-bar__badge, .festival-countdown-bar__select-label, .festival-picker__summary-date, .festival-picker__arrow, .festival-picker__opt-date, .converter-modal__checkbox, .converter-modal__stat-icon-box, .converter-modal__hour-dot, .week-cal__badge-dot, .clock-pillar-card__icon-box, .fengshui-hours__dot, .bloc-card__event-dot, .bloc-card__caption-badge, .header__logo, .header__widget, .header__widget-icon, .header__profile-avatar, .header__profile-arrow, .header__profile-card-avatar, .header__profile-link .icon,
+.profile-banner__avatar-wrap, .profile-member-card__icon, .auth-hero__perk-icon, .profile-summary__avatar, .family-card__zodiac, .auth-form__check input[type=checkbox], .util-tarot-back, .util-hex-card__hanzi, .util-hex-card .util-tr-card__num, .util-hex-card .util-hex-card__status-tag, .util-bento-item__icon-box, .util-live-dot, .util-cd-history-tile__replay, .util-header__logo-box, .util-primary-nav__step, .util-primary-nav__item, .util-primary-nav__icon-box, .bazi-card__tag, .bazi-card__badge, .bazi-toolbar__gender-dot, .bazi-picker__arrow, .bazi-master-card__icon-box, .bazi-pillar-col__char-icon, .bazi-wuxing-card__dot, .bazi-god-box__icon-wrap, .bazi-remedy-box__icon-wrap, .bazi-remedy-box__tag, .bazi-luck-card__zodiac-box, .detail-stat-card__icon-box, .detail-gallery__caption-badge, .detail-sidebar__date-box, .day-page__hours-icon, .day-dir-box__icon-wrap, .day-solarterm-box__icon-wrap, .day-lucdieu-cell__icon, .day-sun-table__th-icon, .day-sun-table__time-icon, .day-hourly-section__dao-icon, .day-hour-row__napam-icon-box, .day-hour-row__dao-icon, .day-hour-row__bagua-ring, .wuxing-mini, .festival-cal__dot, .festival-countdown-bar__badge, .festival-countdown-bar__select-label, .festival-picker__summary-date, .festival-picker__arrow, .festival-picker__opt-date, .converter-modal__checkbox, .converter-modal__stat-icon-box, .converter-modal__hour-dot, .week-cal__badge-dot, .clock-pillar-card__icon-box, .fengshui-hours__dot, .bloc-card__event-dot, .bloc-card__caption-badge, .header__logo, .header__widget, .header__widget-icon, .footer__element-icon, .footer__contact-icon, .header__notif-icon, .header__notif-settings, .header__profile-avatar, .header__profile-arrow, .header__profile-card-avatar, .header__profile-link .icon,
 .header__profile-link svg {
   flex: 0 0 auto;
 }
 
-.util-ic-poster img, .util-tarot-back img, .util-tarot-stage__face img, .util-hex-card__thumb img,
-.util-tr-card__thumb img, .util-history-card__media img, .util-modal-media img,
-.util-modal-media video, .detail-hero__img, .detail-gallery__img, .iching-card__img, .bloc-card__img {
+.util-history-card__media img, .util-num-hero__card-poster img, .util-num-card__thumb img, .util-tarot-back img, .util-tarot-stage__face img, .util-ic-poster img, .util-hex-card__thumb img,
+.util-tr-card__thumb img, .util-modal-media img,
+.util-modal-media video, .detail-hero__img, .detail-gallery__img, .div-numerology-poster img, .num-rel-card__img, .div-tarot-poster img, .tarot-rel-card__img, .iching-card__img, .bloc-card__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.header__logo-img {
+.header__logo-img, .footer__logo-img {
   display: block;
   max-width: 100%;
   height: auto;
 }
 
-.auth-hero, .auth-card, .profile-tabs__btn, .auth-form__input, .auth-form__eye-btn, .div-orient-switch__btn, .div-detail-block, .div-sidebar-chip, .util-header__burger, .util-primary-nav__icon-box, .util-sub-nav__link, .util-card, .util-field__input, .util-stepper-box, .util-live-dot, .util-clock-stage__tag, .util-sw-hero, .util-sw-stat, .util-sw-lap-row, .util-cd-hero, .util-cd-hero__pct, .util-al-hero, .util-alarm-item__toggle, .util-div-detail-card, .util-tr-orient-switch__btn, .bazi-card, .bazi-toolbar__preset-icon-box, .bazi-toolbar__gender-btn, .bazi-picker__summary, .detail-page__top-bar, .detail-hero, .detail-hero__media, .detail-gallery__caption, .detail-gallery__caption-badge, .detail-sidebar__filter-btn, .day-page__toolbar, .day-bento-card, .day-hour-row__col-time strong, .day-hour-row__napam-icon-box, .iching-card__zoom-pill, .festival-countdown-bar, .festival-countdown-bar__unit, .festival-countdown-bar__num, .festival-picker__summary, .festival-picker__tab, .festival-picker__option, .festival-hero, .festival-controls, .festival-seasons-bento__quarter, .festival-bento-box, .converter-modal__dialog, .converter-modal__tab, .converter-modal__summary, .converter-modal__leap-toggle, .converter-modal__date-card, .month-cal, .month-cal__summary, .month-cal__option, .week-cal, .week-cal__hero, .week-cal__flat-action.fengshui-actions__box, .clock-zodiac-section, .clock-location-card, .clock-energy, .clock-hero, .clock-hero__loc-summary, .clock-hero__loc-option, .clock-hero__format-btn, .fengshui-hours__box, .fengshui-card, .bloc-card, .bloc-card__year-badge, .bloc-card__month-vn, .bloc-card__day-status, .bloc-card__solar-num, .bloc-card__media, .bloc-card__event-dot, .bloc-card__caption-badge, .bloc-card__ribbon-year, .bloc-card__ribbon-weekday, .bloc-card__lunar-num-box, .bloc-card__lunar-num, .bloc-card__lunar-month, .header__datetime-wrapper, .sidebar__link, .footer__card, .footer__link, .footer__bottom-bar, .header__lang-summary, .header__theme-summary, .header__lang-link, .header__theme-btn, .header__profile-summary, .header__profile-link, .header__burger {
+.profile-banner, .profile-radar__switch-btn, .profile-radar-card, .profile-content-card, .profile-form__input, .profile-gender-btn, .profile-member-card__del, .profile-switch__track, .profile-radio-card, .auth-hero, .auth-card, .profile-tabs__btn, .auth-form__input, .auth-form__eye-btn, .div-sidebar-chip, .util-tr-orient-switch__btn, .util-div-detail-card, .util-live-dot, .util-clock-stage__tag, .util-sw-hero, .util-sw-stat, .util-sw-lap-row, .util-cd-hero, .util-cd-hero__pct, .util-al-hero, .util-alarm-item__toggle, .util-header__burger, .util-primary-nav__icon-box, .util-sub-nav__link, .util-card, .util-field__input, .util-stepper-box, .bazi-card, .bazi-toolbar__preset-icon-box, .bazi-toolbar__gender-btn, .bazi-picker__summary, .detail-page__top-bar, .detail-hero, .detail-hero__media, .detail-gallery__caption, .detail-gallery__caption-badge, .detail-sidebar__filter-btn, .day-page__toolbar, .day-bento-card, .day-hour-row__col-time strong, .day-hour-row__napam-icon-box, .tarot-hero-meta__orient-pill, .iching-card__zoom-pill, .festival-countdown-bar, .festival-countdown-bar__unit, .festival-countdown-bar__num, .festival-picker__summary, .festival-picker__tab, .festival-picker__option, .festival-hero, .festival-controls, .festival-seasons-bento__quarter, .festival-bento-box, .converter-modal__dialog, .converter-modal__tab, .converter-modal__summary, .converter-modal__leap-toggle, .converter-modal__date-card, .month-cal, .month-cal__summary, .month-cal__option, .week-cal, .week-cal__hero, .week-cal__flat-action.fengshui-actions__box, .clock-zodiac-section, .clock-location-card, .clock-energy, .clock-hero, .clock-hero__loc-summary, .clock-hero__loc-option, .clock-hero__format-btn, .fengshui-hours__box, .fengshui-card, .bloc-card, .bloc-card__year-badge, .bloc-card__month-vn, .bloc-card__day-status, .bloc-card__solar-num, .bloc-card__media, .bloc-card__event-dot, .bloc-card__caption-badge, .bloc-card__ribbon-year, .bloc-card__ribbon-weekday, .bloc-card__lunar-num-box, .bloc-card__lunar-num, .bloc-card__lunar-month, .header__datetime-wrapper, .sidebar__link, .footer__top-box, .footer__card, .footer__input-group, .footer__bottom-bar, .header__lang-summary, .header__theme-summary, .header__lang-link, .header__theme-btn, .header__notif-settings, .header__notif-item, .header__notif-action-btn, .header__notif-profile-link, .header__profile-summary, .header__profile-link, .header__burger {
   transition: var(--theme-transition);
 }
 
-.auth-hero__back-link, .family-card, .family-card__del-btn, .auth-elements__btn, .div-tarot-poster, .div-related-card, .util-header__logo-box, .util-primary-nav__step, .util-primary-nav__link, .util-stepper-box__btn, .util-preset-tile, .util-cd-history-tile, .util-cd-history-tile__replay, .util-al-quick-chip, .util-alarm-item, .util-alarm-item__del, .util-subfilter-btn, .util-bento-item, .util-ic-poster, .util-hex-card,
-.util-tr-card, .util-history-card, .util-pagination__btn, .util-diff-stat, .util-num-cycle-box, .util-pythagoras-cell, .util-num-day-cell, .util-bio-stat-card, .util-tarot-card, .bazi-picker__year-step, .bazi-picker__option, .bazi-pillar-col, .bazi-element-row, .bazi-god-box, .bazi-remedy-box, .bazi-luck-card, .detail-hero__zoom-badge, .detail-stat-card, .detail-gallery__item, .detail-sidebar__item, .day-dir-box, .day-solarterm-box, .day-lucdieu-cell, .day-hourly-section__filter-btn, .day-hour-row, .day-hour-row__col-link, .day-hour-row__bagua-ring, .day-term-modal__close, .iching-card__poster, .iching-card__raw-link, .festival-hero__link, .festival-controls__filter-btn, .festival-controls__reset-btn, .festival-seasons-bento__master, .festival-seasons-bento__btn, .festival-bento-box__more-btn, .festival-tile, .converter-modal__close-btn, .converter-modal__year-step, .converter-modal__option-btn, .converter-modal__swap-btn, .converter-modal__stat-card, .converter-modal__hour-card, .month-cal__nav-btn, .month-cal__cell, .month-cal__legend-pill, .week-cal__nav-btn, .week-cal__hero-link, .week-cal__card, .clock-zodiac-section__filter-btn, .clock-zodiac-card, .clock-pillar-card, .clock-world-card, .bloc-card__share-btn, .bloc-card__event-btn, .bloc-card__caption-btn, .header__widget-btn, .btn, .footer__element-dot, .footer__social-link, .footer__top-btn, .header__profile-logout {
+.profile-nav-btn, .profile-elements__btn, .profile-member-card, .profile-plan-card, .auth-hero__back-link, .family-card, .family-card__del-btn, .auth-elements__btn, .util-history-card, .util-pagination__btn, .util-bio-stat-card, .util-num-hero__card-poster, .util-num-cycle-box, .util-pythagoras-cell, .util-num-day-cell, .util-num-filter-btn, .util-num-card, .util-ic-poster, .util-hex-card,
+.util-tr-card, .util-subfilter-btn, .util-bento-item, .util-diff-stat, .util-preset-tile, .util-cd-history-tile, .util-cd-history-tile__replay, .util-al-quick-chip, .util-alarm-item, .util-alarm-item__del, .util-header__logo-box, .util-primary-nav__step, .util-primary-nav__link, .util-stepper-box__btn, .bazi-picker__year-step, .bazi-picker__option, .bazi-pillar-col, .bazi-element-row, .bazi-god-box, .bazi-remedy-box, .bazi-luck-card, .detail-hero__zoom-badge, .detail-stat-card, .detail-article .div-detail-block, .detail-gallery__item, .detail-sidebar__item, .day-dir-box, .day-solarterm-box, .day-lucdieu-cell, .day-hourly-section__filter-btn, .day-hour-row, .day-hour-row__col-link, .day-hour-row__bagua-ring, .day-term-modal__close, .div-numerology-poster, .numerology-style-switch__btn, .num-rel-card, .div-tarot-poster, .div-orient-switch__btn, .tarot-rel-card, .iching-card__poster, .iching-pair-box__col, .festival-hero__link, .festival-controls__filter-btn, .festival-controls__reset-btn, .festival-seasons-bento__master, .festival-seasons-bento__btn, .festival-bento-box__more-btn, .festival-tile, .converter-modal__close-btn, .converter-modal__year-step, .converter-modal__option-btn, .converter-modal__swap-btn, .converter-modal__stat-card, .converter-modal__hour-card, .month-cal__nav-btn, .month-cal__cell, .month-cal__legend-pill, .week-cal__nav-btn, .week-cal__hero-link, .week-cal__card, .clock-zodiac-section__filter-btn, .clock-zodiac-card, .clock-pillar-card, .clock-world-card, .bloc-card__share-btn, .bloc-card__event-btn, .bloc-card__caption-btn, .header__widget-btn, .btn, .footer__element-dot, .footer__social-link, .footer__link, .footer__top-btn, .header__notif-summary, .header__profile-logout {
   transition: var(--theme-transition), transform 0.2s ease;
 }
 
@@ -215,7 +216,7 @@
   transition: opacity 0.2s ease 0s, transform 0.2s ease 0s, visibility 0.2s ease 0s;
 }
 
-.util-bento-item__watermark, .util-horoscope-hero__bg-wrap img, .day-dir-box__watermark, .day-solarterm-box__watermark, .day-lucdieu-cell__watermark {
+.util-horoscope-hero__bg-wrap img, .util-bento-item__watermark, .day-dir-box__watermark, .day-solarterm-box__watermark, .day-lucdieu-cell__watermark {
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
 
@@ -231,7 +232,7 @@
   transition: opacity 0.25s ease, visibility 0.25s ease;
 }
 
-.util-primary-nav.is-open, .bazi-picker__popover, .detail-lightbox__figure, .day-term-modal__dialog, .festival-picker__popover, .converter-modal__dialog, .converter-modal__popover, .month-cal__dropdown-menu, .clock-hero__loc-menu, .header__lang-list, .header__theme-list, .header__profile-popover {
+.profile-digest, .fs-reminder-toast, .util-primary-nav.is-open, .bazi-picker__popover, .detail-lightbox__figure, .day-term-modal__dialog, .festival-picker__popover, .converter-modal__dialog, .converter-modal__popover, .month-cal__dropdown-menu, .clock-hero__loc-menu, .header__lang-list, .header__theme-list, .header__notif-popover, .header__profile-popover {
   animation: fadeIn 0.2s ease-out forwards;
 }
 
@@ -1747,6 +1748,229 @@ strong {
   color: var(--primary-color);
   font-weight: 700;
 }
+.header__notif-group {
+  position: relative;
+}
+.header__notif-details {
+  position: relative;
+}
+.header__notif-summary {
+  position: relative;
+  width: 4.2rem;
+  height: 4.2rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 1.2rem;
+  color: var(--text-color);
+  cursor: pointer;
+  user-select: none;
+}
+.header__notif-summary:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+@media (max-width: 575.98px) {
+  .header__notif-summary {
+    width: 3.8rem;
+    height: 3.8rem;
+  }
+}
+.header__notif-details[open] .header__notif-summary {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-soft-bg);
+}
+.header__notif-group[data-has-unread=true] .header__notif-summary {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+  color: var(--primary-color);
+}
+.header__notif-icon {
+  width: 2rem;
+  height: 2rem;
+}
+.header__notif-badge {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 0.45rem;
+  border-radius: 99.9rem;
+  background-color: var(--color-danger);
+  border: 2px solid var(--body-bg);
+  color: #ffffff;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.header__notif-badge[hidden] {
+  display: none !important;
+}
+.header__notif-popover {
+  position: absolute;
+  top: calc(100% + 1rem);
+  right: 0;
+  z-index: 75;
+  width: 36rem;
+  max-width: calc(100vw - 2.4rem);
+  padding: 1.4rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--primary-color);
+  border-radius: 2rem;
+  box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
+  gap: 1.2rem;
+}
+@media (max-width: 575.98px) {
+  .header__notif-popover {
+    position: fixed;
+    top: calc(30px + 60px + 1rem);
+    left: 1.2rem;
+    right: 1.2rem;
+    width: auto;
+    max-width: none;
+  }
+}
+.header__notif-head {
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.header__notif-title-wrap {
+  gap: 0.2rem;
+  min-width: 0;
+}
+.header__notif-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.header__notif-sub {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+.header__notif-settings {
+  padding: 0.4rem 1rem;
+  border-radius: 99.9rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+.header__notif-settings:hover {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+.header__notif-list {
+  gap: 0.85rem;
+  max-height: 32rem;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+.header__notif-item {
+  gap: 0.4rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1.4rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+.header__notif-item[data-scope=tomorrow] {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+}
+.header__notif-item.is-read {
+  opacity: 0.7;
+}
+.header__notif-item-top {
+  gap: 0.8rem;
+}
+.header__notif-tag {
+  padding: 0.2rem 0.75rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+.header__notif-tag--tomorrow {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+.header__notif-item-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-color);
+}
+.header__notif-item-desc {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.header__notif-empty {
+  padding: 1.8rem 1.2rem;
+  text-align: center;
+  border-radius: 1.4rem;
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-color);
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.header__notif-foot {
+  gap: 0.9rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border-color);
+}
+.header__notif-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.header__notif-actions[hidden] {
+  display: none !important;
+}
+.header__notif-action-btn {
+  height: 3.6rem;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.header__notif-action-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+.header__notif-action-btn--primary {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+.header__notif-action-btn--primary:hover {
+  background-color: var(--primary-hover);
+  color: #ffffff;
+}
+.header__notif-profile-link {
+  gap: 0.6rem;
+  height: 3.8rem;
+  border-radius: 1.1rem;
+  background-color: var(--bg-surface);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+.header__notif-profile-link:hover {
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+}
 .header__auth-guest {
   gap: 0.8rem;
 }
@@ -2007,8 +2231,83 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   padding-bottom: 4rem;
   color: var(--text-color);
 }
+.footer__top-tier {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2.4rem;
+}
+@media (max-width: 991.98px) {
+  .footer__top-tier {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+}
+.footer__top-box {
+  justify-content: space-between;
+  gap: 1.4rem;
+  padding: 2.4rem 2.8rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 2.4rem;
+  box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+}
+@media (max-width: 767.98px) {
+  .footer__top-box {
+    padding: 2rem;
+    border-radius: 1.8rem;
+  }
+}
+.footer__top-head .footer__heading {
+  margin-bottom: 0.4rem;
+}
+.footer__top-head .footer__sub-desc {
+  margin-bottom: 0;
+}
+.footer__elements-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+@media (max-width: 575.98px) {
+  .footer__elements-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.footer__element-dot {
+  gap: 0.55rem;
+  min-height: 6.8rem;
+  padding: 0.9rem 0.6rem;
+  border-radius: 1.4rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-color);
+}
+.footer__element-dot:hover, .footer__element-dot:focus-visible {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  color: var(--primary-color);
+  transform: translateY(-2px);
+}
+.footer__element-dot.is-active, .footer__element-dot[aria-pressed=true] {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+  box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+}
+.footer__element-dot.is-active .footer__element-icon, .footer__element-dot[aria-pressed=true] .footer__element-icon {
+  filter: brightness(0) invert(1);
+}
+.footer__element-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: contain;
+}
 .footer__bento-row {
   --grid-gutter-y: 2.4rem;
+  align-items: stretch;
 }
 .footer__card {
   justify-content: space-between;
@@ -2019,80 +2318,77 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   border-radius: 2.4rem;
   box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
 }
-.footer__card:hover {
-  border-color: var(--primary-color);
-}
 @media (max-width: 767.98px) {
   .footer__card {
     padding: 2rem;
     border-radius: 1.8rem;
   }
 }
-.footer__card--links {
+.footer__card--brand {
   gap: 2rem;
+}
+.footer__card--links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.4rem;
+  align-content: start;
+}
+@media (max-width: 767.98px) {
+  .footer__card--links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
 }
 @media (max-width: 575.98px) {
   .footer__card--links {
     grid-template-columns: 1fr;
   }
 }
-.footer__brand-head {
-  gap: 1.2rem;
-  margin-bottom: 1.4rem;
+.footer__brand-top {
+  gap: 1.4rem;
+}
+.footer__brand-bottom {
+  gap: 1.4rem;
 }
 .footer__logo-link {
+  width: fit-content;
   gap: 1rem;
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: 1.9rem;
+  font-weight: 800;
   color: var(--text-color);
 }
 .footer__logo-img {
-  height: 3.6rem;
+  height: 3.8rem;
   width: auto;
-}
-.footer__version-badge {
-  padding: 0.4rem 1rem;
-  border-radius: 99.9rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--primary-color);
 }
 .footer__desc, .footer__sub-desc {
   font-size: 1.4rem;
   line-height: 1.6;
   color: var(--text-muted);
-  margin-bottom: 1.8rem;
 }
-.footer__elements {
-  flex-wrap: wrap;
-  gap: 1rem;
-  padding: 1rem 1.2rem;
-  margin-bottom: 1.6rem;
-  background-color: var(--bg-surface);
+.footer__converter-btn {
+  width: 100%;
+  height: 4.4rem;
+  padding: 0 1.6rem;
   border-radius: 1.4rem;
-  border: 1px solid var(--border-color);
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+  border: 1.5px solid var(--primary-color);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary-color);
 }
-.footer__elements-label {
-  font-size: 1.3rem;
-  font-weight: 600;
-  color: var(--text-muted);
+.footer__converter-btn .icon {
+  width: 1.8rem;
+  height: 1.8rem;
+  filter: var(--zodiac-filter);
 }
-.footer__element-dot {
-  padding: 0.4rem 1rem;
-  border-radius: 0.8rem;
-  font-size: 1.2rem;
-  font-weight: 600;
-  background-color: var(--body-bg);
-  border: 1px solid var(--border-color);
-  color: var(--text-color);
-}
-.footer__element-dot:hover, .footer__element-dot.is-active {
+.footer__converter-btn:hover, .footer__converter-btn:focus-visible {
   background-color: var(--primary-color);
-  border-color: var(--primary-color);
   color: #ffffff;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+}
+.footer__converter-btn:hover .icon, .footer__converter-btn:focus-visible .icon {
+  filter: brightness(0) invert(1);
 }
 .footer__contact {
   flex-wrap: wrap;
@@ -2103,68 +2399,26 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   padding-top: 1.4rem;
   border-top: 1px dashed var(--border-color);
 }
+.footer__contact-item {
+  gap: 0.6rem;
+}
+.footer__contact-icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  object-fit: contain;
+  filter: var(--zodiac-filter);
+}
 .footer__contact-link {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--primary-color);
 }
 .footer__contact-link:hover {
   text-decoration: underline;
 }
-.footer__heading {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-color);
-  margin-bottom: 1.4rem;
-}
-.footer__list {
-  gap: 1rem;
-}
-.footer__link {
-  font-size: 1.4rem;
-  color: var(--text-muted);
-}
-.footer__link:hover {
-  color: var(--primary-color);
-}
-.footer__link--btn {
-  font-weight: 600;
-  color: var(--primary-color);
-}
-.footer__input-group {
-  gap: 0.8rem;
-  padding: 0.4rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: 1.4rem;
-  margin-bottom: 1.2rem;
-}
-.footer__input-group:focus-within {
-  border-color: var(--primary-color);
-}
-.footer__input {
-  padding: 0.8rem 1rem;
-  font-size: 1.3rem;
-  color: var(--text-color);
-}
-.footer__submit-btn {
-  height: 3.6rem;
-  padding: 0 1.4rem;
-  background-color: var(--primary-color);
-  color: #ffffff;
-  border-radius: 1rem;
-  font-size: 1.3rem;
-}
-.footer__submit-btn:hover {
-  background-color: var(--primary-hover);
-}
-.footer__feedback {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--color-success);
-  margin-bottom: 1.2rem;
-}
 .footer__social {
-  padding-top: 1.4rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-top: 1.2rem;
   border-top: 1px dashed var(--border-color);
 }
 .footer__social-label {
@@ -2182,11 +2436,99 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   border: 1px solid var(--border-color);
   color: var(--text-color);
 }
-.footer__social-link:hover {
+.footer__social-link:hover, .footer__social-link:focus-visible {
   background-color: var(--primary-color);
   border-color: var(--primary-color);
   color: #ffffff;
   transform: translateY(-2px);
+}
+.footer__heading {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-color);
+  margin-bottom: 1.4rem;
+}
+.footer__nav .footer__heading {
+  position: relative;
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px dashed var(--border-color);
+}
+.footer__nav .footer__heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 3.2rem;
+  height: 0.25rem;
+  border-radius: 99.9rem;
+  background-color: var(--primary-color);
+}
+.footer__list {
+  gap: 1.05rem;
+}
+.footer__link {
+  display: inline-block;
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.footer__link:hover, .footer__link:focus-visible {
+  color: var(--primary-color);
+  transform: translateX(0.3rem);
+}
+.footer__input-group {
+  gap: 0.8rem;
+  padding: 0.5rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.4rem;
+}
+.footer__input-group:focus-within {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  box-shadow: 0 0 0 3px var(--primary-soft-bg);
+}
+@media (max-width: 575.98px) {
+  .footer__input-group {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.8rem;
+  }
+}
+.footer__input {
+  min-height: 3.8rem;
+  padding: 0 1.2rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+.footer__submit-btn {
+  height: 4rem;
+  padding: 0 2rem;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-radius: 1.1rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.footer__submit-btn:hover, .footer__submit-btn:focus-visible {
+  background-color: var(--primary-hover);
+  transform: translateY(-1px);
+}
+.footer__feedback {
+  margin-top: 0.8rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.footer__feedback[hidden] {
+  display: none !important;
+}
+.footer__feedback--success {
+  color: var(--color-success);
+}
+.footer__feedback--error {
+  color: var(--color-danger);
 }
 .footer__bottom-bar {
   flex-wrap: wrap;
@@ -2206,6 +2548,7 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 }
 .footer__copyright {
   font-size: 1.3rem;
+  line-height: 1.5;
   color: var(--text-muted);
 }
 .footer__top-btn {
@@ -2215,10 +2558,10 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   font-size: 1.3rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-color);
 }
-.footer__top-btn:hover {
+.footer__top-btn:hover, .footer__top-btn:focus-visible {
   border-color: var(--primary-color);
   color: var(--primary-color);
   transform: translateY(-2px);
@@ -6621,13 +6964,13 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 
 .iching-hero-grid {
   display: grid;
-  grid-template-columns: 30rem minmax(0, 1fr);
-  align-items: start;
-  gap: 2.8rem;
+  grid-template-columns: 29rem minmax(0, 1fr);
+  align-items: stretch;
+  gap: 2.4rem;
 }
 @media (max-width: 991.98px) {
   .iching-hero-grid {
-    grid-template-columns: 26rem minmax(0, 1fr);
+    grid-template-columns: 25rem minmax(0, 1fr);
     gap: 2rem;
   }
 }
@@ -6637,11 +6980,41 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
     justify-items: center;
   }
 }
+.iching-hero-grid .detail-hero__info {
+  justify-content: flex-start;
+  gap: 1.4rem;
+  width: 100%;
+}
+.iching-hero-grid .detail-hero__action-row {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.iching-hero-head {
+  gap: 1.1rem;
+  padding: 2rem 2.2rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+}
+@media (max-width: 575.98px) {
+  .iching-hero-head {
+    padding: 1.6rem;
+    border-radius: 1.6rem;
+  }
+}
+.iching-hero-head .detail-hero__occasion-tag {
+  background-color: var(--body-bg);
+}
+.iching-hero-head .iching-card-meta__keyword {
+  background-color: var(--body-bg);
+}
 
 .iching-card {
   gap: 1.2rem;
   width: 100%;
-  max-width: 30rem;
+  max-width: 29rem;
 }
 .iching-card[data-element=metal] {
   --iching-accent: #eab308;
@@ -6776,9 +7149,10 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   display: none !important;
 }
 .iching-card__zoom-pill {
+  gap: 0.6rem;
   width: fit-content;
   margin-top: 0.3rem;
-  padding: 0.45rem 1.1rem;
+  padding: 0.5rem 1.2rem;
   border-radius: 99.9rem;
   background-color: rgba(15, 23, 42, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.32);
@@ -6789,25 +7163,10 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 }
 .iching-card__lines-box {
   gap: 0.65rem;
-  padding: 1.3rem 1.6rem;
+  padding: 1.4rem 1.6rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: 1.6rem;
-}
-.iching-card__raw-link {
-  gap: 0.6rem;
-  height: 4rem;
-  border-radius: 1.2rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-.iching-card__raw-link:hover, .iching-card__raw-link:focus-visible {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-  transform: translateY(-1px);
+  border-radius: 1.8rem;
 }
 
 #icd-fortune-badge[data-status-code=dai_cat] {
@@ -6837,8 +7196,8 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 }
 
 .iching-card-meta {
-  gap: 1rem;
-  margin-top: 0.4rem;
+  gap: 0.85rem;
+  margin-top: 0.2rem;
 }
 .iching-card-meta[hidden] {
   display: none !important;
@@ -6849,7 +7208,7 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 .iching-card-meta__omen-pill {
   padding: 0.4rem 1.2rem;
   border-radius: 99.9rem;
-  background-color: var(--primary-soft-bg, var(--bg-surface));
+  background-color: var(--primary-soft-bg, var(--body-bg));
   border: 1px solid var(--primary-color);
   font-size: 1.25rem;
   font-weight: 800;
@@ -6866,42 +7225,15 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 }
 
 .iching-pair-box {
-  gap: 1rem;
+  width: 100%;
 }
 .iching-pair-box[hidden] {
   display: none !important;
 }
-.iching-pair-box__toggle {
-  width: 100%;
-  height: 4.4rem;
-  padding: 0 1.6rem;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 1.4rem;
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--text-color);
-}
-.iching-pair-box__toggle:hover, .iching-pair-box__toggle[aria-expanded=true] {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-  background-color: var(--body-bg);
-}
-.iching-pair-box__toggle[aria-expanded=true] .iching-pair-box__arrow {
-  transform: rotate(180deg);
-}
-.iching-pair-box__arrow {
-  width: 1.6rem;
-  height: 1.6rem;
-  transition: transform 0.25s ease;
-}
 .iching-pair-box__panel {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2rem;
-}
-.iching-pair-box__panel[hidden] {
-  display: none !important;
+  gap: 1.4rem;
 }
 @media (max-width: 575.98px) {
   .iching-pair-box__panel {
@@ -6909,21 +7241,28 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   }
 }
 .iching-pair-box__col {
-  gap: 0.5rem;
-  padding: 1.4rem 1.6rem;
+  gap: 0.6rem;
+  padding: 1.6rem 1.8rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  border-radius: 1.6rem;
+  border-radius: 1.8rem;
+}
+.iching-pair-box__col:hover {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  transform: translateY(-2px);
+  box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
 }
 .iching-pair-box__col strong {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 800;
   text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--primary-color);
 }
 .iching-pair-box__col p {
-  font-size: 1.4rem;
-  line-height: 1.55;
+  font-size: 1.45rem;
+  line-height: 1.6;
   color: var(--text-color);
 }
 
@@ -6933,6 +7272,675 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   background-color: #0b0b0c;
 }
 
+.tarot-hero-grid {
+  display: grid;
+  grid-template-columns: 28rem minmax(0, 1fr);
+  align-items: stretch;
+  gap: 2.4rem;
+}
+@media (max-width: 991.98px) {
+  .tarot-hero-grid {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+@media (max-width: 767.98px) {
+  .tarot-hero-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+.tarot-hero-grid .detail-hero__info {
+  justify-content: flex-start;
+  gap: 1.4rem;
+  width: 100%;
+}
+.tarot-hero-grid .detail-hero__action-row {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.tarot-card {
+  gap: 1.2rem;
+  width: 100%;
+  max-width: 28rem;
+}
+.tarot-card[data-element=fire] {
+  --tarot-accent: #ef4444;
+}
+.tarot-card[data-element=water] {
+  --tarot-accent: #3b82f6;
+}
+.tarot-card[data-element=air] {
+  --tarot-accent: #8b5cf6;
+}
+.tarot-card[data-element=earth] {
+  --tarot-accent: #10b981;
+}
+
+.div-tarot-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7/12;
+  border-radius: 2.2rem;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--tarot-accent, var(--primary-color));
+  box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
+  cursor: zoom-in;
+}
+.div-tarot-poster img {
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.div-tarot-poster[data-orientation=reversed] img {
+  transform: rotate(180deg);
+}
+.div-tarot-poster:hover, .div-tarot-poster:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
+}
+.div-tarot-poster:hover img, .div-tarot-poster:focus-visible img {
+  transform: scale(1.03);
+}
+.div-tarot-poster:hover[data-orientation=reversed] img, .div-tarot-poster:focus-visible[data-orientation=reversed] img {
+  transform: rotate(180deg) scale(1.03);
+}
+.div-tarot-poster:hover .div-tarot-poster__zoom, .div-tarot-poster:focus-visible .div-tarot-poster__zoom {
+  opacity: 1;
+  transform: translateY(0);
+}
+.div-tarot-poster__zoom {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 3;
+  gap: 0.6rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 99.9rem;
+  background-color: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.div-orient-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.5rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 1.6rem;
+}
+.div-orient-switch__btn {
+  height: 4rem;
+  padding: 0 1rem;
+  border-radius: 1.2rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.div-orient-switch__btn:hover {
+  color: var(--text-color);
+}
+.div-orient-switch__btn.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+}
+.div-orient-switch__btn[data-set-orient=reversed].is-active {
+  background-color: #7c3aed;
+}
+
+.tarot-hero-head {
+  gap: 1.1rem;
+  padding: 2rem 2.2rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+}
+@media (max-width: 575.98px) {
+  .tarot-hero-head {
+    padding: 1.6rem;
+    border-radius: 1.6rem;
+  }
+}
+.tarot-hero-head .detail-hero__occasion-tag {
+  background-color: var(--body-bg);
+}
+
+.tarot-hero-meta {
+  gap: 0.9rem;
+  margin-top: 0.2rem;
+}
+.tarot-hero-meta__row {
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.tarot-hero-meta__orient-pill {
+  gap: 0.5rem;
+  padding: 0.45rem 1.2rem;
+  border-radius: 99.9rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.tarot-hero-meta__orient-pill[data-orientation=upright] {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #059669;
+}
+.tarot-hero-meta__orient-pill[data-orientation=reversed] {
+  background-color: rgba(124, 58, 237, 0.14);
+  border-color: rgba(124, 58, 237, 0.4);
+  color: #7c3aed;
+}
+.tarot-hero-meta__keywords {
+  gap: 0.7rem;
+}
+.tarot-hero-meta__keyword {
+  padding: 0.35rem 1.1rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+#trd-suit-badge[data-suit=major] {
+  background-color: #d97706;
+  color: #ffffff;
+}
+#trd-suit-badge[data-suit=wands] {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+#trd-suit-badge[data-suit=swords] {
+  background-color: #4f46e5;
+  color: #ffffff;
+}
+#trd-suit-badge[data-suit=cups] {
+  background-color: #0284c7;
+  color: #ffffff;
+}
+#trd-suit-badge[data-suit=pentacles] {
+  background-color: #059669;
+  color: #ffffff;
+}
+
+#trd-stat-orient-card {
+  cursor: pointer;
+}
+
+.div-tarot-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 767.98px) {
+  .div-tarot-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.div-tarot-compare-grid .div-detail-block {
+  cursor: pointer;
+}
+.div-tarot-compare-grid .div-detail-block.is-active-orient {
+  background-color: var(--primary-soft-bg, var(--body-bg));
+  border-color: var(--primary-color);
+  box-shadow: 0 0.8rem 2rem var(--shadow-color);
+}
+.div-tarot-compare-grid .div-detail-block[data-compare-orient=reversed].is-active-orient {
+  border-color: #7c3aed;
+}
+.div-tarot-compare-grid .div-detail-block__kicker {
+  font-size: 1.35rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.div-tarot-compare-grid .div-detail-block__kicker strong {
+  color: var(--text-color);
+}
+
+.div-related-tarot-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+@media (max-width: 991.98px) {
+  .div-related-tarot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .div-related-tarot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.tarot-rel-card {
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 1.8rem;
+}
+.tarot-rel-card:hover, .tarot-rel-card:focus-visible {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  transform: translateY(-3px);
+  box-shadow: 0 1rem 2.2rem var(--shadow-color);
+}
+.tarot-rel-card:hover .tarot-rel-card__img, .tarot-rel-card:focus-visible .tarot-rel-card__img {
+  transform: scale(1.04);
+}
+.tarot-rel-card__thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 7/12;
+  overflow: hidden;
+  background-color: var(--body-bg);
+}
+.tarot-rel-card__img {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tarot-rel-card__badge {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 99.9rem;
+  background-color: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+.tarot-rel-card__body {
+  gap: 0.3rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+.tarot-rel-card__title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.tarot-rel-card__sub {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.div-lightbox-tarot-img {
+  aspect-ratio: 7/12;
+  object-fit: contain;
+  background-color: #0b0b0c;
+  transition: transform 0.4s ease;
+}
+.div-lightbox-tarot-img.is-reversed {
+  transform: rotate(180deg);
+}
+
+.numerology-hero-grid {
+  display: grid;
+  grid-template-columns: 28rem minmax(0, 1fr);
+  align-items: stretch;
+  gap: 2.4rem;
+}
+@media (max-width: 991.98px) {
+  .numerology-hero-grid {
+    grid-template-columns: 24rem minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+@media (max-width: 767.98px) {
+  .numerology-hero-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+.numerology-hero-grid .detail-hero__info {
+  justify-content: flex-start;
+  gap: 1.4rem;
+  width: 100%;
+}
+.numerology-hero-grid .detail-hero__action-row {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.numerology-card {
+  gap: 1.2rem;
+  width: 100%;
+  max-width: 28rem;
+}
+.numerology-card[data-element=fire] {
+  --num-accent: #ef4444;
+}
+.numerology-card[data-element=water] {
+  --num-accent: #3b82f6;
+}
+.numerology-card[data-element=air] {
+  --num-accent: #8b5cf6;
+}
+.numerology-card[data-element=earth] {
+  --num-accent: #10b981;
+}
+.numerology-card[data-element=metal] {
+  --num-accent: #eab308;
+}
+
+.div-numerology-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 2.2rem;
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--num-accent, var(--primary-color));
+  box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
+  cursor: zoom-in;
+}
+.div-numerology-poster img {
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.div-numerology-poster:hover, .div-numerology-poster:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 1.8rem 3.8rem var(--shadow-color);
+}
+.div-numerology-poster:hover img, .div-numerology-poster:focus-visible img {
+  transform: scale(1.03);
+}
+.div-numerology-poster:hover .div-numerology-poster__zoom, .div-numerology-poster:focus-visible .div-numerology-poster__zoom {
+  opacity: 1;
+  transform: translateY(0);
+}
+.div-numerology-poster__zoom {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 3;
+  gap: 0.6rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 99.9rem;
+  background-color: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.numerology-style-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.5rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 1.6rem;
+}
+.numerology-style-switch[hidden] {
+  display: none !important;
+}
+.numerology-style-switch__btn {
+  height: 4rem;
+  padding: 0 1rem;
+  border-radius: 1.2rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.numerology-style-switch__btn:hover {
+  color: var(--text-color);
+}
+.numerology-style-switch__btn.is-active, .numerology-style-switch__btn[aria-pressed=true] {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+}
+
+.numerology-hero-head {
+  gap: 1.1rem;
+  padding: 2rem 2.2rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+}
+@media (max-width: 575.98px) {
+  .numerology-hero-head {
+    padding: 1.6rem;
+    border-radius: 1.6rem;
+  }
+}
+.numerology-hero-head .detail-hero__occasion-tag {
+  background-color: var(--body-bg);
+}
+.numerology-hero-head__subtitle {
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.numerology-hero-meta {
+  gap: 0.9rem;
+  margin-top: 0.2rem;
+}
+.numerology-hero-meta__row {
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+.numerology-hero-meta__pill {
+  gap: 0.5rem;
+  padding: 0.42rem 1.2rem;
+  border-radius: 99.9rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+}
+.numerology-hero-meta__group-pill {
+  gap: 0.5rem;
+  padding: 0.42rem 1.2rem;
+  border-radius: 99.9rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.numerology-hero-meta__group-pill[data-group-code=life_path] {
+  background-color: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #059669;
+}
+.numerology-hero-meta__group-pill[data-group-code=master] {
+  background-color: rgba(217, 119, 6, 0.14);
+  border-color: rgba(217, 119, 6, 0.42);
+  color: #b45309;
+}
+.numerology-hero-meta__group-pill[data-group-code=karmic_debt] {
+  background-color: rgba(220, 38, 38, 0.13);
+  border-color: rgba(220, 38, 38, 0.38);
+  color: #b91c1c;
+}
+.numerology-hero-meta__group-pill[data-group-code=compound] {
+  background-color: rgba(79, 70, 229, 0.13);
+  border-color: rgba(79, 70, 229, 0.38);
+  color: #4f46e5;
+}
+.numerology-hero-meta__keywords {
+  gap: 0.7rem;
+}
+.numerology-hero-meta__keyword {
+  padding: 0.35rem 1.1rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.numerology-couplet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  padding: 1.4rem 1.8rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--primary-color);
+  border-radius: 1.6rem;
+}
+@media (max-width: 575.98px) {
+  .numerology-couplet {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+  }
+}
+.numerology-couplet__item {
+  gap: 0.25rem;
+}
+.numerology-couplet__item small {
+  font-size: 1.1rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.numerology-couplet__item strong {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-color);
+  line-height: 1.35;
+}
+
+#nmd-group-badge[data-group-code=life_path] {
+  background-color: #059669;
+  color: #ffffff;
+}
+#nmd-group-badge[data-group-code=master] {
+  background-color: #d97706;
+  color: #ffffff;
+}
+#nmd-group-badge[data-group-code=karmic_debt] {
+  background-color: #b91c1c;
+  color: #ffffff;
+}
+#nmd-group-badge[data-group-code=compound] {
+  background-color: #4f46e5;
+  color: #ffffff;
+}
+
+#nmd-stat-elem-icon {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  will-change: transform;
+  animation: detailIconFloat 3s ease-in-out infinite;
+}
+#nmd-stat-elem-icon.is-filtered {
+  filter: var(--zodiac-filter);
+}
+
+.div-related-numerology-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+@media (max-width: 991.98px) {
+  .div-related-numerology-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .div-related-numerology-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.num-rel-card {
+  overflow: hidden;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 1.8rem;
+}
+.num-rel-card:hover, .num-rel-card:focus-visible {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  transform: translateY(-3px);
+  box-shadow: 0 1rem 2.2rem var(--shadow-color);
+}
+.num-rel-card:hover .num-rel-card__img, .num-rel-card:focus-visible .num-rel-card__img {
+  transform: scale(1.04);
+}
+.num-rel-card__thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2/3;
+  overflow: hidden;
+  background-color: var(--body-bg);
+}
+.num-rel-card__img {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.num-rel-card__badge {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.3rem 0.85rem;
+  border-radius: 99.9rem;
+  background-color: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+.num-rel-card__body {
+  gap: 0.3rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+.num-rel-card__title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.num-rel-card__sub {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.div-lightbox-num-img {
+  aspect-ratio: 2/3;
+  object-fit: contain;
+  background-color: #0b0b0c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #nmd-stat-elem-icon {
+    animation: none;
+  }
+}
 .home-page {
   padding-bottom: 60px;
 }
@@ -8294,6 +9302,32 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   box-shadow: none;
 }
 
+@keyframes detailIconSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes detailIconTwinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.14) rotate(8deg);
+    opacity: 0.72;
+  }
+}
+@keyframes detailIconFloat {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.05);
+  }
+}
 .detail-page {
   padding-bottom: 60px;
 }
@@ -8452,6 +9486,7 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
 .detail-hero__quote-box {
   padding: 1.8rem 2rem;
   background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-left: 4px solid var(--primary-color);
   border-radius: 0 1.8rem 1.8rem 0;
 }
@@ -8540,6 +9575,19 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   height: 3.4rem;
   object-fit: contain;
   filter: var(--zodiac-filter);
+  will-change: transform;
+}
+.detail-stat-card__zodiac--spin {
+  animation: detailIconSpin 14s linear infinite;
+}
+.detail-stat-card__zodiac--twinkle {
+  animation: detailIconTwinkle 2.4s ease-in-out infinite;
+}
+.detail-stat-card__zodiac--float {
+  animation: detailIconFloat 3s ease-in-out infinite;
+}
+.detail-stat-card__zodiac--sun {
+  animation: detailIconSpin 20s linear infinite;
 }
 .detail-stat-card__icon {
   width: 2.6rem;
@@ -8581,6 +9629,11 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .detail-stat-card__zodiac--spin, .detail-stat-card__zodiac--twinkle, .detail-stat-card__zodiac--float, .detail-stat-card__zodiac--sun {
+    animation: none;
+  }
+}
 .detail-article {
   gap: 2.4rem;
   padding: 3rem;
@@ -8629,6 +9682,35 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   line-height: 1;
   margin-right: 1rem;
   margin-top: 0.4rem;
+}
+.detail-article .div-detail-blocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 767.98px) {
+  .detail-article .div-detail-blocks {
+    grid-template-columns: 1fr;
+  }
+}
+.detail-article .div-detail-block {
+  gap: 0.9rem;
+  height: 100%;
+  padding: 2rem 2.2rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+}
+.detail-article .div-detail-block:hover {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  transform: translateY(-2px);
+  box-shadow: 0 0.8rem 2rem var(--shadow-color);
+}
+.detail-article .div-detail-block--highlight {
+  grid-column: 1/-1;
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+  border-color: var(--primary-color);
 }
 
 .detail-gallery {
@@ -8836,7 +9918,7 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   gap: 1rem;
   max-height: 60rem;
   overflow-y: auto;
-  padding-right: 0.4rem;
+  padding: 0.6rem 0.6rem 1rem 0.2rem;
 }
 .detail-sidebar__item {
   gap: 1.2rem;
@@ -10874,6 +11956,29 @@ body[data-page=festival] .header,
   margin-bottom: 1rem;
 }
 
+.util-search-wrap {
+  flex: 1 1 32rem;
+  max-width: 42rem;
+}
+
+.util-ico {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+.util-ico--search {
+  -webkit-mask-image: url("../icons/search.svg");
+  mask-image: url("../icons/search.svg");
+}
+
 .util-form-grid {
   display: grid;
   gap: 1.4rem;
@@ -11060,6 +12165,165 @@ body[data-page=festival] .header,
   margin: 0;
 }
 
+.util-modal-dialog {
+  max-width: 78rem;
+  max-height: calc(100vh - 3.2rem);
+  overflow-y: auto;
+}
+
+.day-term-modal__body {
+  align-items: stretch;
+}
+
+.day-term-modal__visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 100%;
+}
+.day-term-modal__visual .util-modal-card-img {
+  width: 16.4rem;
+  height: auto;
+  aspect-ratio: 2/3;
+  object-fit: cover;
+  border-radius: 1.4rem;
+  box-shadow: 0 1rem 2.4rem var(--shadow-color);
+}
+.day-term-modal__visual .util-modal-card-img.is-fallback-svg {
+  width: 9rem;
+  height: 9rem;
+  aspect-ratio: 1/1;
+  object-fit: contain;
+  box-shadow: none;
+  filter: var(--zodiac-filter);
+}
+.day-term-modal__visual .util-modal-card-img.is-reversed {
+  transform: rotate(180deg);
+}
+
+.util-modal-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background-color: #000000;
+  border-bottom: 1px solid var(--border-color);
+  overflow: hidden;
+}
+.util-modal-media[hidden] {
+  display: none !important;
+}
+.util-modal-media__controls {
+  position: absolute;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 3;
+  gap: 0.8rem;
+}
+.util-modal-media__slide-btn {
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: 99.9rem;
+  background-color: rgba(0, 0, 0, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+.util-modal-media__slide-btn:hover, .util-modal-media__slide-btn:focus-visible {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.util-card-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+.util-card-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.util-card-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.86);
+  backdrop-filter: blur(8px);
+}
+.util-card-lightbox__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  max-height: 92vh;
+  transform: scale(0.95);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.util-card-lightbox.is-open .util-card-lightbox__stage {
+  transform: scale(1);
+}
+.util-card-lightbox__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(92vw, 56rem);
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 1.6rem;
+  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.55);
+}
+.util-card-lightbox__img.is-reversed {
+  transform: rotate(180deg);
+}
+.util-card-lightbox__caption {
+  padding: 0.5rem 1.4rem;
+  border-radius: 99.9rem;
+  background-color: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.util-card-lightbox__close {
+  position: absolute;
+  top: -1.4rem;
+  right: -1.4rem;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+.util-card-lightbox__close:hover {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .util-header__logo-img,
+  .util-primary-nav__icon {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 .util-live-dot {
   width: 0.85rem;
   height: 0.85rem;
@@ -12185,6 +13449,14 @@ body[data-page=festival] .header,
   transform: scale(1.05);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .util-alarm-ring-banner,
+  .util-live-dot,
+  .util-cd-bento[data-clock-state=done] .util-cd-hero {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 .util-conv-dashboard {
   gap: 1.8rem;
 }
@@ -12383,6 +13655,112 @@ body[data-page=festival] .header,
   color: var(--primary-color);
 }
 
+.util-inline-custom-pickers,
+.util-inline-birth-picker {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.util-date-picker-card {
+  gap: 1rem;
+  padding: 1.8rem 2rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 2rem;
+}
+
+.util-diff-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+@media (max-width: 767.98px) {
+  .util-diff-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .util-diff-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.util-diff-stat {
+  position: relative;
+  overflow: hidden;
+  justify-content: space-between;
+  min-height: 13.6rem;
+  gap: 0.6rem;
+  padding: 2rem 2.2rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 2.2rem;
+}
+.util-diff-stat--highlight {
+  background-color: var(--primary-soft-bg, var(--body-bg));
+  border: 2px solid var(--primary-color);
+}
+.util-diff-stat:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+}
+.util-diff-stat__tag {
+  width: fit-content;
+  padding: 0.25rem 0.9rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.util-diff-stat strong {
+  font-size: 3.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--primary-color);
+  font-variant-numeric: tabular-nums;
+}
+.util-diff-stat span:last-child {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.util-date-result-banner {
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  padding: 2.2rem 2.4rem;
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+  border: 1.5px solid var(--primary-color);
+  border-radius: 2.2rem;
+}
+.util-date-result-banner__main {
+  gap: 0.45rem;
+}
+.util-date-result-banner__tag {
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--primary-color);
+}
+.util-date-result-banner__solar {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.util-date-result-banner__lunar {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .util-bento-item__icon-box img {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 .util-divination-actions {
   flex-wrap: wrap;
   gap: 1.2rem;
@@ -12391,7 +13769,6 @@ body[data-page=festival] .header,
 .util-iching-bento,
 .util-tarot-bento {
   display: grid;
-  grid-template-columns: 30rem minmax(0, 1fr);
   align-items: stretch;
   gap: 1.8rem;
   padding: 2rem;
@@ -12413,42 +13790,11 @@ body[data-page=festival] .header,
   }
 }
 
-.util-iching-bento {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-}
-@media (max-width: 1199.98px) {
-  .util-iching-bento {
-    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
-    align-items: start;
-  }
-}
-@media (max-width: 991.98px) {
-  .util-iching-bento {
-    grid-template-columns: 1fr;
-  }
-}
-.util-iching-bento[data-element=metal] {
-  --ic-accent: #eab308;
-}
-.util-iching-bento[data-element=wood] {
-  --ic-accent: #10b981;
-}
-.util-iching-bento[data-element=water] {
-  --ic-accent: #3b82f6;
-}
-.util-iching-bento[data-element=fire] {
-  --ic-accent: #ef4444;
-}
-.util-iching-bento[data-element=earth] {
-  --ic-accent: #f59e0b;
-}
-.util-iching-bento.is-sliding .util-iching-cards-stack {
-  animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 .util-ic-poster-col,
 .util-tr-poster-col {
-  justify-content: space-between;
+  position: sticky;
+  top: calc(var(--header-height, 8.4rem) + 5.6rem);
+  justify-content: flex-start;
   gap: 1.2rem;
   padding: 1.4rem;
   background-color: var(--body-bg);
@@ -12469,62 +13815,6 @@ body[data-page=festival] .header,
   .util-ic-poster-col .util-tr-orient-switch,
   .util-ic-poster-col .util-ic-poster-actions,
   .util-tr-poster-col .util-ic-poster,
-  .util-tr-poster-col .util-tarot-stage,
-  .util-tr-poster-col .util-tr-orient-switch,
-  .util-tr-poster-col .util-ic-poster-actions {
-    width: 100%;
-    max-width: 38rem;
-  }
-}
-
-.util-ic-poster-col {
-  position: sticky;
-  top: calc(var(--header-height, 8.4rem) + 5.6rem);
-  justify-content: flex-start;
-}
-@media (max-width: 991.98px) {
-  .util-ic-poster-col {
-    position: static;
-    max-width: none;
-    width: 100%;
-    align-items: center;
-    padding: 1.8rem;
-  }
-  .util-ic-poster-col .util-ic-poster,
-  .util-ic-poster-col .util-ic-poster-actions {
-    width: 100%;
-    max-width: 38rem;
-  }
-}
-
-.util-tarot-bento {
-  grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
-}
-@media (max-width: 1199.98px) {
-  .util-tarot-bento {
-    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
-    align-items: start;
-  }
-}
-@media (max-width: 991.98px) {
-  .util-tarot-bento {
-    grid-template-columns: 1fr;
-  }
-}
-
-.util-tr-poster-col {
-  position: sticky;
-  top: 2rem;
-  justify-content: flex-start;
-}
-@media (max-width: 991.98px) {
-  .util-tr-poster-col {
-    position: static;
-    max-width: none;
-    width: 100%;
-    align-items: center;
-    padding: 1.8rem;
-  }
   .util-tr-poster-col .util-tarot-stage,
   .util-tr-poster-col .util-tr-orient-switch,
   .util-tr-poster-col .util-ic-poster-actions {
@@ -12597,6 +13887,39 @@ body[data-page=festival] .header,
   color: var(--text-color);
 }
 
+.util-iching-bento {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+@media (max-width: 1199.98px) {
+  .util-iching-bento {
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+    align-items: start;
+  }
+}
+@media (max-width: 991.98px) {
+  .util-iching-bento {
+    grid-template-columns: 1fr;
+  }
+}
+.util-iching-bento[data-element=metal] {
+  --ic-accent: #eab308;
+}
+.util-iching-bento[data-element=wood] {
+  --ic-accent: #10b981;
+}
+.util-iching-bento[data-element=water] {
+  --ic-accent: #3b82f6;
+}
+.util-iching-bento[data-element=fire] {
+  --ic-accent: #ef4444;
+}
+.util-iching-bento[data-element=earth] {
+  --ic-accent: #f59e0b;
+}
+.util-iching-bento.is-sliding .util-iching-cards-stack {
+  animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .util-coins-stage {
   gap: 1.2rem;
   perspective: 900px;
@@ -12649,7 +13972,6 @@ body[data-page=festival] .header,
   border-radius: 1.4rem;
   overflow: hidden;
   background-color: var(--bg-surface);
-  border: 1.5px solid var(--ic-accent, var(--border-color));
   border: none;
   box-shadow: 0 0.8rem 2rem var(--shadow-color);
   cursor: zoom-in;
@@ -12688,24 +14010,6 @@ body[data-page=festival] .header,
 .util-ic-poster:hover .util-ic-poster__zoom, .util-ic-poster:focus-visible .util-ic-poster__zoom {
   opacity: 1;
   transform: translateY(0);
-}
-
-.util-ico {
-  display: inline-block;
-  width: 1.5rem;
-  height: 1.5rem;
-  flex-shrink: 0;
-  background-color: currentColor;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
-}
-.util-ico--search {
-  -webkit-mask-image: url("../icons/search.svg");
-  mask-image: url("../icons/search.svg");
 }
 
 .util-ic-cast-strip {
@@ -12957,6 +14261,249 @@ body[data-page=festival] .header,
 .util-hex-card__status-tag[data-status-code=hung] {
   background-color: #333c47;
   color: #ffffff;
+}
+
+.util-iching-catalog,
+.util-tarot-catalog {
+  gap: 1.6rem;
+  padding-top: 2rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.util-iching-catalog__tools {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.util-ic-filter-bar {
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.util-ic-filter-group {
+  gap: 0.7rem;
+}
+.util-ic-filter-group .util-al-quick-chip.is-active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.util-iching-catalog-grid,
+.util-tarot-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 1199.98px) {
+  .util-iching-catalog-grid,
+  .util-tarot-catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .util-iching-catalog-grid,
+  .util-tarot-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.util-hex-card,
+.util-tr-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 2rem;
+  text-align: left;
+  cursor: pointer;
+}
+.util-hex-card:hover, .util-hex-card:focus-visible, .util-hex-card.is-current-highlight,
+.util-tr-card:hover,
+.util-tr-card:focus-visible,
+.util-tr-card.is-current-highlight {
+  border-color: var(--primary-color);
+  transform: translateY(-4px);
+  box-shadow: 0 1.2rem 2.6rem var(--shadow-color);
+}
+.util-hex-card.is-current-highlight,
+.util-tr-card.is-current-highlight {
+  border-width: 2px;
+  background-color: var(--primary-soft-bg, var(--body-bg));
+}
+.util-hex-card__thumb,
+.util-tr-card__thumb {
+  width: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+}
+.util-hex-card__thumb img,
+.util-tr-card__thumb img {
+  display: block;
+  transition: transform 0.35s ease;
+}
+.util-hex-card__thumb.is-fallback-svg,
+.util-tr-card__thumb.is-fallback-svg {
+  padding: 3rem;
+}
+.util-hex-card__thumb.is-fallback-svg img,
+.util-tr-card__thumb.is-fallback-svg img {
+  width: 7.2rem;
+  height: 7.2rem;
+  object-fit: contain;
+  filter: var(--zodiac-filter);
+}
+.util-hex-card:hover .util-hex-card__thumb img,
+.util-hex-card:hover .util-tr-card__thumb img,
+.util-tr-card:hover .util-hex-card__thumb img,
+.util-tr-card:hover .util-tr-card__thumb img {
+  transform: scale(1.015);
+}
+.util-hex-card__body,
+.util-tr-card__body {
+  gap: 0.45rem;
+  padding: 0.2rem 0.4rem 0.4rem;
+}
+
+.util-tr-card__meta {
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.util-tr-card__num {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.util-tr-card__suit,
+.util-hex-card__status-tag {
+  padding: 0.22rem 0.85rem;
+  border-radius: 99.9rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+
+.util-hex-card__status-tag {
+  border-color: transparent;
+}
+
+.util-hex-card__title-row {
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.util-hex-card__title,
+.util-tr-card__title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-color);
+}
+
+.util-hex-card__hanzi {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+
+.util-hex-card__sub,
+.util-tr-card__en {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.util-hex-card {
+  gap: 1.2rem;
+  padding: 1.2rem;
+}
+.util-hex-card__body {
+  gap: 0.75rem;
+  padding: 0.3rem 0.4rem 0.5rem;
+}
+.util-hex-card__meta {
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.util-hex-card__meta-left {
+  gap: 0.65rem;
+  min-width: 0;
+}
+.util-hex-card__trigrams {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.util-hex-card__title-row {
+  align-items: baseline;
+  gap: 0.8rem;
+  min-width: 0;
+}
+.util-hex-card__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-color);
+}
+.util-hex-card__hanzi {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+.util-hex-card .util-tr-card__num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-color);
+  font-variant-numeric: tabular-nums;
+}
+.util-hex-card .util-hex-card__status-tag {
+  padding: 0.3rem 0.95rem;
+  border-radius: 99.9rem;
+  border-color: transparent;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .util-coin__inner,
+  .util-hex-line,
+  .util-iching-bento.is-sliding .util-iching-cards-stack {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    opacity: 1 !important;
+  }
+}
+.util-tarot-bento {
+  grid-template-columns: minmax(0, 4.2fr) minmax(0, 7.8fr);
+}
+@media (max-width: 1199.98px) {
+  .util-tarot-bento {
+    grid-template-columns: minmax(0, 4.4fr) minmax(0, 7.6fr);
+    align-items: start;
+  }
+}
+@media (max-width: 991.98px) {
+  .util-tarot-bento {
+    grid-template-columns: 1fr;
+  }
+}
+.util-tarot-bento.is-sliding .util-iching-cards-stack {
+  animation: tarotResultSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .util-tr-deck-bar {
@@ -13266,695 +14813,82 @@ body[data-page=festival] .header,
   color: var(--text-muted);
 }
 
-.util-iching-catalog,
-.util-tarot-catalog {
-  gap: 1.6rem;
-  padding-top: 2rem;
-  border-top: 1px dashed var(--border-color);
-}
-
-.util-iching-catalog__tools {
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.util-ic-filter-bar {
-  flex-wrap: wrap;
-  gap: 1.2rem;
-}
-
-.util-ic-filter-group {
-  gap: 0.7rem;
-}
-.util-ic-filter-group .util-al-quick-chip.is-active {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-  color: #ffffff;
-}
-
-.util-iching-catalog-grid,
-.util-tarot-catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.6rem;
-}
-@media (max-width: 1199.98px) {
-  .util-iching-catalog-grid,
-  .util-tarot-catalog-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@media (prefers-reduced-motion: reduce) {
+  .util-tarot-back,
+  .util-tarot-stage__inner,
+  .util-tarot-bento.is-sliding .util-iching-cards-stack {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    opacity: 1 !important;
   }
 }
-@media (max-width: 575.98px) {
-  .util-iching-catalog-grid,
-  .util-tarot-catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-.util-hex-card,
-.util-tr-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
-  background-color: var(--body-bg);
-  border: 1.5px solid var(--border-color);
-  border-radius: 2rem;
-  text-align: left;
-  cursor: pointer;
-}
-.util-hex-card:hover, .util-hex-card:focus-visible, .util-hex-card.is-current-highlight,
-.util-tr-card:hover,
-.util-tr-card:focus-visible,
-.util-tr-card.is-current-highlight {
-  border-color: var(--primary-color);
-  transform: translateY(-4px);
-  box-shadow: 0 1.2rem 2.6rem var(--shadow-color);
-}
-.util-hex-card.is-current-highlight,
-.util-tr-card.is-current-highlight {
-  border-width: 2px;
-  background-color: var(--primary-soft-bg, var(--body-bg));
-}
-.util-hex-card__thumb,
-.util-tr-card__thumb {
-  width: 100%;
-  aspect-ratio: 2/3;
-  border-radius: 1.2rem;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-  background-color: var(--bg-surface);
-}
-.util-hex-card__thumb img,
-.util-tr-card__thumb img {
-  display: block;
-  transition: transform 0.35s ease;
-}
-.util-hex-card__thumb.is-fallback-svg,
-.util-tr-card__thumb.is-fallback-svg {
-  padding: 3rem;
-}
-.util-hex-card__thumb.is-fallback-svg img,
-.util-tr-card__thumb.is-fallback-svg img {
-  width: 7.2rem;
-  height: 7.2rem;
-  object-fit: contain;
-  filter: var(--zodiac-filter);
-}
-.util-hex-card:hover .util-hex-card__thumb img,
-.util-hex-card:hover .util-tr-card__thumb img,
-.util-tr-card:hover .util-hex-card__thumb img,
-.util-tr-card:hover .util-tr-card__thumb img {
-  transform: scale(1.015);
-}
-.util-hex-card__body,
-.util-tr-card__body {
-  gap: 0.45rem;
-  padding: 0.2rem 0.4rem 0.4rem;
-}
-
-.util-tr-card__meta {
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.util-tr-card__num {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.util-tr-card__suit,
-.util-hex-card__status-tag {
-  padding: 0.22rem 0.85rem;
-  border-radius: 99.9rem;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--primary-color);
-}
-
-.util-hex-card__status-tag {
-  border-color: transparent;
-}
-
-.util-hex-card__title-row {
-  align-items: baseline;
-  gap: 0.6rem;
-}
-
-.util-hex-card__title,
-.util-tr-card__title {
-  font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1.25;
-  color: var(--text-color);
-}
-
-.util-hex-card__hanzi {
-  font-size: 1.4rem;
-  font-weight: 800;
-  color: var(--primary-color);
-}
-
-.util-hex-card__sub,
-.util-tr-card__en {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.util-hex-card {
-  gap: 1.2rem;
-  padding: 1.2rem;
-}
-.util-hex-card__body {
-  gap: 0.75rem;
-  padding: 0.3rem 0.4rem 0.5rem;
-}
-.util-hex-card__meta {
-  align-items: center;
-  gap: 0.8rem;
-  min-width: 0;
-}
-.util-hex-card__meta-left {
-  gap: 0.65rem;
-  min-width: 0;
-}
-.util-hex-card__trigrams {
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--text-muted);
-}
-.util-hex-card__title-row {
-  align-items: baseline;
-  gap: 0.8rem;
-  min-width: 0;
-}
-.util-hex-card__title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--text-color);
-}
-.util-hex-card__hanzi {
-  font-size: 1.6rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--text-muted);
-}
-.util-hex-card .util-tr-card__num {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--text-color);
-  font-variant-numeric: tabular-nums;
-}
-.util-hex-card .util-hex-card__status-tag {
-  padding: 0.3rem 0.95rem;
-  border-radius: 99.9rem;
-  border-color: transparent;
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.day-term-modal__visual .util-modal-card-img {
-  width: 16.4rem;
-  height: auto;
-  aspect-ratio: 2/3;
-  object-fit: cover;
-  border-radius: 1.4rem;
-  box-shadow: 0 1rem 2.4rem var(--shadow-color);
-}
-.day-term-modal__visual .util-modal-card-img.is-fallback-svg {
-  width: 9rem;
-  height: 9rem;
-  aspect-ratio: 1/1;
-  object-fit: contain;
-  box-shadow: none;
-  filter: var(--zodiac-filter);
-}
-.day-term-modal__visual .util-modal-card-img.is-reversed {
-  transform: rotate(180deg);
-}
-
-.day-term-modal__body {
-  align-items: stretch;
-}
-
-.day-term-modal__visual {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  height: 100%;
-}
-
-.util-card-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0.25s ease;
-}
-.util-card-lightbox.is-open {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-.util-card-lightbox__backdrop {
-  position: absolute;
-  inset: 0;
-  background-color: rgba(15, 23, 42, 0.86);
-  backdrop-filter: blur(8px);
-}
-.util-card-lightbox__stage {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.2rem;
-  max-height: 92vh;
-  transform: scale(0.95);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.util-card-lightbox.is-open .util-card-lightbox__stage {
-  transform: scale(1);
-}
-.util-card-lightbox__img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: min(92vw, 56rem);
-  max-height: 82vh;
-  object-fit: contain;
-  border-radius: 1.6rem;
-  box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.55);
-}
-.util-card-lightbox__img.is-reversed {
-  transform: rotate(180deg);
-}
-.util-card-lightbox__caption {
-  padding: 0.5rem 1.4rem;
-  border-radius: 99.9rem;
-  background-color: rgba(15, 23, 42, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: #f8fafc;
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-.util-card-lightbox__close {
-  position: absolute;
-  top: -1.4rem;
-  right: -1.4rem;
-  width: 3.8rem;
-  height: 3.8rem;
-  border-radius: 50%;
-  background-color: #ffffff;
-  color: #0f172a;
-  font-size: 2.2rem;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.35);
-  cursor: pointer;
-}
-.util-card-lightbox__close:hover {
-  background-color: var(--primary-color);
-  color: #ffffff;
-}
-
-.util-history-controls {
-  flex-wrap: wrap;
-  gap: 1.2rem;
-}
-
-.util-history-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.8rem;
-}
-@media (max-width: 991.98px) {
-  .util-history-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 575.98px) {
-  .util-history-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.util-history-card {
-  position: relative;
-  overflow: visible;
-  min-height: 25rem;
-  border-radius: 2.2rem;
-  border: 1.5px solid var(--border-color);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1.8rem;
-  color: #ffffff;
-}
-.util-history-card__media {
-  border-radius: inherit;
-  overflow: hidden;
-  z-index: 1;
-}
-.util-history-card__media img {
-  filter: brightness(0.68);
-  transition: transform 0.5s ease, filter 0.4s ease;
-}
-.util-history-card__media::after {
-  content: "";
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.86) 100%);
-}
-.util-history-card:hover, .util-history-card:focus-visible {
-  border-color: var(--primary-color);
-  transform: translateY(-4px);
-  box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
-}
-.util-history-card:hover .util-history-card__media img, .util-history-card:focus-visible .util-history-card__media img {
-  transform: scale(1.06);
-  filter: brightness(0.88);
-}
-.util-history-card__top {
-  position: relative;
-  z-index: 2;
-  margin-bottom: auto;
-}
-.util-history-card__date-pill {
-  padding: 0.4rem 1.2rem;
-  border-radius: 99.9rem;
-  background-color: var(--primary-color);
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-.util-history-card__scope-pill {
-  padding: 0.35rem 1rem;
-  border-radius: 99.9rem;
-  background-color: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(6px);
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-.util-history-card__body {
-  position: relative;
-  z-index: 2;
-  gap: 0.45rem;
-}
-.util-history-card__title {
-  font-size: 2rem;
-  font-weight: 800;
-  line-height: 1.25;
-  color: #ffffff;
-}
-.util-history-card__sub {
-  font-size: 1.3rem;
-  line-height: 1.45;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.util-pagination {
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  padding-top: 0.8rem;
-}
-.util-pagination__btn {
-  min-width: 4rem;
-  height: 4rem;
-  padding: 0 1.2rem;
-  border-radius: 1.2rem;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--text-color);
-}
-.util-pagination__btn:hover, .util-pagination__btn:focus-visible, .util-pagination__btn.is-active {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-  color: #ffffff;
-}
-
-.util-inline-custom-pickers,
-.util-inline-birth-picker {
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.util-date-picker-card {
-  gap: 1rem;
-  padding: 1.8rem 2rem;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 2rem;
-}
-
-.util-horoscope-hero {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 2.2rem;
-  padding: 2.4rem 2.6rem;
-  background-color: var(--primary-soft-bg, var(--bg-surface));
-  border: 1.5px solid var(--primary-color);
-  border-radius: 2.4rem;
-}
-@media (max-width: 575.98px) {
-  .util-horoscope-hero {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-}
-.util-horoscope-hero__bg-wrap {
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 1;
-}
-.util-horoscope-hero__bg-wrap img {
-  position: absolute;
-  right: -1rem;
-  bottom: -1rem;
-  width: 14rem;
-  height: 14rem;
-  object-fit: contain;
-  opacity: 0.12;
-  filter: var(--zodiac-filter);
-  transform: rotate(-10deg);
-}
-.util-horoscope-hero:hover .util-horoscope-hero__bg-wrap img {
-  opacity: 0.22;
-  transform: scale(1.06) rotate(0deg);
-}
-.util-horoscope-hero__badge {
-  position: relative;
-  z-index: 2;
-  width: 8.8rem;
-  height: 8.8rem;
-  border-radius: 2.4rem;
-  background-color: var(--primary-color);
-  color: #ffffff;
-  margin: 0 auto;
-  box-shadow: 0 0.8rem 2rem var(--shadow-color);
-}
-.util-horoscope-hero__badge svg,
-.util-horoscope-hero__badge img {
-  width: 5.6rem;
-  height: 5.6rem;
-  object-fit: contain;
-  filter: brightness(0) invert(1);
-}
-.util-horoscope-hero__main {
-  position: relative;
-  z-index: 2;
-  gap: 0.7rem;
-}
-.util-horoscope-hero__pill {
-  padding: 0.35rem 1.2rem;
-  border-radius: 99.9rem;
-  background-color: var(--body-bg);
-  border: 1px solid var(--border-color);
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--primary-color);
-}
-.util-horoscope-hero__name {
-  font-size: 2.4rem;
-  font-weight: 800;
-  color: var(--text-color);
-}
-.util-horoscope-hero__traits {
-  font-size: 1.4rem;
-  line-height: 1.6;
-  color: var(--text-color);
-}
-.util-horoscope-hero__daily {
-  padding: 1.2rem 1.5rem;
-  background-color: var(--body-bg);
-  border-radius: 1.4rem;
-  border: 1px solid var(--border-color);
-  font-size: 1.35rem;
-  line-height: 1.55;
-}
-.util-horoscope-hero__watermark {
-  position: absolute;
-  right: -1rem;
-  bottom: -1rem;
-  width: 14rem;
-  height: 14rem;
-  opacity: 0.12;
-  pointer-events: none;
-  z-index: 1;
-}
-.util-horoscope-hero__watermark svg,
-.util-horoscope-hero__watermark img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: var(--zodiac-filter);
-}
-
-.util-horoscope-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.3rem;
-}
-@media (max-width: 991.98px) {
-  .util-horoscope-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 575.98px) {
-  .util-horoscope-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.util-diff-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.4rem;
-}
-@media (max-width: 767.98px) {
-  .util-diff-stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 575.98px) {
-  .util-diff-stats-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.util-diff-stat {
-  position: relative;
-  overflow: hidden;
-  justify-content: space-between;
-  min-height: 13.6rem;
-  gap: 0.6rem;
-  padding: 2rem 2.2rem;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 2.2rem;
-}
-.util-diff-stat--highlight {
-  background-color: var(--primary-soft-bg, var(--body-bg));
-  border: 2px solid var(--primary-color);
-}
-.util-diff-stat:hover {
-  border-color: var(--primary-color);
-  transform: translateY(-2px);
-}
-.util-diff-stat__tag {
-  width: fit-content;
-  padding: 0.25rem 0.9rem;
-  border-radius: 99.9rem;
-  background-color: var(--body-bg);
-  border: 1px solid var(--border-color);
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--text-muted);
-}
-.util-diff-stat strong {
-  font-size: 3.6rem;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--primary-color);
-  font-variant-numeric: tabular-nums;
-}
-.util-diff-stat span:last-child {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--text-color);
-}
-
-.util-date-result-banner {
-  flex-wrap: wrap;
-  gap: 1.6rem;
-  padding: 2.2rem 2.4rem;
-  background-color: var(--primary-soft-bg, var(--bg-surface));
-  border: 1.5px solid var(--primary-color);
-  border-radius: 2.2rem;
-}
-.util-date-result-banner__main {
-  gap: 0.45rem;
-}
-.util-date-result-banner__tag {
-  font-size: 1.2rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--primary-color);
-}
-.util-date-result-banner__solar {
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: var(--text-color);
-}
-.util-date-result-banner__lunar {
-  font-size: 1.4rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
 .util-num-hero {
   justify-content: space-between;
   height: 100%;
-  gap: 1.6rem;
-  padding: 2.4rem;
+  gap: 1.8rem;
+  padding: 2.2rem;
   background-color: var(--bg-surface);
   border: 1.5px solid var(--border-color);
   border-radius: 2.2rem;
 }
-.util-num-hero__top {
+@media (max-width: 575.98px) {
+  .util-num-hero {
+    padding: 1.6rem;
+  }
+}
+.util-num-hero__showcase {
+  display: grid;
+  grid-template-columns: 15.6rem minmax(0, 1fr);
+  align-items: start;
   gap: 1.8rem;
 }
-.util-num-hero__circle {
-  width: 7.6rem;
-  height: 7.6rem;
-  border-radius: 2.2rem;
-  background-color: var(--primary-color);
+@media (max-width: 575.98px) {
+  .util-num-hero__showcase {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+.util-num-hero__card-poster {
+  position: relative;
+  width: 100%;
+  max-width: 18rem;
+  aspect-ratio: 2/3;
+  border-radius: 1.6rem;
+  overflow: hidden;
+  background-color: var(--body-bg);
+  border: 2px solid var(--primary-color);
+  box-shadow: 0 1rem 2.4rem var(--shadow-color);
+}
+.util-num-hero__card-poster img {
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.util-num-hero__card-poster:hover, .util-num-hero__card-poster:focus-visible {
+  transform: translateY(-3px);
+}
+.util-num-hero__card-poster:hover img, .util-num-hero__card-poster:focus-visible img {
+  transform: scale(1.04);
+}
+.util-num-hero__card-badge {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  min-width: 3.4rem;
+  height: 2.8rem;
+  padding: 0 0.9rem;
+  border-radius: 99.9rem;
+  background-color: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  font-size: 4rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  box-shadow: 0 0.8rem 2rem var(--shadow-color);
+  font-variant-numeric: tabular-nums;
+  backdrop-filter: blur(6px);
+}
+.util-num-hero__main {
+  gap: 0.85rem;
+  min-width: 0;
+  width: 100%;
 }
 .util-num-hero__eyebrow {
   font-size: 1.25rem;
@@ -13964,12 +14898,34 @@ body[data-page=festival] .header,
 .util-num-hero__title {
   font-size: 2.1rem;
   font-weight: 800;
+  line-height: 1.25;
   color: var(--text-color);
+}
+.util-num-hero__pills {
+  gap: 0.6rem;
+}
+.util-num-hero__pill {
+  padding: 0.3rem 1rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.util-num-hero__pill--accent {
+  background-color: var(--primary-soft-bg, var(--body-bg));
+  border-color: var(--primary-color);
+  color: var(--primary-color);
 }
 .util-num-hero__desc {
   font-size: 1.4rem;
   line-height: 1.6;
   color: var(--text-color);
+}
+.util-num-hero__actions {
+  gap: 0.8rem;
+  margin-top: 0.2rem;
 }
 
 .util-num-Cycles-grid {
@@ -14102,6 +15058,373 @@ body[data-page=festival] .header,
   color: #ffffff;
 }
 
+.util-num-catalog {
+  gap: 1.6rem;
+  padding-top: 2rem;
+  border-top: 1px dashed var(--border-color);
+}
+.util-num-catalog__tools {
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.util-num-filters {
+  gap: 0.7rem;
+}
+
+.util-num-filter-btn {
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: 99.9rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-color);
+  cursor: pointer;
+}
+.util-num-filter-btn:hover, .util-num-filter-btn:focus-visible, .util-num-filter-btn.is-active, .util-num-filter-btn[aria-pressed=true] {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.util-num-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 1199.98px) {
+  .util-num-catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .util-num-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.util-num-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 2rem;
+  text-align: left;
+  cursor: pointer;
+}
+.util-num-card:hover, .util-num-card:focus-visible, .util-num-card.is-current-highlight {
+  border-color: var(--primary-color);
+  transform: translateY(-4px);
+  box-shadow: 0 1.2rem 2.6rem var(--shadow-color);
+}
+.util-num-card.is-current-highlight {
+  border-width: 2px;
+  background-color: var(--primary-soft-bg, var(--body-bg));
+}
+.util-num-card__thumb {
+  width: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 1.2rem;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+}
+.util-num-card__thumb img {
+  display: block;
+  transition: transform 0.35s ease;
+}
+.util-num-card:hover .util-num-card__thumb img {
+  transform: scale(1.02);
+}
+.util-num-card__body {
+  gap: 0.45rem;
+  padding: 0.2rem 0.4rem 0.4rem;
+}
+.util-num-card__meta {
+  align-items: center;
+  gap: 0.6rem;
+}
+.util-num-card__num {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.util-num-card__group-tag {
+  padding: 0.22rem 0.85rem;
+  border-radius: 99.9rem;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+.util-num-card__group-tag[data-group-code=life_path] {
+  background-color: #059669;
+}
+.util-num-card__group-tag[data-group-code=master] {
+  background-color: #d97706;
+}
+.util-num-card__group-tag[data-group-code=karmic_debt] {
+  background-color: #b91c1c;
+}
+.util-num-card__group-tag[data-group-code=compound] {
+  background-color: #4f46e5;
+}
+.util-num-card__title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-color);
+}
+.util-num-card__sub {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.util-history-controls {
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.util-history-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.8rem;
+}
+@media (max-width: 991.98px) {
+  .util-history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .util-history-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.util-history-card {
+  position: relative;
+  overflow: visible;
+  min-height: 25rem;
+  border-radius: 2.2rem;
+  border: 1.5px solid var(--border-color);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.8rem;
+  color: #ffffff;
+}
+.util-history-card__media {
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: 1;
+}
+.util-history-card__media img {
+  filter: brightness(0.68);
+  transition: transform 0.5s ease, filter 0.4s ease;
+}
+.util-history-card__media::after {
+  content: "";
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.86) 100%);
+}
+.util-history-card:hover, .util-history-card:focus-visible {
+  border-color: var(--primary-color);
+  transform: translateY(-4px);
+  box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
+}
+.util-history-card:hover .util-history-card__media img, .util-history-card:focus-visible .util-history-card__media img {
+  transform: scale(1.06);
+  filter: brightness(0.88);
+}
+.util-history-card__top {
+  position: relative;
+  z-index: 2;
+  margin-bottom: auto;
+}
+.util-history-card__date-pill {
+  padding: 0.4rem 1.2rem;
+  border-radius: 99.9rem;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.util-history-card__scope-pill {
+  padding: 0.35rem 1rem;
+  border-radius: 99.9rem;
+  background-color: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(6px);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.util-history-card__body {
+  position: relative;
+  z-index: 2;
+  gap: 0.45rem;
+}
+.util-history-card__title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
+}
+.util-history-card__sub {
+  font-size: 1.3rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.util-pagination {
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  padding-top: 0.8rem;
+}
+.util-pagination__btn {
+  min-width: 4rem;
+  height: 4rem;
+  padding: 0 1.2rem;
+  border-radius: 1.2rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.util-pagination__btn:hover, .util-pagination__btn:focus-visible, .util-pagination__btn.is-active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.util-horoscope-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2.2rem;
+  padding: 2.4rem 2.6rem;
+  background-color: var(--primary-soft-bg, var(--bg-surface));
+  border: 1.5px solid var(--primary-color);
+  border-radius: 2.4rem;
+}
+@media (max-width: 575.98px) {
+  .util-horoscope-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+}
+.util-horoscope-hero__bg-wrap {
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.util-horoscope-hero__bg-wrap img {
+  position: absolute;
+  right: -1rem;
+  bottom: -1rem;
+  width: 14rem;
+  height: 14rem;
+  object-fit: contain;
+  opacity: 0.12;
+  filter: var(--zodiac-filter);
+  transform: rotate(-10deg);
+}
+.util-horoscope-hero:hover .util-horoscope-hero__bg-wrap img {
+  opacity: 0.22;
+  transform: scale(1.06) rotate(0deg);
+}
+.util-horoscope-hero__badge {
+  position: relative;
+  z-index: 2;
+  width: 8.8rem;
+  height: 8.8rem;
+  border-radius: 2.4rem;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  margin: 0 auto;
+  box-shadow: 0 0.8rem 2rem var(--shadow-color);
+}
+.util-horoscope-hero__badge svg,
+.util-horoscope-hero__badge img {
+  width: 5.6rem;
+  height: 5.6rem;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.util-horoscope-hero__main {
+  position: relative;
+  z-index: 2;
+  gap: 0.7rem;
+}
+.util-horoscope-hero__pill {
+  padding: 0.35rem 1.2rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+.util-horoscope-hero__name {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.util-horoscope-hero__traits {
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: var(--text-color);
+}
+.util-horoscope-hero__daily {
+  padding: 1.2rem 1.5rem;
+  background-color: var(--body-bg);
+  border-radius: 1.4rem;
+  border: 1px solid var(--border-color);
+  font-size: 1.35rem;
+  line-height: 1.55;
+}
+.util-horoscope-hero__watermark {
+  position: absolute;
+  right: -1rem;
+  bottom: -1rem;
+  width: 14rem;
+  height: 14rem;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 1;
+}
+.util-horoscope-hero__watermark svg,
+.util-horoscope-hero__watermark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: var(--zodiac-filter);
+}
+
+.util-horoscope-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.3rem;
+}
+@media (max-width: 991.98px) {
+  .util-horoscope-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .util-horoscope-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .util-bio-stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -14193,384 +15516,526 @@ body[data-page=festival] .header,
   background-color: #8b5cf6;
 }
 
-.util-search-wrap {
-  flex: 1 1 32rem;
-  max-width: 42rem;
-}
-
-.util-modal-dialog {
-  max-width: 78rem;
-  max-height: calc(100vh - 3.2rem);
-  overflow-y: auto;
-}
-
-.day-term-modal__visual .util-modal-tarot-img {
-  width: 15.4rem;
-  height: auto;
-  aspect-ratio: 7/12;
-  border-radius: 1.4rem;
-  box-shadow: 0 1rem 2.4rem var(--shadow-color);
-}
-.day-term-modal__visual .util-modal-tarot-img.is-reversed {
-  transform: rotate(180deg);
-}
-
-.util-modal-media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16/9;
-  background-color: #000000;
-  border-bottom: 1px solid var(--border-color);
-  overflow: hidden;
-}
-.util-modal-media[hidden] {
-  display: none !important;
-}
-.util-modal-media__controls {
-  position: absolute;
-  right: 1.4rem;
-  bottom: 1.4rem;
-  z-index: 3;
-  gap: 0.8rem;
-}
-.util-modal-media__slide-btn {
-  height: 3.6rem;
-  padding: 0 1.4rem;
-  border-radius: 99.9rem;
-  background-color: rgba(0, 0, 0, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #ffffff;
-  font-size: 1.25rem;
-  font-weight: 800;
-  backdrop-filter: blur(6px);
-}
-.util-modal-media__slide-btn:hover, .util-modal-media__slide-btn:focus-visible {
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
-}
-
-.util-tarot-catalog {
-  gap: 1.6rem;
-  padding-top: 2rem;
-  border-top: 1px dashed var(--border-color);
-}
-
-.util-tarot-filters {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-@media (max-width: 991.98px) {
-  .util-tarot-filters {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 575.98px) {
-  .util-tarot-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.util-tarot-catalog-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1.4rem;
-}
-@media (max-width: 1199.98px) {
-  .util-tarot-catalog-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 991.98px) {
-  .util-tarot-catalog-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (max-width: 575.98px) {
-  .util-tarot-catalog-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-.util-tarot-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 1.8rem;
-  text-align: left;
-}
-.util-tarot-card:hover, .util-tarot-card:focus-visible, .util-tarot-card.is-current-highlight {
-  border-color: var(--primary-color);
-  background-color: var(--body-bg);
-  transform: translateY(-3px);
-  box-shadow: 0 1rem 2.2rem var(--shadow-color);
-}
-.util-tarot-card.is-current-highlight {
-  border-width: 2px;
-  background-color: var(--primary-soft-bg, var(--body-bg));
-}
-.util-tarot-card__thumb {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 7/12;
-  overflow: hidden;
-  background-color: var(--body-bg);
-}
-.util-tarot-card__thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.35s ease;
-}
-.util-tarot-card:hover .util-tarot-card__thumb img {
-  transform: scale(1.04);
-}
-.util-tarot-card__badge {
-  position: absolute;
-  top: 0.7rem;
-  left: 0.7rem;
-  padding: 0.25rem 0.8rem;
-  border-radius: 99.9rem;
-  background-color: rgba(15, 23, 42, 0.78);
-  color: #ffffff;
-  font-size: 1.05rem;
-  font-weight: 800;
-  backdrop-filter: blur(4px);
-}
-.util-tarot-card__body {
-  gap: 0.3rem;
-  padding: 1.2rem;
-}
-.util-tarot-card__title {
-  font-size: 1.4rem;
-  font-weight: 800;
-  line-height: 1.3;
-  color: var(--text-color);
-}
-.util-tarot-card__sub {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--primary-color);
-}
-.util-tarot-card__desc {
-  margin-top: 0.2rem;
-  font-size: 1.2rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .util-coin__inner,
-  .util-hex-line,
-  .util-tarot-back,
-  .util-tarot-stage__inner,
-  .util-iching-bento.is-sliding .util-iching-cards-stack,
-  .util-tarot-bento.is-sliding .util-iching-cards-stack,
-  .util-alarm-ring-banner,
-  .util-header__logo-img,
-  .util-primary-nav__icon,
-  .util-bento-item__icon-box img {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    opacity: 1 !important;
-  }
   .util-bio-chart-stage .util-bio-wave-path {
     animation: none !important;
     stroke-dashoffset: 0;
   }
 }
-.div-detail-hero__iching-grid {
+.util-bio-toolbar {
   display: grid;
-  grid-template-columns: 30rem minmax(0, 1fr);
-  align-items: stretch;
-  gap: 2.6rem;
-}
-@media (max-width: 991.98px) {
-  .div-detail-hero__iching-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.div-detail-hero__tarot-grid {
-  display: grid;
-  grid-template-columns: 27rem minmax(0, 1fr);
-  align-items: start;
-  gap: 2.8rem;
-}
-@media (max-width: 991.98px) {
-  .div-detail-hero__tarot-grid {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
-}
-.div-detail-hero__hex-panel {
-  justify-content: space-between;
-  gap: 1.6rem;
-  padding: 2.2rem;
+  grid-template-columns: auto minmax(18rem, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.2rem 1.6rem;
   background-color: var(--bg-surface);
-  border: 2px solid var(--primary-color);
-  border-radius: 2.4rem;
-  box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.6rem;
 }
-.div-detail-hero__svg-frame {
-  width: 12.4rem;
-  height: 12.4rem;
-  padding: 1.4rem;
-  background-color: var(--primary-soft-bg, var(--body-bg));
-  border: 1.5px dashed var(--primary-color);
-  border-radius: 2rem;
+@media (max-width: 767.98px) {
+  .util-bio-toolbar {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
 }
-.div-detail-hero__svg-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: var(--zodiac-filter);
+.util-bio-toolbar__info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
 }
-.div-detail-hero__lines-stack {
-  gap: 0.75rem;
-  width: 100%;
-  padding-top: 1.2rem;
-  border-top: 1px dashed var(--border-color);
-}
-.div-detail-hero__subtitle {
-  font-size: 1.5rem;
+.util-bio-toolbar__label {
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-muted);
 }
-.div-detail-hero__tarot-col {
-  gap: 1.4rem;
-  width: 100%;
-  max-width: 27rem;
-}
-
-.div-hao-row {
-  display: grid;
-  grid-template-columns: 4.8rem 1fr 4.4rem;
-  align-items: center;
-  gap: 0.8rem;
-}
-.div-hao-row__label, .div-hao-row__type {
-  font-size: 1.15rem;
+.util-bio-toolbar__date {
+  font-size: 1.4rem;
   font-weight: 800;
-  color: var(--text-muted);
-}
-.div-hao-row__type {
-  text-align: right;
   color: var(--primary-color);
+  font-variant-numeric: tabular-nums;
 }
-.div-hao-row__bar {
-  width: 100%;
+.util-bio-toolbar__slider-wrap {
+  display: flex;
+  align-items: center;
+}
+.util-bio-toolbar__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
-.div-tarot-poster {
+.util-bio-slider {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+.util-bio-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.4rem;
+  height: 3.4rem;
+  padding: 0 1rem;
+  border-radius: 1rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  color: var(--text-color);
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.util-bio-nav-btn:hover:not(:disabled), .util-bio-nav-btn:focus-visible, .util-bio-nav-btn.is-active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+.util-bio-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.util-bio-stat-card.is-critical {
+  border-color: #f59e0b;
+}
+.util-bio-stat-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.util-bio-stat-card__trend {
+  font-size: 1.12rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.util-bio-stat-card__trend.is-up {
+  color: #10b981;
+}
+.util-bio-stat-card__trend.is-down {
+  color: #f97316;
+}
+
+.util-bio-meter {
   position: relative;
   width: 100%;
-  aspect-ratio: 7/12;
-  border-radius: 2rem;
+  height: 0.55rem;
+  border-radius: 99.9rem;
+  background-color: var(--border-color);
   overflow: hidden;
-  border: 2px solid var(--primary-color);
-  box-shadow: 0 1.4rem 3.2rem var(--shadow-color);
-  cursor: zoom-in;
+  margin: 0.4rem 0 0.2rem;
 }
-.div-tarot-poster img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.util-bio-meter__mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background-color: var(--text-muted);
+  opacity: 0.5;
+  z-index: 2;
+}
+.util-bio-meter__fill {
   display: block;
-  transition: transform 0.55s cubic-bezier(0.34, 1.32, 0.64, 1);
-}
-.div-tarot-poster[data-orientation=reversed] img {
-  transform: rotate(180deg);
-}
-.div-tarot-poster:hover, .div-tarot-poster:focus-visible {
-  transform: translateY(-3px);
-  box-shadow: 0 1.8rem 3.6rem var(--shadow-color);
+  height: 100%;
+  border-radius: 99.9rem;
+  transition: width 0.3s ease;
 }
 
-.div-orient-switch {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+.util-bio-svg {
   width: 100%;
-  padding: 0.45rem;
+  height: auto;
+  display: block;
+  cursor: crosshair;
+}
+
+.util-bio-advice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.util-bio-jumps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+.util-bio-jumps__group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.util-bio-jumps__label {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.util-bio-jumps__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.util-bio-jump-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem;
+  border-radius: 99.9rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border-color);
+  background-color: var(--body-bg);
+  color: var(--text-color);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.util-bio-jump-chip--peak {
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #059669;
+}
+.util-bio-jump-chip--critical {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #b45309;
+}
+.util-bio-jump-chip:hover, .util-bio-jump-chip:focus-visible, .util-bio-jump-chip.is-active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.util-bio-jump-empty {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+}
+
+.util-fs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+}
+
+.util-fs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.util-fs-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  border-radius: 99.9rem;
   background-color: var(--bg-surface);
   border: 1.5px solid var(--border-color);
-  border-radius: 1.4rem;
+  color: var(--text-color);
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
-.div-orient-switch__btn {
-  height: 3.8rem;
-  padding: 0 0.8rem;
-  border-radius: 1rem;
+.util-fs-chip:hover, .util-fs-chip:focus-visible, .util-fs-chip.is-active, .util-fs-chip[aria-pressed=true] {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.util-fs-badge--napam {
+  background-color: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+.util-fs-badge--lucdieu {
+  background-color: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+.util-fs-badge--bagua {
+  background-color: rgba(79, 70, 229, 0.14);
+  color: #4f46e5;
+}
+
+.util-fs-empty {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  padding: 4rem 2rem;
+  text-align: center;
+  background-color: var(--bg-surface);
+  border: 1.5px dashed var(--border-color);
+  border-radius: 2rem;
+}
+.util-fs-empty p {
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.util-bio-capsule {
+  position: relative;
+  width: 100%;
+  min-height: 23rem;
+  border-radius: 1.8rem;
+  overflow: hidden;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.util-bio-liquid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.util-bio-liquid__layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--bio-fill, 50%);
+  display: flex;
+  flex-direction: column;
+  animation: bioLiquidRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.util-bio-liquid__layer--back {
+  opacity: 0.16;
+}
+.util-bio-liquid__layer--back .util-bio-liquid__wave {
+  animation: bioWaveFlow 5.6s linear infinite reverse;
+}
+.util-bio-liquid__layer--front {
+  opacity: 0.28;
+}
+.util-bio-liquid__layer--front .util-bio-liquid__wave {
+  animation: bioWaveFlow 3.8s linear infinite;
+}
+.util-bio-liquid__wave {
+  width: 200%;
+  height: 1.8rem;
+  flex-shrink: 0;
+  margin-bottom: -1px;
+  fill: var(--bio-color);
+}
+.util-bio-liquid__body {
+  flex: 1;
+  width: 100%;
+  background-color: var(--bio-color);
+}
+
+.util-bio-capsule__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 1.8rem 1.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.util-bio-emblem {
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: var(--body-bg);
+  border: 2px solid var(--bio-color);
+  box-shadow: 0 0.6rem 1.6rem rgba(15, 23, 42, 0.1);
+  animation: bioHeartbeat 2.2s ease-in-out infinite;
+}
+.util-bio-emblem svg {
+  width: 2.4rem;
+  height: 2.4rem;
+  fill: none;
+  stroke: var(--bio-color);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.util-bio-capsule__metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.util-bio-capsule__val {
+  font-size: 3.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--bio-color);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
+}
+
+.util-bio-capsule__phase {
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-color);
+}
+
+.util-bio-capsule__date {
+  padding: 0.32rem 1.1rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
   font-size: 1.2rem;
   font-weight: 800;
-  color: var(--text-muted);
-}
-.div-orient-switch__btn:hover, .div-orient-switch__btn:focus-visible {
-  color: var(--text-color);
-}
-.div-orient-switch__btn.is-active {
-  background-color: var(--primary-color);
-  color: #ffffff;
-  box-shadow: 0 0.4rem 1rem var(--shadow-color);
-}
-.div-orient-switch__btn[data-set-orient=reversed].is-active {
-  background-color: var(--color-danger, #dc2626);
+  color: var(--bio-color);
+  font-variant-numeric: tabular-nums;
 }
 
-.div-orient-pill-row {
-  gap: 0.8rem;
+.util-bio-ecg {
+  width: 100%;
+  height: 3.2rem;
+  margin-top: 0.2rem;
+}
+.util-bio-ecg svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.util-bio-ecg__track {
+  fill: none;
+  stroke: var(--bio-color);
+  stroke-width: 1.8;
+  opacity: 0.22;
+}
+.util-bio-ecg__pulse {
+  fill: none;
+  stroke: var(--bio-color);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 38 100;
+  stroke-dashoffset: 138;
+  animation: bioEcgSweep 2.2s linear infinite;
 }
 
-.div-lightbox-tarot-img {
-  aspect-ratio: 7/12;
-  object-fit: contain;
-}
-.div-lightbox-tarot-img.is-reversed {
-  transform: rotate(180deg);
-}
-
-.div-detail-blocks {
-  gap: 1.6rem;
-}
-
-.div-tarot-compare-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.6rem;
-}
-@media (max-width: 767.98px) {
-  .div-tarot-compare-grid {
-    grid-template-columns: 1fr;
+@keyframes bioLiquidRise {
+  from {
+    height: 8%;
+  }
+  to {
+    height: var(--bio-fill, 50%);
   }
 }
+@keyframes bioWaveFlow {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes bioHeartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.1);
+  }
+  26% {
+    transform: scale(0.98);
+  }
+  38% {
+    transform: scale(1.07);
+  }
+  52% {
+    transform: scale(1);
+  }
+}
+@keyframes bioEcgSweep {
+  from {
+    stroke-dashoffset: 138;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .util-bio-liquid__layer,
+  .util-bio-liquid__wave,
+  .util-bio-emblem,
+  .util-bio-ecg__pulse {
+    animation: none;
+  }
+  .util-bio-ecg__pulse {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+  }
+}
+.util-bio-toolbar__slider-wrap {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
 
-.div-detail-block {
-  gap: 0.8rem;
-  padding: 2rem 2.2rem;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 2rem;
+.util-bio-slider-ticks {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
-.div-detail-block--highlight {
-  background-color: var(--primary-soft-bg, var(--bg-surface));
-  border-color: var(--primary-color);
+.util-bio-slider-ticks > span:first-child {
+  justify-self: start;
 }
-.div-detail-block__title {
-  font-size: 1.7rem;
-  font-weight: 800;
+.util-bio-slider-ticks > span:last-child {
+  justify-self: end;
+}
+.util-bio-slider-ticks__today {
+  justify-self: center;
+  padding: 0.2rem 0.85rem;
+  border: none;
+  border-radius: 99.9rem;
+  background-color: rgba(245, 158, 11, 0.14);
   color: var(--primary-color);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
-.div-detail-block__kicker {
-  font-size: 1.4rem;
-  line-height: 1.55;
+.util-bio-slider-ticks__today:hover, .util-bio-slider-ticks__today:focus-visible {
+  background-color: rgba(245, 158, 11, 0.24);
+}
+
+.div-detail-hero__subtitle {
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.5;
   color: var(--text-muted);
 }
-.div-detail-block__kicker strong {
-  color: var(--text-color);
+
+.div-detail-block__title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--primary-color);
 }
 .div-detail-block__text {
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   line-height: 1.75;
   color: var(--text-color);
 }
@@ -14579,6 +16044,10 @@ body[data-page=festival] .header,
   gap: 1.6rem;
   padding-top: 2rem;
   border-top: 1px dashed var(--border-color);
+}
+.div-related-section__head {
+  flex-wrap: wrap;
+  gap: 1rem;
 }
 .div-related-section__title {
   font-size: 1.9rem;
@@ -14598,160 +16067,50 @@ body[data-page=festival] .header,
 }
 @media (max-width: 767.98px) {
   .div-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .div-related-grid {
     grid-template-columns: 1fr;
   }
 }
 
-.div-related-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.6rem;
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 2rem;
-}
-.div-related-card:hover, .div-related-card:focus-visible {
-  border-color: var(--primary-color);
-  background-color: var(--body-bg);
-  transform: translateY(-3px);
-  box-shadow: 0 0.8rem 2rem var(--shadow-color);
-}
-.div-related-card__head {
-  gap: 0.6rem;
-}
-.div-related-card__role {
-  font-size: 1.15rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: var(--primary-color);
-}
-.div-related-card__num {
-  padding: 0.2rem 0.8rem;
-  border-radius: 99.9rem;
-  background-color: var(--body-bg);
-  border: 1px solid var(--border-color);
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--text-muted);
-}
-.div-related-card__main {
-  gap: 1.2rem;
-}
-.div-related-card__svg-wrap {
-  width: 5.2rem;
-  height: 5.2rem;
-  padding: 0.6rem;
-  border-radius: 1.2rem;
-  background-color: var(--body-bg);
-  border: 1px solid var(--border-color);
-}
-.div-related-card__svg-wrap img {
+.div-sidebar-search {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: var(--zodiac-filter);
 }
-.div-related-card__info {
-  gap: 0.2rem;
-  min-width: 0;
-}
-.div-related-card__info strong {
-  font-size: 1.55rem;
-  font-weight: 800;
-  color: var(--text-color);
-}
-.div-related-card__info span {
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-.div-related-card__info small {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: var(--primary-color);
-}
-.div-related-card__note {
-  font-size: 1.2rem;
-  line-height: 1.45;
-  color: var(--text-muted);
-  padding-top: 0.8rem;
-  border-top: 1px dashed var(--border-color);
-}
-
-.div-related-tarot-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.2rem;
-}
-@media (max-width: 767.98px) {
-  .div-related-tarot-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 .div-sidebar-search .util-field__input {
-  height: 4.2rem;
-  font-size: 1.35rem;
+  height: 4.4rem;
+  font-size: 1.4rem;
 }
 
 .div-sidebar-chips {
-  gap: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
 }
 
 .div-sidebar-chip {
-  height: 3.2rem;
-  padding: 0 1.1rem;
+  height: 3.4rem;
+  padding: 0 1.25rem;
   border-radius: 99.9rem;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--text-muted);
+  cursor: pointer;
 }
 .div-sidebar-chip:hover, .div-sidebar-chip:focus-visible {
   border-color: var(--primary-color);
-  color: var(--text-color);
+  color: var(--primary-color);
 }
-.div-sidebar-chip.is-active {
+.div-sidebar-chip.is-active, .div-sidebar-chip[aria-pressed=true] {
   background-color: var(--primary-color);
   border-color: var(--primary-color);
   color: #ffffff;
 }
 
-.div-sidebar-item__svg {
-  width: 4.4rem;
-  height: 4.4rem;
-  padding: 0.5rem;
-  border-radius: 1.1rem;
-  background-color: var(--body-bg);
-  border: 1px solid var(--border-color);
-}
-.div-sidebar-item__svg img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: var(--zodiac-filter);
-}
-.div-sidebar-item__tarot-thumb {
-  width: 3.8rem;
-  aspect-ratio: 7/12;
-  border-radius: 0.6rem;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
-}
-.div-sidebar-item__tarot-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .div-tarot-poster img {
-    transition-duration: 0.01ms !important;
-  }
-}
 .auth-page {
   padding-bottom: 60px;
 }
@@ -15416,6 +16775,1194 @@ body[data-page=festival] .header,
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--text-muted);
+}
+
+.profile-skip-link:focus {
+  position: fixed;
+  top: 1.2rem;
+  left: 1.2rem;
+  z-index: 200;
+  width: auto;
+  height: auto;
+  padding: 1rem 1.8rem;
+  clip: auto;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-radius: 1.2rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  box-shadow: 0 0.8rem 2rem var(--shadow-color);
+}
+
+.profile-page {
+  padding-bottom: 60px;
+}
+
+.profile-banner {
+  position: relative;
+  overflow: hidden;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 2.8rem 3.2rem;
+  background-color: var(--primary-color);
+  border: 1px solid var(--primary-hover);
+  border-radius: 2.8rem;
+  color: #ffffff;
+  box-shadow: 0 1rem 2.8rem var(--shadow-color);
+}
+@media (max-width: 767.98px) {
+  .profile-banner {
+    padding: 2rem;
+    border-radius: 2rem;
+  }
+}
+.profile-banner__left {
+  position: relative;
+  z-index: 2;
+  gap: 2rem;
+  min-width: 0;
+}
+@media (max-width: 575.98px) {
+  .profile-banner__left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.4rem;
+  }
+}
+.profile-banner__avatar-wrap {
+  position: relative;
+}
+.profile-banner__avatar {
+  width: 7.4rem;
+  height: 7.4rem;
+  border-radius: 2.2rem;
+  background-color: #ffffff;
+  color: var(--primary-active);
+  font-size: 2.6rem;
+  font-weight: 800;
+  box-shadow: 0 0.8rem 2rem rgba(0, 0, 0, 0.18);
+}
+.profile-banner__zodiac-badge {
+  position: absolute;
+  right: -0.6rem;
+  bottom: -0.6rem;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 50%;
+  background-color: var(--body-bg);
+  border: 2px solid var(--primary-color);
+  box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.2);
+}
+.profile-banner__zodiac-badge img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  filter: var(--zodiac-filter);
+}
+.profile-banner__identity {
+  gap: 0.6rem;
+  min-width: 0;
+}
+.profile-banner__eyebrow-row {
+  gap: 0.7rem;
+}
+.profile-banner__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1.2rem;
+  border-radius: 99.9rem;
+  background-color: #ffffff;
+  color: var(--primary-active);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.profile-banner__pill--soft {
+  background-color: var(--hero-box-bg);
+  border: 1px solid var(--hero-border-color);
+  color: #ffffff;
+}
+.profile-banner__name {
+  font-size: clamp(2.4rem, 2.8vw, 3.2rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+}
+.profile-banner__meta {
+  gap: 0.8rem;
+  font-size: 1.4rem;
+  color: var(--hero-text-soft);
+}
+.profile-banner__meta strong {
+  color: #ffffff;
+}
+.profile-banner__actions {
+  position: relative;
+  z-index: 2;
+  gap: 1rem;
+}
+.profile-banner__btn {
+  height: 4.4rem;
+  padding: 0 1.8rem;
+  border-radius: 1.4rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.profile-banner__btn .icon {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.profile-banner__btn--primary {
+  background-color: #ffffff;
+  color: var(--primary-active);
+}
+.profile-banner__btn--primary .icon {
+  filter: var(--zodiac-filter);
+}
+.profile-banner__btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.6rem 1.6rem rgba(0, 0, 0, 0.18);
+}
+.profile-banner__btn--soft {
+  background-color: var(--hero-chip-bg);
+  border: 1px solid var(--hero-border-color);
+  color: #ffffff;
+}
+.profile-banner__btn--soft .icon {
+  filter: brightness(0) invert(1);
+}
+.profile-banner__btn--soft:hover {
+  background-color: var(--primary-active);
+}
+.profile-banner__btn--ghost {
+  background-color: transparent;
+  border: 1px solid var(--hero-border-color);
+  color: #ffffff;
+}
+.profile-banner__btn--ghost:hover {
+  background-color: rgba(239, 68, 68, 0.25);
+  border-color: #ffffff;
+}
+.profile-banner__watermark {
+  position: absolute;
+  right: 1.2rem;
+  bottom: -1.4rem;
+  width: 16rem;
+  height: 16rem;
+  object-fit: contain;
+  opacity: 0.14;
+  filter: var(--zodiac-filter-active);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.profile-digest {
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin-top: 2rem;
+  padding: 1.8rem 2.2rem;
+  background-color: var(--tooltip-bg, var(--bg-surface));
+  border: 1.5px solid var(--primary-color);
+  border-radius: 2.2rem;
+  box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+}
+.profile-digest[hidden] {
+  display: none !important;
+}
+.profile-digest__main {
+  flex: 1 1 42rem;
+  gap: 0.6rem;
+}
+.profile-digest__head {
+  gap: 0.8rem;
+}
+.profile-digest__badge {
+  padding: 0.3rem 1.1rem;
+  border-radius: 99.9rem;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.profile-digest__title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--tooltip-text, var(--text-color));
+}
+.profile-digest__body {
+  gap: 0.45rem;
+  font-size: 1.35rem;
+  line-height: 1.55;
+  color: var(--tooltip-text, var(--text-color));
+}
+.profile-digest__actions {
+  gap: 0.8rem;
+}
+.profile-digest__btn {
+  height: 3.8rem;
+  padding: 0 1.4rem;
+  border-radius: 1.1rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-digest__btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+.profile-digest__btn--done {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+.profile-digest__btn--done:hover {
+  background-color: var(--primary-hover);
+  color: #ffffff;
+}
+
+.profile-radar {
+  margin-top: 2.4rem;
+  gap: 1.6rem;
+}
+.profile-radar__header {
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+.profile-radar__title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.profile-radar__sub {
+  margin-top: 0.3rem;
+  font-size: 1.35rem;
+  color: var(--text-muted);
+}
+.profile-radar__switch {
+  gap: 0.4rem;
+  padding: 0.45rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 99.9rem;
+}
+.profile-radar__switch-btn {
+  height: 3.6rem;
+  padding: 0 1.6rem;
+  border-radius: 99.9rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.profile-radar__switch-btn.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+.profile-radar__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 1199.98px) {
+  .profile-radar__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .profile-radar__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-radar-card {
+  justify-content: space-between;
+  gap: 1.1rem;
+  padding: 2rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 2.2rem;
+  box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+}
+.profile-radar-card[data-status=cat] {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+.profile-radar-card[data-status=xau] {
+  border-color: rgba(239, 68, 68, 0.45);
+}
+.profile-radar-card--vegan.is-vegan-day {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft-bg, var(--body-bg));
+}
+.profile-radar-card__head {
+  gap: 0.8rem;
+}
+.profile-radar-card__label {
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+.profile-radar-card__badge, .profile-radar-card__tag {
+  padding: 0.25rem 0.9rem;
+  border-radius: 99.9rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.profile-radar-card__badge {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+.profile-radar-card__badge.is-good {
+  background-color: var(--color-success);
+}
+.profile-radar-card__badge.is-bad {
+  background-color: var(--color-danger);
+}
+.profile-radar-card__tag {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--primary-color);
+}
+.profile-radar-card__title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-color);
+}
+.profile-radar-card__desc {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.profile-radar-card__remedy {
+  padding: 1rem 1.2rem;
+  background-color: rgba(239, 68, 68, 0.08);
+  border: 1px dashed rgba(239, 68, 68, 0.4);
+  border-radius: 1.2rem;
+  font-size: 1.25rem;
+  line-height: 1.45;
+  color: var(--text-color);
+}
+.profile-radar-card__remedy[hidden] {
+  display: none !important;
+}
+.profile-radar-card__remedy strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--color-danger);
+}
+.profile-radar-card__hours-group {
+  gap: 0.8rem;
+}
+.profile-radar-card__hour-block {
+  gap: 0.25rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 1.2rem;
+  font-size: 1.25rem;
+}
+.profile-radar-card__hour-block span {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.profile-radar-card__hour-block strong {
+  line-height: 1.45;
+  color: var(--text-color);
+}
+.profile-radar-card__hour-block--good {
+  background-color: rgba(34, 197, 94, 0.09);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+.profile-radar-card__hour-block--good span {
+  color: var(--color-success);
+}
+.profile-radar-card__hour-block--bad {
+  background-color: rgba(239, 68, 68, 0.07);
+  border: 1px solid rgba(239, 68, 68, 0.26);
+}
+.profile-radar-card__hour-block--bad span {
+  color: var(--color-danger);
+}
+.profile-radar-card__dir-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  background-color: var(--bg-surface);
+  border-radius: 1.4rem;
+}
+.profile-radar-card__dir-row small {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+.profile-radar-card__dir-row strong {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-success);
+}
+.profile-radar-card__dir-row strong.is-danger {
+  color: var(--color-danger);
+}
+.profile-radar-card__chips-wrap {
+  gap: 0.65rem;
+}
+.profile-radar-card__chips-line {
+  gap: 0.35rem;
+}
+.profile-radar-card__chips-line small {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.profile-radar-card__chips {
+  gap: 0.5rem;
+}
+.profile-radar-card__chips span {
+  padding: 0.25rem 0.85rem;
+  border-radius: 99.9rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-radar-card__foot {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border-color);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.profile-workspace {
+  --grid-gutter-y: 2.2rem;
+  margin-top: 2.4rem;
+  align-items: start;
+}
+
+.profile-nav-card {
+  position: sticky;
+  top: calc(30px + 100px + 2rem);
+  padding: 1.4rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 2.4rem;
+  box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+}
+@media (max-width: 991.98px) {
+  .profile-nav-card {
+    position: static;
+  }
+}
+
+.profile-nav-list {
+  gap: 0.6rem;
+}
+@media (max-width: 991.98px) {
+  .profile-nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.profile-nav-btn {
+  gap: 1rem;
+  width: 100%;
+  min-height: 4.6rem;
+  padding: 0 1.6rem;
+  border-radius: 1.4rem;
+  background-color: transparent;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-color);
+  text-align: left;
+}
+@media (max-width: 991.98px) {
+  .profile-nav-btn {
+    width: auto;
+    flex: 1 1 auto;
+  }
+}
+.profile-nav-btn:hover {
+  background-color: var(--bg-surface);
+  color: var(--primary-color);
+}
+.profile-nav-btn.is-active, .profile-nav-btn[aria-selected=true] {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  box-shadow: 0 0.6rem 1.4rem var(--shadow-color);
+}
+.profile-nav-btn.is-active .profile-nav-btn__count, .profile-nav-btn[aria-selected=true] .profile-nav-btn__count {
+  background-color: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+.profile-nav-btn__count {
+  padding: 0.2rem 0.8rem;
+  border-radius: 99.9rem;
+  background-color: var(--bg-surface);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+
+.profile-content-card {
+  padding: 2.8rem 3rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 2.6rem;
+  box-shadow: 0 0.6rem 2rem var(--shadow-color);
+}
+@media (max-width: 575.98px) {
+  .profile-content-card {
+    padding: 1.8rem;
+    border-radius: 2rem;
+  }
+}
+
+.profile-tabpanel {
+  gap: 2.2rem;
+}
+.profile-tabpanel[hidden] {
+  display: none !important;
+}
+
+.profile-panel-head {
+  flex-wrap: wrap;
+  gap: 1.4rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--border-color);
+}
+.profile-panel-head__title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.profile-panel-head__sub {
+  margin-top: 0.35rem;
+  font-size: 1.35rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.profile-alert {
+  margin-bottom: 1.8rem;
+  padding: 1.2rem 1.6rem;
+  border-radius: 1.4rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.profile-alert[hidden] {
+  display: none !important;
+}
+.profile-alert[data-type=success] {
+  background-color: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: var(--color-success);
+}
+.profile-alert[data-type=error] {
+  background-color: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: var(--color-danger);
+}
+
+.profile-form {
+  gap: 1.8rem;
+}
+.profile-form__row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 767.98px) {
+  .profile-form__row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+.profile-form__row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+}
+@media (max-width: 767.98px) {
+  .profile-form__row-3 {
+    grid-template-columns: 1fr;
+  }
+}
+.profile-form__picker-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 0.95fr 0.95fr 1.5fr;
+  gap: 1.4rem;
+}
+@media (max-width: 1199.98px) {
+  .profile-form__picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .profile-form__picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.profile-form__group {
+  gap: 0.65rem;
+  min-width: 0;
+}
+.profile-form__label {
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+.profile-form__input {
+  width: 100%;
+  height: 4.8rem;
+  padding: 0 1.4rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.4rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+.profile-form__input:focus {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  box-shadow: 0 0 0 3px var(--primary-soft-bg);
+}
+.profile-form__input[aria-invalid=true] {
+  border-color: var(--color-danger);
+}
+.profile-form__error {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-danger);
+}
+.profile-form__error[hidden] {
+  display: none !important;
+}
+.profile-form__hint {
+  font-size: 1.25rem;
+  color: var(--text-muted);
+}
+.profile-form__actions {
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-top: 0.4rem;
+}
+
+.profile-btn-primary {
+  height: 4.6rem;
+  padding: 0 2.2rem;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-radius: 1.4rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+}
+.profile-btn-primary:hover {
+  background-color: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+.profile-btn-outline {
+  height: 4.2rem;
+  padding: 0 1.8rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.3rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-btn-outline:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.profile-gender-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  height: 4.8rem;
+  padding: 0.45rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.4rem;
+}
+
+.profile-gender-btn {
+  border-radius: 1rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.profile-gender-btn.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.profile-elements {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+@media (max-width: 575.98px) {
+  .profile-elements {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.profile-elements__btn {
+  gap: 0.5rem;
+  height: 4.8rem;
+  padding: 0 0.6rem;
+  border-radius: 1.2rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-elements__btn img {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.profile-elements__btn:hover {
+  border-color: var(--primary-color);
+}
+.profile-elements__btn.is-active {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+.profile-elements__btn.is-active img {
+  filter: brightness(0) invert(1);
+}
+
+.profile-subcard {
+  gap: 1.6rem;
+  padding: 2rem 2.2rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 2rem;
+}
+.profile-subcard[hidden] {
+  display: none !important;
+}
+.profile-subcard__head {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.profile-subcard__title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+
+.profile-family-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+@media (max-width: 767.98px) {
+  .profile-family-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-member-card {
+  position: relative;
+  justify-content: space-between;
+  gap: 1.4rem;
+  padding: 1.8rem 2rem;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
+  border-radius: 2rem;
+}
+.profile-member-card:hover {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  transform: translateY(-2px);
+  box-shadow: 0 0.8rem 2rem var(--shadow-color);
+}
+.profile-member-card__top {
+  gap: 1.4rem;
+}
+.profile-member-card__icon {
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 1.4rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+}
+.profile-member-card__icon img {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+  filter: var(--zodiac-filter);
+}
+.profile-member-card__info {
+  gap: 0.25rem;
+  min-width: 0;
+}
+.profile-member-card__name-row {
+  gap: 0.6rem;
+}
+.profile-member-card__name {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.profile-member-card__rel {
+  padding: 0.2rem 0.85rem;
+  border-radius: 99.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+.profile-member-card__sub {
+  font-size: 1.3rem;
+  color: var(--text-muted);
+}
+.profile-member-card__harmony {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-member-card__foot {
+  gap: 1rem;
+  padding-top: 1.1rem;
+  border-top: 1px dashed var(--border-color);
+}
+.profile-member-card__bazi-link {
+  height: 3.6rem;
+  padding: 0 1.4rem;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-radius: 1rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.profile-member-card__bazi-link:hover {
+  background-color: var(--primary-hover);
+}
+.profile-member-card__del {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+.profile-member-card__del:hover {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.profile-empty {
+  grid-column: 1/-1;
+  padding: 2.8rem;
+  text-align: center;
+  background-color: var(--bg-surface);
+  border: 1.5px dashed var(--border-color);
+  border-radius: 2rem;
+  font-size: 1.4rem;
+  color: var(--text-muted);
+}
+
+.profile-switch {
+  gap: 0.9rem;
+  cursor: pointer;
+}
+.profile-switch__track {
+  position: relative;
+  width: 4.6rem;
+  height: 2.6rem;
+  border-radius: 99.9rem;
+  background-color: var(--border-color);
+}
+.profile-switch__track::after {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: #ffffff;
+  transition: transform 0.25s ease;
+}
+input:checked + .profile-switch__track {
+  background-color: var(--primary-color);
+}
+input:checked + .profile-switch__track::after {
+  transform: translateX(2rem);
+}
+.profile-switch__label {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.profile-veg-plans {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 1199.98px) {
+  .profile-veg-plans {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .profile-veg-plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-plan-card {
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.3rem 1.4rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.5rem;
+  text-align: left;
+}
+.profile-plan-card strong {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.profile-plan-card small {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+.profile-plan-card:hover {
+  border-color: var(--primary-color);
+}
+.profile-plan-card.is-active {
+  background-color: var(--primary-soft-bg, var(--body-bg));
+  border-color: var(--primary-color);
+  box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+}
+.profile-plan-card.is-active strong {
+  color: var(--primary-color);
+}
+
+.profile-custom-days {
+  gap: 1rem;
+}
+.profile-custom-days[hidden] {
+  display: none !important;
+}
+.profile-custom-days__grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+@media (max-width: 767.98px) {
+  .profile-custom-days__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.profile-custom-days__btn {
+  height: 3.6rem;
+  border-radius: 0.9rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-custom-days__btn.is-selected {
+  background-color: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #ffffff;
+}
+
+.profile-check-row,
+.profile-slot-row {
+  gap: 1.4rem;
+}
+
+.profile-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 767.98px) {
+  .profile-check-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-check {
+  gap: 0.8rem;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text-color);
+  cursor: pointer;
+}
+.profile-check input {
+  width: 1.8rem;
+  height: 1.8rem;
+  accent-color: var(--primary-color);
+}
+
+.profile-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 767.98px) {
+  .profile-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-radio-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.3rem 1.4rem;
+  background-color: var(--body-bg);
+  border: 1.5px solid var(--border-color);
+  border-radius: 1.4rem;
+  cursor: pointer;
+}
+.profile-radio-card input {
+  margin-top: 0.3rem;
+  accent-color: var(--primary-color);
+}
+.profile-radio-card strong {
+  display: block;
+  font-size: 1.35rem;
+  color: var(--text-color);
+}
+.profile-radio-card small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+}
+.profile-radio-card:has(input:checked) {
+  border-color: var(--primary-color);
+  background-color: var(--primary-soft-bg, var(--body-bg));
+}
+
+.profile-mode-detail {
+  gap: 0.9rem;
+  padding: 1.4rem;
+  background-color: var(--body-bg);
+  border: 1px dashed var(--border-color);
+  border-radius: 1.4rem;
+}
+.profile-mode-detail[hidden] {
+  display: none !important;
+}
+
+.profile-upcoming-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (max-width: 767.98px) {
+  .profile-upcoming-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .profile-upcoming-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.profile-upcoming-pill {
+  gap: 0.3rem;
+  padding: 1.1rem 1.3rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 1.4rem;
+}
+.profile-upcoming-pill strong {
+  font-size: 1.35rem;
+  color: var(--primary-color);
+}
+.profile-upcoming-pill span {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-color);
+}
+.profile-upcoming-pill small {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.profile-pw-meter {
+  width: 100%;
+  height: 0.8rem;
+  margin-top: 0.2rem;
+  accent-color: var(--primary-color);
+}
+
+.profile-backup-box {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.profile-backup-box__actions {
+  gap: 1rem;
+}
+
+.fs-reminder-toast {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 160;
+  width: min(42rem, 100vw - 3.2rem);
+  padding: 1.8rem 2rem;
+  background-color: var(--body-bg);
+  border: 2px solid var(--primary-color);
+  border-radius: 2rem;
+  box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
+  gap: 1rem;
+}
+.fs-reminder-toast[hidden] {
+  display: none !important;
+}
+.fs-reminder-toast__head {
+  gap: 1rem;
+}
+.fs-reminder-toast__title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--primary-color);
+}
+.fs-reminder-toast__close {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background-color: var(--bg-surface);
+  font-weight: 800;
+  color: var(--text-color);
+}
+.fs-reminder-toast__body {
+  font-size: 1.35rem;
+  line-height: 1.55;
+  color: var(--text-color);
+}
+.fs-reminder-toast__actions {
+  gap: 0.8rem;
 }
 
 :root, [data-theme=earth] {
