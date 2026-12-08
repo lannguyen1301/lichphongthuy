@@ -1,0 +1,117 @@
+// scss/components/_segmented-control.scss
+// Component chuyển chế độ có thanh trượt mượt (dùng chung toàn web)
+// Cách dùng: đặt style="--seg-count: 2; --seg-index: 0;" trên .segmented-control
+@use "../abstracts" as abs;
+
+.segmented-control {
+    --seg-count: 2;
+    --seg-index: 0;
+    --seg-pad: 0.4rem;
+    --seg-radius: 1.4rem;
+    --seg-radius-inner: 1rem;
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--seg-count), minmax(0, 1fr));
+    align-items: center;
+    height: 4.8rem;
+    padding: var(--seg-pad);
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--seg-radius);
+    user-select: none;
+    @extend %transTheme;
+
+    // Thanh trượt (sliding pill) tự canh khớp 100% độ rộng 1 cột
+    &::before {
+        content: "";
+        position: absolute;
+        top: var(--seg-pad);
+        bottom: var(--seg-pad);
+        left: var(--seg-pad);
+        width: calc((100% - (var(--seg-pad) * 2)) / var(--seg-count));
+        border-radius: var(--seg-radius-inner);
+        background-color: var(--primary-color);
+        box-shadow: 0 0.35rem 1rem var(--shadow-color);
+        transform: translateX(calc(var(--seg-index) * 100%));
+        transition:
+            transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+            var(--theme-transition);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    &__item {
+        position: relative;
+        z-index: 1;
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+        height: 100%;
+        padding: 0 1.2rem;
+        border-radius: var(--seg-radius-inner);
+        background: transparent;
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        cursor: pointer;
+        @extend %textNoWrap;
+        transition: color 0.24s ease;
+
+        &:hover {
+            color: var(--text-color);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--primary-color);
+            outline-offset: -2px;
+        }
+
+        &.is-active {
+            color: #ffffff;
+
+            .segmented-control__dot {
+                background-color: #ffffff;
+                box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+                @extend %animFestivalPop;
+            }
+        }
+    }
+
+    &__dot {
+        width: 0.72rem;
+        height: 0.72rem;
+        border-radius: 50%;
+        background-color: var(--text-muted);
+        @extend %flexItemFixed;
+        transition:
+            background-color 0.24s ease,
+            box-shadow 0.24s ease;
+    }
+
+    // Biến thể nhỏ gọn (dùng cho chuyển Dương lịch / Âm lịch, tab mini...)
+    &--sm {
+        --seg-pad: 0.35rem;
+        --seg-radius: 1.2rem;
+        --seg-radius-inner: 0.85rem;
+        height: 3.8rem;
+
+        .segmented-control__item {
+            padding: 0 1.3rem;
+            font-size: 1.25rem;
+        }
+    }
+
+    // Biến thể dạng viên thuốc bo tròn
+    &--pill {
+        --seg-radius: 99.9rem;
+        --seg-radius-inner: 99.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .segmented-control::before,
+    .segmented-control__item.is-active .segmented-control__dot {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

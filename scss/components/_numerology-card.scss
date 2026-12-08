@@ -37,7 +37,6 @@
     width: 100%;
     max-width: 28rem;
 
-    // Màu viền điểm nhấn theo Nguyên tố (fire / water / air / earth / metal)
     &[data-element="fire"] {
         --num-accent: #ef4444;
     }
@@ -89,19 +88,16 @@
     }
 
     &__zoom {
+        @extend %pillBadge;
         position: absolute;
         right: 1.2rem;
         bottom: 1.2rem;
         z-index: 3;
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
         padding: 0.5rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: rgba(15, 23, 42, 0.84);
         border: 1px solid rgba(255, 255, 255, 0.28);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 800;
         backdrop-filter: blur(6px);
         pointer-events: none;
         opacity: 0;
@@ -112,19 +108,14 @@
     }
 }
 
-// Công tắc chuyển Style 1 / Style 2 (ẩn sẵn cho tới khi kích hoạt bộ ảnh Style 2)
+// Công tắc chuyển Style 1 / Style 2
 .numerology-style-switch {
+    @extend %bentoSubCard;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
     padding: 0.5rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 1.6rem;
-
-    &[hidden] {
-        display: none !important;
-    }
 
     &__btn {
         @extend %inlineFlexCenter;
@@ -150,13 +141,11 @@
     }
 }
 
-// Khối Bento đầu cột phải
 .numerology-hero-head {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     gap: 1.1rem;
     padding: 2rem 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 2rem;
 
     @include abs.screen(sm) {
@@ -186,25 +175,21 @@
         gap: 0.8rem;
     }
 
-    &__pill {
-        @extend %inlineFlexCenter;
+    &__pill,
+    &__group-pill {
+        @extend %pillBadge;
         gap: 0.5rem;
         padding: 0.42rem 1.2rem;
-        border-radius: 99.9rem;
         font-size: 1.25rem;
-        font-weight: 800;
+    }
+
+    &__pill {
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         color: var(--text-color);
     }
 
     &__group-pill {
-        @extend %inlineFlexCenter;
-        gap: 0.5rem;
-        padding: 0.42rem 1.2rem;
-        border-radius: 99.9rem;
-        font-size: 1.25rem;
-        font-weight: 800;
         border: 1px solid transparent;
 
         &[data-group-code="life_path"] {
@@ -235,8 +220,8 @@
     }
 
     &__keyword {
+        @extend %pillBadge;
         padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.25rem;
@@ -245,14 +230,12 @@
     }
 }
 
-// Khối câu đối 2 vế song song trong Hero Bento
 .numerology-couplet {
+    @extend %bentoSubCard;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.2rem;
     padding: 1.4rem 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-left: 4px solid var(--primary-color);
     border-radius: 1.6rem;
 
@@ -282,7 +265,6 @@
     }
 }
 
-// Badge nhóm số trên Top Bar
 #nmd-group-badge {
     &[data-group-code="life_path"] {
         background-color: #059669;
@@ -302,7 +284,6 @@
     }
 }
 
-// Giữ màu gốc icon hành (fire/water/earth/metal), chỉ áp filter cho sparkle.svg (air)
 #nmd-stat-elem-icon {
     width: 3rem;
     height: 3rem;
@@ -315,7 +296,6 @@
     }
 }
 
-// Lưới 4 lá bài cùng Số Gốc
 .div-related-numerology-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -326,23 +306,18 @@
     }
 
     @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
     }
 }
 
 .num-rel-card {
+    @extend %bentoSubCard;
+    @extend %bentoInteractive;
     @extend %flexColumn;
     overflow: hidden;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 1.8rem;
-    @extend %transInteractive;
 
     &:hover,
     &:focus-visible {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
         transform: translateY(-3px);
         box-shadow: 0 1rem 2.2rem var(--shadow-color);
 

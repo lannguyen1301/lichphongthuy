@@ -13,12 +13,12 @@
 
 .util-iching-bento,
 .util-tarot-bento {
+    @extend %bentoSubCard;
     display: grid;
     align-items: stretch;
     gap: 1.8rem;
     padding: 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.4rem;
 
     @include abs.screen(lg) {
@@ -31,12 +31,11 @@
     }
 }
 
-// Đồng bộ sticky offset thoát gầm header cho cả Kinh Dịch và Tarot
 .util-ic-poster-col,
 .util-tr-poster-col {
+    @extend %flexColumn;
     position: sticky;
     top: calc(var(--header-height, 8.4rem) + 5.6rem);
-    @extend %flexColumn;
     justify-content: flex-start;
     gap: 1.2rem;
     padding: 1.4rem;
@@ -112,13 +111,10 @@
 }
 
 .util-iching-result__num {
-    @extend %inlineFlexCenter;
+    @extend %pillBadge;
     padding: 0.35rem 1.2rem;
-    border-radius: 99.9rem;
     background-color: var(--primary-color);
     color: #ffffff;
-    font-size: 1.2rem;
-    font-weight: 800;
 
     &[data-orientation="upright"] {
         background-color: #059669;
@@ -257,19 +253,17 @@
     }
 
     &__zoom {
-        @extend %flexItemCenter;
+        @extend %pillBadge;
         gap: 0.55rem;
         position: absolute;
         right: 1rem;
         bottom: 1rem;
         z-index: 3;
         padding: 0.4rem 1.1rem;
-        border-radius: 99.9rem;
         background-color: rgba(15, 23, 42, 0.84);
         border: 1px solid rgba(255, 255, 255, 0.28);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 800;
         backdrop-filter: blur(6px);
         opacity: 0;
         transform: translateY(0.4rem);
@@ -300,9 +294,14 @@
         gap: 1.2rem;
     }
 
-    &__left {
+    &__left,
+    &__actions {
         @extend %flexItemCenter;
         flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__left {
         gap: 1.2rem;
     }
 
@@ -310,12 +309,6 @@
         font-size: 1.35rem;
         font-weight: 800;
         color: var(--text-color);
-    }
-
-    &__actions {
-        @extend %flexItemCenter;
-        flex-wrap: wrap;
-        gap: 0.8rem;
     }
 }
 
@@ -325,10 +318,6 @@
     gap: 0.7rem;
     padding-top: 0.9rem;
     border-top: 1px dashed var(--border-color);
-
-    &[hidden] {
-        display: none !important;
-    }
 
     &__label {
         font-size: 1.2rem;
@@ -364,24 +353,22 @@
 }
 
 .util-ic-structure-card__code {
+    @extend %pillBadge;
     padding: 0.25rem 0.9rem;
-    border-radius: 99.9rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     font-size: 1.15rem;
-    font-weight: 800;
     color: var(--primary-color);
     font-variant-numeric: tabular-nums;
 }
 
 .util-ic-structure-card__lines {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     flex: 1;
     justify-content: center;
     gap: 0.7rem;
     padding: 1.2rem 1.4rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 1.3rem;
 }
 
@@ -405,8 +392,7 @@
 }
 
 .util-hex-line {
-    display: flex;
-    align-items: center;
+    @extend %flexItemCenter;
     gap: 0.9rem;
     width: 100%;
     height: 0.95rem;
@@ -461,12 +447,11 @@
 }
 
 .util-ic-hanzi-badge {
+    @extend %pillBadge;
     padding: 0.35rem 1.2rem;
-    border-radius: 99.9rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     font-size: 1.4rem;
-    font-weight: 800;
     color: var(--text-color);
     letter-spacing: 0.06em;
 }
@@ -478,21 +463,16 @@
 }
 
 .util-ic-omen-pill {
+    @extend %pillPrimarySoft;
     padding: 0.3rem 1rem;
-    border-radius: 99.9rem;
-    background-color: var(--primary-soft-bg, var(--bg-surface));
-    border: 1px solid var(--primary-color);
     font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--primary-color);
 }
 
 .util-ic-keyword {
+    @extend %pillBadge;
     padding: 0.32rem 1rem;
-    border-radius: 99.9rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    font-size: 1.2rem;
     font-weight: 700;
     color: var(--text-color);
 }
@@ -506,22 +486,18 @@
     border-left: 3.5px solid var(--ic-accent, var(--primary-color));
     border-radius: 0 1.2rem 1.2rem 0;
 
-    &[hidden] {
-        display: none !important;
-    }
-
     p {
         font-size: 1.3rem;
         line-height: 1.5;
-    }
 
-    p:first-child {
-        font-weight: 800;
-    }
+        &:first-child {
+            font-weight: 800;
+        }
 
-    p:last-child {
-        font-style: italic;
-        color: var(--text-muted);
+        &:last-child {
+            font-style: italic;
+            color: var(--text-muted);
+        }
     }
 }
 
@@ -613,8 +589,7 @@
 
 .util-hex-card,
 .util-tr-card {
-    display: flex;
-    flex-direction: column;
+    @extend %flexColumn;
     gap: 1rem;
     padding: 1rem;
     background-color: var(--body-bg);
@@ -675,62 +650,43 @@
     }
 }
 
-.util-tr-card__meta {
-    @extend %flexBetween;
-    align-items: center;
-    gap: 0.6rem;
-}
+.util-tr-card {
+    &__meta {
+        @extend %flexBetween;
+        align-items: center;
+        gap: 0.6rem;
+    }
 
-.util-tr-card__num {
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
+    &__num {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
 
-.util-tr-card__suit,
-.util-hex-card__status-tag {
-    padding: 0.22rem 0.85rem;
-    border-radius: 99.9rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    font-size: 1.1rem;
-    font-weight: 800;
-    color: var(--primary-color);
-}
+    &__suit {
+        @extend %pillBadge;
+        padding: 0.22rem 0.85rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        color: var(--primary-color);
+    }
 
-.util-hex-card__status-tag {
-    border-color: transparent;
-}
+    &__title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+        @extend %textEllipsis;
+    }
 
-.util-hex-card__title-row {
-    @extend %flexBetween;
-    align-items: baseline;
-    gap: 0.6rem;
-}
-
-.util-hex-card__title,
-.util-tr-card__title {
-    font-size: 1.55rem;
-    font-weight: 800;
-    line-height: 1.25;
-    color: var(--text-color);
-    @extend %textEllipsis;
-}
-
-.util-hex-card__hanzi {
-    @extend %flexItemFixed;
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: var(--primary-color);
-}
-
-.util-hex-card__sub,
-.util-tr-card__en {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    @extend %textEllipsis;
+    &__en {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
 }
 
 // Chân thẻ 2 hàng (Variant 2B) riêng cho Kinh Dịch
@@ -739,7 +695,6 @@
     padding: 1.2rem;
 
     &__body {
-        @extend %flexColumn;
         gap: 0.75rem;
         padding: 0.3rem 0.4rem 0.5rem;
     }
@@ -788,21 +743,24 @@
         color: var(--text-muted);
     }
 
+    &__sub {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        @extend %textEllipsis;
+    }
+
     .util-tr-card__num {
         @extend %flexItemFixed;
         font-size: 1.35rem;
-        font-weight: 800;
         color: var(--text-color);
-        font-variant-numeric: tabular-nums;
     }
 
-    .util-hex-card__status-tag {
+    &__status-tag {
+        @extend %pillBadge;
         @extend %flexItemFixed;
         padding: 0.3rem 0.95rem;
-        border-radius: 99.9rem;
-        border-color: transparent;
-        font-size: 1.2rem;
-        font-weight: 800;
+        border: 1px solid transparent;
         line-height: 1.2;
     }
 }

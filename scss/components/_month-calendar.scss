@@ -2,14 +2,11 @@
 @use "../abstracts" as abs;
 
 .month-cal {
+    @extend %bentoCard;
     @extend %flexColumn;
+    overflow: visible;
     gap: 1.8rem;
     padding: 2.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(sm) {
         padding: 1.4rem;
@@ -74,7 +71,7 @@
         height: 4.2rem;
         padding: 0 1.6rem;
         background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
+        border: 1.5px solid var(--border-color);
         border-radius: 1.2rem;
         font-size: 1.4rem;
         font-weight: 700;
@@ -85,36 +82,160 @@
 
         &:hover {
             border-color: var(--primary-color);
+            background-color: var(--body-bg);
         }
     }
 
     &__arrow {
-        width: 1.6rem;
-        height: 1.6rem;
+        width: 1.5rem;
+        height: 1.5rem;
         @extend %transBurgerBar;
     }
 
     &__dropdown[open] &__summary {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        background-color: var(--body-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
     }
 
     &__dropdown[open] &__arrow {
         transform: rotate(180deg);
     }
 
+    // Popover Bento chuẩn cho Month (3x4) & Year (4x3 động theo cụm 12 năm)
+    &__popover {
+        @extend %animDropdownFadeIn;
+        position: absolute;
+        top: calc(100% + 0.8rem);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 70;
+        padding: 1.4rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--primary-color);
+        border-radius: 1.8rem;
+        box-shadow: 0 1.6rem 3.6rem var(--shadow-color);
+
+        &--month {
+            width: 30rem;
+            max-width: calc(100vw - 3.2rem);
+        }
+
+        &--year {
+            width: 31rem;
+            max-width: calc(100vw - 3.2rem);
+        }
+    }
+
+    &__popover-head {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 1rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__year-nav {
+        @extend %flexBetween;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.7rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__year-step {
+        @extend %inlineFlexCenter;
+        width: 3.2rem;
+        height: 3.2rem;
+        border-radius: 0.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: var(--body-bg);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+    }
+
+    &__year-range {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__picker-grid {
+        display: grid;
+        gap: 0.6rem;
+
+        &--months {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        &--years {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    &__picker-option {
+        @extend %inlineFlexCenter;
+        width: 100%;
+        min-height: 3.8rem;
+        padding: 0.6rem 0.5rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &.is-selected,
+        &[aria-selected="true"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1.1rem var(--shadow-color);
+        }
+    }
+
+    // Giữ tương thích ngược cho year.html & festival.html đang dùng .month-cal__dropdown-menu
     &__dropdown-menu {
+        @extend %bentoCard;
+        @extend %animDropdownFadeIn;
         position: absolute;
         top: calc(100% + 0.8rem);
         left: 50%;
         transform: translateX(-50%);
         z-index: 60;
         padding: 0.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
         border-radius: 1.6rem;
         box-shadow: 0 1.2rem 3rem var(--shadow-color);
-        @extend %animDropdownFadeIn;
 
         &--grid {
             display: grid;
@@ -190,7 +311,7 @@
         }
     }
 
-    // 3. Lưới 42 ô ngày theo PHƯƠNG ÁN 1 (Bento Góc Đối Xứng)
+    // 3. Lưới 42 ô ngày (Bento Góc Đối Xứng + Tooltip chọn lọc cho Ngày Lễ)
     &__grid {
         display: grid;
         grid-template-columns: repeat(7, 1fr);
@@ -201,16 +322,23 @@
         }
     }
 
-    &__cell {
-        position: relative;
+    &__bg-wrap {
+        @extend %absCover;
+        border-radius: inherit;
         overflow: hidden;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    &__cell {
+        @extend %bentoSubCard;
         @extend %flexTopLeft;
+        position: relative;
+        overflow: visible;
         flex-direction: column;
         justify-content: space-between;
         min-height: 9.6rem;
         padding: 1rem 1rem 0.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
         border-radius: 1.6rem;
         cursor: pointer;
         z-index: 1;
@@ -227,7 +355,6 @@
             padding: 0.6rem 0.5rem;
         }
 
-        // Ngày của tháng trước / tháng sau
         &--muted {
             opacity: 0.45;
             background-color: transparent;
@@ -235,9 +362,13 @@
             .month-cal__zodiac-img {
                 opacity: 0.12;
             }
+
+            &:hover,
+            &:focus-visible {
+                opacity: 1;
+            }
         }
 
-        // Ngày Hôm nay (Khi chưa phải là ô Active)
         &--today:not(&--active) {
             border: 2px solid var(--primary-color);
             background-color: var(--body-bg);
@@ -247,13 +378,13 @@
             }
         }
 
-        // Hover vào ô thường (Tách biệt khỏi ô --active để không bao giờ bị trắng xoá)
         &:not(&--active):hover,
         &:not(&--active):focus-visible {
             border-color: var(--primary-color);
             background-color: var(--body-bg);
             transform: translateY(-2px);
             box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+            z-index: 50;
 
             .month-cal__zodiac-img {
                 opacity: 0.9;
@@ -262,7 +393,6 @@
             }
         }
 
-        // Trạng thái Đang Chọn (--active): Nền primary-500, Chữ trắng, Con giáp màu trầm primary-900 dương bản
         &--active {
             background-color: var(--primary-color);
             border: 2px solid var(--primary-color);
@@ -280,19 +410,24 @@
                 border-color: rgba(255, 255, 255, 0.45);
             }
 
+            // Viền trắng mảnh để chấm đỏ/vàng nổi rõ cả khi nền active màu đỏ (Mệnh Hỏa) hoặc vàng (Mệnh Kim/Thổ)
+            .month-cal__dot {
+                box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92);
+            }
+
             .month-cal__zodiac-img {
                 opacity: 0.58;
                 filter: var(--zodiac-filter-active);
                 transform: scale(1.06) rotate(0deg);
             }
 
-            // Khi Hover vào chính ô Active: Giữ nguyên nền đậm, làm nét thêm con giáp
             &:hover,
             &:focus-visible {
                 background-color: var(--primary-color);
                 border-color: var(--primary-hover);
                 transform: translateY(-2px);
                 box-shadow: 0 1rem 2.4rem var(--shadow-color);
+                z-index: 55;
 
                 .month-cal__zodiac-img {
                     opacity: 0.78;
@@ -302,7 +437,81 @@
             }
         }
 
-        // Khi di chuột vào nút chú thích ở chân lịch (Highlight Filter)
+        // Định vị Bento Tooltip chọn lọc cho các ô có Ngày Lễ / Ngày Vía (độ ưu tiên cao hơn _day.scss)
+        &--has-holiday.has-bento-tooltip {
+            &:hover,
+            &:focus-visible {
+                z-index: 60;
+            }
+
+            > .month-cal__tip {
+                width: 29.5rem;
+                max-width: calc(100vw - 3.6rem);
+                color: var(--tooltip-text, var(--text-color));
+            }
+        }
+
+        &--has-holiday#{&}--tip-left > .month-cal__tip {
+            left: 0;
+            transform: translateY(0.6rem);
+
+            &::after {
+                left: 3rem;
+                transform: none;
+            }
+        }
+
+        &--has-holiday#{&}--tip-right > .month-cal__tip {
+            left: auto;
+            right: 0;
+            transform: translateY(0.6rem);
+
+            &::after {
+                left: auto;
+                right: 3rem;
+                transform: none;
+            }
+        }
+
+        // Hàng đầu tiên: lật Tooltip xuống dưới ô để không bị Header sticky che khuất
+        &--has-holiday#{&}--tip-bottom > .month-cal__tip {
+            bottom: auto;
+            top: calc(100% + 1.1rem);
+            transform: translateX(-50%) translateY(-0.6rem);
+
+            &::after {
+                top: auto;
+                bottom: 100%;
+                border-color: transparent transparent var(--tooltip-border, var(--primary-color)) transparent;
+            }
+        }
+
+        &--has-holiday#{&}--tip-bottom#{&}--tip-left > .month-cal__tip,
+        &--has-holiday#{&}--tip-bottom#{&}--tip-right > .month-cal__tip {
+            transform: translateY(-0.6rem);
+        }
+
+        @media (hover: hover) {
+            &--has-holiday#{&}--tip-left:hover > .month-cal__tip,
+            &--has-holiday#{&}--tip-left:focus-visible > .month-cal__tip,
+            &--has-holiday#{&}--tip-right:hover > .month-cal__tip,
+            &--has-holiday#{&}--tip-right:focus-visible > .month-cal__tip {
+                transform: translateY(0);
+            }
+
+            &--has-holiday#{&}--tip-bottom:hover > .month-cal__tip,
+            &--has-holiday#{&}--tip-bottom:focus-visible > .month-cal__tip {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            &--has-holiday#{&}--tip-bottom#{&}--tip-left:hover > .month-cal__tip,
+            &--has-holiday#{&}--tip-bottom#{&}--tip-left:focus-visible > .month-cal__tip,
+            &--has-holiday#{&}--tip-bottom#{&}--tip-right:hover > .month-cal__tip,
+            &--has-holiday#{&}--tip-bottom#{&}--tip-right:focus-visible > .month-cal__tip {
+                transform: translateY(0);
+            }
+        }
+
         &.is-highlighted:not(&--active) {
             opacity: 1 !important;
             border-color: var(--primary-color);
@@ -324,12 +533,82 @@
         }
     }
 
-    // Cụm Số Ngày Dương & Ngày Âm xếp dọc trên mọi màn hình (Phương án 1 - Chống đè nhãn Mùng 1 / Rằm)
+    // Nội dung bên trong Bento Tooltip Ngày Lễ
+    &__tip-head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        width: 100%;
+    }
+
+    &__tip-pill {
+        padding: 0.2rem 0.75rem;
+        border-radius: 99.9rem;
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.25;
+
+        &--dayoff {
+            background-color: var(--status-bad-bg);
+            border: 1px solid var(--status-bad-border);
+            color: var(--status-bad-text);
+        }
+
+        &--buddhism {
+            background-color: var(--status-warn-bg);
+            border: 1px solid var(--status-warn-border);
+            color: var(--status-warn-text);
+        }
+
+        &--trad,
+        &--vn {
+            background-color: var(--status-good-bg);
+            border: 1px solid var(--status-good-border);
+            color: var(--status-good-text);
+        }
+
+        &--intl {
+            background-color: var(--status-info-bg);
+            border: 1px solid var(--status-info-border);
+            color: var(--status-info-text);
+        }
+    }
+
+    &__tip-date {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__tip-extra {
+        @extend %flexColumn;
+        gap: 0.3rem;
+        width: 100%;
+        padding-top: 0.5rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__tip-extra-row {
+        font-size: 1.15rem;
+        line-height: 1.35;
+        color: var(--tooltip-text, var(--text-color));
+
+        b {
+            font-weight: 700;
+        }
+
+        em {
+            font-style: normal;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+    }
+
     &__date-head {
         position: relative;
         z-index: 2;
-        display: flex;
-        flex-direction: column;
+        @extend %flexColumn;
         align-items: flex-start;
         gap: 0.25rem;
         max-width: 55%;
@@ -362,31 +641,39 @@
         }
     }
 
-    // Nhãn Mùng 1 / Rằm / Ngày Lễ ở Góc Trên Phải
+    // Nhãn lễ giới hạn bề ngang + ellipsis để không bao giờ đội vỡ ô ngày
     &__badge {
         position: absolute;
         top: 0.6rem;
         right: 0.6rem;
         z-index: 3;
-        padding: 0.2rem 0.6rem;
-        background-color: rgba(239, 68, 68, 0.14);
-        border: 1px solid rgba(239, 68, 68, 0.3);
-        color: var(--color-danger);
-        font-size: 1rem;
+        max-width: calc(100% - 4.2rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0.2rem 0.55rem;
+        background-color: var(--status-bad-bg, rgba(239, 68, 68, 0.14));
+        border: 1px solid var(--status-bad-border, rgba(239, 68, 68, 0.3));
+        color: var(--status-bad-text, var(--color-danger));
+        font-size: 0.95rem;
         font-weight: 800;
         border-radius: 0.6rem;
         line-height: 1.2;
         @extend %textNoWrap;
 
+        @include abs.screen(xl) {
+            max-width: calc(100% - 3.6rem);
+            font-size: 0.9rem;
+        }
+
         @include abs.screen(sm) {
             top: 0.35rem;
             right: 0.35rem;
+            max-width: calc(100% - 2.6rem);
             padding: 0.1rem 0.35rem;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
         }
     }
 
-    // Cụm chấm tròn trạng thái (Hoàng Đạo / Hắc Đạo / Ngày Lễ) ở Góc Dưới Trái
     &__dots {
         position: relative;
         z-index: 2;
@@ -412,8 +699,8 @@
         }
 
         &--bad {
-            background-color: #374151;
-            box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.2);
+            background-color: #64748b;
+            box-shadow: 0 0 0 2px rgba(100, 116, 139, 0.22);
         }
 
         &--holiday {
@@ -422,20 +709,15 @@
         }
     }
 
-    // Thẻ <img> 12 Con Giáp (128x128px, fill="#000") ở Góc Dưới Phải
     &__zodiac-img {
-        position: absolute;
+        @extend %bentoWatermark;
         right: 0.5rem;
         bottom: 0.4rem;
         width: 4.6rem;
         height: 4.6rem;
-        object-fit: contain;
         opacity: 0.2;
-        filter: var(--zodiac-filter);
         transform: scale(0.78) rotate(-8deg);
         transform-origin: bottom right;
-        pointer-events: none;
-        z-index: 1;
         transition:
             transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
             opacity 0.35s ease,
@@ -454,7 +736,7 @@
         }
     }
 
-    // 4. Chú thích cuối bảng (Bo góc Bento 1.2rem)
+    // 4. Chú thích cuối bảng
     &__legend {
         @extend %flexCenter;
         flex-wrap: wrap;
@@ -496,7 +778,7 @@
             background-color: #eab308;
         }
         &--bad {
-            background-color: #374151;
+            background-color: #64748b;
         }
         &--holiday {
             background-color: #ef4444;

@@ -3454,153 +3454,6 @@
     }
 }
 
-// Animation vòng đo năng lượng & sóng sin trong Modal Nhịp Sinh Học
-// .util-bio-modal-viz {
-//     display: flex;
-//     flex-direction: column;
-//     align-items: center;
-//     justify-content: center;
-//     gap: 1.2rem;
-//     width: 100%;
-//     padding: 0.6rem 0;
-
-//     &__date {
-//         padding: 0.35rem 1.1rem;
-//         border-radius: 99.9rem;
-//         background-color: var(--body-bg);
-//         border: 1px solid var(--border-color);
-//         font-size: 1.2rem;
-//         font-weight: 800;
-//         color: var(--bio-color);
-//         font-variant-numeric: tabular-nums;
-//     }
-// }
-
-// .util-bio-modal-gauge {
-//     position: relative;
-//     width: 12.6rem;
-//     height: 12.6rem;
-//     display: grid;
-//     place-items: center;
-
-//     &::before {
-//         content: "";
-//         position: absolute;
-//         inset: 1.2rem;
-//         border-radius: 50%;
-//         background-color: var(--bio-color);
-//         opacity: 0.14;
-//         animation: bioPulseHalo 2.6s ease-in-out infinite;
-//     }
-
-//     svg {
-//         width: 100%;
-//         height: 100%;
-//         transform: rotate(-90deg);
-//     }
-
-//     &__track {
-//         fill: none;
-//         stroke: var(--border-color);
-//         stroke-width: 8;
-//         opacity: 0.65;
-//     }
-
-//     &__ring {
-//         fill: none;
-//         stroke: var(--bio-color);
-//         stroke-width: 8;
-//         stroke-linecap: round;
-//         stroke-dasharray: 289;
-//         stroke-dashoffset: var(--bio-offset, 289);
-//         animation: bioGaugeSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-//     }
-
-//     &__center {
-//         position: absolute;
-//         inset: 0;
-//         display: flex;
-//         flex-direction: column;
-//         align-items: center;
-//         justify-content: center;
-//         gap: 0.2rem;
-//     }
-
-//     &__val {
-//         font-size: 2.8rem;
-//         font-weight: 800;
-//         line-height: 1;
-//         color: var(--bio-color);
-//         font-variant-numeric: tabular-nums;
-//     }
-
-//     &__phase {
-//         font-size: 1.1rem;
-//         font-weight: 700;
-//         color: var(--text-muted);
-//     }
-// }
-
-// .util-bio-modal-wave {
-//     width: 100%;
-//     height: 2.6rem;
-//     overflow: hidden;
-//     mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-//     -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-
-//     svg {
-//         width: 200%;
-//         height: 100%;
-//         animation: bioWaveSlide 3.2s linear infinite;
-
-//         path {
-//             fill: none;
-//             stroke: var(--bio-color);
-//             stroke-width: 2.5;
-//             stroke-linecap: round;
-//             opacity: 0.85;
-//         }
-//     }
-// }
-
-// @keyframes bioGaugeSweep {
-//     from {
-//         stroke-dashoffset: 289;
-//     }
-//     to {
-//         stroke-dashoffset: var(--bio-offset, 0);
-//     }
-// }
-
-// @keyframes bioPulseHalo {
-//     0%,
-//     100% {
-//         transform: scale(0.92);
-//         opacity: 0.1;
-//     }
-//     50% {
-//         transform: scale(1.06);
-//         opacity: 0.22;
-//     }
-// }
-
-// @keyframes bioWaveSlide {
-//     from {
-//         transform: translateX(0);
-//     }
-//     to {
-//         transform: translateX(-50%);
-//     }
-// }
-
-// @media (prefers-reduced-motion: reduce) {
-//     .util-bio-modal-gauge::before,
-//     .util-bio-modal-gauge__ring,
-//     .util-bio-modal-wave svg {
-//         animation: none;
-//     }
-// }
-
 // Bình năng lượng sóng nước dâng (Liquid Capsule) + Huy hiệu chu kỳ + Nhịp tim ECG
 .util-bio-capsule {
     position: relative;
@@ -10961,14 +10814,10 @@ body[data-page="festival"] .header,
     }
 
     &__pill {
-        display: inline-flex;
-        align-items: center;
+        @extend %pillBadge;
         padding: 0.35rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: #ffffff;
         color: var(--primary-active);
-        font-size: 1.2rem;
-        font-weight: 800;
 
         &--soft {
             background-color: var(--hero-box-bg);
@@ -11083,10 +10932,6 @@ body[data-page="festival"] .header,
     box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
     @extend %animDropdownFadeIn;
 
-    &[hidden] {
-        display: none !important;
-    }
-
     &__main {
         flex: 1 1 42rem;
         @extend %flexColumn;
@@ -11099,12 +10944,11 @@ body[data-page="festival"] .header,
     }
 
     &__badge {
+        @extend %pillBadge;
         padding: 0.3rem 1.1rem;
-        border-radius: 99.9rem;
         background-color: var(--primary-color);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 800;
         text-transform: uppercase;
     }
 
@@ -11156,7 +11000,7 @@ body[data-page="festival"] .header,
 }
 
 // ==========================================================================
-// TẦNG 2: RADAR THỜI VẬN & ĂN CHAY (4 THẺ BENTO)
+// TẦNG 2: RADAR THỜI VẬN & ĂN CHAY (4 THẺ BENTO / CAROUSEL MOBILE)
 // ==========================================================================
 .profile-radar {
     margin-top: 2.4rem;
@@ -11206,6 +11050,7 @@ body[data-page="festival"] .header,
     }
 
     &__grid {
+        @extend %hideScrollbar;
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 1.6rem;
@@ -11214,22 +11059,30 @@ body[data-page="festival"] .header,
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
+        // Dưới 768px: cuộn ngang dạng App Carousel
+        @include abs.screen(md) {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 1.2rem;
+            padding-bottom: 0.6rem;
         }
     }
 }
 
 .profile-radar-card {
+    @extend %bentoCard;
     @extend %flexColumn;
     justify-content: space-between;
     gap: 1.1rem;
     padding: 2rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.2rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
+
+    @include abs.screen(md) {
+        flex: 0 0 86%;
+        scroll-snap-align: start;
+    }
 
     &[data-status="cat"] {
         border-color: rgba(34, 197, 94, 0.45);
@@ -11259,11 +11112,9 @@ body[data-page="festival"] .header,
 
     &__badge,
     &__tag {
+        @extend %pillBadge;
         padding: 0.25rem 0.9rem;
-        border-radius: 99.9rem;
         font-size: 1.15rem;
-        font-weight: 800;
-        @extend %textNoWrap;
     }
 
     &__badge {
@@ -11306,10 +11157,6 @@ body[data-page="festival"] .header,
         font-size: 1.25rem;
         line-height: 1.45;
         color: var(--text-color);
-
-        &[hidden] {
-            display: none !important;
-        }
 
         strong {
             display: block;
@@ -11426,7 +11273,332 @@ body[data-page="festival"] .header,
 }
 
 // ==========================================================================
-// TẦNG 3: WORKSPACE 3 CỘT MENU DỌC + 9 CỘT NỘI DUNG
+// TẦNG 2B: CHECKLIST ĐỜI SỐNG (LIFE TODO) & 4 CHỈ SỐ BẢN MỆNH MỞ RỘNG
+// ==========================================================================
+.profile-life-hub {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: stretch;
+    gap: 1.8rem;
+    margin-top: 2rem;
+    margin-bottom: 2.2rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-life-todo {
+    @extend %bentoCard;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.4rem;
+    padding: 2.2rem;
+    border-width: 1.5px;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    @include abs.screen(md) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        margin-top: 0.3rem;
+        font-size: 1.25rem;
+        color: var(--text-muted);
+    }
+
+    &__badge {
+        @extend %pillPrimarySoft;
+        @extend %flexItemFixed;
+        padding: 0.4rem 1.1rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__list {
+        @extend %flexColumn;
+        gap: 0.85rem;
+        flex: 1;
+    }
+
+    &__add {
+        @extend %flexItemCenter;
+        gap: 0.8rem;
+        padding-top: 1rem;
+        border-top: 1px dashed var(--border-color);
+
+        .profile-form__input {
+            @extend %flexItemFluid;
+            height: 4.2rem;
+        }
+
+        .btn {
+            @extend %flexItemFixed;
+            height: 4.2rem;
+            padding: 0 1.6rem;
+        }
+    }
+}
+
+.profile-todo-item {
+    @extend %bentoSubCard;
+    @extend %flexBetween;
+    gap: 0.8rem;
+    padding: 1rem 1.2rem;
+    border-radius: 1.4rem;
+
+    &.is-done {
+        opacity: 0.62;
+
+        .profile-todo-item__text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+    }
+
+    &__label {
+        @extend %flexItemCenter;
+        @extend %flexItemFluid;
+        gap: 0.85rem;
+        cursor: pointer;
+
+        input[type="checkbox"] {
+            @extend %flexItemFixed;
+            width: 1.8rem;
+            height: 1.8rem;
+            accent-color: var(--primary-color);
+        }
+    }
+
+    &__tag {
+        @extend %flexItemFixed;
+        padding: 0.22rem 0.75rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__text {
+        font-size: 1.32rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--text-color);
+    }
+
+    &__del {
+        @extend %flexItemFixed;
+        width: 2.8rem;
+        height: 2.8rem;
+        border-radius: 0.8rem;
+        color: var(--text-muted);
+
+        &:hover {
+            background-color: rgba(239, 68, 68, 0.12);
+            color: var(--color-danger);
+        }
+    }
+}
+
+.profile-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-insight-card {
+    @extend %bentoCard;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 0.9rem;
+    padding: 1.8rem 2rem;
+    border-width: 1.5px;
+    border-radius: 2.2rem;
+
+    @include abs.screen(md) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        gap: 0.8rem;
+    }
+
+    &__label {
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+    }
+
+    &__tag {
+        @extend %pillBadge;
+        padding: 0.25rem 0.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+        font-size: 1.1rem;
+    }
+
+    &__link,
+    &__foot-link {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--primary-color);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__foot {
+        padding-top: 0.8rem;
+        border-top: 1px dashed var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+.profile-bio-mini-list {
+    @extend %flexColumn;
+    gap: 0.65rem;
+}
+
+.profile-bio-mini-row {
+    display: grid;
+    grid-template-columns: 7.2rem 1fr 4.4rem;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.25rem 0.4rem;
+    border-radius: 0.8rem;
+    font-size: 1.2rem;
+    @extend %transInteractive;
+
+    &:hover {
+        background-color: var(--bg-surface);
+        transform: translateX(0.2rem);
+
+        .profile-bio-mini-row__fill {
+            filter: brightness(1.12);
+        }
+    }
+
+    &.is-critical &__val {
+        animation: profileBioCriticalPulse 1.6s ease-in-out infinite;
+    }
+
+    &__name {
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    &__bar {
+        position: relative;
+        height: 0.7rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        overflow: hidden;
+    }
+
+    &__fill {
+        position: relative;
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 99.9rem;
+        background-color: var(--bio-color, var(--primary-color));
+        overflow: hidden;
+        animation: profileBioBarFill 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--bio-delay, 0s) forwards;
+        transition: filter 0.25s ease;
+
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+            transform: translateX(-100%);
+            animation: profileBioShimmer 2.8s ease-in-out calc(var(--bio-delay, 0s) + 0.8s) infinite;
+        }
+    }
+
+    &__val {
+        text-align: right;
+        font-weight: 800;
+        color: var(--bio-color, var(--primary-color));
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-bio-mini-row__fill {
+        width: var(--bio-target, 50%);
+        animation: none;
+
+        &::after {
+            animation: none;
+            display: none;
+        }
+    }
+
+    .profile-bio-mini-row.is-critical .profile-bio-mini-row__val {
+        animation: none;
+    }
+}
+
+.profile-cungphi-dirs {
+    @extend %flexWrapGap;
+    gap: 0.55rem;
+}
+
+.profile-dir-chip {
+    padding: 0.3rem 0.85rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text-color);
+
+    strong {
+        color: var(--primary-color);
+    }
+}
+
+// ==========================================================================
+// TẦNG 3: WORKSPACE 3 CỘT MENU DỌC (APP BAR TRƯỢT NGANG TRÊN MOBILE) + 9 CỘT NỘI DUNG
 // ==========================================================================
 .profile-workspace {
     --grid-gutter-y: 2.2rem;
@@ -11435,26 +11607,33 @@ body[data-page="festival"] .header,
 }
 
 .profile-nav-card {
+    @extend %bentoCard;
     position: sticky;
     top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 2rem);
+    z-index: 25;
     padding: 1.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
 
     @include abs.screen(lg) {
-        position: static;
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 1rem);
+        padding: 0.8rem;
+        border-radius: 1.8rem;
+        backdrop-filter: blur(10px);
+    }
+
+    @include abs.screen(md) {
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1rem);
     }
 }
 
 .profile-nav-list {
     @extend %flexColumn;
+    @extend %hideScrollbar;
     gap: 0.6rem;
 
     @include abs.screen(lg) {
         flex-direction: row;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
     }
 }
 
@@ -11474,7 +11653,12 @@ body[data-page="festival"] .header,
 
     @include abs.screen(lg) {
         width: auto;
-        flex: 1 1 auto;
+        flex: 0 0 auto;
+        min-height: 4rem;
+        padding: 0.85rem 1.3rem;
+        border-radius: 99.9rem;
+        font-size: 1.3rem;
+        white-space: nowrap;
     }
 
     &:hover {
@@ -11505,12 +11689,10 @@ body[data-page="festival"] .header,
 }
 
 .profile-content-card {
+    @extend %bentoCard;
     padding: 2.8rem 3rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
     border-radius: 2.6rem;
     box-shadow: 0 0.6rem 2rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(sm) {
         padding: 1.8rem;
@@ -11521,10 +11703,6 @@ body[data-page="festival"] .header,
 .profile-tabpanel {
     @extend %flexColumn;
     gap: 2.2rem;
-
-    &[hidden] {
-        display: none !important;
-    }
 }
 
 .profile-panel-head {
@@ -11554,10 +11732,6 @@ body[data-page="festival"] .header,
     border-radius: 1.4rem;
     font-size: 1.35rem;
     font-weight: 700;
-
-    &[hidden] {
-        display: none !important;
-    }
 
     &[data-type="success"] {
         background-color: rgba(34, 197, 94, 0.12);
@@ -11628,22 +11802,11 @@ body[data-page="festival"] .header,
     }
 
     &__input {
-        width: 100%;
+        @extend %bentoInput;
         height: 4.8rem;
         padding: 0 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
         font-size: 1.45rem;
         font-weight: 600;
-        color: var(--text-color);
-        @extend %transTheme;
-
-        &:focus {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            box-shadow: 0 0 0 3px var(--primary-soft-bg);
-        }
 
         &[aria-invalid="true"] {
             border-color: var(--color-danger);
@@ -11654,10 +11817,6 @@ body[data-page="festival"] .header,
         font-size: 1.25rem;
         font-weight: 700;
         color: var(--color-danger);
-
-        &[hidden] {
-            display: none !important;
-        }
     }
 
     &__hint {
@@ -11666,11 +11825,49 @@ body[data-page="festival"] .header,
     }
 
     &__actions {
-        @extend %flexItemCenter;
-        justify-content: flex-end;
+        @extend %flexYCenterRight;
         gap: 1rem;
         padding-top: 0.4rem;
     }
+}
+
+// Thanh chuyển Dương/Âm lịch + checkbox không nhớ giờ sinh (Tab 1)
+.profile-birth-controls {
+    @extend %bentoSubCard;
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 1.1rem 1.4rem;
+    border-radius: 1.5rem;
+}
+
+.profile-cal-switch {
+    @extend %inlineFlexCenter;
+    padding: 0.35rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.1rem;
+    gap: 0.4rem;
+
+    &__btn {
+        height: 3.4rem;
+        padding: 0 1.3rem;
+        border-radius: 0.85rem;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %transTheme;
+
+        &.is-active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+.bazi-picker.is-disabled {
+    opacity: 0.55;
+    pointer-events: none;
 }
 
 .profile-btn-primary {
@@ -11773,16 +11970,11 @@ body[data-page="festival"] .header,
 }
 
 .profile-subcard {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     gap: 1.6rem;
     padding: 2rem 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 2rem;
-
-    &[hidden] {
-        display: none !important;
-    }
 
     &__head {
         @extend %flexBetween;
@@ -11797,7 +11989,7 @@ body[data-page="festival"] .header,
     }
 }
 
-// Lưới 2x2 Người thân & Ngày giỗ (Phong cách Phương án 2)
+// Lưới 2x2 Người thân & Ngày giỗ
 .profile-family-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -11809,22 +12001,15 @@ body[data-page="festival"] .header,
 }
 
 .profile-member-card {
+    @extend %bentoSubCard;
+    @extend %bentoInteractive;
     position: relative;
     @extend %flexColumn;
     justify-content: space-between;
     gap: 1.4rem;
     padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2rem;
-    @extend %transInteractive;
-
-    &:hover {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        transform: translateY(-2px);
-        box-shadow: 0 0.8rem 2rem var(--shadow-color);
-    }
 
     &__top {
         @extend %flexItemCenter;
@@ -11922,6 +12107,34 @@ body[data-page="festival"] .header,
             border-color: var(--color-danger);
             color: #ffffff;
         }
+    }
+}
+
+.profile-compat-badge {
+    display: inline-block;
+    margin-top: 0.35rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 0.9rem;
+    font-size: 1.18rem;
+    line-height: 1.4;
+    border: 1px solid transparent;
+
+    &--good {
+        background-color: rgba(16, 185, 129, 0.12);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #059669;
+    }
+
+    &--neutral {
+        background-color: var(--bg-surface);
+        border-color: var(--border-color);
+        color: var(--text-color);
+    }
+
+    &--caution {
+        background-color: rgba(245, 158, 11, 0.13);
+        border-color: rgba(245, 158, 11, 0.38);
+        color: #b45309;
     }
 }
 
@@ -12039,10 +12252,6 @@ body[data-page="festival"] .header,
     @extend %flexColumn;
     gap: 1rem;
 
-    &[hidden] {
-        display: none !important;
-    }
-
     &__grid {
         display: grid;
         grid-template-columns: repeat(10, minmax(0, 1fr));
@@ -12153,10 +12362,6 @@ body[data-page="festival"] .header,
     background-color: var(--body-bg);
     border: 1px dashed var(--border-color);
     border-radius: 1.4rem;
-
-    &[hidden] {
-        display: none !important;
-    }
 }
 
 .profile-upcoming-list {
@@ -12220,23 +12425,19 @@ body[data-page="festival"] .header,
 
 // Toast nhắc nhở nổi góc dưới phải (Dùng chung toàn site cho reminder-engine.js)
 .fs-reminder-toast {
+    @extend %bentoCardElevated;
+    @extend %flexColumn;
     position: fixed;
     right: 2rem;
     bottom: 2rem;
     z-index: 160;
     width: min(42rem, calc(100vw - 3.2rem));
     padding: 1.8rem 2rem;
-    background-color: var(--body-bg);
-    border: 2px solid var(--primary-color);
+    border-width: 2px;
     border-radius: 2rem;
     box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
-    @extend %flexColumn;
     gap: 1rem;
     @extend %animDropdownFadeIn;
-
-    &[hidden] {
-        display: none !important;
-    }
 
     &__head {
         @extend %flexBetween;

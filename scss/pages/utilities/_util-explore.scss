@@ -1,5 +1,5 @@
 // scss/pages/utilities/_util-explore.scss
-// Mục 5, 6 & 9: Ngày Này Năm Xưa, 12 Cung Hoàng Đạo (Horoscope) & Nhịp Sinh Học (Biorhythm)
+// Mục 5, 6, 9 & 10: Ngày Này Năm Xưa, 12 Cung Hoàng Đạo, Nhịp Sinh Học & Từ Điển Cổ Học
 @use "../../abstracts" as abs;
 
 // ==========================================================================
@@ -32,8 +32,7 @@
     border-radius: 2.2rem;
     border: 1.5px solid var(--border-color);
     cursor: pointer;
-    display: flex;
-    flex-direction: column;
+    @extend %flexColumn;
     justify-content: flex-end;
     padding: 1.8rem;
     color: #ffffff;
@@ -80,17 +79,16 @@
     }
 
     &__date-pill {
+        @extend %pillBadge;
         padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: var(--primary-color);
         color: #ffffff;
         font-size: 1.25rem;
-        font-weight: 800;
     }
 
     &__scope-pill {
+        @extend %pillBadge;
         padding: 0.35rem 1rem;
-        border-radius: 99.9rem;
         background-color: rgba(255, 255, 255, 0.2);
         backdrop-filter: blur(6px);
         font-size: 1.15rem;
@@ -176,16 +174,11 @@
         z-index: 1;
 
         img {
-            position: absolute;
+            @extend %bentoWatermark;
             right: -1rem;
             bottom: -1rem;
             width: 14rem;
             height: 14rem;
-            object-fit: contain;
-            opacity: 0.12;
-            filter: var(--zodiac-filter);
-            transform: rotate(-10deg);
-            @extend %transWatermark;
         }
     }
 
@@ -227,12 +220,10 @@
     }
 
     &__pill {
+        @extend %pillBadge;
         padding: 0.35rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
         color: var(--primary-color);
     }
 
@@ -292,8 +283,126 @@
 }
 
 // ==========================================================================
-// 3. NHỊP SINH HỌC (BIORHYTHM STATS, BIỂU ĐỒ SÓNG & CHÚ THÍCH)
+// 3. NHỊP SINH HỌC (BIORHYTHM TƯƠNG TÁC, BÌNH SÓNG NƯỚC & ECG)
 // ==========================================================================
+.util-bio-toolbar {
+    @extend %bentoSubCard;
+    display: grid;
+    grid-template-columns: auto minmax(18rem, 1fr) auto;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 1.2rem 1.6rem;
+    border-width: 1.5px;
+    border-radius: 1.6rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    &__info {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    &__label {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__date {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__slider-wrap {
+        @extend %flexColumn;
+        align-items: stretch;
+        gap: 0.45rem;
+    }
+
+    &__nav {
+        @extend %inlineFlexCenter;
+        gap: 0.6rem;
+    }
+}
+
+.util-bio-slider {
+    width: 100%;
+    height: 0.6rem;
+    accent-color: var(--primary-color);
+    cursor: pointer;
+}
+
+.util-bio-slider-ticks {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+
+    > span:first-child {
+        justify-self: start;
+    }
+
+    > span:last-child {
+        justify-self: end;
+    }
+
+    &__today {
+        justify-self: center;
+        padding: 0.2rem 0.85rem;
+        border: none;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.14));
+        color: var(--primary-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        cursor: pointer;
+        @extend %transTheme;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+.util-bio-nav-btn {
+    @extend %inlineFlexCenter;
+    min-width: 3.4rem;
+    height: 3.4rem;
+    padding: 0 1rem;
+    border-radius: 1rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    color: var(--text-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover:not(:disabled),
+    &:focus-visible,
+    &.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
 .util-bio-stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -309,16 +418,19 @@
 }
 
 .util-bio-stat-card {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
     position: relative;
     overflow: visible;
-    @extend %flexColumn;
     gap: 0.5rem;
     padding: 1.6rem 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
+    border-width: 1.5px;
     cursor: pointer;
     @extend %transInteractive;
+
+    &.is-critical {
+        border-color: #f59e0b;
+    }
 
     &:hover,
     &:focus-visible {
@@ -328,9 +440,23 @@
 
     &__head {
         @extend %flexBetween;
+        gap: 0.6rem;
         font-size: 1.25rem;
         font-weight: 800;
         color: var(--text-muted);
+    }
+
+    &__trend {
+        font-size: 1.12rem;
+        font-weight: 800;
+        @extend %textNoWrap;
+
+        &.is-up {
+            color: #10b981;
+        }
+        &.is-down {
+            color: #f97316;
+        }
     }
 
     &__val {
@@ -346,11 +472,39 @@
     }
 }
 
+.util-bio-meter {
+    position: relative;
+    width: 100%;
+    height: 0.55rem;
+    border-radius: 99.9rem;
+    background-color: var(--border-color);
+    overflow: hidden;
+    margin: 0.4rem 0 0.2rem;
+
+    &__mid {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 1.5px;
+        background-color: var(--text-muted);
+        opacity: 0.5;
+        z-index: 2;
+    }
+
+    &__fill {
+        display: block;
+        height: 100%;
+        border-radius: 99.9rem;
+        transition: width 0.3s ease;
+    }
+}
+
 .util-bio-chart-stage {
+    @extend %bentoSubCard;
     width: 100%;
     padding: 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.2rem;
     overflow-x: auto;
 
@@ -365,6 +519,13 @@
         stroke-dashoffset: 1400;
         animation: utilWaveDraw 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+}
+
+.util-bio-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: crosshair;
 }
 
 .util-bio-legend {
@@ -398,175 +559,17 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .util-bio-chart-stage .util-bio-wave-path {
-        animation: none !important;
-        stroke-dashoffset: 0;
-    }
-}
-
-// ==========================================================================
-// NÂNG CẤP MỤC 9 (NHỊP SINH HỌC TƯƠNG TÁC) & MỤC 10 (TỪ ĐIỂN CỔ HỌC)
-// ==========================================================================
-.util-bio-toolbar {
-    display: grid;
-    grid-template-columns: auto minmax(18rem, 1fr) auto;
-    align-items: center;
-    gap: 1.4rem;
-    padding: 1.2rem 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.6rem;
-
-    @media (max-width: 767.98px) {
-        grid-template-columns: 1fr;
-        gap: 1rem;
-    }
-
-    &__info {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-    }
-
-    &__label {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &__date {
-        font-size: 1.4rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__slider-wrap {
-        display: flex;
-        align-items: center;
-    }
-
-    &__nav {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-    }
-}
-
-.util-bio-slider {
-    width: 100%;
-    height: 0.6rem;
-    accent-color: var(--primary-color);
-    cursor: pointer;
-}
-
-.util-bio-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 3.4rem;
-    height: 3.4rem;
-    padding: 0 1rem;
-    border-radius: 1rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    color: var(--text-color);
-    font-size: 1.25rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover:not(:disabled),
-    &:focus-visible,
-    &.is-active {
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-    }
-
-    &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-    }
-}
-
-.util-bio-stat-card {
-    &.is-critical {
-        border-color: #f59e0b;
-    }
-
-    &__head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.6rem;
-    }
-
-    &__trend {
-        font-size: 1.12rem;
-        font-weight: 800;
-        white-space: nowrap;
-
-        &.is-up {
-            color: #10b981;
-        }
-        &.is-down {
-            color: #f97316;
-        }
-    }
-}
-
-.util-bio-meter {
-    position: relative;
-    width: 100%;
-    height: 0.55rem;
-    border-radius: 99.9rem;
-    background-color: var(--border-color);
-    overflow: hidden;
-    margin: 0.4rem 0 0.2rem;
-
-    &__mid {
-        position: absolute;
-        left: 50%;
-        top: 0;
-        bottom: 0;
-        width: 1.5px;
-        background-color: var(--text-muted);
-        opacity: 0.5;
-        z-index: 2;
-    }
-
-    &__fill {
-        display: block;
-        height: 100%;
-        border-radius: 99.9rem;
-        transition: width 0.3s ease;
-    }
-}
-
-.util-bio-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-    cursor: crosshair;
-}
-
 .util-bio-advice-list {
-    display: flex;
-    flex-direction: column;
+    @extend %flexColumn;
     gap: 0.8rem;
 }
 
 .util-bio-jumps {
-    display: flex;
-    flex-direction: column;
+    @extend %flexColumn;
     gap: 1.1rem;
 
     &__group {
-        display: flex;
-        flex-direction: column;
+        @extend %flexColumn;
         gap: 0.6rem;
     }
 
@@ -577,25 +580,20 @@
     }
 
     &__chips {
-        display: flex;
-        flex-wrap: wrap;
+        @extend %flexWrapGap;
         gap: 0.6rem;
     }
 }
 
 .util-bio-jump-chip {
-    display: inline-flex;
-    align-items: center;
+    @extend %pillBadge;
     gap: 0.5rem;
     padding: 0.45rem 1rem;
-    border-radius: 99.9rem;
-    font-size: 1.2rem;
     font-weight: 700;
     border: 1.5px solid var(--border-color);
     background-color: var(--body-bg);
     color: var(--text-color);
     cursor: pointer;
-    transition: all 0.2s ease;
 
     &--peak {
         border-color: rgba(16, 185, 129, 0.4);
@@ -621,231 +619,9 @@
     color: var(--text-muted);
 }
 
-// Thanh lọc nhóm Từ Điển Cổ Học
-.util-fs-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding-bottom: 0.4rem;
-}
-
-.util-fs-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.7rem;
-}
-
-.util-fs-chip {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 3.6rem;
-    padding: 0 1.4rem;
-    border-radius: 99.9rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    color: var(--text-color);
-    font-size: 1.25rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover,
-    &:focus-visible,
-    &.is-active,
-    &[aria-pressed="true"] {
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-    }
-}
-
-.util-fs-badge {
-    &--napam {
-        background-color: rgba(217, 119, 6, 0.14);
-        color: #b45309;
-    }
-    &--lucdieu {
-        background-color: rgba(16, 185, 129, 0.14);
-        color: #059669;
-    }
-    &--bagua {
-        background-color: rgba(79, 70, 229, 0.14);
-        color: #4f46e5;
-    }
-}
-
-.util-fs-empty {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.2rem;
-    padding: 4rem 2rem;
-    text-align: center;
-    background-color: var(--bg-surface);
-    border: 1.5px dashed var(--border-color);
-    border-radius: 2rem;
-
-    p {
-        font-size: 1.45rem;
-        font-weight: 600;
-        color: var(--text-muted);
-    }
-}
-
-// Animation vòng đo năng lượng & sóng sin trong Modal Nhịp Sinh Học
-// .util-bio-modal-viz {
-//     display: flex;
-//     flex-direction: column;
-//     align-items: center;
-//     justify-content: center;
-//     gap: 1.2rem;
-//     width: 100%;
-//     padding: 0.6rem 0;
-
-//     &__date {
-//         padding: 0.35rem 1.1rem;
-//         border-radius: 99.9rem;
-//         background-color: var(--body-bg);
-//         border: 1px solid var(--border-color);
-//         font-size: 1.2rem;
-//         font-weight: 800;
-//         color: var(--bio-color);
-//         font-variant-numeric: tabular-nums;
-//     }
-// }
-
-// .util-bio-modal-gauge {
-//     position: relative;
-//     width: 12.6rem;
-//     height: 12.6rem;
-//     display: grid;
-//     place-items: center;
-
-//     &::before {
-//         content: "";
-//         position: absolute;
-//         inset: 1.2rem;
-//         border-radius: 50%;
-//         background-color: var(--bio-color);
-//         opacity: 0.14;
-//         animation: bioPulseHalo 2.6s ease-in-out infinite;
-//     }
-
-//     svg {
-//         width: 100%;
-//         height: 100%;
-//         transform: rotate(-90deg);
-//     }
-
-//     &__track {
-//         fill: none;
-//         stroke: var(--border-color);
-//         stroke-width: 8;
-//         opacity: 0.65;
-//     }
-
-//     &__ring {
-//         fill: none;
-//         stroke: var(--bio-color);
-//         stroke-width: 8;
-//         stroke-linecap: round;
-//         stroke-dasharray: 289;
-//         stroke-dashoffset: var(--bio-offset, 289);
-//         animation: bioGaugeSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-//     }
-
-//     &__center {
-//         position: absolute;
-//         inset: 0;
-//         display: flex;
-//         flex-direction: column;
-//         align-items: center;
-//         justify-content: center;
-//         gap: 0.2rem;
-//     }
-
-//     &__val {
-//         font-size: 2.8rem;
-//         font-weight: 800;
-//         line-height: 1;
-//         color: var(--bio-color);
-//         font-variant-numeric: tabular-nums;
-//     }
-
-//     &__phase {
-//         font-size: 1.1rem;
-//         font-weight: 700;
-//         color: var(--text-muted);
-//     }
-// }
-
-// .util-bio-modal-wave {
-//     width: 100%;
-//     height: 2.6rem;
-//     overflow: hidden;
-//     mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-//     -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-
-//     svg {
-//         width: 200%;
-//         height: 100%;
-//         animation: bioWaveSlide 3.2s linear infinite;
-
-//         path {
-//             fill: none;
-//             stroke: var(--bio-color);
-//             stroke-width: 2.5;
-//             stroke-linecap: round;
-//             opacity: 0.85;
-//         }
-//     }
-// }
-
-// @keyframes bioGaugeSweep {
-//     from {
-//         stroke-dashoffset: 289;
-//     }
-//     to {
-//         stroke-dashoffset: var(--bio-offset, 0);
-//     }
-// }
-
-// @keyframes bioPulseHalo {
-//     0%,
-//     100% {
-//         transform: scale(0.92);
-//         opacity: 0.1;
-//     }
-//     50% {
-//         transform: scale(1.06);
-//         opacity: 0.22;
-//     }
-// }
-
-// @keyframes bioWaveSlide {
-//     from {
-//         transform: translateX(0);
-//     }
-//     to {
-//         transform: translateX(-50%);
-//     }
-// }
-
-// @media (prefers-reduced-motion: reduce) {
-//     .util-bio-modal-gauge::before,
-//     .util-bio-modal-gauge__ring,
-//     .util-bio-modal-wave svg {
-//         animation: none;
-//     }
-// }
-
 // Bình năng lượng sóng nước dâng (Liquid Capsule) + Huy hiệu chu kỳ + Nhịp tim ECG
 .util-bio-capsule {
+    @extend %flexCenter;
     position: relative;
     width: 100%;
     min-height: 23rem;
@@ -854,26 +630,61 @@
     background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
-    display: flex;
-    align-items: center;
-    justify-content: center;
     isolation: isolate;
+
+    &__content {
+        @extend %flexColumnCenterAll;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        padding: 1.8rem 1.4rem 1.4rem;
+        gap: 1rem;
+    }
+
+    &__metric {
+        @extend %flexColumnCenterAll;
+        gap: 0.25rem;
+    }
+
+    &__val {
+        font-size: 3.4rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--bio-color);
+        font-variant-numeric: tabular-nums;
+        text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
+    }
+
+    &__phase {
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-color);
+    }
+
+    &__date {
+        @extend %pillBadge;
+        padding: 0.32rem 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--bio-color);
+        font-variant-numeric: tabular-nums;
+    }
 }
 
 .util-bio-liquid {
-    position: absolute;
-    inset: 0;
+    @extend %absCover;
     z-index: 1;
     pointer-events: none;
 
     &__layer {
+        @extend %flexColumn;
         position: absolute;
         left: 0;
         right: 0;
         bottom: 0;
         height: var(--bio-fill, 50%);
-        display: flex;
-        flex-direction: column;
         animation: bioLiquidRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 
         &--back {
@@ -894,9 +705,9 @@
     }
 
     &__wave {
+        @extend %flexItemFixed;
         width: 200%;
         height: 1.8rem;
-        flex-shrink: 0;
         margin-bottom: -1px;
         fill: var(--bio-color);
     }
@@ -906,18 +717,6 @@
         width: 100%;
         background-color: var(--bio-color);
     }
-}
-
-.util-bio-capsule__content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    padding: 1.8rem 1.4rem 1.4rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
 }
 
 .util-bio-emblem {
@@ -940,41 +739,6 @@
         stroke-linecap: round;
         stroke-linejoin: round;
     }
-}
-
-.util-bio-capsule__metric {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.25rem;
-}
-
-.util-bio-capsule__val {
-    font-size: 3.4rem;
-    font-weight: 800;
-    line-height: 1;
-    color: var(--bio-color);
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
-}
-
-.util-bio-capsule__phase {
-    font-size: 1.15rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--text-color);
-}
-
-.util-bio-capsule__date {
-    padding: 0.32rem 1.1rem;
-    border-radius: 99.9rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: var(--bio-color);
-    font-variant-numeric: tabular-nums;
 }
 
 .util-bio-ecg {
@@ -1007,104 +771,72 @@
     }
 }
 
-@keyframes bioLiquidRise {
-    from {
-        height: 8%;
+// ==========================================================================
+// 4. TỪ ĐIỂN CỔ HỌC (MỤC 10)
+// ==========================================================================
+.util-fs-toolbar {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 0.4rem;
+}
+
+.util-fs-chips {
+    @extend %flexWrapGap;
+    gap: 0.7rem;
+}
+
+.util-fs-chip {
+    @extend %filterChip;
+}
+
+.util-fs-badge {
+    &--napam {
+        background-color: rgba(217, 119, 6, 0.14);
+        color: #b45309;
     }
-    to {
-        height: var(--bio-fill, 50%);
+    &--lucdieu {
+        background-color: rgba(16, 185, 129, 0.14);
+        color: #059669;
+    }
+    &--bagua {
+        background-color: rgba(79, 70, 229, 0.14);
+        color: #4f46e5;
     }
 }
 
-@keyframes bioWaveFlow {
-    from {
-        transform: translateX(0);
-    }
-    to {
-        transform: translateX(-50%);
-    }
-}
+.util-fs-empty {
+    grid-column: 1 / -1;
+    @extend %flexColumnCenterAll;
+    gap: 1.2rem;
+    padding: 4rem 2rem;
+    text-align: center;
+    background-color: var(--bg-surface);
+    border: 1.5px dashed var(--border-color);
+    border-radius: 2rem;
 
-@keyframes bioHeartbeat {
-    0%,
-    100% {
-        transform: scale(1);
-    }
-    14% {
-        transform: scale(1.1);
-    }
-    26% {
-        transform: scale(0.98);
-    }
-    38% {
-        transform: scale(1.07);
-    }
-    52% {
-        transform: scale(1);
-    }
-}
-
-@keyframes bioEcgSweep {
-    from {
-        stroke-dashoffset: 138;
-    }
-    to {
-        stroke-dashoffset: 0;
+    p {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-muted);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .util-bio-chart-stage .util-bio-wave-path {
+        animation: none !important;
+        stroke-dashoffset: 0;
+    }
+
     .util-bio-liquid__layer,
     .util-bio-liquid__wave,
     .util-bio-emblem,
     .util-bio-ecg__pulse {
         animation: none;
     }
+
     .util-bio-ecg__pulse {
         stroke-dasharray: none;
         stroke-dashoffset: 0;
-    }
-}
-
-// 3 mốc ngày (-15n / Hôm nay / +15n) bên dưới thanh trượt Nhịp Sinh Học
-.util-bio-toolbar__slider-wrap {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.45rem;
-}
-
-.util-bio-slider-ticks {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-
-    > span:first-child {
-        justify-self: start;
-    }
-
-    > span:last-child {
-        justify-self: end;
-    }
-
-    &__today {
-        justify-self: center;
-        padding: 0.2rem 0.85rem;
-        border: none;
-        border-radius: 99.9rem;
-        background-color: rgba(245, 158, 11, 0.14);
-        color: var(--primary-color);
-        font-size: 1.15rem;
-        font-weight: 800;
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-
-        &:hover,
-        &:focus-visible {
-            background-color: rgba(245, 158, 11, 0.24);
-        }
     }
 }

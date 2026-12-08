@@ -20,11 +20,11 @@
 }
 
 .util-tr-deck-bar {
+    @extend %bentoSubCard;
     @extend %flexColumnCenterAll;
     gap: 1.6rem;
     padding: 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.4rem;
     overflow: hidden;
 
@@ -36,9 +36,7 @@
 }
 
 .util-tarot-fan {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    @extend %flexCenter;
     height: 16rem;
     padding-top: 1.4rem;
     width: 100%;
@@ -212,12 +210,12 @@
 }
 
 .util-tr-orient-switch {
+    @extend %bentoSubCard;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.45rem;
     padding: 0.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 1.2rem;
 
     &__btn {
@@ -258,12 +256,10 @@
 }
 
 .util-tr-pill {
+    @extend %pillBadge;
     padding: 0.32rem 1.1rem;
-    border-radius: 99.9rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
-    font-size: 1.2rem;
-    font-weight: 800;
     color: var(--text-color);
 
     &--elem {
@@ -315,9 +311,8 @@
 }
 
 .util-tr-aspect-box {
+    @extend %bentoSubCard;
     padding: 1.3rem 1.5rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 1.4rem;
 
     p {
@@ -354,8 +349,8 @@
     margin-top: 0.2rem;
 
     span {
+        @extend %pillBadge;
         padding: 0.2rem 0.8rem;
-        border-radius: 99.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
         font-size: 1.12rem;

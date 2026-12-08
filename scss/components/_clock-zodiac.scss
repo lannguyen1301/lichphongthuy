@@ -2,14 +2,12 @@
 @use "../abstracts" as abs;
 
 .clock-zodiac-section {
+    @extend %bentoCard;
     @extend %flexColumn;
+    position: relative;
+    overflow: visible;
     gap: 1.8rem;
     padding: 2.6rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(sm) {
         padding: 1.6rem;
@@ -38,37 +36,36 @@
     }
 
     &__filter-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.8rem;
+        @extend %filterChip;
+        gap: 0.7rem;
         height: 3.8rem;
-        padding: 0 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
+        border-width: 1px;
         font-size: 1.3rem;
         font-weight: 700;
-        color: var(--text-color);
-        @extend %transInteractive;
+
+        &[data-hour-filter="good"] .clock-zodiac-section__dao-icon {
+            @extend %animHoangDaoSun;
+        }
+
+        &[data-hour-filter="bad"] .clock-zodiac-section__dao-icon {
+            @extend %animHacDaoMoon;
+        }
 
         &:hover,
         &.is-active {
-            border-color: var(--primary-color);
-            background-color: var(--primary-color);
-            color: #ffffff;
+            .clock-zodiac-section__dao-icon {
+                filter: brightness(0) invert(1);
+            }
         }
     }
 
-    &__dot {
-        width: 0.9rem;
-        height: 0.9rem;
-        border-radius: 50%;
-
-        &--good {
-            background-color: #eab308;
-        }
-        &--bad {
-            background-color: #374151;
-        }
+    &__dao-icon {
+        width: 1.75rem;
+        height: 1.75rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        @extend %flexItemFixed;
+        will-change: transform;
     }
 }
 
@@ -89,25 +86,34 @@
     }
 }
 
+// overflow: visible để Bento Tooltip gợi ý hành sự bật lên không bị cắt mép
 .clock-zodiac-card {
-    position: relative;
-    overflow: hidden;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    position: relative;
+    overflow: visible;
     justify-content: space-between;
-    min-height: 13.2rem;
-    padding: 1.8rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    min-height: 13.4rem;
+    padding: 1.7rem 1.8rem;
     border-radius: 2rem;
     text-align: left;
     cursor: pointer;
     @extend %transInteractive;
+
+    &__bg {
+        @extend %absCover;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 1;
+    }
 
     &:hover,
     &:focus-visible {
         border-color: var(--primary-color);
         transform: translateY(-3px);
         box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        z-index: 45;
 
         .clock-zodiac-card__img {
             opacity: 0.45;
@@ -116,31 +122,47 @@
     }
 
     &.is-current {
-        background-color: var(--text-color);
-        border-color: var(--text-color);
-        color: var(--body-bg);
-        box-shadow: 0 1.2rem 2.8rem var(--shadow-color);
+        background-color: var(--primary-color);
+        border-color: var(--primary-hover);
+        color: #ffffff;
+        box-shadow: 0 1rem 2.6rem var(--shadow-color);
 
         .clock-zodiac-card__name,
         .clock-zodiac-card__canchi,
-        .clock-zodiac-card__fortune {
-            color: var(--body-bg);
+        .clock-zodiac-card__fortune,
+        .clock-zodiac-card__lucdieu {
+            color: #ffffff;
         }
 
         .clock-zodiac-card__utc {
-            color: var(--body-bg);
-            opacity: 0.78;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .clock-zodiac-card__element-tag {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #ffffff;
+        }
+
+        .clock-zodiac-card__dao-icon {
+            filter: brightness(0) invert(1);
         }
 
         .clock-zodiac-card__img {
-            opacity: 0.28;
+            opacity: 0.26;
             filter: brightness(0) invert(1);
+        }
+
+        // Khóa lại màu chữ bên trong Tooltip khi thẻ nền đang là màu chính
+        .bento-tooltip {
+            color: var(--tooltip-text, var(--text-color));
         }
     }
 
     &.is-selected:not(.is-current) {
         border: 2px solid var(--primary-color);
-        background-color: var(--body-bg);
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
     }
 
     &.is-dimmed {
@@ -153,6 +175,7 @@
         position: relative;
         z-index: 2;
         @extend %flexBetween;
+        gap: 0.6rem;
         width: 100%;
     }
 
@@ -161,50 +184,30 @@
         margin-top: auto;
     }
 
-    &__name {
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: var(--text-color);
+    &__name-wrap {
+        @extend %flexItemCenter;
+        gap: 0.55rem;
+        min-width: 0;
     }
 
-    &__utc {
-        font-size: 1.25rem;
-        font-weight: 600;
-        color: var(--text-muted);
-        font-variant-numeric: tabular-nums;
-    }
-
-    &__canchi {
-        font-size: 2.6rem;
+    &__state-pill {
+        padding: 0.16rem 0.65rem;
+        border-radius: 99.9rem;
+        font-size: 1rem;
         font-weight: 800;
-        line-height: 1;
-        color: var(--text-color);
-        font-variant-numeric: tabular-nums;
-    }
+        line-height: 1.2;
+        @extend %textNoWrap;
 
-    &__fortune {
-        @extend %inlineFlexCenter;
-        gap: 0.4rem;
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
+        &--live {
+            background-color: rgba(255, 255, 255, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            color: #ffffff;
+        }
 
-    &__img {
-        position: absolute;
-        right: 0.8rem;
-        bottom: 0.6rem;
-        width: 5.4rem;
-        height: 5.4rem;
-        object-fit: contain;
-        opacity: 0.16;
-        filter: var(--zodiac-filter);
-        transform: scale(0.88) rotate(-8deg);
-        pointer-events: none;
-        z-index: 1;
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
+        &--view {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
     }
 
     &__mid {
@@ -215,10 +218,24 @@
         margin: 0.4rem 0;
     }
 
+    &__name {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__utc {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+        @extend %textNoWrap;
+    }
+
     &__element-tag {
         display: inline-block;
         width: fit-content;
-        padding: 0.2rem 0.8rem;
+        padding: 0.2rem 0.85rem;
         border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
@@ -228,20 +245,62 @@
     }
 
     &__lucdieu {
-        font-size: 1.2rem;
+        font-size: 1.22rem;
         font-weight: 800;
         color: var(--text-color);
     }
 
-    &.is-current {
-        .clock-zodiac-card__element-tag {
-            background-color: rgba(255, 255, 255, 0.16);
-            border-color: rgba(255, 255, 255, 0.28);
-            color: var(--body-bg);
+    &__canchi {
+        font-size: 2.55rem;
+        font-weight: 800;
+        line-height: 1.05;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__fortune {
+        @extend %inlineFlexCenter;
+        gap: 0.45rem;
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--text-muted);
+
+        &--good {
+            color: var(--status-warn-text, #b45309);
+        }
+    }
+
+    &__dao-icon {
+        width: 1.6rem;
+        height: 1.6rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+        @extend %flexItemFixed;
+        will-change: transform;
+
+        &[data-dao-type="good"] {
+            @extend %animHoangDaoSun;
         }
 
-        .clock-zodiac-card__lucdieu {
-            color: var(--body-bg);
+        &[data-dao-type="bad"] {
+            @extend %animHacDaoMoon;
         }
+    }
+
+    &__img {
+        @extend %bentoWatermark;
+        right: 0.8rem;
+        bottom: 0.6rem;
+        width: 5.4rem;
+        height: 5.4rem;
+        opacity: 0.16;
+        transform: scale(0.88) rotate(-8deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clock-zodiac-section__dao-icon,
+    .clock-zodiac-card__dao-icon {
+        animation: none !important;
     }
 }

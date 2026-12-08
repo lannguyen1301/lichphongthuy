@@ -1,3 +1,4 @@
+// scss/layout/_sidebar.scss
 @use "../abstracts" as abs;
 
 #sidebar-root {
@@ -86,7 +87,6 @@
         bottom: 1.6rem;
         width: 26rem;
         transform: translateX(calc(-100% - 3rem));
-        border-radius: 2rem;
         padding: 1.6rem;
         z-index: 55;
         overflow-y: auto;

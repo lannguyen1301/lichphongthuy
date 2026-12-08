@@ -12,8 +12,7 @@
     }
 
     &__col {
-        display: flex;
-        flex-direction: column;
+        @extend %flexColumn;
         gap: 2rem;
         min-width: 0;
     }
@@ -221,10 +220,6 @@
 
     &__sub-bar {
         @extend %flexCenter;
-
-        &[hidden] {
-            display: none !important;
-        }
     }
 }
 
@@ -274,6 +269,7 @@
     }
 
     &__list {
+        @extend %hideScrollbar;
         display: flex;
         align-items: center;
         justify-content: flex-start;
@@ -281,14 +277,9 @@
         overflow-x: auto;
         overflow-y: hidden;
         padding: 0.3rem 0.2rem;
-        scrollbar-width: none;
         cursor: grab;
         user-select: none;
         scroll-behavior: smooth;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
 
         &.is-dragging {
             cursor: grabbing;
@@ -423,9 +414,7 @@
     box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
 
     &__list {
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        @extend %flexCenter;
         flex-wrap: wrap;
         gap: 0.5rem;
     }
@@ -458,25 +447,16 @@
 // ==========================================================================
 // 2. KHUNG CARD CHUNG & HỆ THỐNG FORM / BENTO STEPPER / ICON MASK
 // ==========================================================================
-.util-panel,
-.util-subpanel {
-    &[hidden] {
-        display: none !important;
-    }
-}
-
 .util-card {
+    @extend %bentoCard;
+    @extend %flexColumn;
     position: relative;
     overflow: visible;
     min-width: 0;
-    @extend %flexColumn;
     gap: 2.2rem;
     padding: 2.6rem 2.8rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
     border-radius: 2.6rem;
     box-shadow: 0 0.6rem 2rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(sm) {
         padding: 1.6rem;
@@ -508,14 +488,10 @@
     }
 
     &__tag {
+        @extend %pillPrimarySoft;
         padding: 0.5rem 1.5rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1.5px solid var(--primary-color);
+        border-width: 1.5px;
         font-size: 1.25rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        @extend %textNoWrap;
     }
 }
 
@@ -535,7 +511,7 @@
     display: inline-block;
     width: 1.5rem;
     height: 1.5rem;
-    flex-shrink: 0;
+    @extend %flexItemFixed;
     background-color: currentColor;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
@@ -590,23 +566,10 @@
     }
 
     &__input {
-        width: 100%;
+        @extend %bentoInput;
         height: 4.8rem;
-        padding: 0 1.5rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
         font-size: 1.45rem;
-        font-weight: 700;
-        color: var(--text-color);
         font-variant-numeric: tabular-nums;
-        @extend %transTheme;
-
-        &:focus {
-            border-color: var(--primary-color);
-            background-color: var(--body-bg);
-            box-shadow: 0 0 0 3px var(--primary-soft-bg);
-        }
     }
 
     &__hint {
@@ -701,14 +664,12 @@
 }
 
 .util-stepper-box {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     gap: 0.8rem;
     padding: 1.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
+    border-width: 1.5px;
     text-align: center;
-    @extend %transTheme;
 
     &:hover,
     &:focus-within {
@@ -781,10 +742,7 @@
 }
 
 .day-term-modal__visual {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    @extend %flexColumnCenterAll;
     gap: 1rem;
     height: 100%;
 
@@ -818,10 +776,6 @@
     background-color: #000000;
     border-bottom: 1px solid var(--border-color);
     overflow: hidden;
-
-    &[hidden] {
-        display: none !important;
-    }
 
     img,
     video {
@@ -858,12 +812,9 @@
 }
 
 .util-card-lightbox {
-    position: fixed;
-    inset: 0;
+    @extend %fixedCover;
+    @extend %flexCenter;
     z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     padding: 2rem;
     opacity: 0;
     visibility: hidden;
@@ -879,18 +830,15 @@
     }
 
     &__backdrop {
-        position: absolute;
-        inset: 0;
+        @extend %absCover;
         background-color: rgba(15, 23, 42, 0.86);
         backdrop-filter: blur(8px);
     }
 
     &__stage {
+        @extend %flexColumnCenterAll;
         position: relative;
         z-index: 2;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
         gap: 1.2rem;
         max-height: 92vh;
         transform: scale(0.95);

@@ -1,12 +1,11 @@
 // scss/pages/_bazi.scss
-// BẢN FULL 100% ĐÃ FIX TRIỆT ĐỂ LỖI TRÀN CỘT TỨ TRỤ (minmax(0, 1fr) + min-width: 0)
+// Bàn lá số Bát Tự (Tứ Trụ, Ngũ Hành, Thập Thần, Dụng Thần & 8 Đại Vận)
 @use "../abstracts" as abs;
 
 .bazi-page {
     padding-bottom: abs.$gap-section-default;
     overflow-x: clip;
 
-    // Hệ thống Cặp Hàng Ngang khóa chặt chiều cao 2 cột Trái/Phải chống lệch ngã tư 100%
     &__pairs-wrapper {
         @extend %flexColumn;
         gap: 2.2rem;
@@ -19,117 +18,22 @@
     }
 
     &__pair-col {
-        display: flex;
-        flex-direction: column;
+        @extend %flexColumn;
         gap: 2.2rem;
-        min-width: 0; // Khóa chống tràn Flex/Grid từ cấp cột Bootstrap
-    }
-
-    // Bento Tooltip 3 tầng độc lập trên trang Bát Tự
-    .has-bento-tooltip {
-        position: relative;
-        overflow: visible;
-
-        .bento-tooltip {
-            position: absolute;
-            bottom: calc(100% + 1.1rem);
-            left: 50%;
-            transform: translateX(-50%) translateY(0.6rem);
-            z-index: 80;
-            width: 31rem;
-            padding: 1.3rem 1.5rem;
-            background-color: var(--tooltip-bg, var(--body-bg));
-            color: var(--tooltip-text, var(--text-color));
-            border: 1.5px solid var(--tooltip-border, var(--primary-color));
-            border-radius: 1.6rem;
-            box-shadow:
-                0 1.4rem 3rem var(--shadow-color),
-                0 0 0 3px var(--body-bg);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.65rem;
-            text-align: left;
-            white-space: normal;
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-            transition:
-                opacity 0.2s ease 0s,
-                transform 0.2s ease 0s,
-                visibility 0.2s ease 0s;
-
-            &::after {
-                content: "";
-                position: absolute;
-                top: 100%;
-                left: 50%;
-                transform: translateX(-50%);
-                border-width: 0.65rem;
-                border-style: solid;
-                border-color: var(--tooltip-border, var(--primary-color)) transparent transparent transparent;
-            }
-
-            &__title {
-                display: block;
-                font-size: 1.35rem;
-                font-weight: 800;
-                line-height: 1.3;
-                color: var(--primary-color);
-            }
-
-            &__desc {
-                display: block;
-                font-size: 1.25rem;
-                font-weight: 600;
-                line-height: 1.5;
-                color: var(--tooltip-text, var(--text-color));
-            }
-
-            &__tag {
-                display: inline-flex;
-                align-items: center;
-                gap: 0.45rem;
-                margin-top: 0.2rem;
-                padding: 0.35rem 1.1rem;
-                background-color: var(--primary-color);
-                color: #ffffff;
-                border-radius: 99.9rem;
-                font-size: 1.15rem;
-                font-weight: 800;
-                line-height: 1.2;
-                box-shadow: 0 0.3rem 0.8rem var(--shadow-color);
-            }
-        }
-
-        @media (hover: hover) {
-            &:hover,
-            &:focus-visible {
-                z-index: 45;
-
-                > .bento-tooltip {
-                    opacity: 1;
-                    visibility: visible;
-                    transform: translateX(-50%) translateY(0);
-                    transition-delay: 0.14s;
-                }
-            }
-        }
+        min-width: 0;
     }
 }
 
 .bazi-card {
+    @extend %bentoCard;
+    @extend %flexColumn;
     position: relative;
     overflow: visible;
     min-width: 0;
-    @extend %flexColumn;
     gap: 1.8rem;
     padding: 2.2rem 2.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
     border-radius: 2.6rem;
     box-shadow: 0 0.6rem 2rem var(--shadow-color);
-    @extend %transTheme;
 
     &--grow {
         flex: 1;
@@ -143,7 +47,6 @@
         gap: 1.4rem;
     }
 
-    // FIX HEADER CARD: Giữ nhãn Badge luôn nằm thẳng hàng ở góc phải trên cùng, không bị rớt dòng
     &__head {
         @extend %flexBetween;
         align-items: flex-start;
@@ -179,12 +82,9 @@
 
     &__tag,
     &__badge {
+        @extend %pillBadge;
         @extend %flexItemFixed;
         padding: 0.45rem 1.3rem;
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 800;
-        @extend %textNoWrap;
     }
 
     &__tag {
@@ -220,15 +120,11 @@
     }
 
     &__eyebrow {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
+        @extend %pillBadge;
         width: fit-content;
         padding: 0.4rem 1.2rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 800;
         color: var(--primary-color);
         text-transform: uppercase;
         letter-spacing: 0.04em;
@@ -392,7 +288,7 @@
     }
 }
 
-// CUSTOM BENTO DROPDOWN PICKER
+// CUSTOM BENTO DROPDOWN PICKER (Nền thoáng, tách lớp mềm, đồng bộ Ngày - Tháng - Năm)
 .bazi-picker {
     position: relative;
     min-width: 0;
@@ -425,6 +321,7 @@
     &__arrow {
         width: 1.5rem;
         height: 1.5rem;
+        filter: var(--icon-filter);
         @extend %flexItemFixed;
         @extend %transBurgerBar;
     }
@@ -440,6 +337,8 @@
     }
 
     &__popover {
+        @extend %bentoCard;
+        @extend %animDropdownFadeIn;
         position: absolute;
         top: calc(100% + 0.8rem);
         left: 0;
@@ -449,17 +348,26 @@
         max-width: calc(100vw - 3.2rem);
         padding: 1.4rem;
         background-color: var(--body-bg);
-        border: 1.5px solid var(--primary-color);
-        border-radius: 1.8rem;
-        box-shadow: 0 1.6rem 3.6rem var(--shadow-color);
-        @extend %animDropdownFadeIn;
+        border: 1px solid var(--border-color);
+        border-radius: 2rem;
+        box-shadow:
+            0 1.8rem 4rem rgba(15, 23, 42, 0.14),
+            0 0.4rem 1.2rem var(--shadow-color);
 
         &--days {
-            min-width: 31rem;
+            min-width: 30.8rem;
+        }
+
+        &--months {
+            min-width: 31.6rem;
+        }
+
+        &--years {
+            min-width: 32.8rem;
         }
 
         &--hours {
-            min-width: 34rem;
+            min-width: 36rem;
         }
 
         &--regions {
@@ -480,35 +388,60 @@
     }
 
     &__popover-head {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: var(--text-muted);
         text-align: center;
         text-transform: uppercase;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.04em;
         margin-bottom: 1rem;
-        padding-bottom: 0.6rem;
+        padding-bottom: 0.7rem;
         border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__year-search-wrap {
+        margin-bottom: 0.9rem;
+    }
+
+    &__year-search {
+        width: 100%;
+        height: 3.7rem;
+        padding: 0 1.2rem;
+        border-radius: 1.1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.28rem;
+        font-weight: 600;
+        color: var(--text-color);
+        @extend %transTheme;
+
+        &:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg);
+        }
     }
 
     &__year-nav {
         @extend %flexBetween;
-        margin-bottom: 1rem;
-        padding-bottom: 0.6rem;
+        margin-bottom: 0.9rem;
+        padding-bottom: 0.7rem;
         border-bottom: 1px dashed var(--border-color);
     }
 
     &__year-step {
         @extend %inlineFlexCenter;
-        width: 3.2rem;
-        height: 3.2rem;
-        border-radius: 0.8rem;
+        width: 3.1rem;
+        height: 3.1rem;
+        border-radius: 0.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.25rem;
+        font-size: 1.2rem;
         font-weight: 800;
         color: var(--text-color);
-        @extend %transInteractive;
+        cursor: pointer;
+        @extend %transTheme;
 
         &:hover {
             border-color: var(--primary-color);
@@ -517,14 +450,15 @@
     }
 
     &__year-range {
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         font-weight: 800;
         color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
     }
 
     &__grid {
         display: grid;
-        gap: 0.55rem;
+        gap: 0.45rem;
 
         &--days {
             grid-template-columns: repeat(7, 1fr);
@@ -532,14 +466,17 @@
 
         &--months {
             grid-template-columns: repeat(3, 1fr);
+            gap: 0.55rem;
         }
 
         &--years {
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.55rem;
         }
 
         &--hours {
             grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
 
             @include abs.screen(sm) {
                 grid-template-columns: 1fr;
@@ -549,39 +486,65 @@
 
     &__list {
         @extend %flexColumn;
-        gap: 0.5rem;
+        gap: 0.45rem;
+    }
+
+    &__full-row {
+        grid-column: 1 / -1;
     }
 
     &__option {
         @extend %inlineFlexCenter;
         width: 100%;
-        min-height: 3.8rem;
-        padding: 0.6rem 0.8rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        border-radius: 1rem;
-        font-size: 1.3rem;
+        min-height: 3.7rem;
+        padding: 0.55rem 0.75rem;
+        background-color: transparent;
+        border: 1px solid transparent;
+        border-radius: 1.05rem;
+        font-size: 1.32rem;
         font-weight: 700;
         color: var(--text-color);
         font-variant-numeric: tabular-nums;
-        @extend %transInteractive;
+        cursor: pointer;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
+
+        &--stack {
+            flex-direction: column;
+            gap: 0.15rem;
+            min-height: 4.8rem;
+            padding: 0.65rem 0.6rem;
+        }
 
         &--row {
             justify-content: space-between;
-            padding: 0.9rem 1.2rem;
+            padding: 0.85rem 1.15rem;
             gap: 1rem;
         }
 
+        &--unknown {
+            background-color: var(--bg-surface);
+            border: 1px dashed var(--border-color);
+            margin-bottom: 0.25rem;
+        }
+
         small {
-            font-size: 1.15rem;
+            font-size: 1.1rem;
             font-weight: 600;
             color: var(--text-muted);
         }
 
-        &:hover {
-            border-color: var(--primary-color);
+        &:hover:not(:disabled) {
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+            border-color: color-mix(in srgb, var(--primary-color) 35%, transparent);
             color: var(--primary-color);
-            transform: translateY(-1px);
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
         }
 
         &.is-selected {
@@ -625,10 +588,8 @@
 
     &__pill,
     &__term-pill {
+        @extend %pillBadge;
         padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
-        font-weight: 800;
     }
 
     &__pill {
@@ -662,6 +623,7 @@
         width: 3.8rem;
         height: 3.8rem;
         object-fit: contain;
+        filter: none;
     }
 
     &__title-group {
@@ -769,32 +731,28 @@
     }
 
     &__watermark {
-        position: absolute;
+        @extend %bentoWatermark;
         right: -1rem;
         bottom: -1rem;
         width: 14rem;
         height: 14rem;
-        object-fit: contain;
         opacity: 0.15;
         filter: var(--zodiac-filter-active);
-        pointer-events: none;
-        z-index: 1;
+        transform: none;
     }
 }
 
 // ==========================================================================
-// 3. CỘT PHẢI CẶP 1: BÀN LÁ SỐ TỨ TRỤ 4 CỘT (ĐÃ KHÓA minmax(0, 1fr) CHỐNG TRÀN 100%)
+// 3. CỘT PHẢI CẶP 1: BÀN LÁ SỐ TỨ TRỤ 4 CỘT
 // ==========================================================================
 .bazi-pillars-grid {
     flex: 1;
     width: 100%;
     display: grid;
-    // Khóa cứng minmax(0, 1fr) để 4 cột luôn nằm gọn 100% bên trong .bazi-pillars-board
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
     gap: 1.2rem;
 
-    // Khi màn hình dưới 1200px (xl) mà 2 cột lớn Trái/Phải vẫn đứng cạnh nhau, chuyển thành lưới 2x2 thoáng đẹp
     @include abs.screen(xl) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -805,16 +763,15 @@
 }
 
 .bazi-pillar-col {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
     position: relative;
-    min-width: 0; // Bắt buộc có để thẻ con không đẩy rộng cột Grid
-    display: flex;
-    flex-direction: column;
+    min-width: 0;
     justify-content: flex-start;
     height: 100%;
     gap: 1rem;
     padding: 1.4rem 1.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2rem;
     text-align: center;
     cursor: pointer;
@@ -835,18 +792,10 @@
     }
 
     &__watermark {
-        position: absolute;
-        right: -0.6rem;
-        bottom: -0.6rem;
+        @extend %bentoWatermark;
         width: 6rem;
         height: 6rem;
-        object-fit: contain;
         opacity: 0.1;
-        filter: var(--zodiac-filter);
-        transform: rotate(-10deg);
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
     }
 
     &:hover {
@@ -884,14 +833,11 @@
     }
 
     &__ten-god {
+        @extend %pillBadge;
         padding: 0.25rem 1.1rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
         color: var(--primary-color);
-        @extend %textNoWrap;
 
         &--master {
             background-color: var(--primary-color);
@@ -920,7 +866,6 @@
         text-align: left;
     }
 
-    // Đã gỡ bỏ %textNoWrap trên small để chữ "Thiên Can (Dương Thủy)" tự co giãn mềm mại, không đẩy tràn cột 4
     &__char-info {
         @extend %flexColumn;
         gap: 0.2rem;
@@ -956,6 +901,7 @@
             width: 2.1rem;
             height: 2.1rem;
             object-fit: contain;
+            filter: var(--zodiac-filter);
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -1040,17 +986,16 @@
 }
 
 // ==========================================================================
-// 4. CỘT TRÁI CẶP 2: BIỂU ĐỒ NGŨ HÀNH & THẬP THẦN (CÓ SCROLL ANIMATION)
+// 4. CỘT TRÁI CẶP 2: BIỂU ĐỒ NGŨ HÀNH & THẬP THẦN
 // ==========================================================================
 .bazi-wuxing-card {
     &__stage {
+        @extend %bentoSubCard;
         display: grid;
         grid-template-columns: auto 1fr;
         align-items: center;
         gap: 1.8rem;
         padding: 1.4rem 1.6rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
         border-radius: 2rem;
 
         @include abs.screen(sm) {
@@ -1115,11 +1060,10 @@
 }
 
 .bazi-element-row {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     gap: 0.45rem;
     padding: 0.95rem 1.3rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 1.4rem;
     @extend %transInteractive;
 
@@ -1149,6 +1093,7 @@
             width: 1.9rem;
             height: 1.9rem;
             object-fit: contain;
+            filter: var(--icon-filter);
             transition: transform 0.3s ease;
         }
     }
@@ -1161,12 +1106,11 @@
     }
 
     &__state {
+        @extend %pillBadge;
         padding: 0.15rem 0.8rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.15rem;
-        font-weight: 800;
         color: var(--primary-color);
     }
 
@@ -1204,7 +1148,6 @@
     }
 }
 
-// KHỐI CẤU TRÚC 5 NHÓM THẬP THẦN
 .bazi-tengods-summary {
     @extend %flexColumn;
     gap: 0.9rem;
@@ -1290,7 +1233,7 @@
 }
 
 // ==========================================================================
-// 5. CỘT PHẢI CẶP 2: DỤNG THẦN, HỶ THẦN, KỴ THẦN & 4 HỘP CẢI VẬN (KHÓA minmax(0, 1fr))
+// 5. CỘT PHẢI CẶP 2: DỤNG THẦN, HỶ THẦN, KỴ THẦN & 4 HỘP CẢI VẬN
 // ==========================================================================
 .bazi-gods-grid {
     display: grid;
@@ -1304,10 +1247,9 @@
 }
 
 .bazi-god-box {
+    @extend %flexColumn;
     position: relative;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
     height: 100%;
     gap: 0.8rem;
@@ -1332,11 +1274,10 @@
         width: 6.2rem;
         height: 6.2rem;
         object-fit: contain;
+        filter: var(--zodiac-filter);
         opacity: 0.1;
         transform: rotate(-10deg);
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
+        @extend %transWatermark;
     }
 
     &:hover {
@@ -1354,32 +1295,32 @@
     }
 
     &--yong {
-        background-color: rgba(16, 185, 129, 0.1);
-        border-color: rgba(16, 185, 129, 0.4);
+        background-color: var(--status-good-bg);
+        border-color: var(--status-good-border);
 
         .bazi-god-box__role,
         .bazi-god-box__elem {
-            color: #047857;
+            color: var(--status-good-text);
         }
     }
 
     &--xi {
-        background-color: rgba(59, 130, 246, 0.08);
-        border-color: rgba(59, 130, 246, 0.35);
+        background-color: var(--status-info-bg);
+        border-color: var(--status-info-border);
 
         .bazi-god-box__role,
         .bazi-god-box__elem {
-            color: #1d4ed8;
+            color: var(--status-info-text);
         }
     }
 
     &--ji {
-        background-color: rgba(239, 68, 68, 0.08);
-        border-color: rgba(239, 68, 68, 0.35);
+        background-color: var(--status-bad-bg);
+        border-color: var(--status-bad-border);
 
         .bazi-god-box__role,
         .bazi-god-box__elem {
-            color: #b91c1c;
+            color: var(--status-bad-text);
         }
     }
 
@@ -1404,6 +1345,7 @@
             width: 2.5rem;
             height: 2.5rem;
             object-fit: contain;
+            filter: var(--zodiac-filter);
             transition: transform 0.3s ease;
         }
     }
@@ -1448,18 +1390,16 @@
 }
 
 .bazi-remedy-box {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
     position: relative;
     overflow: hidden;
     min-width: 0;
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
     height: 100%;
     gap: 0.8rem;
     padding: 1.5rem 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    border-radius: 1.8rem;
+    border-width: 1.5px;
     @extend %transInteractive;
 
     &:hover {
@@ -1516,15 +1456,13 @@
     }
 
     &__tag {
+        @extend %pillBadge;
         @extend %flexItemFixed;
         padding: 0.25rem 0.9rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.1rem;
-        font-weight: 800;
         color: var(--primary-color);
-        @extend %textNoWrap;
     }
 
     &__val {
@@ -1545,35 +1483,17 @@
     }
 
     &__watermark {
-        position: absolute;
+        @extend %bentoWatermark;
         right: -0.5rem;
         bottom: -0.5rem;
         width: 5.4rem;
         height: 5.4rem;
-        object-fit: contain;
         opacity: 0.08;
-        filter: var(--zodiac-filter);
-        transform: rotate(-10deg);
-        pointer-events: none;
-        z-index: 1;
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
-    }
-}
-
-@keyframes baziIconHoverBounce {
-    0%,
-    100% {
-        transform: translateY(0) scale(1) rotate(0deg);
-    }
-    50% {
-        transform: translateY(-2.5px) scale(1.15) rotate(8deg);
     }
 }
 
 // ==========================================================================
-// 6. TẦNG 4: CHU KỲ 8 ĐẠI VẬN (BENTO SOLE 3 - 4 - 1 TRÊN PC + 2 CỘT Ở 690PX + 1 CỘT Ở 520PX)
+// 6. TẦNG 4: CHU KỲ 8 ĐẠI VẬN (BENTO SOLE 3 - 4 - 1)
 // ==========================================================================
 .bazi-luck-section {
     margin-top: 2.2rem;
@@ -1591,18 +1511,17 @@
 }
 
 .bazi-luck-card {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
     position: relative;
     min-width: 0;
     grid-column: span 3;
-    display: flex;
-    flex-direction: column;
     justify-content: space-between;
     height: 100%;
     min-height: 17.4rem;
     gap: 1rem;
     padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.2rem;
     text-align: left;
     cursor: pointer;
@@ -1661,18 +1580,12 @@
     }
 
     &__watermark {
-        position: absolute;
+        @extend %bentoWatermark;
         right: 0.6rem;
         bottom: 0.4rem;
         width: 6.4rem;
         height: 6.4rem;
-        object-fit: contain;
-        opacity: 0.12;
-        filter: var(--zodiac-filter);
         transform: scale(0.9) rotate(-10deg);
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
     }
 
     &.is-current-luck {
@@ -1716,15 +1629,12 @@
     }
 
     &__ages {
+        @extend %pillBadge;
         padding: 0.3rem 1rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
         color: var(--primary-color);
         font-variant-numeric: tabular-nums;
-        @extend %textNoWrap;
     }
 
     &__mid {
@@ -1793,14 +1703,13 @@
     }
 
     &__stage {
+        @extend %pillBadge;
         padding: 0.2rem 0.85rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.15rem;
         font-weight: 700;
         color: var(--text-muted);
-        @extend %textNoWrap;
     }
 
     &__wide-left {
@@ -1833,6 +1742,172 @@
             font-size: 1.35rem;
             line-height: 1.55;
             color: var(--text-color);
+        }
+    }
+}
+
+// ==========================================================================
+// 7. BỔ SUNG UX BÁT TỰ: CHUYỂN DƯƠNG/ÂM, HỒ SƠ, CẢNH BÁO RANH GIỚI, 5 HÀNH ĐỘNG
+// ==========================================================================
+.bazi-toolbar {
+    &__mode-bar {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1rem 1.3rem;
+        border-radius: 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+    }
+
+    &__mode-left {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__mode-label {
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    &__mode-preview {
+        @extend %pillBadge;
+        padding: 0.42rem 1.25rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        strong {
+            color: var(--primary-color);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__profile-btn {
+        height: 4.4rem;
+        padding: 0 1.6rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.36rem;
+        font-weight: 800;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        &.is-filled {
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+}
+
+// Khung ghi chú thông minh (Ranh giới Lập Xuân / Giờ Tý / Chế độ Tam Trụ)
+.bazi-boundary-notice {
+    @extend %flexColumn;
+    gap: 0.65rem;
+
+    &__item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.9rem;
+        padding: 1.05rem 1.35rem;
+        border-radius: 1.4rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+        font-size: 1.28rem;
+        line-height: 1.5;
+        color: var(--text-color);
+
+        strong {
+            color: var(--primary-color);
+        }
+    }
+
+    &__badge {
+        @extend %pillBadge;
+        @extend %flexItemFixed;
+        padding: 0.22rem 0.85rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.1rem;
+        margin-top: 0.1rem;
+    }
+}
+
+// Màu sắc & Animation riêng cho 5 hành trên Icon Nhật Chủ (.bazi-master-card__icon-box)
+.bazi-master-card__icon-box {
+    &[data-element="fire"] .bazi-master-card__elem-icon {
+        filter: brightness(0) saturate(100%) invert(30%) sepia(95%) saturate(2600%) hue-rotate(348deg) brightness(95%)
+            contrast(98%);
+        @extend %animBaziFire;
+    }
+
+    &[data-element="wood"] .bazi-master-card__elem-icon {
+        filter: brightness(0) saturate(100%) invert(42%) sepia(82%) saturate(480%) hue-rotate(116deg) brightness(92%)
+            contrast(96%);
+        @extend %animBaziWood;
+    }
+
+    &[data-element="water"] .bazi-master-card__elem-icon {
+        filter: brightness(0) saturate(100%) invert(36%) sepia(95%) saturate(2100%) hue-rotate(212deg) brightness(96%)
+            contrast(98%);
+        @extend %animBaziWater;
+    }
+
+    &[data-element="metal"] .bazi-master-card__elem-icon {
+        filter: brightness(0) saturate(100%) invert(56%) sepia(85%) saturate(850%) hue-rotate(16deg) brightness(92%)
+            contrast(96%);
+        @extend %animBaziMetal;
+    }
+
+    &[data-element="earth"] .bazi-master-card__elem-icon {
+        filter: brightness(0) saturate(100%) invert(37%) sepia(78%) saturate(1200%) hue-rotate(12deg) brightness(90%)
+            contrast(96%);
+        @extend %animBaziEarth;
+    }
+}
+
+// Trạng thái cột Trụ Giờ khi chọn "Chưa rõ giờ sinh" (Tam Trụ)
+.bazi-pillar-col--unknown {
+    background-color: var(--body-bg);
+    border-style: dashed;
+    opacity: 0.88;
+
+    .bazi-pillar-col__unknown-body {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        @extend %flexColumnCenterAll;
+        gap: 0.8rem;
+        padding: 1.6rem 1rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        text-align: center;
+
+        strong {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        p {
+            font-size: 1.2rem;
+            line-height: 1.5;
+            color: var(--text-muted);
         }
     }
 }

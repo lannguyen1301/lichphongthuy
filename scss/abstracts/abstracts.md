@@ -22,6 +22,7 @@
 @forward "flex-box";
 @forward "images";
 @forward "animations";
+@forward "ui-placeholders";
 ```
 
 ### animations.scss
@@ -1620,4 +1621,155 @@ $header-height-pc: 100px !default;
 
 $gap-header-main: 30px !default;
 $gap-section-default: 60px !default;
+```
+
+### ui-placeholders.scss
+
+```scss
+// scss/abstracts/_ui-placeholders.scss
+// Bộ Placeholder UI dùng chung cho toàn bộ hệ thống Bento Grid (Tầng Abstracts - không tự sinh CSS thừa)
+@use "flex-box";
+@use "typography";
+@use "animations";
+
+// ==========================================
+// 1. KHỐI BENTO CARD & BỀ MẶT (SURFACES)
+// ==========================================
+
+// Khối Bento chính (Nền trắng/tối chủ đạo, đổ bóng nhẹ, bo 2.4rem)
+%bentoCard {
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    @extend %transTheme;
+}
+
+// Khối Bento nổi bật (Dùng cho Modal, Sticky Bar, Khối tiêu điểm)
+%bentoCardElevated {
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--primary-color);
+    border-radius: 2.6rem;
+    box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
+    @extend %transTheme;
+}
+
+// Khối Bento con bên trong Card lớn (Nền surface, bo 1.8rem)
+%bentoSubCard {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 1.8rem;
+    @extend %transTheme;
+}
+
+// Hiệu ứng tương tác chuẩn cho mọi Card bấm được (Hover nhấc nhẹ + viền màu mệnh)
+%bentoInteractive {
+    cursor: pointer;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    }
+}
+
+// ==========================================
+// 2. BADGE, PILL & NÚT CHIP LỌC
+// ==========================================
+
+// Nhãn viên thuốc cơ bản (Badge / Tag)
+%pillBadge {
+    @extend %inlineFlexCenter;
+    gap: 0.6rem;
+    padding: 0.35rem 1.1rem;
+    border-radius: 99.9rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    @extend %textNoWrap;
+    @extend %transTheme;
+}
+
+// Nhãn viên thuốc nền nhạt theo màu Mệnh đang chọn
+%pillPrimarySoft {
+    @extend %pillBadge;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+// Nút Chip lọc chuẩn (Dùng cho Hoàng/Hắc Đạo, 4 mùa, 64 quẻ, 78 lá, Từ điển, Profile)
+%filterChip {
+    @extend %inlineFlexCenter;
+    gap: 0.65rem;
+    height: 3.6rem;
+    padding: 0 1.4rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-color);
+    cursor: pointer;
+    @extend %textNoWrap;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible,
+    &.is-active,
+    &[aria-pressed="true"] {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+// ==========================================
+// 3. Ô NHẬP LIỆU, WATERMARK & SCROLLBAR
+// ==========================================
+
+// Ô Input / Select chuẩn Bento
+%bentoInput {
+    width: 100%;
+    height: 4.6rem;
+    padding: 0 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.4rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-color);
+    @extend %transTheme;
+
+    &:focus {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+}
+
+// Hình bóng chìm Con Giáp / Icon góc dưới phải thẻ Bento
+%bentoWatermark {
+    position: absolute;
+    right: -0.6rem;
+    bottom: -0.6rem;
+    object-fit: contain;
+    opacity: 0.12;
+    filter: var(--zodiac-filter);
+    transform: rotate(-10deg);
+    pointer-events: none;
+    z-index: 1;
+    @extend %transWatermark;
+}
+
+// Ẩn thanh cuộn ngang/dọc cho Carousel & Nav trượt mượt trên Mobile
+%hideScrollbar {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
 ```

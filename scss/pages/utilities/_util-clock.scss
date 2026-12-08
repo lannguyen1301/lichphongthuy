@@ -12,23 +12,20 @@
 }
 
 .util-clock-stage__tag {
-    @extend %inlineFlexCenter;
+    @extend %pillBadge;
     gap: 0.75rem;
     min-height: 3.6rem;
     padding: 0.55rem 1.6rem;
-    border-radius: 99.9rem;
     background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
     font-size: 1.25rem;
-    font-weight: 800;
     color: var(--text-color);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    @extend %transTheme;
 }
 
 // --------------------------------------------------------------------------
-// 1.1. STOPWATCH BENTO (SỐ LỚN + TÁCH .00 + 4 Ô TELEMETRY BẤT ĐỐI XỨNG)
+// 1.1. STOPWATCH BENTO
 // --------------------------------------------------------------------------
 .util-sw-bento {
     display: grid;
@@ -62,15 +59,14 @@
 }
 
 .util-sw-hero {
-    grid-column: span 7;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    grid-column: span 7;
     justify-content: space-between;
     gap: 2.2rem;
     padding: 2.6rem 2.8rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.4rem;
-    @extend %transTheme;
 
     @include abs.screen(lg) {
         grid-column: span 12;
@@ -84,11 +80,10 @@
     }
 
     &__hint {
+        @extend %pillBadge;
         padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
         font-weight: 700;
         color: var(--text-muted);
     }
@@ -153,8 +148,6 @@
     }
 }
 
-// Lưới Bento Telemetry 12 cột bất đối xứng:
-// Trái (5 cột x 2 hàng): SỐ VÒNG lớn | Phải (7 cột): NHANH NHẤT & CHẬM NHẤT | Đáy (12 cột): TRUNG BÌNH
 .util-sw-stats {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -162,14 +155,13 @@
 }
 
 .util-sw-stat {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     justify-content: space-between;
     gap: 0.5rem;
     padding: 1.4rem 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 1.9rem;
-    @extend %transTheme;
 
     &--accent {
         grid-column: span 5;
@@ -253,12 +245,11 @@
     }
 
     &__pill {
+        @extend %pillBadge;
         padding: 0.2rem 0.8rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.1rem;
-        font-weight: 800;
         color: var(--text-muted);
     }
 
@@ -279,12 +270,12 @@
 }
 
 .util-sw-laps {
-    flex: 1;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    flex: 1;
     gap: 1rem;
     padding: 1.5rem 1.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2rem;
     min-height: 20rem;
 
@@ -365,10 +356,9 @@
     }
 
     &__badge {
+        @extend %pillBadge;
         padding: 0.15rem 0.7rem;
-        border-radius: 99.9rem;
         font-size: 1.05rem;
-        font-weight: 800;
     }
 
     &__times {
@@ -405,7 +395,7 @@
 }
 
 // --------------------------------------------------------------------------
-// 1.2. COUNTDOWN BENTO (VÒNG 31REM THOÁNG CHỮ + TAG % TO + PRESET BENTO)
+// 1.2. COUNTDOWN BENTO
 // --------------------------------------------------------------------------
 .util-cd-bento {
     display: grid;
@@ -435,15 +425,14 @@
 }
 
 .util-cd-hero {
-    grid-column: span 7;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    grid-column: span 7;
     justify-content: space-between;
     gap: 1.6rem;
     padding: 2.4rem 2.6rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.4rem;
-    @extend %transTheme;
 
     @include abs.screen(lg) {
         grid-column: span 12;
@@ -547,12 +536,12 @@
 }
 
 .util-cd-presets-card {
-    grid-column: span 5;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    grid-column: span 5;
     gap: 1.2rem;
     padding: 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.4rem;
 
     @include abs.screen(lg) {
@@ -636,11 +625,10 @@
     }
 
     &__tag {
+        @extend %pillBadge;
         padding: 0.2rem 0.8rem;
-        border-radius: 99.9rem;
         background-color: var(--bg-surface);
         font-size: 1.05rem;
-        font-weight: 800;
         text-transform: uppercase;
         color: var(--primary-color);
     }
@@ -699,13 +687,13 @@
 }
 
 .util-cd-steppers-card {
-    grid-column: span 7;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    grid-column: span 7;
     justify-content: space-between;
     gap: 1.2rem;
     padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.2rem;
 
     @include abs.screen(lg) {
@@ -727,12 +715,12 @@
 }
 
 .util-sound-bento {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     justify-content: space-between;
     gap: 1.4rem;
     padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2rem;
 
     .util-field__input {
@@ -768,12 +756,12 @@
 }
 
 .util-cd-history-card {
-    grid-column: span 12;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    grid-column: span 12;
     gap: 1.2rem;
     padding: 1.8rem 2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.2rem;
 }
 
@@ -852,7 +840,7 @@
 }
 
 // --------------------------------------------------------------------------
-// 1.3. ALARM BENTO (SỐ ĐỒNG HỒ LỚN + DATA-BENTO-SPAN KHÓA TRÒN 12 CỘT)
+// 1.3. ALARM BENTO
 // --------------------------------------------------------------------------
 .util-alarm-ring-banner {
     @extend %flexBetween;
@@ -863,10 +851,6 @@
     border: 2px solid var(--primary-color);
     border-radius: 2rem;
     animation: pulse 1.2s ease-in-out infinite;
-
-    &[hidden] {
-        display: none !important;
-    }
 
     &__info {
         @extend %flexColumn;
@@ -955,22 +939,19 @@
     }
 
     &__pill {
+        @extend %pillBadge;
         padding: 0.4rem 1.3rem;
-        border-radius: 99.9rem;
         background-color: #ffffff;
         color: var(--primary-active);
         font-size: 1.25rem;
-        font-weight: 800;
     }
 
     &__badge {
+        @extend %pillBadge;
         padding: 0.4rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: var(--hero-box-bg);
         border: 1px solid var(--hero-border-color);
         color: #ffffff;
-        font-size: 1.2rem;
-        font-weight: 800;
         text-transform: uppercase;
     }
 
@@ -1004,8 +985,7 @@
     }
 
     &__countdown {
-        display: inline-flex;
-        align-items: center;
+        @extend %inlineFlexCenter;
         gap: 0.6rem;
         padding: 0.8rem 1.4rem;
         border-radius: 1.3rem;
@@ -1030,13 +1010,13 @@
 }
 
 .util-al-composer {
-    grid-column: span 7;
+    @extend %bentoSubCard;
     @extend %flexColumn;
+    grid-column: span 7;
     justify-content: space-between;
     gap: 1.4rem;
     padding: 2.2rem 2.4rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.4rem;
 
     @include abs.screen(lg) {
@@ -1107,10 +1087,6 @@
         font-size: 1.25rem;
         font-weight: 700;
         color: var(--primary-color);
-
-        &[hidden] {
-            display: none !important;
-        }
     }
 }
 
@@ -1120,23 +1096,12 @@
 }
 
 .util-al-quick-chip {
+    @extend %filterChip;
     height: 3.4rem;
     padding: 0 1.2rem;
-    border-radius: 99.9rem;
     background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--text-color);
+    border-width: 1px;
     font-variant-numeric: tabular-nums;
-    @extend %transInteractive;
-
-    &:hover,
-    &:focus-visible {
-        border-color: var(--primary-color);
-        background-color: var(--primary-color);
-        color: #ffffff;
-    }
 }
 
 .util-al-deck {
@@ -1158,14 +1123,14 @@
 }
 
 .util-alarm-item {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
     position: relative;
     grid-column: span 4;
-    @extend %flexColumn;
     justify-content: space-between;
     gap: 1.4rem;
     padding: 2rem 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
+    border-width: 1.5px;
     border-radius: 2.2rem;
     @extend %transInteractive;
 
@@ -1235,22 +1200,19 @@
     }
 
     &__period {
+        @extend %pillBadge;
         padding: 0.3rem 1rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        font-weight: 800;
         color: var(--text-color);
     }
 
     &__next-tag {
+        @extend %pillBadge;
         padding: 0.3rem 1rem;
-        border-radius: 99.9rem;
         background-color: var(--primary-color);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 800;
     }
 
     &__main {

@@ -167,3 +167,36 @@
 %animHacDaoMoon {
     animation: daoMoonRock 3.2s ease-in-out infinite;
 }
+
+// Icon tương tác trên trang Sự Kiện & Lễ Tết (Festival)
+%animFestivalBell {
+    transform-origin: top center;
+    animation: festivalBellRing 0.65s ease-in-out;
+}
+
+%animFestivalPop {
+    animation: festivalPopCheck 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+// Chuyển động đặc trưng 5 hành Nhật Chủ (Bát Tự)
+%animBaziFire {
+    transform-origin: bottom center;
+    animation: baziFireFlicker 2.2s ease-in-out infinite;
+}
+
+%animBaziWood {
+    transform-origin: bottom center;
+    animation: termSproutSway 2.8s ease-in-out infinite;
+}
+
+%animBaziWater {
+    animation: detailIconFloat 2.8s ease-in-out infinite;
+}
+
+%animBaziMetal {
+    animation: detailIconTwinkle 2.6s ease-in-out infinite;
+}
+
+%animBaziEarth {
+    animation: detailIconFloat 3.6s ease-in-out infinite;
+}

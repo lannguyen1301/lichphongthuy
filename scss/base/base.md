@@ -49,6 +49,9 @@ body {
     background: var(--body-bg);
     // transition: abs.$theme-transition;
     transition: var(--theme-transition);
+    [hidden] {
+        display: none !important;
+    }
 }
 
 /* Tối ưu hóa ngắt dòng thông minh (Smart text-wrapping) */
@@ -577,6 +580,83 @@ strong {
     }
     50% {
         transform: translateY(-2.5px) scale(1.15) rotate(8deg);
+    }
+}
+
+@keyframes bioLiquidRise {
+    from {
+        height: 8%;
+    }
+    to {
+        height: var(--bio-fill, 50%);
+    }
+}
+
+@keyframes bioWaveFlow {
+    from {
+        transform: translateX(0);
+    }
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@keyframes bioHeartbeat {
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    14% {
+        transform: scale(1.1);
+    }
+    26% {
+        transform: scale(0.98);
+    }
+    38% {
+        transform: scale(1.07);
+    }
+    52% {
+        transform: scale(1);
+    }
+}
+
+@keyframes bioEcgSweep {
+    from {
+        stroke-dashoffset: 138;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes profileBioBarFill {
+    from {
+        width: 0;
+        opacity: 0.4;
+    }
+    to {
+        width: var(--bio-target, 50%);
+        opacity: 1;
+    }
+}
+
+@keyframes profileBioShimmer {
+    0%,
+    60% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(150%);
+    }
+}
+
+@keyframes profileBioCriticalPulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.45;
     }
 }
 ```

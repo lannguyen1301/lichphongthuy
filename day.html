@@ -40,7 +40,7 @@
 
                 <div class="day-page__center-group">
                     <button type="button" class="btn day-page__today-btn" id="day-today-btn">Hôm nay</button>
-                    <h1 class="day-page__current-heading" id="day-toolbar-heading">Thứ Sáu, 13/11/2026</h1>
+                    <h1 class="day-page__current-heading" id="day-toolbar-heading">Thứ Tư, 02/12/2026</h1>
                 </div>
 
                 <button type="button" class="btn day-page__nav-btn" id="day-next-btn">
@@ -49,9 +49,9 @@
                 </button>
             </nav>
 
-            <!-- ==================== TẦNG 1: KHÓA 3 CẶP HÀNG NGANG ĐỘC LẬP (2 NGÃ TƯ THẲNG TẮP 100% VỚI MỌI ĐỘ DÀI CONTENT) ==================== -->
+            <!-- ==================== TẦNG 1: KHÓA 3 CẶP HÀNG NGANG ĐỘC LẬP ==================== -->
             <div class="day-page__pairs-wrapper" id="day-right-interactive">
-                <!-- ==================== CẶP NGANG 1 (NGÃ TƯ SỐ 1): TỜ LỊCH BLOC (TRÁI) <-> HƯỚNG XUẤT HÀNH + TIẾT KHÍ (PHẢI) ==================== -->
+                <!-- ==================== CẶP NGANG 1: TỜ LỊCH BLOC (TRÁI) <-> HƯỚNG XUẤT HÀNH + TIẾT KHÍ (PHẢI) ==================== -->
                 <div class="row day-page__pair-row">
                     <!-- Cột Trái Cặp 1 (5 cột): Tờ Lịch Bloc 16:9 -->
                     <div class="col-5 col-lg-12 day-page__pair-col">
@@ -60,17 +60,21 @@
                                 <div class="bloc-card__month-box">
                                     <span class="bloc-card__year-badge" id="detail-solar-year">2026</span>
                                     <strong class="bloc-card__month-vn" id="detail-solar-month-vn">
-                                        THÁNG MƯỜI MỘT
+                                        THÁNG MƯỜI HAI
                                     </strong>
-                                    <span class="bloc-card__month-en" id="detail-solar-month-en">November</span>
+                                    <span class="bloc-card__month-en" id="detail-solar-month-en">December</span>
                                     <span class="bloc-card__day-status" id="detail-day-status">Ngày Hoàng Đạo</span>
                                 </div>
 
                                 <div class="bloc-card__date-hero">
+                                    <span class="day-share-toast" id="day-share-toast" role="status" aria-live="polite"
+                                        hidden>
+                                        Đã sao chép link!
+                                    </span>
                                     <button type="button" class="bloc-card__share-btn" id="day-share-btn"
                                         aria-label="Chia sẻ ngày này" title="Sao chép liên kết ngày này">
                                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
+                                            stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <circle cx="18" cy="5" r="3"></circle>
                                             <circle cx="6" cy="12" r="3"></circle>
                                             <circle cx="18" cy="19" r="3"></circle>
@@ -78,7 +82,7 @@
                                             <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                                         </svg>
                                     </button>
-                                    <span class="bloc-card__solar-num" id="detail-solar-day">13</span>
+                                    <span class="bloc-card__solar-num" id="detail-solar-day">2</span>
                                 </div>
                             </div>
 
@@ -117,13 +121,13 @@
 
                             <div class="bloc-card__ribbon">
                                 <span class="bloc-card__ribbon-year" id="detail-lunar-year">NĂM BÍNH NGỌ</span>
-                                <span class="bloc-card__ribbon-weekday" id="detail-weekday">THỨ SÁU • FRIDAY</span>
+                                <span class="bloc-card__ribbon-weekday" id="detail-weekday">THỨ TƯ • WEDNESDAY</span>
                             </div>
 
                             <div class="bloc-card__bottom">
                                 <div class="bloc-card__lunar-num-box">
                                     <span class="bloc-card__lunar-label">Âm lịch</span>
-                                    <strong class="bloc-card__lunar-num" id="detail-lunar-day">5</strong>
+                                    <strong class="bloc-card__lunar-num" id="detail-lunar-day">24</strong>
                                 </div>
 
                                 <div class="bloc-card__canchi-list">
@@ -133,26 +137,26 @@
                                     <span class="bloc-card__canchi-item" id="detail-canchi-month">
                                         Tháng Kỷ Hợi
                                     </span>
-                                    <span class="bloc-card__canchi-item" id="detail-canchi-day">Ngày Tân Mão</span>
-                                    <span class="bloc-card__canchi-item" id="detail-canchi-hour">Giờ Mậu Tý</span>
+                                    <span class="bloc-card__canchi-item" id="detail-canchi-day">Ngày Canh Tuất</span>
+                                    <span class="bloc-card__canchi-item" id="detail-canchi-hour">Giờ Bính Tý</span>
                                 </div>
 
                                 <div class="bloc-card__quick-fengshui">
                                     <span class="bloc-card__meta-line">
-                                        <b>Hành:</b> <span id="detail-element">Tùng Bách Mộc</span>
+                                        <b>Hành:</b> <span id="detail-element">Thoa Xuyến Kim</span>
                                     </span>
                                     <span class="bloc-card__meta-line">
-                                        <b>Tiết khí:</b> <span id="detail-solar-term">Lập Đông</span>
+                                        <b>Tiết khí:</b> <span id="detail-solar-term">Tiểu Tuyết</span>
                                     </span>
                                     <span class="bloc-card__meta-line">
-                                        <b>Trực:</b> <span id="detail-truc-name">Định</span>
+                                        <b>Trực:</b> <span id="detail-truc-name">Bế</span>
                                     </span>
                                 </div>
                             </div>
                         </article>
                     </div>
 
-                    <!-- Cột Phải Cặp 1 (7 cột): Hướng Xuất Hành + Thông Tin Tiết Khí (Khóa đáy bằng Tờ Lịch Bloc) -->
+                    <!-- Cột Phải Cặp 1 (7 cột): Hướng Xuất Hành + Thông Tin Tiết Khí -->
                     <div class="col-7 col-lg-12 day-page__pair-col">
                         <section class="day-bento-card day-bento-card--grow" aria-labelledby="heading-directions">
                             <header class="day-bento-card__head">
@@ -184,31 +188,63 @@
                     </div>
                 </div>
 
-                <!-- ==================== CẶP NGANG 2 (NGÃ TƯ SỐ 2): GIỜ HOÀNG/HẮC ĐẠO + TRỰC/SAO (TRÁI) <-> KHỔNG MINH LỤC DIỆU (PHẢI) ==================== -->
+                <!-- ==================== CẶP NGANG 2: GIỜ HOÀNG/HẮC ĐẠO + TRỰC/SAO (TRÁI) <-> KHỔNG MINH LỤC DIỆU (PHẢI) ==================== -->
                 <div class="row day-page__pair-row">
-                    <!-- Cột Trái Cặp 2 (5 cột): 2 Hộp Giờ Hoàng/Hắc Đạo + Card Trực & Nhị Thập Bát Tú -->
+                    <!-- Cột Trái Cặp 2 (5 cột): Đồng bộ 100% với index.html (Icon Mặt Trời/Trăng + Nút "?" + 6 Chip Giờ + Trực/Sao) -->
                     <div class="col-5 col-lg-12 day-page__pair-col">
                         <div class="fengshui-hours day-page__hours-boxes">
                             <div class="fengshui-hours__box fengshui-hours__box--good">
-                                <h2 class="fengshui-hours__title">
-                                    <img src="./assets/icons/fengshui/hoang-dao.svg" alt="" aria-hidden="true"
-                                        class="day-page__hours-icon" />
-                                    <span>Giờ Hoàng Đạo (Tốt)</span>
-                                </h2>
-                                <p class="fengshui-hours__list" id="detail-good-hours">
-                                    Tý (23-1), Dần (3-5), Mão (5-7), Ngọ (11-13), Mùi (13-15), Dậu (17-19)
-                                </p>
+                                <div class="fengshui-hours__head">
+                                    <h2 class="fengshui-hours__title">
+                                        <img src="./assets/icons/fengshui/hoang-dao.svg" alt="" aria-hidden="true"
+                                            class="fengshui-hours__icon" />
+                                        <span>Giờ Hoàng Đạo (Tốt)</span>
+                                    </h2>
+                                    <button type="button" class="fengshui-hours__help has-bento-tooltip"
+                                        aria-label="Giải thích cách hiểu Giờ Hoàng Đạo theo từng tuổi">
+                                        <span aria-hidden="true">?</span>
+                                        <span class="bento-tooltip" role="tooltip">
+                                            <strong class="bento-tooltip__title">✦ Giờ Hoàng Đạo tốt cho ai?</strong>
+                                            <span class="bento-tooltip__desc">
+                                                Đây là khung giờ cát lành chung theo Thiên thời trong ngày. Tuy
+                                                nhiên, người có tuổi Lục Xung với Địa Chi giờ đó vẫn nên thận trọng
+                                                khi làm việc đại sự. Rê chuột vào từng giờ bên dưới để xem tuổi hợp
+                                                &amp; tuổi xung cụ thể.
+                                            </span>
+                                            <span class="bento-tooltip__tag">Bấm từng chip giờ để mở chi tiết</span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="fengshui-hours__list fengshui-hours__chips" id="detail-good-hours"
+                                    role="group" aria-label="6 khung Giờ Hoàng Đạo trong ngày"></div>
                             </div>
 
                             <div class="fengshui-hours__box fengshui-hours__box--bad">
-                                <h2 class="fengshui-hours__title">
-                                    <img src="./assets/icons/fengshui/hac-dao.svg" alt="" aria-hidden="true"
-                                        class="day-page__hours-icon" />
-                                    <span>Giờ Hắc Đạo (Xấu)</span>
-                                </h2>
-                                <p class="fengshui-hours__list" id="detail-bad-hours">
-                                    Sửu (1-3), Thìn (7-9), Tỵ (9-11), Thân (15-17), Tuất (19-21), Hợi (21-23)
-                                </p>
+                                <div class="fengshui-hours__head">
+                                    <h2 class="fengshui-hours__title">
+                                        <img src="./assets/icons/fengshui/hac-dao.svg" alt="" aria-hidden="true"
+                                            class="fengshui-hours__icon" />
+                                        <span>Giờ Hắc Đạo (Xấu)</span>
+                                    </h2>
+                                    <button type="button" class="fengshui-hours__help has-bento-tooltip"
+                                        aria-label="Giải thích cách hiểu Giờ Hắc Đạo theo từng tuổi">
+                                        <span aria-hidden="true">?</span>
+                                        <span class="bento-tooltip" role="tooltip">
+                                            <strong class="bento-tooltip__title">
+                                                ✦ Giờ Hắc Đạo có xấu với mọi người?
+                                            </strong>
+                                            <span class="bento-tooltip__desc">
+                                                Giờ Hắc Đạo mang sát khí chung nên tránh khởi sự việc lớn (động thổ,
+                                                khai trương, cưới hỏi). Với việc thường ngày, người có tuổi Tam Hợp
+                                                hoặc Lục Hợp với giờ đó vẫn dùng bình thường. Rê chuột từng giờ để
+                                                kiểm tra tuổi hợp/xung.
+                                            </span>
+                                            <span class="bento-tooltip__tag">Bấm từng chip giờ để mở chi tiết</span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="fengshui-hours__list fengshui-hours__chips" id="detail-bad-hours"
+                                    role="group" aria-label="6 khung Giờ Hắc Đạo trong ngày"></div>
                             </div>
                         </div>
 
@@ -216,10 +252,10 @@
                             <div class="fengshui-card__group">
                                 <div class="fengshui-card__head">
                                     <span class="fengshui-card__label">Trực:</span>
-                                    <strong class="fengshui-card__val" id="detail-truc-title">Định</strong>
+                                    <strong class="fengshui-card__val" id="detail-truc-title">Bế</strong>
                                 </div>
                                 <p class="fengshui-card__desc" id="detail-truc-desc">
-                                    Tốt cho ký kết, thương lượng, cầu danh, nhập học, làm chuồng trại.
+                                    Hợp đắp đê, lấp lỗ, tu dưỡng; kỵ khai trương, xuất hành, động thổ.
                                 </p>
                             </div>
 
@@ -243,17 +279,17 @@
                             <div class="fengshui-card__ages">
                                 <div class="fengshui-card__age-chip fengshui-card__age-chip--good">
                                     <span>Tuổi hợp:</span>
-                                    <strong id="detail-age-good">Mùi, Hợi, Tuất</strong>
+                                    <strong id="detail-age-good">Dần, Ngọ, Mão</strong>
                                 </div>
                                 <div class="fengshui-card__age-chip fengshui-card__age-chip--bad">
                                     <span>Tuổi xung:</span>
-                                    <strong id="detail-age-bad">Dậu, Tý, Thìn</strong>
+                                    <strong id="detail-age-bad">Thìn, Sửu, Mùi</strong>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Cột Phải Cặp 2 (7 cột): Khổng Minh Lục Diệu 12 Canh Giờ (Khóa đáy bằng Card Trực/Sao) -->
+                    <!-- Cột Phải Cặp 2 (7 cột): Khổng Minh Lục Diệu 12 Canh Giờ -->
                     <div class="col-7 col-lg-12 day-page__pair-col">
                         <section class="day-bento-card day-bento-card--grow" aria-labelledby="heading-lucdieu">
                             <header class="day-bento-card__head">
@@ -274,9 +310,9 @@
                     </div>
                 </div>
 
-                <!-- ==================== CẶP NGANG 3 (ĐÁY TẦNG 1): VIỆC NÊN LÀM & QUOTE (TRÁI) <-> MẶT TRỜI 4 MIỀN (PHẢI) ==================== -->
+                <!-- ==================== CẶP NGANG 3: VIỆC NÊN LÀM & QUOTE (TRÁI) <-> MẶT TRỜI 4 MIỀN (PHẢI) ==================== -->
                 <div class="row day-page__pair-row">
-                    <!-- Cột Trái Cặp 3 (5 cột): Việc nên làm / Không nên làm & Danh ngôn (Đã xóa khoảng trống thừa) -->
+                    <!-- Cột Trái Cặp 3 (5 cột): Việc nên làm / Không nên làm & Danh ngôn -->
                     <div class="col-5 col-lg-12 day-page__pair-col">
                         <div class="fengshui-card day-page__actions-card">
                             <h2 class="fengshui-card__section-title">Việc nên làm / Không nên làm</h2>
@@ -310,17 +346,16 @@
 
                             <blockquote class="fengshui-quote day-page__quote-box" id="detail-quote-box">
                                 <p class="fengshui-quote__text" id="detail-quote-text">
-                                    "Thao trường đổ mồ hôi, chiến trường bớt đổ máu. Rèn quân phải nghiêm, nhưng
-                                    tình đồng chí phải sâu nặng như ruột thịt."
+                                    "Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam."
                                 </p>
                                 <cite class="fengshui-quote__author" id="detail-quote-author">
-                                    - Thượng tướng Nguyễn Khắc Nghiên -
+                                    - Chủ tịch Hồ Chí Minh -
                                 </cite>
                             </blockquote>
                         </div>
                     </div>
 
-                    <!-- Cột Phải Cặp 3 (7 cột): Mặt Trời & Độ Dài Ban Ngày (Khóa đáy bằng Việc nên làm) -->
+                    <!-- Cột Phải Cặp 3 (7 cột): Mặt Trời & Độ Dài Ban Ngày -->
                     <div class="col-7 col-lg-12 day-page__pair-col">
                         <section class="day-bento-card day-bento-card--grow day-page__sun-card"
                             aria-labelledby="heading-sun">
@@ -334,7 +369,7 @@
                             <div class="day-sun-summary">
                                 <div class="day-sun-summary__pill">
                                     <span>Ngày Dương lịch:</span>
-                                    <strong id="day-sun-date-label">13/11/2026</strong>
+                                    <strong id="day-sun-date-label">02/12/2026</strong>
                                 </div>
                                 <div class="day-sun-summary__pill">
                                     <span>Độ dài ban ngày TB:</span>
@@ -372,7 +407,7 @@
                 </div>
             </div>
 
-            <!-- ==================== TẦNG 2 (1 CỘT LỚN FULL-WIDTH 12 DÒNG): ICON SVG HOÀNG/HẮC ĐẠO + TOOLTIP TAG TÁCH DÒNG ==================== -->
+            <!-- ==================== TẦNG 2 (1 CỘT LỚN FULL-WIDTH 12 DÒNG) ==================== -->
             <section class="day-bento-card day-hourly-section" aria-labelledby="heading-hourly-detail">
                 <header class="day-hourly-section__header">
                     <div>
@@ -380,8 +415,8 @@
                             Thông Tin Chi Tiết Theo 12 Giờ Trong Ngày
                         </h2>
                         <p class="day-bento-card__sub" id="day-bazi-pillars-note">
-                            Rê chuột vào từng mục để xem nhanh giải nghĩa hoặc bấm vào nhãn Tag trong Tooltip để mở
-                            thẻ luận giải chuyên sâu.
+                            Rê chuột vào từng mục để xem nhanh giải nghĩa hoặc bấm trực tiếp để mở thẻ luận giải
+                            chuyên sâu.
                         </p>
                     </div>
 
@@ -417,7 +452,7 @@
             </section>
         </div>
 
-        <!-- ==================== BENTO MODAL QUICK-VIEW GIẢI NGHĨA THUẬT NGỮ (HYBRID UX + SEO) ==================== -->
+        <!-- ==================== BENTO MODAL QUICK-VIEW GIẢI NGHĨA THUẬT NGỮ ==================== -->
         <div class="day-term-modal" id="day-term-modal" role="dialog" aria-modal="true"
             aria-labelledby="day-term-modal-title" hidden>
             <div class="day-term-modal__backdrop" id="day-term-modal-backdrop" aria-hidden="true"></div>
@@ -473,10 +508,10 @@
         load("#footer", "./templates/footer.html");
     </script>
 
-    <!-- 5. Bộ 6 Script Modular -->
     <script src="./assets/js/lunar-engine.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
+    <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>

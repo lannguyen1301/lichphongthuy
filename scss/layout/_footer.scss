@@ -2,7 +2,7 @@
 @use "../abstracts" as abs;
 
 .footer {
-    margin-top: abs.$gap-section-default;
+    margin-top: 0;
     padding-bottom: 4rem;
     color: var(--text-color);
 
@@ -22,15 +22,11 @@
     }
 
     &__top-box {
+        @extend %bentoCard;
         @extend %flexColumn;
         justify-content: space-between;
         gap: 1.4rem;
         padding: 2.4rem 2.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
 
         @include abs.screen(md) {
             padding: 2rem;
@@ -77,6 +73,10 @@
             background-color: var(--body-bg);
             color: var(--primary-color);
             transform: translateY(-2px);
+
+            .footer__element-icon {
+                filter: var(--zodiac-filter);
+            }
         }
 
         &.is-active,
@@ -96,6 +96,8 @@
         width: 2.2rem;
         height: 2.2rem;
         object-fit: contain;
+        filter: var(--icon-filter);
+        transition: filter 0.2s ease;
         @extend %flexItemFixed;
     }
 
@@ -108,15 +110,11 @@
     }
 
     &__card {
+        @extend %bentoCard;
         @extend %flexColumn;
         justify-content: space-between;
         height: 100%;
         padding: 2.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
 
         @include abs.screen(md) {
             padding: 2rem;
@@ -144,11 +142,7 @@
         }
     }
 
-    &__brand-top {
-        @extend %flexColumn;
-        gap: 1.4rem;
-    }
-
+    &__brand-top,
     &__brand-bottom {
         @extend %flexColumn;
         gap: 1.4rem;
@@ -378,10 +372,6 @@
         font-size: 1.3rem;
         font-weight: 700;
 
-        &[hidden] {
-            display: none !important;
-        }
-
         &--success {
             color: var(--color-success);
         }
@@ -395,16 +385,13 @@
     // THANH BENTO BAR DƯỚI CÙNG
     // ==========================================================================
     &__bottom-bar {
+        @extend %bentoCard;
         @extend %flexBetween;
         flex-wrap: wrap;
         gap: 1.6rem;
         margin-top: 2.4rem;
         padding: 1.6rem 2.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
         border-radius: 2rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
 
         @include abs.screen(sm) {
             padding: 1.4rem 1.6rem;

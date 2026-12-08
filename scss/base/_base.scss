@@ -34,6 +34,10 @@ body {
     background: var(--body-bg);
     // transition: abs.$theme-transition;
     transition: var(--theme-transition);
+
+    [hidden] {
+        display: none !important;
+    }
 }
 
 /* Tối ưu hóa ngắt dòng thông minh (Smart text-wrapping) */
@@ -72,6 +76,13 @@ input,
 textarea {
     background: transparent;
 }
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+}
+
 /* Thay thế các giải pháp JavaScript tính toán chiều cao cuộn */
 textarea {
     field-sizing: content;
@@ -125,7 +136,7 @@ details summary {
 }
 
 .icon {
-    // filter: var(--icon-color);
+    filter: var(--icon-filter);
     width: 24px;
     height: 24px;
 }

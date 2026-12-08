@@ -18,7 +18,6 @@
         justify-items: center;
     }
 
-    // Xóa khoảng trống do space-between mặc định của _detail.scss để các khối Bento xếp chặt
     .detail-hero__info {
         justify-content: flex-start;
         gap: 1.4rem;
@@ -38,7 +37,6 @@
     width: 100%;
     max-width: 28rem;
 
-    // Màu viền điểm nhấn theo Nguyên tố (fire / water / air / earth)
     &[data-element="fire"] {
         --tarot-accent: #ef4444;
     }
@@ -95,19 +93,16 @@
     }
 
     &__zoom {
+        @extend %pillBadge;
         position: absolute;
         right: 1.2rem;
         bottom: 1.2rem;
         z-index: 3;
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
         padding: 0.5rem 1.2rem;
-        border-radius: 99.9rem;
         background-color: rgba(15, 23, 42, 0.84);
         border: 1px solid rgba(255, 255, 255, 0.28);
         color: #ffffff;
         font-size: 1.15rem;
-        font-weight: 800;
         backdrop-filter: blur(6px);
         pointer-events: none;
         opacity: 0;
@@ -118,14 +113,13 @@
     }
 }
 
-// Công tắc chuyển Chiều Xuôi ⇄ Chiều Ngược dưới chân lá bài
+// Công tắc chuyển Chiều Xuôi ⇄ Chiều Ngược
 .div-orient-switch {
+    @extend %bentoSubCard;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
     padding: 0.5rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 1.6rem;
 
     &__btn {
@@ -155,13 +149,11 @@
     }
 }
 
-// Khối Bento đầu cột phải (Tiêu đề + Nhãn chiều + Dải từ khóa)
 .tarot-hero-head {
+    @extend %bentoSubCard;
     @extend %flexColumn;
     gap: 1.1rem;
     padding: 2rem 2.2rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
     border-radius: 2rem;
 
     @include abs.screen(sm) {
@@ -186,14 +178,11 @@
     }
 
     &__orient-pill {
-        @extend %inlineFlexCenter;
+        @extend %pillBadge;
         gap: 0.5rem;
         padding: 0.45rem 1.2rem;
-        border-radius: 99.9rem;
         font-size: 1.25rem;
-        font-weight: 800;
         border: 1px solid transparent;
-        @extend %transTheme;
 
         &[data-orientation="upright"] {
             background-color: rgba(16, 185, 129, 0.14);
@@ -214,8 +203,8 @@
     }
 
     &__keyword {
+        @extend %pillBadge;
         padding: 0.35rem 1.1rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.25rem;
@@ -224,7 +213,6 @@
     }
 }
 
-// Badge bộ bài trên Top Bar
 #trd-suit-badge {
     &[data-suit="major"] {
         background-color: #d97706;
@@ -248,12 +236,10 @@
     }
 }
 
-// Thẻ thông số trạng thái có thể bấm để đảo chiều nhanh
 #trd-stat-orient-card {
     cursor: pointer;
 }
 
-// Cặp thẻ Bento đối chiếu Chiều Xuôi & Chiều Ngược
 .div-tarot-compare-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -288,7 +274,6 @@
     }
 }
 
-// Lưới các lá bài liên kết cùng bộ (4 cột desktop -> 2 cột tablet/mobile)
 .div-related-tarot-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -299,23 +284,18 @@
     }
 
     @include abs.screen(sm) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1rem;
     }
 }
 
 .tarot-rel-card {
+    @extend %bentoSubCard;
+    @extend %bentoInteractive;
     @extend %flexColumn;
     overflow: hidden;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: 1.8rem;
-    @extend %transInteractive;
 
     &:hover,
     &:focus-visible {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
         transform: translateY(-3px);
         box-shadow: 0 1rem 2.2rem var(--shadow-color);
 
@@ -373,7 +353,6 @@
     }
 }
 
-// Ảnh Tarot trong Lightbox (Hỗ trợ xoay 180° khi xem chiều ngược)
 .div-lightbox-tarot-img {
     aspect-ratio: 7 / 12;
     object-fit: contain;

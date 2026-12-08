@@ -2,14 +2,10 @@
 @use "../abstracts" as abs;
 
 .bloc-card {
+    @extend %bentoCard;
     @extend %flexColumn;
     gap: 1.4rem;
     padding: 2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(sm) {
         padding: 1.4rem;
@@ -30,15 +26,12 @@
     }
 
     &__year-badge {
-        display: inline-block;
+        @extend %pillBadge;
         padding: 0.4rem 1.4rem;
         background-color: var(--primary-color);
         color: #ffffff;
         font-size: 1.8rem;
-        font-weight: 800;
-        border-radius: 99.9rem;
         letter-spacing: 0.05em;
-        @extend %transTheme;
     }
 
     &__month-vn {
@@ -62,16 +55,13 @@
     }
 
     &__day-status {
-        display: inline-block;
+        @extend %pillBadge;
         margin-top: 0.4rem;
         padding: 0.4rem 1.2rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        border-radius: 99.9rem;
-        font-size: 1.2rem;
         font-weight: 600;
         color: var(--text-color);
-        @extend %transTheme;
     }
 
     &__date-hero {
@@ -108,7 +98,7 @@
         }
     }
 
-    // 2. Tầng Giữa: Khung Ảnh 16:9 + Overlay Góc Dưới Phải (Ngoài luồng bố cục)
+    // 2. Tầng Giữa: Khung Ảnh 16:9 + Overlay Góc Dưới Phải
     &__media {
         position: relative;
         width: 100%;
@@ -140,7 +130,6 @@
         transition: transform 0.45s ease;
     }
 
-    // Cụm Overlay neo cố định ở Góc Dưới Bên Phải (Chừa trống 100% Góc Trên Trái cho Title in trên ảnh)
     &__overlay {
         position: absolute;
         right: 1rem;
@@ -160,7 +149,6 @@
         }
     }
 
-    // Tầng trên của Overlay: 2 nút "Sự kiện cùng ngày" & "Sự kiện quốc tế"
     &__event-pills {
         @extend %flexItemCenter;
         flex-wrap: wrap;
@@ -185,10 +173,6 @@
         cursor: pointer;
         @extend %textNoWrap;
         @extend %transInteractive;
-
-        &[hidden] {
-            display: none !important;
-        }
 
         &:hover,
         &:focus-visible,
@@ -234,7 +218,6 @@
         @extend %transTheme;
     }
 
-    // Tầng dưới của Overlay (Góc dưới phải): Hộp hiển thị "hien_thi_nhan_dip" đổi màu theo Theme
     &__caption-btn {
         pointer-events: auto;
         @extend %flexItemCenter;
@@ -315,21 +298,21 @@
         }
     }
 
-    &__ribbon-year {
+    &__ribbon-year,
+    &__ribbon-weekday {
         @extend %flexCenter;
         padding: 0.8rem 1rem;
-        background-color: var(--secondary-color);
         color: #ffffff;
         @extend %transTheme;
     }
 
+    &__ribbon-year {
+        background-color: var(--secondary-color);
+    }
+
     &__ribbon-weekday {
-        @extend %flexCenter;
-        padding: 0.8rem 1rem;
         background-color: var(--primary-color);
-        color: #ffffff;
         letter-spacing: 0.04em;
-        @extend %transTheme;
     }
 
     // 4. Tầng Đáy 3 Cột: Số Ngày Âm | Can Chi | Hành & Tiết Khí
@@ -346,13 +329,11 @@
     }
 
     &__lunar-num-box {
+        @extend %bentoSubCard;
         @extend %flexColumnCenterAll;
         min-width: 7.2rem;
         padding: 0.8rem 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
         border-radius: 1.4rem;
-        @extend %transTheme;
     }
 
     &__lunar-label {

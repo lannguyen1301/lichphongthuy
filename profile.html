@@ -223,7 +223,86 @@
                 </div>
             </section>
 
-            <!-- ==================== TẦNG 3: KHÔNG GIAN QUẢN TRỊ (3 CỘT MENU DỌC + 9 CỘT NỘI DUNG) ==================== -->
+
+            <!-- ==================== TẦNG 3: CHECKLIST ĐỜI SỐNG & 4 CHỈ SỐ MỞ RỘNG (NHỊP SINH HỌC • CUNG PHI • HOÀNG ĐẠO • KINH DỊCH) ==================== -->
+            <section class="profile-life-hub" aria-label="Nhắc việc đời sống và bản đồ năng lượng cá nhân">
+                <!-- Trái: Life Todo Hôm Nay (Tự tổng hợp từ Lịch Âm, Ăn Chay, Giờ Tốt, Nhịp Sinh Học + Tự thêm việc) -->
+                <article class="profile-life-todo" aria-labelledby="profile-todo-heading">
+                    <header class="profile-life-todo__head">
+                        <div>
+                            <h2 class="profile-life-todo__title" id="profile-todo-heading">Nhắc Việc Đời Sống Hôm Nay
+                            </h2>
+                            <p class="profile-life-todo__sub" id="profile-todo-progress">Đang tổng hợp gợi ý theo bản
+                                mệnh...</p>
+                        </div>
+                        <span class="profile-life-todo__badge" id="profile-todo-count">0/0 xong</span>
+                    </header>
+
+                    <ul class="profile-life-todo__list" id="profile-life-todo-list" aria-live="polite"></ul>
+
+                    <form class="profile-life-todo__add" id="form-life-todo-add">
+                        <label for="life-todo-input" class="util-sr-only">Thêm nhắc việc đời sống hôm nay</label>
+                        <input type="text" id="life-todo-input" class="profile-form__input"
+                            placeholder="+ Thêm việc đời sống (vd: Mua hoa cúng Rằm, Gọi về cho mẹ...)"
+                            maxlength="120" />
+                        <button type="submit" class="btn profile-btn-primary">Thêm</button>
+                    </form>
+                </article>
+
+                <!-- Phải: 4 Thẻ Chỉ Số Bản Mệnh Mở Rộng -->
+                <div class="profile-insights-grid" aria-label="Nhịp Sinh Học, Cung Phi, Cung Hoàng Đạo và Quẻ Bản Mệnh">
+                    <!-- 1. Nhịp Sinh Học 4 chu kỳ hôm nay -->
+                    <article class="profile-insight-card profile-insight-card--bio">
+                        <div class="profile-insight-card__head">
+                            <span class="profile-insight-card__label">Nhịp Sinh Học Hôm Nay</span>
+                            <a href="./utilities.html#biorhythm" class="profile-insight-card__link">Biểu đồ &#8594;</a>
+                        </div>
+                        <div class="profile-bio-mini-list" id="profile-bio-mini-list"></div>
+                        <span class="profile-insight-card__foot" id="profile-bio-mini-note"></span>
+                    </article>
+
+                    <!-- 2. Cung Phi Bát Trạch -->
+                    <article class="profile-insight-card">
+                        <div class="profile-insight-card__head">
+                            <span class="profile-insight-card__label">Cung Phi Bát Trạch</span>
+                            <span class="profile-insight-card__tag" id="profile-cungphi-group">--</span>
+                        </div>
+                        <strong class="profile-insight-card__title" id="profile-cungphi-title">--</strong>
+                        <div class="profile-cungphi-dirs" id="profile-cungphi-dirs"></div>
+                        <span class="profile-insight-card__foot" id="profile-cungphi-bad"></span>
+                    </article>
+
+                    <!-- 3. Cung Hoàng Đạo & Thần Số Học -->
+                    <article class="profile-insight-card">
+                        <div class="profile-insight-card__head">
+                            <span class="profile-insight-card__label">Chiêm Tinh &amp; Thần Số</span>
+                            <a href="./utilities.html#horoscope" class="profile-insight-card__link">Xem thêm &#8594;</a>
+                        </div>
+                        <strong class="profile-insight-card__title" id="profile-zodiac-title">--</strong>
+                        <p class="profile-insight-card__desc" id="profile-zodiac-meta">--</p>
+                        <a href="./utilities.html#numerology" class="profile-insight-card__foot-link"
+                            id="profile-num-link">
+                            Mở biểu đồ Thần Số Học &#8594;
+                        </a>
+                    </article>
+
+                    <!-- 4. Quẻ Kinh Dịch Bản Mệnh -->
+                    <article class="profile-insight-card">
+                        <div class="profile-insight-card__head">
+                            <span class="profile-insight-card__label">Quẻ Kinh Dịch Bản Mệnh</span>
+                            <span class="profile-insight-card__tag" id="profile-hex-fortune">Chu Dịch</span>
+                        </div>
+                        <strong class="profile-insight-card__title" id="profile-hex-title">--</strong>
+                        <p class="profile-insight-card__desc" id="profile-hex-trigrams">--</p>
+                        <a href="./iching-detail.html?num=14" class="profile-insight-card__foot-link"
+                            id="profile-hex-link">
+                            Đọc luận giải chi tiết quẻ &#8594;
+                        </a>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ==================== TẦNG 4: KHÔNG GIAN QUẢN TRỊ (3 CỘT MENU DỌC + 9 CỘT NỘI DUNG) ==================== -->
             <div class="row profile-workspace">
                 <!-- CỘT TRÁI (3 CỘT): MENU DỌC 5 MỤC (ROVING TABINDEX) -->
                 <div class="col-3 col-lg-12">
@@ -304,6 +383,26 @@
                                             aria-describedby="profile-email-error" />
                                         <p class="profile-form__error" id="profile-email-error" role="alert" hidden></p>
                                     </div>
+                                </div>
+
+                                <!-- Chuyển hệ lịch nhập (Dương / Âm) + Tùy chọn Không nhớ giờ sinh -->
+                                <div class="profile-birth-controls">
+                                    <div class="profile-cal-switch" role="group"
+                                        aria-label="Chọn hệ lịch nhập ngày sinh">
+                                        <button type="button" class="profile-cal-switch__btn is-active"
+                                            data-birth-cal="solar" aria-pressed="true">
+                                            Nhập Dương lịch
+                                        </button>
+                                        <button type="button" class="profile-cal-switch__btn" data-birth-cal="lunar"
+                                            aria-pressed="false">
+                                            Nhập Âm lịch
+                                        </button>
+                                    </div>
+
+                                    <label class="profile-check">
+                                        <input type="checkbox" id="pf-unknown-hour" />
+                                        <span>Không nhớ giờ sinh (tự chuyển chế độ Tam Trụ)</span>
+                                    </label>
                                 </div>
 
                                 <!-- Custom Bento Picker Ngày / Tháng / Năm / 12 Canh Giờ -->
@@ -595,6 +694,11 @@
                                             <strong>Nhị trai (2 ngày)</strong>
                                             <small>Mùng 1, Rằm (15) ÂL</small>
                                         </button>
+                                        <button type="button" class="profile-plan-card" data-veg-plan="tam_trai"
+                                            aria-pressed="false">
+                                            <strong>Tam trai (3 ngày)</strong>
+                                            <small>1, 15, 30 (lùi 29 nếu thiếu)</small>
+                                        </button>
                                         <button type="button" class="profile-plan-card is-active"
                                             data-veg-plan="tu_trai" aria-pressed="true">
                                             <strong>Tứ trai (4 ngày)</strong>
@@ -676,6 +780,10 @@
                                         <label class="profile-check">
                                             <input type="checkbox" id="rem-type-anniv" checked />
                                             <span>Nhắc trước Ngày giỗ &amp; Kỷ niệm Âm lịch</span>
+                                        </label>
+                                        <label class="profile-check">
+                                            <input type="checkbox" id="rem-type-bio" checked />
+                                            <span>Cảnh báo Ngày Giao Điểm (0%) của Nhịp Sinh Học</span>
                                         </label>
                                     </div>
 
@@ -964,12 +1072,11 @@
     <script src="./assets/js/lunar-engine.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
+    <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>
-    <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/profile.js"></script>
-    <script src="./assets/js/auth.js"></script>
 </body>
 
 </html>

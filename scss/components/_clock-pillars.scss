@@ -1,37 +1,87 @@
 // scss/components/_clock-pillars.scss
 @use "../abstracts" as abs;
 
+@keyframes clockPillarFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-3.5px) scale(1.06);
+    }
+}
+
+@keyframes clockPillarHoverBounce {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg) scale(1);
+    }
+    50% {
+        transform: translateY(-3px) rotate(6deg) scale(1.1);
+    }
+}
+
 .clock-location-card {
+    @extend %bentoCard;
     @extend %flexColumn;
     justify-content: space-between;
-    gap: 1.8rem;
+    gap: 1.5rem;
     height: 100%;
-    padding: 2.6rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-    @extend %transTheme;
+    padding: 2.4rem 2.6rem;
+
+    &__eyebrow-row {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
 
     &__eyebrow {
-        font-size: 1.25rem;
-        font-weight: 700;
+        font-size: 1.2rem;
+        font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: var(--primary-color);
     }
 
+    &__map-link {
+        @extend %pillBadge;
+        gap: 0.45rem;
+        padding: 0.35rem 1.05rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.18rem;
+        font-weight: 700;
+        color: var(--text-color);
+        text-decoration: none;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-1px);
+        }
+    }
+
+    &__map-icon {
+        width: 1.4rem;
+        height: 1.4rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+    }
+
     &__city {
         margin-top: 0.6rem;
-        font-size: clamp(2.6rem, 3.2vw, 3.6rem);
+        font-size: clamp(2.4rem, 2.9vw, 3.3rem);
         font-weight: 800;
         line-height: 1.15;
         color: var(--text-color);
     }
 
     &__quote {
-        margin-top: 0.8rem;
-        font-size: 1.35rem;
+        margin-top: 0.6rem;
+        font-size: 1.3rem;
         line-height: 1.5;
         color: var(--text-muted);
     }
@@ -46,21 +96,20 @@
     }
 
     &__stat-box {
+        @extend %bentoSubCard;
         @extend %flexColumn;
-        gap: 0.3rem;
-        padding: 1.2rem 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
+        gap: 0.25rem;
+        padding: 1.1rem 1.3rem;
         border-radius: 1.4rem;
     }
 
     &__stat-label {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         color: var(--text-muted);
     }
 
     &__stat-val {
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         font-weight: 700;
         color: var(--text-color);
     }
@@ -69,8 +118,8 @@
 // Khối Đo Năng Lượng Canh Giờ (<meter>)
 .clock-energy {
     @extend %flexColumn;
-    gap: 0.8rem;
-    padding: 1.4rem 1.6rem;
+    gap: 0.75rem;
+    padding: 1.35rem 1.55rem;
     background-color: var(--primary-soft-bg, var(--bg-surface));
     border: 1px solid var(--primary-color);
     border-radius: 1.8rem;
@@ -91,6 +140,7 @@
         width: 2rem;
         height: 2rem;
         object-fit: contain;
+        filter: var(--icon-filter);
     }
 
     &__label {
@@ -100,17 +150,15 @@
     }
 
     &__badge {
+        @extend %pillBadge;
         padding: 0.3rem 1rem;
-        border-radius: 99.9rem;
         background-color: var(--primary-color);
         color: #ffffff;
-        font-size: 1.2rem;
-        font-weight: 800;
     }
 
     &__meter {
         width: 100%;
-        height: 1rem;
+        height: 0.95rem;
         border-radius: 99.9rem;
         overflow: hidden;
         accent-color: var(--primary-color);
@@ -130,14 +178,136 @@
     }
 
     &__desc {
-        font-size: 1.25rem;
+        font-size: 1.24rem;
         font-weight: 600;
         line-height: 1.45;
         color: var(--text-muted);
     }
 }
 
-// 4 Ô Bento Tứ Trụ có Hộp Icon Con Giáp & Bóng Con Giáp chìm
+// Khối Gợi Ý Hành Sự Cá Nhân Hóa (Thay thế 4 chip địa danh thừa)
+.clock-advice-box {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
+    gap: 0.85rem;
+    padding: 1.4rem 1.55rem;
+    border-radius: 1.8rem;
+    border-width: 1.5px;
+
+    &[data-verdict="good"] {
+        border-color: var(--status-good-border);
+
+        .clock-advice-box__verdict {
+            background-color: var(--status-good-bg);
+            border-color: var(--status-good-border);
+            color: var(--status-good-text);
+        }
+    }
+
+    &[data-verdict="bad"] {
+        border-color: var(--status-bad-border);
+
+        .clock-advice-box__verdict {
+            background-color: var(--status-bad-bg);
+            border-color: var(--status-bad-border);
+            color: var(--status-bad-text);
+        }
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    &__title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--primary-color);
+    }
+
+    &__verdict {
+        @extend %pillBadge;
+        padding: 0.25rem 0.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__personal {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.45;
+        color: var(--text-color);
+    }
+
+    &__rows {
+        @extend %flexColumn;
+        gap: 0.4rem;
+    }
+
+    &__line {
+        font-size: 1.22rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--text-muted);
+
+        strong {
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        &--do strong {
+            color: var(--status-good-text);
+        }
+
+        &--dont strong {
+            color: var(--status-bad-text);
+        }
+    }
+
+    &__foot {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        padding-top: 0.7rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__cta {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+
+        &[hidden] {
+            display: none !important;
+        }
+    }
+
+    &__detail-btn {
+        margin-left: auto;
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--text-color);
+        cursor: pointer;
+        @extend %transTheme;
+
+        &:hover {
+            color: var(--primary-color);
+        }
+    }
+}
+
+// 4 Ô Bento Tứ Trụ có Animation Icon Con Giáp & Bấm mở Modal giải thích
 .clock-pillars {
     height: 100%;
 
@@ -153,38 +323,49 @@
 }
 
 .clock-pillar-card {
+    @extend %bentoCard;
+    @extend %flexColumn;
     position: relative;
     overflow: hidden;
-    @extend %flexColumn;
     justify-content: space-between;
     gap: 1.4rem;
     padding: 2.2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
-    box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
+    cursor: pointer;
     @extend %transInteractive;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
         border-color: var(--primary-color);
-        transform: translateY(-2px);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.4rem var(--shadow-color);
 
         .clock-pillar-card__bg-zodiac {
             opacity: 0.24;
             transform: scale(1.08) rotate(0deg);
         }
+
+        .clock-pillar-card__zodiac {
+            animation: clockPillarHoverBounce 0.9s ease-in-out infinite;
+        }
+
+        .clock-pillar-card__hint {
+            opacity: 1;
+            transform: translateX(0);
+        }
     }
 
     &--highlight {
         background-color: var(--primary-color);
-        border-color: var(--primary-color);
+        border-color: var(--primary-hover);
         color: #ffffff;
+        box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
 
         .clock-pillar-card__tag,
         .clock-pillar-card__range,
         .clock-pillar-card__canchi,
         .clock-pillar-card__sub,
-        .clock-pillar-card__napam {
+        .clock-pillar-card__napam,
+        .clock-pillar-card__hint {
             color: #ffffff;
         }
 
@@ -195,6 +376,7 @@
 
         .clock-pillar-card__zodiac {
             filter: brightness(0) invert(1);
+            animation: clockPillarFloat 2.8s ease-in-out infinite;
         }
 
         .clock-pillar-card__badge {
@@ -213,7 +395,24 @@
         position: relative;
         z-index: 2;
         @extend %flexBetween;
+        flex-wrap: wrap;
         gap: 0.8rem;
+    }
+
+    &__foot-right {
+        @extend %flexItemCenter;
+        gap: 0.65rem;
+    }
+
+    &__hint {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        opacity: 0.72;
+        transform: translateX(-2px);
+        transition:
+            opacity 0.2s ease,
+            transform 0.2s ease;
     }
 
     &__body {
@@ -239,6 +438,7 @@
         height: 3.6rem;
         object-fit: contain;
         filter: var(--zodiac-filter);
+        will-change: transform;
     }
 
     &__title-group {
@@ -281,29 +481,25 @@
     }
 
     &__badge {
+        @extend %pillBadge;
         padding: 0.4rem 1rem;
-        border-radius: 99.9rem;
         background-color: var(--bg-surface);
-        font-size: 1.2rem;
         font-weight: 700;
         color: var(--text-color);
-        @extend %textNoWrap;
     }
 
     &__bg-zodiac {
-        position: absolute;
+        @extend %bentoWatermark;
         right: 0.8rem;
         bottom: 0.6rem;
         width: 6.8rem;
         height: 6.8rem;
-        object-fit: contain;
         opacity: 0.11;
-        filter: var(--zodiac-filter);
-        transform: rotate(-10deg);
-        pointer-events: none;
-        z-index: 1;
-        transition:
-            transform 0.35s ease,
-            opacity 0.35s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .clock-pillar-card__zodiac {
+        animation: none !important;
     }
 }

@@ -39,15 +39,16 @@
                         <div class="bloc-card__top">
                             <div class="bloc-card__month-box">
                                 <span class="bloc-card__year-badge" id="detail-solar-year">2026</span>
-                                <strong class="bloc-card__month-vn" id="detail-solar-month-vn">THÁNG MƯỜI MỘT</strong>
-                                <span class="bloc-card__month-en" id="detail-solar-month-en">November</span>
+                                <strong class="bloc-card__month-vn" id="detail-solar-month-vn">THÁNG MƯỜI HAI</strong>
+                                <span class="bloc-card__month-en" id="detail-solar-month-en">December</span>
                                 <span class="bloc-card__day-status" id="detail-day-status">Ngày bình thường</span>
                             </div>
 
                             <div class="bloc-card__date-hero">
-                                <button type="button" class="bloc-card__share-btn" aria-label="Chia sẻ ngày này">
+                                <button type="button" class="bloc-card__share-btn" id="home-share-btn"
+                                    aria-label="Chia sẻ ngày này" title="Sao chép liên kết ngày đang xem">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
+                                        stroke-width="2" aria-hidden="true">
                                         <circle cx="18" cy="5" r="3"></circle>
                                         <circle cx="6" cy="12" r="3"></circle>
                                         <circle cx="18" cy="19" r="3"></circle>
@@ -55,20 +56,19 @@
                                         <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                                     </svg>
                                 </button>
-                                <span class="bloc-card__solar-num" id="detail-solar-day">3</span>
+                                <span class="bloc-card__solar-num" id="detail-solar-day">2</span>
                             </div>
                         </div>
 
                         <figure class="bloc-card__media" id="bloc-media-box">
-                            <a href="./detail.html?type=figures&folder=nguyen-thi-minh-khai&slug=nguyen-thi-minh-khai-01-11-1910-28-08-1941"
-                                class="bloc-card__media-link" id="detail-history-link"
+                            <a href="./detail.html" class="bloc-card__media-link" id="detail-history-link"
                                 title="Xem chi tiết sự kiện và nhân vật lịch sử">
                                 <img src="./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg"
                                     alt="Sự kiện lịch sử và anh hùng dân tộc trong ngày" class="bloc-card__img"
                                     id="detail-history-img" />
                             </a>
 
-                            <!-- Cụm Overlay Góc Dưới Phải (Ngoài luồng bố cục - Tránh hoàn toàn Title góc trên trái của ảnh) -->
+                            <!-- Cụm Overlay Góc Dưới Phải -->
                             <figcaption class="bloc-card__overlay">
                                 <div class="bloc-card__event-pills" id="detail-event-pills">
                                     <button type="button" class="bloc-card__event-btn" id="btn-same-day-events"
@@ -84,12 +84,11 @@
                                     </button>
                                 </div>
 
-                                <a href="./detail.html?type=figures&folder=nguyen-thi-minh-khai&slug=nguyen-thi-minh-khai-01-11-1910-28-08-1941"
-                                    class="bloc-card__caption-btn" id="detail-history-caption"
+                                <a href="./detail.html" class="bloc-card__caption-btn" id="detail-history-caption"
                                     title="Bấm để xem chi tiết tiểu sử và sự kiện">
                                     <span class="bloc-card__caption-badge" aria-hidden="true">Chi tiết</span>
                                     <span class="bloc-card__caption-text" id="detail-history-caption-text">
-                                        Kỷ niệm ngày sinh Nguyễn Thị Minh Khai (01/11/1910)
+                                        Đang tải sự kiện lịch sử trong ngày...
                                     </span>
                                 </a>
                             </figcaption>
@@ -97,31 +96,31 @@
 
                         <div class="bloc-card__ribbon">
                             <span class="bloc-card__ribbon-year" id="detail-lunar-year">NĂM BÍNH NGỌ</span>
-                            <span class="bloc-card__ribbon-weekday" id="detail-weekday">THỨ BA • TUESDAY</span>
+                            <span class="bloc-card__ribbon-weekday" id="detail-weekday">THỨ TƯ • WEDNESDAY</span>
                         </div>
 
                         <div class="bloc-card__bottom">
                             <div class="bloc-card__lunar-num-box">
                                 <span class="bloc-card__lunar-label">Âm lịch</span>
-                                <strong class="bloc-card__lunar-num" id="detail-lunar-day">25</strong>
+                                <strong class="bloc-card__lunar-num" id="detail-lunar-day">24</strong>
                             </div>
 
                             <div class="bloc-card__canchi-list">
-                                <strong class="bloc-card__lunar-month" id="detail-lunar-month">THÁNG CHÍN (Đ)</strong>
-                                <span class="bloc-card__canchi-item" id="detail-canchi-month">Tháng Mậu Tuất</span>
-                                <span class="bloc-card__canchi-item" id="detail-canchi-day">Ngày Tân Tỵ</span>
-                                <span class="bloc-card__canchi-item" id="detail-canchi-hour">Giờ Nhâm Thìn</span>
+                                <strong class="bloc-card__lunar-month" id="detail-lunar-month">THÁNG MƯỜI (T)</strong>
+                                <span class="bloc-card__canchi-item" id="detail-canchi-month">Tháng Kỷ Hợi</span>
+                                <span class="bloc-card__canchi-item" id="detail-canchi-day">Ngày Canh Tuất</span>
+                                <span class="bloc-card__canchi-item" id="detail-canchi-hour">Giờ Bính Tý</span>
                             </div>
 
                             <div class="bloc-card__quick-fengshui">
                                 <span class="bloc-card__meta-line">
-                                    <b>Hành:</b> <span id="detail-element">Bạch Lạp Kim</span>
+                                    <b>Hành:</b> <span id="detail-element">Thoa Xuyến Kim</span>
                                 </span>
                                 <span class="bloc-card__meta-line">
-                                    <b>Tiết khí:</b> <span id="detail-solar-term">Sương Giáng</span>
+                                    <b>Tiết khí:</b> <span id="detail-solar-term">Tiểu Tuyết</span>
                                 </span>
                                 <span class="bloc-card__meta-line">
-                                    <b>Trực:</b> <span id="detail-truc-name">Nguy</span>
+                                    <b>Trực:</b> <span id="detail-truc-name">Bế</span>
                                 </span>
                             </div>
                         </div>
@@ -131,23 +130,56 @@
                     <section class="fengshui-stack" aria-label="Chi tiết Phong thủy trong ngày">
                         <div class="fengshui-hours">
                             <div class="fengshui-hours__box fengshui-hours__box--good">
-                                <h2 class="fengshui-hours__title">
-                                    <span class="fengshui-hours__dot fengshui-hours__dot--good"></span>
-                                    Giờ Hoàng Đạo (Tốt)
-                                </h2>
-                                <p class="fengshui-hours__list" id="detail-good-hours">
-                                    Sửu (1-3), Mão (5-7), Tỵ (9-11), Thân (15-17), Tuất (19-21), Hợi (21-23)
-                                </p>
+                                <div class="fengshui-hours__head">
+                                    <h2 class="fengshui-hours__title">
+                                        <img src="./assets/icons/fengshui/hoang-dao.svg" alt="" aria-hidden="true"
+                                            class="fengshui-hours__icon" />
+                                        <span>Giờ Hoàng Đạo (Tốt)</span>
+                                    </h2>
+                                    <button type="button" class="fengshui-hours__help has-bento-tooltip"
+                                        aria-label="Giải thích cách hiểu Giờ Hoàng Đạo theo từng tuổi">
+                                        <span aria-hidden="true">?</span>
+                                        <span class="bento-tooltip" role="tooltip">
+                                            <strong class="bento-tooltip__title">✦ Giờ Hoàng Đạo tốt cho ai?</strong>
+                                            <span class="bento-tooltip__desc">
+                                                Đây là khung giờ cát lành chung theo Thiên thời trong ngày. Tuy nhiên,
+                                                người có tuổi Lục Xung với Địa Chi giờ đó vẫn nên thận trọng khi làm
+                                                việc đại sự. Rê chuột vào từng giờ bên dưới để xem tuổi hợp &amp; tuổi
+                                                xung cụ thể.
+                                            </span>
+                                            <span class="bento-tooltip__tag">Rê chuột từng chip giờ bên dưới</span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="fengshui-hours__list fengshui-hours__chips" id="detail-good-hours"
+                                    role="group" aria-label="6 khung Giờ Hoàng Đạo trong ngày"></div>
                             </div>
 
                             <div class="fengshui-hours__box fengshui-hours__box--bad">
-                                <h2 class="fengshui-hours__title">
-                                    <span class="fengshui-hours__dot fengshui-hours__dot--bad"></span>
-                                    Giờ Hắc Đạo (Xấu)
-                                </h2>
-                                <p class="fengshui-hours__list" id="detail-bad-hours">
-                                    Tý (23-1), Dần (3-5), Thìn (7-9), Ngọ (11-13), Mùi (13-15), Dậu (17-19)
-                                </p>
+                                <div class="fengshui-hours__head">
+                                    <h2 class="fengshui-hours__title">
+                                        <img src="./assets/icons/fengshui/hac-dao.svg" alt="" aria-hidden="true"
+                                            class="fengshui-hours__icon" />
+                                        <span>Giờ Hắc Đạo (Xấu)</span>
+                                    </h2>
+                                    <button type="button" class="fengshui-hours__help has-bento-tooltip"
+                                        aria-label="Giải thích cách hiểu Giờ Hắc Đạo theo từng tuổi">
+                                        <span aria-hidden="true">?</span>
+                                        <span class="bento-tooltip" role="tooltip">
+                                            <strong class="bento-tooltip__title">✦ Giờ Hắc Đạo có xấu với mọi
+                                                người?</strong>
+                                            <span class="bento-tooltip__desc">
+                                                Giờ Hắc Đạo mang sát khí chung nên tránh khởi sự việc lớn (động thổ,
+                                                khai trương, cưới hỏi). Với việc thường ngày, người có tuổi Tam Hợp
+                                                hoặc Lục Hợp với giờ đó vẫn dùng bình thường. Rê chuột từng giờ để kiểm
+                                                tra tuổi hợp/xung.
+                                            </span>
+                                            <span class="bento-tooltip__tag">Rê chuột từng chip giờ bên dưới</span>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="fengshui-hours__list fengshui-hours__chips" id="detail-bad-hours"
+                                    role="group" aria-label="6 khung Giờ Hắc Đạo trong ngày"></div>
                             </div>
                         </div>
 
@@ -155,10 +187,10 @@
                             <div class="fengshui-card__group">
                                 <div class="fengshui-card__head">
                                     <span class="fengshui-card__label">Trực:</span>
-                                    <strong class="fengshui-card__val" id="detail-truc-title">Nguy</strong>
+                                    <strong class="fengshui-card__val" id="detail-truc-title">Bế</strong>
                                 </div>
                                 <p class="fengshui-card__desc" id="detail-truc-desc">
-                                    Xấu cho mọi việc. Nên cẩn thận, đề phòng nguy hiểm, tai nạn.
+                                    Hợp đắp đê, lấp lỗ, tu dưỡng; kỵ khai trương, xuất hành, động thổ.
                                 </p>
                             </div>
 
@@ -178,11 +210,11 @@
                             <div class="fengshui-card__ages">
                                 <div class="fengshui-card__age-chip fengshui-card__age-chip--good">
                                     <span>Tuổi hợp:</span>
-                                    <strong id="detail-age-good">Sửu, Dậu, Thân</strong>
+                                    <strong id="detail-age-good">Dần, Ngọ, Mão</strong>
                                 </div>
                                 <div class="fengshui-card__age-chip fengshui-card__age-chip--bad">
                                     <span>Tuổi xung:</span>
-                                    <strong id="detail-age-bad">Hợi, Dần, Thân</strong>
+                                    <strong id="detail-age-bad">Thìn, Sửu, Mùi</strong>
                                 </div>
                             </div>
                         </div>
@@ -197,10 +229,9 @@
                                         <span class="fengshui-actions__icon" aria-hidden="true">&#10003;</span>
                                     </div>
                                     <ul class="fengshui-actions__list" id="detail-do-list">
-                                        <li class="fengshui-actions__chip">Cưới gả</li>
-                                        <li class="fengshui-actions__chip">Di chuyển</li>
-                                        <li class="fengshui-actions__chip">Nhập trạch</li>
-                                        <li class="fengshui-actions__chip">An táng</li>
+                                        <li class="fengshui-actions__chip">Cầu phúc</li>
+                                        <li class="fengshui-actions__chip">Tế tự</li>
+                                        <li class="fengshui-actions__chip">Tu dưỡng</li>
                                     </ul>
                                 </div>
 
@@ -210,19 +241,19 @@
                                         <span class="fengshui-actions__icon" aria-hidden="true">&#10005;</span>
                                     </div>
                                     <ul class="fengshui-actions__list" id="detail-dont-list">
-                                        <li class="fengshui-actions__chip">Động thổ</li>
-                                        <li class="fengshui-actions__chip">Sửa chữa</li>
                                         <li class="fengshui-actions__chip">Khai trương</li>
+                                        <li class="fengshui-actions__chip">Xuất hành</li>
+                                        <li class="fengshui-actions__chip">Động thổ</li>
                                     </ul>
                                 </div>
                             </div>
 
                             <blockquote class="fengshui-quote" id="detail-quote-box">
                                 <p class="fengshui-quote__text" id="detail-quote-text">
-                                    "Vững dạ bền gan hỡi đồng chí. Máu hồng tưới xót nẻo đường quê."
+                                    "Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam."
                                 </p>
                                 <cite class="fengshui-quote__author" id="detail-quote-author">
-                                    - Nguyễn Thị Minh Khai -
+                                    - Chủ tịch Hồ Chí Minh -
                                 </cite>
                             </blockquote>
                         </div>
@@ -232,10 +263,10 @@
                 <!-- ==================== CỘT PHẢI: BẢNG LỊCH THÁNG BENTO ==================== -->
                 <div class="col-7 col-lg-12 home-page__right">
                     <section class="month-cal" id="month-cal-section" aria-label="Lịch tháng">
-                        <!-- 1. Thanh điều khiển Tháng / Năm -->
+                        <!-- 1. Thanh điều khiển Tháng / Năm (Bento Picker chuẩn đồng bộ) -->
                         <header class="month-cal__toolbar">
                             <button type="button" class="month-cal__nav-btn" id="cal-prev-month"
-                                aria-label="Tháng trước">
+                                aria-label="Tháng trước" title="Tháng trước">
                                 &#10094;
                             </button>
 
@@ -244,72 +275,52 @@
                                     Hôm nay
                                 </button>
 
+                                <!-- Bento Month Picker (3x4) -->
                                 <details class="month-cal__dropdown js-cal-dropdown" id="cal-month-dropdown">
-                                    <summary class="month-cal__summary" aria-label="Chọn tháng, hiện tại là Tháng 11">
-                                        <span class="month-cal__summary-text" id="cal-month-label">Tháng 11</span>
+                                    <summary class="month-cal__summary" aria-label="Chọn tháng" aria-expanded="false"
+                                        aria-controls="cal-month-list">
+                                        <span class="month-cal__summary-text" id="cal-month-label">Tháng 12</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
                                             class="month-cal__arrow icon" />
                                     </summary>
-                                    <ul class="month-cal__dropdown-menu month-cal__dropdown-menu--grid" role="listbox"
-                                        aria-label="Danh sách 12 tháng">
-                                        <li><button type="button" data-month="1" class="month-cal__option">Tháng
-                                                1</button></li>
-                                        <li><button type="button" data-month="2" class="month-cal__option">Tháng
-                                                2</button></li>
-                                        <li><button type="button" data-month="3" class="month-cal__option">Tháng
-                                                3</button></li>
-                                        <li><button type="button" data-month="4" class="month-cal__option">Tháng
-                                                4</button></li>
-                                        <li><button type="button" data-month="5" class="month-cal__option">Tháng
-                                                5</button></li>
-                                        <li><button type="button" data-month="6" class="month-cal__option">Tháng
-                                                6</button></li>
-                                        <li><button type="button" data-month="7" class="month-cal__option">Tháng
-                                                7</button></li>
-                                        <li><button type="button" data-month="8" class="month-cal__option">Tháng
-                                                8</button></li>
-                                        <li><button type="button" data-month="9" class="month-cal__option">Tháng
-                                                9</button></li>
-                                        <li><button type="button" data-month="10" class="month-cal__option">Tháng
-                                                10</button></li>
-                                        <li>
-                                            <button type="button" data-month="11" class="month-cal__option is-selected"
-                                                aria-selected="true">
-                                                Tháng 11
-                                            </button>
-                                        </li>
-                                        <li><button type="button" data-month="12" class="month-cal__option">Tháng
-                                                12</button></li>
-                                    </ul>
+                                    <div class="month-cal__popover month-cal__popover--month">
+                                        <div class="month-cal__popover-head">Chọn Tháng (1 – 12)</div>
+                                        <ul class="month-cal__picker-grid month-cal__picker-grid--months"
+                                            id="cal-month-list" role="listbox" aria-label="Danh sách 12 tháng"></ul>
+                                    </div>
                                 </details>
 
+                                <!-- Bento Year Picker (4x3 động theo từng cụm 12 năm, 1900 - 2100) -->
                                 <details class="month-cal__dropdown js-cal-dropdown" id="cal-year-dropdown">
-                                    <summary class="month-cal__summary" aria-label="Chọn năm, hiện tại là 2026">
-                                        <span class="month-cal__summary-text" id="cal-year-label">2026</span>
+                                    <summary class="month-cal__summary" aria-label="Chọn năm" aria-expanded="false"
+                                        aria-controls="cal-year-list">
+                                        <span class="month-cal__summary-text" id="cal-year-label">Năm 2026</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
                                             class="month-cal__arrow icon" />
                                     </summary>
-                                    <ul class="month-cal__dropdown-menu month-cal__dropdown-menu--year" role="listbox"
-                                        aria-label="Danh sách năm">
-                                        <li><button type="button" data-year="2024"
-                                                class="month-cal__option">2024</button></li>
-                                        <li><button type="button" data-year="2025"
-                                                class="month-cal__option">2025</button></li>
-                                        <li>
-                                            <button type="button" data-year="2026" class="month-cal__option is-selected"
-                                                aria-selected="true">
-                                                2026
+                                    <div class="month-cal__popover month-cal__popover--year">
+                                        <div class="month-cal__year-nav">
+                                            <button type="button" class="month-cal__year-step" id="cal-year-prev-range"
+                                                aria-label="Lùi 12 năm" title="Lùi 12 năm">
+                                                &#10094;
                                             </button>
-                                        </li>
-                                        <li><button type="button" data-year="2027"
-                                                class="month-cal__option">2027</button></li>
-                                        <li><button type="button" data-year="2028"
-                                                class="month-cal__option">2028</button></li>
-                                    </ul>
+                                            <span class="month-cal__year-range" id="cal-year-range-label">
+                                                2020 – 2031
+                                            </span>
+                                            <button type="button" class="month-cal__year-step" id="cal-year-next-range"
+                                                aria-label="Tiến 12 năm" title="Tiến 12 năm">
+                                                &#10095;
+                                            </button>
+                                        </div>
+                                        <ul class="month-cal__picker-grid month-cal__picker-grid--years"
+                                            id="cal-year-list" role="listbox"
+                                            aria-label="Danh sách năm theo cụm 12 năm"></ul>
+                                    </div>
                                 </details>
                             </div>
 
-                            <button type="button" class="month-cal__nav-btn" id="cal-next-month" aria-label="Tháng sau">
+                            <button type="button" class="month-cal__nav-btn" id="cal-next-month" aria-label="Tháng sau"
+                                title="Tháng sau">
                                 &#10095;
                             </button>
                         </header>
@@ -359,15 +370,14 @@
         load("#footer", "./templates/footer.html");
     </script>
 
-    <!-- 5. Bộ 6 Script Modular tách biệt rõ ràng từng nhiệm vụ -->
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
+    <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/month-calendar.js"></script>
-
-    <script src="./assets/js/reminder-engine.js"></script>
 </body>
 
 </html>

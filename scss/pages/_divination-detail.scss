@@ -1,5 +1,5 @@
 // scss/pages/_divination-detail.scss
-// Chỉ giữ các thành phần dùng chung cho iching-detail.html & tarot-detail.html
+// Thành phần dùng chung cho iching-detail.html, tarot-detail.html & numerology-detail.html
 @use "../abstracts" as abs;
 
 .div-detail-hero__subtitle {
@@ -74,23 +74,20 @@
 }
 
 .div-sidebar-chips {
-    display: flex;
-    flex-wrap: wrap;
+    @extend %flexWrapGap;
     gap: 0.65rem;
 }
 
 .div-sidebar-chip {
-    @extend %inlineFlexCenter;
+    @extend %pillBadge;
     height: 3.4rem;
     padding: 0 1.25rem;
-    border-radius: 99.9rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
-    @extend %transTheme;
 
     &:hover,
     &:focus-visible {
