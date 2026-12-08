@@ -1,10 +1,6 @@
 // assets/js/year-calendar.js
-// Chuyên trách Trang Lịch Năm (year.html):
-// - Đồng bộ chọn năm 1900–2100 kèm ô tìm kiếm, đồng bộ URL (?year=YYYY) & converter-jump-to-date
-// - Tầng 1: Hero Tổng Quan Vận Niên (Can Chi, Nạp Âm, Linh vật, Mùng 1 Tết, Nhuận, Thống kê & Cá nhân hóa Profile)
-// - Tầng 2: Bộ lọc Spotlight 12 tháng (Lễ & Tết, Mùng 1 & Rằm, Hoàng/Hắc Đạo, 24 Tiết khí, Nghỉ lễ dài) + Đổi 4 cột / 4 Quý
-// - Tầng 3: Lưới 12 Tháng sạch (không ô số xám thừa), dòng tháng Âm lịch, tooltip hover & click sang day.html / index.html
-// - Tầng 4: Danh sách Lễ – Tết + Đếm ngược (bấm cuộn & nháy sáng trên lưới) + Bảng 24 Tiết Khí 4 mùa mở Modal giải nghĩa
+// Trang Lịch Năm (year.html): Đồng bộ BentoPicker (12 năm + Can Chi + gõ nhanh),
+// SegmentedControl (4 cột <-> 4 Quý), SolarTermsShared (Tooltip 3 tầng) & TermModal dùng chung
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const MIN_YEAR = 1900;
@@ -40,244 +36,12 @@
 
     const LUC_HOP_MAP = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
 
-    // Quy tắc Tam Tai theo Tam Hợp Địa Chi (0=Tý..11=Hợi)
     const getTamTaiYears = (birthChiIdx) => {
-        if ([8, 0, 4].includes(birthChiIdx)) return [2, 3, 4]; // Thân-Tý-Thìn -> Dần-Mão-Thìn
-        if ([2, 6, 10].includes(birthChiIdx)) return [8, 9, 10]; // Dần-Ngọ-Tuất -> Thân-Dậu-Tuất
-        if ([5, 9, 1].includes(birthChiIdx)) return [11, 0, 1]; // Tỵ-Dậu-Sửu -> Hợi-Tý-Sửu
-        return [5, 6, 7]; // Hợi-Mão-Mùi -> Tỵ-Ngọ-Mùi
+        if ([8, 0, 4].includes(birthChiIdx)) return [2, 3, 4];
+        if ([2, 6, 10].includes(birthChiIdx)) return [8, 9, 10];
+        if ([5, 9, 1].includes(birthChiIdx)) return [11, 0, 1];
+        return [5, 6, 7];
     };
-
-    const SOLAR_TERMS_24 = [
-        {
-            name: "Lập Xuân",
-            seasonKey: "spring",
-            icon: "term-spring.svg",
-            animGroup: "sprout",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Khởi đầu mùa xuân — Dương khí bừng dậy, cây cối đâm chồi nảy lộc, vạn vật sinh sôi.",
-            advice: "Đại cát cho việc lập kế hoạch năm mới, xuất hành đầu xuân, trồng cây và mở rộng giao kết.",
-        },
-        {
-            name: "Vũ Thủy",
-            seasonKey: "spring",
-            icon: "term-rain.svg",
-            animGroup: "rain",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Mưa xuân — Hơi ẩm tăng dần, những cơn mưa phùn ấm áp tưới tắm cho mùa màng tươi tốt.",
-            advice: "Thuận lợi cho việc gieo trồng, học tập, bồi đắp tri thức và chăm sóc sức khỏe gan mật.",
-        },
-        {
-            name: "Kinh Trập",
-            seasonKey: "spring",
-            icon: "term-thunder.svg",
-            animGroup: "thunder",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Sấm xuân thức tỉnh — Tiếng sấm đầu mùa vang lên đánh thức vạn vật sau kỳ ngủ đông.",
-            advice: "Thời điểm rất tốt để bứt phá, triển khai dự án mới và hành động quyết đoán.",
-        },
-        {
-            name: "Xuân Phân",
-            seasonKey: "spring",
-            icon: "term-spring-equinox.svg",
-            animGroup: "snow",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Giữa xuân cân bằng — Ngày và đêm dài bằng nhau, âm dương điều hòa, tiết trời ôn ấm.",
-            advice: "Rất tốt cho việc hòa giải, ký kết hợp tác đôi bên cùng có lợi và cân bằng nhịp sống.",
-        },
-        {
-            name: "Thanh Minh",
-            seasonKey: "spring",
-            icon: "term-spring-clear.svg",
-            animGroup: "sprout",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Trời trong sáng — Khí trời quang đãng, gắn liền với truyền thống tảo mộ, hướng về cội nguồn.",
-            advice: "Hợp đi tảo mộ, tri ân tổ tiên, du xuân ngoài trời và khởi sự việc thiện lành.",
-        },
-        {
-            name: "Cốc Vũ",
-            seasonKey: "spring",
-            icon: "term-grain-rain.svg",
-            animGroup: "rain",
-            season: "Cuối Xuân • Hành Mộc",
-            meaning: "Mưa rào nuôi ngũ cốc — Lượng mưa dồi dào giúp lúa màu và cây trồng phát triển vượt bậc.",
-            advice: "Thuận lợi cho việc tích lũy tài chính, đầu tư dài hạn và chăm sóc gia đình.",
-        },
-
-        {
-            name: "Lập Hạ",
-            seasonKey: "summer",
-            icon: "term-summer-sun.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Bắt đầu mùa hạ — Nắng vàng rực rỡ, nhiệt độ tăng cao, vạn vật bước vào kỳ trưởng thành mạnh mẽ.",
-            advice: "Hợp đẩy mạnh kinh doanh, quảng bá thương hiệu và giữ tâm thái bình hòa dưới nắng nóng.",
-        },
-        {
-            name: "Tiểu Mãn",
-            seasonKey: "summer",
-            icon: "term-grain.svg",
-            animGroup: "sprout",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Lúa trổ đòng chắc hạt — Hạt ngũ cốc bắt đầu căng mẩy, báo hiệu mùa màng sắp thu hoạch.",
-            advice: "Nên kiên trì hoàn thiện các công việc đang dang dở để chuẩn bị gặt hái thành quả.",
-        },
-        {
-            name: "Mang Chủng",
-            seasonKey: "summer",
-            icon: "term-grain-ear.svg",
-            animGroup: "sprout",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Lúa chín có râu — Thời điểm thu hoạch vụ chiêm và gieo cấy vụ mùa nhộn nhịp.",
-            advice: "Rất tốt cho việc thu hồi công nợ, chốt doanh số và tái đầu tư xoay vòng vốn.",
-        },
-        {
-            name: "Hạ Chí",
-            seasonKey: "summer",
-            icon: "term-summer-solstice.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Đỉnh điểm mùa hạ — Ngày dài nhất trong năm, dương khí đạt cực thịnh.",
-            advice: "Nên uống nhiều nước mát, nghỉ trưa hợp lý và tránh làm việc quá sức ngoài trời nắng gắt.",
-        },
-        {
-            name: "Tiểu Thử",
-            seasonKey: "summer",
-            icon: "term-summer-minor-heat.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Nóng nhẹ — Khí trời oi bức bắt đầu lan tỏa kèm theo những cơn mưa dông mùa hạ.",
-            advice: "Hợp làm việc nơi thoáng mát, kiểm soát cảm xúc và giữ gìn sức khỏe tim mạch.",
-        },
-        {
-            name: "Đại Thử",
-            seasonKey: "summer",
-            icon: "term-summer-major-heat.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Nóng oi ả cực độ — Giai đoạn nhiệt độ cao nhất trong năm, năng lượng Hỏa vượng.",
-            advice: "Thích hợp dưỡng tâm, ăn thực phẩm thanh nhiệt và cẩn trọng phòng chống cháy nổ.",
-        },
-
-        {
-            name: "Lập Thu",
-            seasonKey: "autumn",
-            icon: "term-autumn-wind.svg",
-            animGroup: "wind",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Khởi đầu mùa thu — Gió heo may chớm về, bầu trời cao trong và dịu mát dần.",
-            advice: "Thời điểm lý tưởng để hoạch định mục tiêu nửa cuối năm, khai trương và thu hoạch.",
-        },
-        {
-            name: "Xử Thử",
-            seasonKey: "autumn",
-            icon: "term-autumn-cool.svg",
-            animGroup: "wind",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Dứt nắng nóng (Mưa ngâu) — Cái oi bức mùa hè chấm dứt, nhường chỗ cho tiết trời thu mát mẻ.",
-            advice: "Rất tốt cho việc nghỉ ngơi phục hồi sức lực, gắn kết gia đình và sắp xếp lại công việc.",
-        },
-        {
-            name: "Bạch Lộ",
-            seasonKey: "autumn",
-            icon: "term-dew.svg",
-            animGroup: "rain",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Sương trắng — Đêm về se lạnh khiến hơi nước ngưng tụ thành những giọt sương trắng trên lá.",
-            advice: "Nên giữ ấm khi sáng sớm, thuận lợi cho việc học hành, thi cử và sáng tạo.",
-        },
-        {
-            name: "Thu Phân",
-            seasonKey: "autumn",
-            icon: "term-autumn-day-night.svg",
-            animGroup: "snow",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Giữa thu cân bằng — Thời lượng ngày và đêm bằng nhau, tiết trời thu trong trẻo nhất trong năm.",
-            advice: "Đại lợi cho việc hội họp, đoàn viên, ký kết giao ước và thưởng ngoạn mùa thu.",
-        },
-        {
-            name: "Hàn Lộ",
-            seasonKey: "autumn",
-            icon: "term-cold-dew.svg",
-            animGroup: "rain",
-            season: "Cuối Thu • Hành Kim",
-            meaning: "Sương lạnh — Khí trời chuyển lạnh sâu hơn, sương đêm ngưng tụ dày và lạnh buốt trên cây cỏ.",
-            advice: "Hợp thu vén tài sản, củng cố nội lực và chăm sóc hệ hô hấp khi giao mùa.",
-        },
-        {
-            name: "Sương Giáng",
-            seasonKey: "autumn",
-            icon: "term-frost.svg",
-            animGroup: "rain",
-            season: "Cuối Thu • Hành Kim",
-            meaning: "Sương mù & Giá lạnh — Tiết khí cuối cùng của mùa thu trước khi bước sang mùa đông.",
-            advice: "Nên hoàn tất các kế hoạch mùa thu, chuẩn bị tích trữ nguồn lực cho mùa đông.",
-        },
-
-        {
-            name: "Lập Đông",
-            seasonKey: "winter",
-            icon: "term-winter-snow.svg",
-            animGroup: "wind",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Bắt đầu mùa đông — Gió mùa đông bắc tràn về, vạn vật thu mình tích trữ năng lượng.",
-            advice: "Rất tốt cho việc bồi bổ sức khỏe, cất trữ tài sản và sum họp gia đình ấm cúng.",
-        },
-        {
-            name: "Tiểu Tuyết",
-            seasonKey: "winter",
-            icon: "term-winter-minor-snow.svg",
-            animGroup: "snow",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Tuyết nhẹ / Rét đầu đông — Nhiệt độ giảm thấp, không khí khô lạnh rõ rệt.",
-            advice: "Thích hợp nghiên cứu chuyên sâu, làm việc nội bộ và giữ ấm cơ thể.",
-        },
-        {
-            name: "Đại Tuyết",
-            seasonKey: "winter",
-            icon: "term-winter-major-snow.svg",
-            animGroup: "snow",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Tuyết dày / Rét đậm — Hàn khí bao phủ mạnh mẽ, đêm dài ngày ngắn.",
-            advice: "Nên hạn chế đi xa mạo hiểm, ưu tiên củng cố tài chính và chăm sóc người thân.",
-        },
-        {
-            name: "Đông Chí",
-            seasonKey: "winter",
-            icon: "term-winter-solstice.svg",
-            animGroup: "snow",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Giữa đông — Ngày ngắn nhất và đêm dài nhất trong năm; từ sau Đông Chí dương khí hồi sinh.",
-            advice: "Thời điểm cát lành để cầu phúc, đoàn viên và chuẩn bị đón vận hội mới.",
-        },
-        {
-            name: "Tiểu Hàn",
-            seasonKey: "winter",
-            icon: "term-winter-minor-cold.svg",
-            animGroup: "sun",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Chớm lạnh — Khí trời bắt đầu rét đậm, chuẩn bị bước vào giai đoạn lạnh nhất cuối năm.",
-            advice: "Nên giữ ấm cơ thể, bồi bổ dinh dưỡng và hoàn tất các kế hoạch cuối năm.",
-        },
-        {
-            name: "Đại Hàn",
-            seasonKey: "winter",
-            icon: "term-winter-major-cold.svg",
-            animGroup: "sun",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Rét cực điểm — Tiết khí cuối cùng của chu kỳ năm, hàn khí đạt đỉnh trước khi mầm xuân trỗi dậy.",
-            advice: "Thích hợp tổng kết năm cũ, dọn dẹp nhà cửa đón Tết và giữ ấm vùng cổ, bàn chân.",
-        },
-    ];
-
-    const SEASONS_META = [
-        { key: "spring", title: "Mùa Xuân", sub: "Hành Mộc" },
-        { key: "summer", title: "Mùa Hạ", sub: "Hành Hỏa" },
-        { key: "autumn", title: "Mùa Thu", sub: "Hành Kim" },
-        { key: "winter", title: "Mùa Đông", sub: "Hành Thủy" },
-    ];
-
-    const TERM_BY_NAME = Object.fromEntries(SOLAR_TERMS_24.map((t) => [t.name, t]));
 
     // Dự phòng danh sách lễ Việt Nam khi không tải được JSON
     const FALLBACK_SOLAR_HOLIDAYS = {
@@ -313,6 +77,7 @@
     };
 
     let activeYear = new Date().getFullYear();
+    let yearGridStart = Math.floor((activeYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
     let activeSpotlight = "all";
     let activeHolidayTab = "all";
     let currentYearModel = null;
@@ -346,6 +111,11 @@
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "");
+
+    const getYearCanChi = (y) => {
+        if (!window.LunarEngine) return "";
+        return `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
+    };
 
     const parseYearFromUrl = () => {
         const raw = new URLSearchParams(window.location.search).get("year");
@@ -421,7 +191,6 @@
         return holidaysData;
     };
 
-    // Khớp sự kiện lễ cho một ngày cụ thể (bỏ qua loại solar_term vì đã có bảng 24 Tiết khí riêng)
     const matchDayHolidays = (sYear, sMonth, sDay, weekday, dayInfo) => {
         const list = [];
         const nthOccurrence = Math.ceil(sDay / 7);
@@ -486,7 +255,6 @@
         const todayIso = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
         const midYearInfo = window.LunarEngine.getFullDayInfo(1, 6, year);
 
-        // Lấy thông tin ngày 31/12 năm trước để phát hiện chuyển Tiết khí chính xác từ 1/1
         let prevTermName = window.LunarEngine.getFullDayInfo(31, 12, year - 1).solarTerm;
 
         const months = [];
@@ -506,7 +274,7 @@
 
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateObj = new Date(year, m - 1, d);
-                const weekday = dateObj.getDay(); // 0=CN..6=T7
+                const weekday = dateObj.getDay();
                 const colMon0 = (weekday + 6) % 7;
                 const iso = toIsoDate(year, m, d);
                 const info = window.LunarEngine.getFullDayInfo(d, m, year);
@@ -532,7 +300,7 @@
                         iso,
                         dateStr: `${pad(d)}/${pad(m)}`,
                         fullDateStr: `${pad(d)}/${pad(m)}/${year}`,
-                        meta: TERM_BY_NAME[info.solarTerm] || SOLAR_TERMS_24[0],
+                        meta: window.SolarTermsShared?.getTerm(info.solarTerm) || null,
                     });
                 }
 
@@ -605,12 +373,11 @@
             });
         }
 
-        // Xác định các đợt Nghỉ lễ dài (Long Weekend >= 3 ngày liên tiếp gồm ngày nghỉ lễ + T7/CN)
+        // Xác định các đợt Nghỉ lễ dài (>= 3 ngày liên tiếp gồm ngày nghỉ lễ + T7/CN)
         let longWeekendClusters = 0;
         let runStart = -1;
         const markCluster = (startIdx, endIdx) => {
-            const len = endIdx - startIdx + 1;
-            if (len < 3) return;
+            if (endIdx - startIdx + 1 < 3) return;
             let hasHolidayOff = false;
             for (let k = startIdx; k <= endIdx; k++) {
                 if (allDaysFlat[k].isDayOff) {
@@ -661,48 +428,27 @@
         return model;
     };
 
-    // ==================== 2. RENDER TOOLBAR & DROPDOWN CHỌN NĂM (1900 - 2100) ====================
-    const renderYearDropdownList = (query = "") => {
+    // ==================== 2. RENDER TOOLBAR & BENTO PICKER NĂM (HƯỚNG A ĐỒNG BỘ BAZI) ====================
+    const renderYearPickerGrid = () => {
         const listEl = document.getElementById("year-dropdown-list");
-        if (!listEl) return;
+        if (!listEl || !window.BentoPicker) return;
 
-        const q = String(query || "")
-            .trim()
-            .toLowerCase();
-        const items = [];
+        yearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, yearGridStart));
+        const rangeEnd = Math.min(MAX_YEAR, yearGridStart + 11);
+        setText("year-range-label", `${yearGridStart} – ${rangeEnd}`);
 
-        for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
-            const can = window.LunarEngine.THIEN_CAN[(y + 6) % 10];
-            const chi = window.LunarEngine.DIA_CHI[(y + 8) % 12];
-            const canChi = `${can} ${chi}`;
-            if (q && !`${y} ${canChi}`.toLowerCase().includes(q)) continue;
-            items.push({ y, canChi });
-        }
+        const prevRangeBtn = document.getElementById("year-prev-range");
+        const nextRangeBtn = document.getElementById("year-next-range");
+        if (prevRangeBtn) prevRangeBtn.disabled = yearGridStart <= MIN_YEAR;
+        if (nextRangeBtn) nextRangeBtn.disabled = yearGridStart >= MAX_YEAR - 11;
 
-        if (!items.length) {
-            listEl.innerHTML = `<li class="year-cal-app__year-empty">Không tìm thấy năm khớp "${escapeHtml(query)}"</li>`;
-            return;
-        }
-
-        listEl.innerHTML = items
-            .map(({ y, canChi }) => {
-                const isSel = y === activeYear;
-                return `
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="${isSel}"
-                            data-year="${y}"
-                            class="year-cal-app__year-opt ${isSel ? "is-selected" : ""}"
-                        >
-                            <span>Năm ${y}</span>
-                            <small>${escapeHtml(canChi)}</small>
-                        </button>
-                    </li>
-                `;
-            })
-            .join("");
+        listEl.innerHTML = window.BentoPicker.renderYearsHtml({
+            selectedYear: activeYear,
+            startYear: yearGridStart,
+            maxYear: MAX_YEAR,
+            getSubLabel: getYearCanChi,
+            dataAttr: "data-year",
+        });
     };
 
     const renderToolbar = (model) => {
@@ -734,7 +480,8 @@
             nextBtn.title = `Chuyển sang năm ${model.year + 1}`;
         }
 
-        renderYearDropdownList(document.getElementById("year-search-input")?.value || "");
+        yearGridStart = Math.floor((model.year - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+        renderYearPickerGrid();
     };
 
     // ==================== 3. RENDER TẦNG 1: HERO TỔNG QUAN VẬN NIÊN ====================
@@ -814,7 +561,6 @@
             { id: "year-stat-longwknd", value: model.longWeekendClusters },
         ]);
 
-        // Đánh giá cá nhân hóa theo Profile (nếu đã đăng nhập)
         const card = document.getElementById("year-personal-card");
         const tagsEl = document.getElementById("year-personal-tags");
         const ctaEl = document.getElementById("year-personal-cta");
@@ -1089,7 +835,7 @@
         }
     };
 
-    // ==================== 5. RENDER TẦNG 4: LỄ – TẾT & BẢNG 24 TIẾT KHÍ ====================
+    // ==================== 5. RENDER TẦNG 4: LỄ – TẾT & BẢNG 24 TIẾT KHÍ DÙNG CHUNG ====================
     const renderTier4Holidays = (model) => {
         const listEl = document.getElementById("year-holidays-list");
         if (!listEl) return;
@@ -1158,7 +904,8 @@
 
     const renderTier4SolarTerms = (model) => {
         const container = document.getElementById("year-terms-seasons");
-        if (!container) return;
+        const shared = window.SolarTermsShared;
+        if (!container || !shared) return;
 
         const now = new Date();
         const currentTermName =
@@ -1166,27 +913,35 @@
                 ? window.LunarEngine.getFullDayInfo(now.getDate(), now.getMonth() + 1, now.getFullYear()).solarTerm
                 : "";
 
-        container.innerHTML = SEASONS_META.map((season) => {
-            const seasonTerms = SOLAR_TERMS_24.filter((t) => t.seasonKey === season.key);
+        container.innerHTML = shared.SEASONS_4.map((season) => {
+            const seasonTerms = shared.TERMS_24.filter((t) => t.seasonKey === season.key);
             const chipsHtml = seasonTerms
-                .map((t) => {
+                .map((t, idx) => {
                     const found = model.termsInYear.get(t.name);
                     const dateStr = found ? found.dateStr : "--/--";
+                    const fullDateStr = found ? found.fullDateStr : `${pad(t.d1)}/${pad(t.m1)}/${model.year}`;
                     const isCurrent = t.name === currentTermName;
+                    const tipAlign = idx % 2 === 0 ? "has-bento-tooltip--left" : "has-bento-tooltip--right";
+
                     return `
                         <button
                             type="button"
-                            class="year-term-chip ${isCurrent ? "is-current-term" : ""}"
+                            class="year-term-chip has-bento-tooltip ${tipAlign} ${isCurrent ? "is-current-term" : ""}"
                             data-open-term="${escapeHtml(t.name)}"
                             data-term-anim="${escapeHtml(t.animGroup || "wind")}"
                             aria-haspopup="dialog"
-                            title="Tiết ${escapeHtml(t.name)} (${dateStr}/${model.year}) — Bấm xem chi tiết"
+                            aria-label="Tiết ${escapeHtml(t.name)}, khởi tiết ngày ${escapeHtml(fullDateStr)}, bấm để mở thẻ giải nghĩa chi tiết"
                         >
                             <img src="./assets/icons/weather/${t.icon}" alt="" aria-hidden="true" />
                             <span class="year-term-chip__text">
                                 <strong>${escapeHtml(t.name)}</strong>
                                 <small>${escapeHtml(dateStr)}</small>
                             </span>
+                            ${shared.buildTooltipHtml(t, {
+                                title: `Tiết ${t.name} (${fullDateStr})`,
+                                desc: `${t.meaning} ${t.advice}`,
+                                tagLabel: `✦ Bấm để mở thẻ giải nghĩa Tiết ${t.name}`,
+                            })}
                         </button>
                     `;
                 })
@@ -1196,7 +951,7 @@
                 <div class="year-season-box">
                     <div class="year-season-box__head">
                         <h3>${escapeHtml(season.title)}</h3>
-                        <span>${escapeHtml(season.sub)}</span>
+                        <span>${escapeHtml(season.elementLabel)}</span>
                     </div>
                     <div class="year-season-box__grid">${chipsHtml}</div>
                 </div>
@@ -1204,53 +959,7 @@
         }).join("");
     };
 
-    // ==================== 6. MODAL GIẢI NGHĨA TIẾT KHÍ ====================
-    const closeYearTermModal = () => {
-        const modal = document.getElementById("year-term-modal");
-        if (!modal) return;
-        modal.hidden = true;
-        document.body.style.overflow = "";
-    };
-
-    const openYearTermModal = (termName) => {
-        const modal = document.getElementById("year-term-modal");
-        const meta = TERM_BY_NAME[termName];
-        if (!modal || !meta || !currentYearModel) return;
-
-        const found = currentYearModel.termsInYear.get(termName);
-        const visualEl = document.getElementById("year-term-modal-visual");
-        const pillsEl = document.getElementById("year-term-modal-pills");
-        const linkEl = document.getElementById("year-term-modal-seo-link");
-
-        setText("year-term-modal-category", `Nhị Thập Tứ Tiết Khí • Năm ${currentYearModel.year}`);
-        setText("year-term-modal-title", `Tiết ${meta.name}`);
-        setText("year-term-modal-desc", `Tiết ${meta.name}: ${meta.meaning}`);
-        setText("year-term-modal-advice", meta.advice);
-
-        if (visualEl) {
-            visualEl.dataset.termAnim = meta.animGroup || "wind";
-            visualEl.innerHTML = `<img src="./assets/icons/weather/${meta.icon}" alt="" /><strong>${escapeHtml(meta.season)}</strong>`;
-        }
-        if (pillsEl) {
-            pillsEl.innerHTML = `
-                <span class="day-term-modal__pill day-term-modal__pill--highlight">${escapeHtml(meta.season)}</span>
-                ${found ? `<span class="day-term-modal__pill">Khởi tiết: ${escapeHtml(found.fullDateStr)}</span>` : ""}
-                <span class="day-term-modal__pill">Năm ${escapeHtml(currentYearModel.yearCanChi)}</span>
-            `;
-        }
-        if (linkEl) {
-            linkEl.href = found ? `./day.html?date=${found.iso}` : `./utilities.html?term=${toSlug(meta.name)}`;
-            setText(
-                "year-term-modal-seo-label",
-                found ? `Xem ngày khởi tiết (${found.dateStr}/${currentYearModel.year})` : "Tra cứu 24 Tiết Khí",
-            );
-        }
-
-        modal.hidden = false;
-        document.body.style.overflow = "hidden";
-    };
-
-    // ==================== 7. HÀM RENDER TỔNG & ĐIỀU PHỐI SỰ KIỆN ====================
+    // ==================== 6. HÀM RENDER TỔNG & ĐIỀU PHỐI SỰ KIỆN ====================
     const renderFullYear = (year, { syncUrl = false, clearUrl = false } = {}) => {
         if (!window.LunarEngine) return;
         activeYear = Math.min(MAX_YEAR, Math.max(MIN_YEAR, Number(year) || new Date().getFullYear()));
@@ -1296,6 +1005,9 @@
         if (app.dataset.bound === "true") return;
         app.dataset.bound = "true";
 
+        window.BentoPicker?.bind();
+        window.BentoPicker?.syncSegmented("year-layout-switch", app.dataset.layout === "quarter" ? 1 : 0);
+
         await loadHolidaysData();
 
         const initialYear = parseYearFromUrl() || new Date().getFullYear();
@@ -1314,27 +1026,36 @@
             renderFullYear(new Date().getFullYear(), { clearUrl: true });
         });
 
-        // Dropdown chọn năm 1900 - 2100 + tìm kiếm nhanh
+        // Bento Picker Chọn Năm (Hướng A: Lưới 12 năm kèm Can Chi + gõ nhanh)
         const yearDropdown = document.getElementById("cal-year-dropdown");
         const yearSearch = document.getElementById("year-search-input");
         const yearList = document.getElementById("year-dropdown-list");
 
-        if (yearDropdown) {
-            const summary = yearDropdown.querySelector("summary");
-            yearDropdown.addEventListener("toggle", () => {
-                summary?.setAttribute("aria-expanded", String(yearDropdown.open));
-                if (yearDropdown.open) {
-                    renderYearDropdownList(yearSearch?.value || "");
-                    setTimeout(() => {
-                        yearSearch?.focus();
-                        yearList?.querySelector(".is-selected")?.scrollIntoView({ block: "center" });
-                    }, 30);
-                }
-            });
-        }
+        yearDropdown?.addEventListener("toggle", () => {
+            if (yearDropdown.open) {
+                yearGridStart = Math.floor((activeYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+                renderYearPickerGrid();
+            }
+        });
+
+        document.getElementById("year-prev-range")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            yearGridStart = Math.max(MIN_YEAR, yearGridStart - 12);
+            renderYearPickerGrid();
+        });
+
+        document.getElementById("year-next-range")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            yearGridStart = Math.min(MAX_YEAR - 11, yearGridStart + 12);
+            renderYearPickerGrid();
+        });
 
         yearSearch?.addEventListener("input", () => {
-            renderYearDropdownList(yearSearch.value);
+            const typed = Number(yearSearch.value.trim());
+            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
+                yearGridStart = Math.floor((typed - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+                renderYearPickerGrid();
+            }
         });
 
         yearSearch?.addEventListener("keydown", (e) => {
@@ -1344,7 +1065,7 @@
                 if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
                     renderFullYear(typed, { syncUrl: true });
                     yearSearch.value = "";
-                    yearDropdown?.removeAttribute("open");
+                    window.BentoPicker?.closeAll();
                 }
             }
         });
@@ -1352,10 +1073,11 @@
         yearList?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-year]");
             if (!btn) return;
+            e.stopPropagation();
             const targetYear = Number(btn.dataset.year);
             if (targetYear) renderFullYear(targetYear, { syncUrl: true });
             if (yearSearch) yearSearch.value = "";
-            yearDropdown?.removeAttribute("open");
+            window.BentoPicker?.closeAll();
         });
 
         // Tầng 2: Bộ lọc Spotlight 12 tháng
@@ -1372,17 +1094,14 @@
             applySpotlightFilter();
         });
 
-        // Tầng 2: Chuyển bố cục 4 cột <-> Theo 4 Quý
-        app.querySelectorAll("[data-layout-mode]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const mode = btn.dataset.layoutMode || "4col";
-                app.dataset.layout = mode;
-                app.querySelectorAll("[data-layout-mode]").forEach((b) => {
-                    const isMatch = b === btn;
-                    b.classList.toggle("is-active", isMatch);
-                    b.setAttribute("aria-pressed", String(isMatch));
-                });
-            });
+        // Tầng 2: Segmented Control chuyển bố cục 4 cột <-> Theo 4 Quý
+        document.getElementById("year-layout-switch")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-layout-mode]");
+            if (!btn) return;
+            const mode = btn.dataset.layoutMode || "4col";
+            if (app.dataset.layout === mode) return;
+            app.dataset.layout = mode;
+            window.BentoPicker?.syncSegmented("year-layout-switch", mode === "quarter" ? 1 : 0);
         });
 
         // Tầng 4: Lọc tab Ngày lễ & click sự kiện -> cuộn + nháy ô ngày trên lưới 12 tháng
@@ -1405,19 +1124,21 @@
             locateAndFlashDateCell(item.dataset.locateDate);
         });
 
-        // Tầng 4: Mở Modal 24 Tiết khí
+        // Tầng 4: Mở Modal 24 Tiết khí qua SolarTermsShared + TermModal dùng chung
         document.getElementById("year-terms-seasons")?.addEventListener("click", (e) => {
             const chip = e.target.closest("[data-open-term]");
-            if (!chip) return;
-            openYearTermModal(chip.dataset.openTerm);
-        });
+            if (!chip || !currentYearModel || !window.SolarTermsShared) return;
 
-        document.getElementById("year-term-modal-close")?.addEventListener("click", closeYearTermModal);
-        document.getElementById("year-term-modal-cancel")?.addEventListener("click", closeYearTermModal);
-        document.getElementById("year-term-modal-backdrop")?.addEventListener("click", closeYearTermModal);
-        document.addEventListener("keydown", (e) => {
-            const modal = document.getElementById("year-term-modal");
-            if (e.key === "Escape" && modal && !modal.hidden) closeYearTermModal();
+            const termName = chip.dataset.openTerm;
+            const found = currentYearModel.termsInYear.get(termName);
+
+            window.SolarTermsShared.openTermModal(termName, {
+                year: currentYearModel.year,
+                startDate: found ? found.fullDateStr : "",
+                yearCanChi: currentYearModel.yearCanChi,
+                ctaLabel: found ? `Xem ngày khởi tiết (${found.fullDateStr})` : "Tra cứu 24 Tiết Khí",
+                ctaHref: found ? `./day.html?date=${found.iso}` : `./utilities.html?term=${toSlug(termName)}`,
+            });
         });
 
         // Đồng bộ Bộ Đổi Ngày & thay đổi Profile đăng nhập

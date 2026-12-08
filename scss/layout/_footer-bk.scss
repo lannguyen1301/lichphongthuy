@@ -2,7 +2,7 @@
 @use "../abstracts" as abs;
 
 .footer {
-    margin-top: abs.$gap-section-default;
+    margin-top: 0;
     padding-bottom: 4rem;
     color: var(--text-color);
 
@@ -73,6 +73,10 @@
             background-color: var(--body-bg);
             color: var(--primary-color);
             transform: translateY(-2px);
+
+            .footer__element-icon {
+                filter: var(--zodiac-filter);
+            }
         }
 
         &.is-active,
@@ -92,6 +96,8 @@
         width: 2.2rem;
         height: 2.2rem;
         object-fit: contain;
+        filter: var(--icon-filter);
+        transition: filter 0.2s ease;
         @extend %flexItemFixed;
     }
 

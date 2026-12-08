@@ -1,6 +1,5 @@
 // scss/components/_segmented-control.scss
 // Component chuyển chế độ có thanh trượt mượt (dùng chung toàn web)
-// Cách dùng: đặt style="--seg-count: 2; --seg-index: 0;" trên .segmented-control
 @use "../abstracts" as abs;
 
 .segmented-control {
@@ -22,7 +21,6 @@
     user-select: none;
     @extend %transTheme;
 
-    // Thanh trượt (sliding pill) tự canh khớp 100% độ rộng 1 cột
     &::before {
         content: "";
         position: absolute;
@@ -45,7 +43,7 @@
         position: relative;
         z-index: 1;
         @extend %inlineFlexCenter;
-        gap: 0.6rem;
+        gap: 0.65rem;
         height: 100%;
         padding: 0 1.2rem;
         border-radius: var(--seg-radius-inner);
@@ -59,6 +57,10 @@
 
         &:hover {
             color: var(--text-color);
+
+            .segmented-control__icon {
+                transform: scale(1.1);
+            }
         }
 
         &:focus-visible {
@@ -72,6 +74,10 @@
             .segmented-control__dot {
                 background-color: #ffffff;
                 box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+                @extend %animFestivalPop;
+            }
+
+            .segmented-control__icon {
                 @extend %animFestivalPop;
             }
         }
@@ -88,7 +94,36 @@
             box-shadow 0.24s ease;
     }
 
-    // Biến thể nhỏ gọn (dùng cho chuyển Dương lịch / Âm lịch, tab mini...)
+    // Icon mask-image dùng chung (tự chuyển màu mượt cùng chữ khi thanh trượt đi qua)
+    &__icon {
+        display: inline-block;
+        width: 1.65rem;
+        height: 1.65rem;
+        @extend %flexItemFixed;
+        background-color: currentColor;
+        -webkit-mask-image: var(--seg-icon);
+        mask-image: var(--seg-icon);
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        transition:
+            background-color 0.24s ease,
+            transform 0.22s ease;
+
+        &--male {
+            -webkit-mask-image: url("../icons/ui/gender-male.svg");
+            mask-image: url("../icons/ui/gender-male.svg");
+        }
+
+        &--female {
+            -webkit-mask-image: url("../icons/ui/gender-female.svg");
+            mask-image: url("../icons/ui/gender-female.svg");
+        }
+    }
+
     &--sm {
         --seg-pad: 0.35rem;
         --seg-radius: 1.2rem;
@@ -99,9 +134,13 @@
             padding: 0 1.3rem;
             font-size: 1.25rem;
         }
+
+        .segmented-control__icon {
+            width: 1.45rem;
+            height: 1.45rem;
+        }
     }
 
-    // Biến thể dạng viên thuốc bo tròn
     &--pill {
         --seg-radius: 99.9rem;
         --seg-radius-inner: 99.9rem;
@@ -110,7 +149,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .segmented-control::before,
-    .segmented-control__item.is-active .segmented-control__dot {
+    .segmented-control__item.is-active .segmented-control__dot,
+    .segmented-control__item.is-active .segmented-control__icon {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
     }

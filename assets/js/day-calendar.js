@@ -756,299 +756,6 @@
         { name: "Đại Hải Thủy", meaning: "Nước biển lớn — Bao la, hùng vĩ và dung nạp trăm sông." },
     ];
 
-    const SOLAR_TERMS_24 = [
-        {
-            name: "Tiểu Hàn",
-            icon: "term-winter-minor-cold.svg",
-            animGroup: "sun",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Chớm lạnh — Khí trời bắt đầu rét đậm, chuẩn bị bước vào giai đoạn lạnh nhất cuối năm.",
-            advice: "Nên giữ ấm cơ thể, bồi bổ dinh dưỡng và hoàn tất các kế hoạch cuối năm.",
-            m1: 1,
-            d1: 5,
-            m2: 1,
-            d2: 19,
-        },
-        {
-            name: "Đại Hàn",
-            icon: "term-winter-major-cold.svg",
-            animGroup: "sun",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Rét cực điểm — Tiết khí cuối cùng của năm âm lịch, hàn khí đạt đỉnh trước khi mầm xuân trỗi dậy.",
-            advice: "Thích hợp tổng kết năm cũ, dọn dẹp nhà cửa đón Tết và giữ ấm vùng cổ, bàn chân.",
-            m1: 1,
-            d1: 20,
-            m2: 2,
-            d2: 3,
-        },
-        {
-            name: "Lập Xuân",
-            icon: "term-spring.svg",
-            animGroup: "sprout",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Khởi đầu mùa xuân — Dương khí bừng dậy, cây cối đâm chồi nảy lộc, vạn vật sinh sôi.",
-            advice: "Đại cát cho việc lập kế hoạch năm mới, xuất hành đầu xuân, trồng cây và mở rộng giao kết.",
-            m1: 2,
-            d1: 4,
-            m2: 2,
-            d2: 18,
-        },
-        {
-            name: "Vũ Thủy",
-            icon: "term-rain.svg",
-            animGroup: "rain",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Mưa xuân — Hơi ẩm tăng dần, những cơn mưa phùn ấm áp tưới tắm cho mùa màng tươi tốt.",
-            advice: "Thuận lợi cho việc gieo trồng, học tập, bồi đắp tri thức và chăm sóc sức khỏe gan mật.",
-            m1: 2,
-            d1: 19,
-            m2: 3,
-            d2: 4,
-        },
-        {
-            name: "Kinh Trập",
-            icon: "term-thunder.svg",
-            animGroup: "thunder",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Sấm xuân thức tỉnh — Tiếng sấm đầu mùa vang lên đánh thức vạn vật sau kỳ ngủ đông.",
-            advice: "Thời điểm rất tốt để bứt phá, triển khai dự án mới và hành động quyết đoán.",
-            m1: 3,
-            d1: 5,
-            m2: 3,
-            d2: 20,
-        },
-        {
-            name: "Xuân Phân",
-            icon: "term-spring-equinox.svg",
-            animGroup: "snow",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning: "Giữa xuân cân bằng — Ngày và đêm dài bằng nhau, âm dương điều hòa, tiết trời ôn ấm.",
-            advice: "Rất tốt cho việc hòa giải, ký kết hợp tác đôi bên cùng có lợi và cân bằng nhịp sống.",
-            m1: 3,
-            d1: 21,
-            m2: 4,
-            d2: 4,
-        },
-        {
-            name: "Thanh Minh",
-            icon: "term-spring-clear.svg",
-            animGroup: "sprout",
-            season: "Mùa Xuân • Hành Mộc",
-            meaning:
-                "Trời trong sáng — Khí trời quang đãng, mát mẻ, gắn liền với truyền thống tảo mộ, hướng về cội nguồn.",
-            advice: "Hợp đi tảo mộ, tri ân tổ tiên, du xuân ngoài trời và khởi sự việc thiện lành.",
-            m1: 4,
-            d1: 5,
-            m2: 4,
-            d2: 19,
-        },
-        {
-            name: "Cốc Vũ",
-            icon: "term-grain-rain.svg",
-            animGroup: "rain",
-            season: "Cuối Xuân • Hành Mộc",
-            meaning: "Mưa rào nuôi ngũ cốc — Lượng mưa dồi dào giúp lúa màu và cây trồng phát triển vượt bậc.",
-            advice: "Thuận lợi cho việc tích lũy tài chính, đầu tư dài hạn và chăm sóc gia đình.",
-            m1: 4,
-            d1: 20,
-            m2: 5,
-            d2: 4,
-        },
-        {
-            name: "Lập Hạ",
-            icon: "term-summer-sun.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Bắt đầu mùa hạ — Nắng vàng rực rỡ, nhiệt độ tăng cao, vạn vật bước vào kỳ trưởng thành mạnh mẽ.",
-            advice: "Hợp đẩy mạnh kinh doanh, quảng bá thương hiệu và giữ tâm thái bình hòa dưới nắng nóng.",
-            m1: 5,
-            d1: 5,
-            m2: 5,
-            d2: 20,
-        },
-        {
-            name: "Tiểu Mãn",
-            icon: "term-grain.svg",
-            animGroup: "sprout",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Lúa trổ đòng chắc hạt — Hạt ngũ cốc bắt đầu căng mẩy, báo hiệu mùa màng sắp thu hoạch.",
-            advice: "Nên kiên trì hoàn thiện các công việc đang dang dở để chuẩn bị gặt hái thành quả.",
-            m1: 5,
-            d1: 21,
-            m2: 6,
-            d2: 5,
-        },
-        {
-            name: "Mang Chủng",
-            icon: "term-grain-ear.svg",
-            animGroup: "sprout",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Lúa chín có râu — Thời điểm thu hoạch vụ chiêm và gieo cấy vụ mùa nhộn nhịp.",
-            advice: "Rất tốt cho việc thu hồi công nợ, chốt doanh số và tái đầu tư xoay vòng vốn.",
-            m1: 6,
-            d1: 6,
-            m2: 6,
-            d2: 20,
-        },
-        {
-            name: "Hạ Chí",
-            icon: "term-summer-solstice.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Đỉnh điểm mùa hạ — Ngày dài nhất trong năm, dương khí đạt cực thịnh.",
-            advice: "Nên uống nhiều nước mát, nghỉ trưa hợp lý và tránh làm việc quá sức ngoài trời nắng gắt.",
-            m1: 6,
-            d1: 21,
-            m2: 7,
-            d2: 6,
-        },
-        {
-            name: "Tiểu Thử",
-            icon: "term-summer-minor-heat.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Nóng nhẹ — Khí trời oi bức bắt đầu lan tỏa kèm theo những cơn mưa dông mùa hạ.",
-            advice: "Hợp làm việc nơi thoáng mát, kiểm soát cảm xúc và giữ gìn sức khỏe tim mạch.",
-            m1: 7,
-            d1: 7,
-            m2: 7,
-            d2: 22,
-        },
-        {
-            name: "Đại Thử",
-            icon: "term-summer-major-heat.svg",
-            animGroup: "sun",
-            season: "Mùa Hạ • Hành Hỏa",
-            meaning: "Nóng oi ả cực độ — Giai đoạn nhiệt độ cao nhất trong năm, năng lượng Hỏa vượng.",
-            advice: "Thích hợp dưỡng tâm, ăn thực phẩm thanh nhiệt và cẩn trọng phòng chống cháy nổ.",
-            m1: 7,
-            d1: 23,
-            m2: 8,
-            d2: 6,
-        },
-        {
-            name: "Lập Thu",
-            icon: "term-autumn-wind.svg",
-            animGroup: "wind",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Khởi đầu mùa thu — Gió heo may chớm về, bầu trời cao trong và dịu mát dần.",
-            advice: "Thời điểm lý tưởng để hoạch định mục tiêu nửa cuối năm, khai trương và thu hoạch.",
-            m1: 8,
-            d1: 7,
-            m2: 8,
-            d2: 22,
-        },
-        {
-            name: "Xử Thử",
-            icon: "term-autumn-cool.svg",
-            animGroup: "wind",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Dứt nắng nóng (Mưa ngâu) — Cái oi bức mùa hè chấm dứt, nhường chỗ cho tiết trời thu mát mẻ.",
-            advice: "Rất tốt cho việc nghỉ ngơi phục hồi sức lực, gắn kết gia đình và sắp xếp lại công việc.",
-            m1: 8,
-            d1: 23,
-            m2: 9,
-            d2: 7,
-        },
-        {
-            name: "Bạch Lộ",
-            icon: "term-dew.svg",
-            animGroup: "rain",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Sương trắng — Đêm về se lạnh khiến hơi nước ngưng tụ thành những giọt sương trắng trên lá.",
-            advice: "Nên giữ ấm khi sáng sớm, thuận lợi cho việc học hành, thi cử và sáng tạo.",
-            m1: 9,
-            d1: 8,
-            m2: 9,
-            d2: 22,
-        },
-        {
-            name: "Thu Phân",
-            icon: "term-autumn-day-night.svg",
-            animGroup: "snow",
-            season: "Mùa Thu • Hành Kim",
-            meaning: "Giữa thu cân bằng — Thời lượng ngày và đêm bằng nhau, tiết trời thu trong trẻo nhất trong năm.",
-            advice: "Đại lợi cho việc hội họp, đoàn viên, ký kết giao ước và thưởng ngoạn mùa thu.",
-            m1: 9,
-            d1: 23,
-            m2: 10,
-            d2: 7,
-        },
-        {
-            name: "Hàn Lộ",
-            icon: "term-cold-dew.svg",
-            animGroup: "rain",
-            season: "Cuối Thu • Hành Kim",
-            meaning: "Sương lạnh — Khí trời chuyển lạnh sâu hơn, sương đêm ngưng tụ dày và lạnh buốt trên cây cỏ.",
-            advice: "Hợp thu vén tài sản, củng cố nội lực và chăm sóc hệ hô hấp khi giao mùa.",
-            m1: 10,
-            d1: 8,
-            m2: 10,
-            d2: 22,
-        },
-        {
-            name: "Sương Giáng",
-            icon: "term-frost.svg",
-            animGroup: "rain",
-            season: "Cuối Thu • Hành Kim",
-            meaning: "Sương mù & Giá lạnh — Tiết khí cuối cùng của mùa thu trước khi bước sang mùa đông.",
-            advice: "Nên hoàn tất các kế hoạch mùa thu, chuẩn bị tích trữ nguồn lực cho mùa đông.",
-            m1: 10,
-            d1: 23,
-            m2: 11,
-            d2: 6,
-        },
-        {
-            name: "Lập Đông",
-            icon: "term-winter-snow.svg",
-            animGroup: "wind",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Bắt đầu mùa đông — Gió mùa đông bắc tràn về, vạn vật thu mình tích trữ năng lượng.",
-            advice: "Rất tốt cho việc bồi bổ sức khỏe, cất trữ tài sản và sum họp gia đình ấm cúng.",
-            m1: 11,
-            d1: 7,
-            m2: 11,
-            d2: 21,
-        },
-        {
-            name: "Tiểu Tuyết",
-            icon: "term-winter-minor-snow.svg",
-            animGroup: "snow",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Tuyết nhẹ / Rét đầu đông — Nhiệt độ giảm thấp, không khí khô lạnh rõ rệt.",
-            advice: "Thích hợp nghiên cứu chuyên sâu, làm việc nội bộ và giữ ấm cơ thể.",
-            m1: 11,
-            d1: 22,
-            m2: 12,
-            d2: 6,
-        },
-        {
-            name: "Đại Tuyết",
-            icon: "term-winter-major-snow.svg",
-            animGroup: "snow",
-            season: "Mùa Đông • Hành Thủy",
-            meaning: "Tuyết dày / Rét đậm — Hàn khí bao phủ mạnh mẽ, đêm dài ngày ngắn.",
-            advice: "Nên hạn chế đi xa mạo hiểm, ưu tiên củng cố tài chính và chăm sóc người thân.",
-            m1: 12,
-            d1: 7,
-            m2: 12,
-            d2: 21,
-        },
-        {
-            name: "Đông Chí",
-            icon: "term-winter-solstice.svg",
-            animGroup: "snow",
-            season: "Mùa Đông • Hành Thủy",
-            meaning:
-                "Giữa đông — Ngày ngắn nhất và đêm dài nhất trong năm; từ sau Đông Chí dương khí bắt đầu hồi sinh.",
-            advice: "Thời điểm cát lành để cầu phúc, đoàn viên và chuẩn bị đón vận hội mới.",
-            m1: 12,
-            d1: 22,
-            m2: 1,
-            d2: 4,
-        },
-    ];
-
     const buildBentoTooltipHtml = (title, desc, tagLabel) => `
         <span class="bento-tooltip" role="tooltip">
             <strong class="bento-tooltip__title">✦ ${escapeHtml(title)}</strong>
@@ -1088,32 +795,18 @@
     };
 
     const getSolarTermRangeInfo = (dd, mm, yy) => {
-        const code = mm * 100 + dd;
-        for (const t of SOLAR_TERMS_24) {
-            const c1 = t.m1 * 100 + t.d1;
-            const c2 = t.m2 * 100 + t.d2;
-            if (c1 <= c2) {
-                if (code >= c1 && code <= c2) {
-                    return {
-                        ...t,
-                        start: `${pad(t.d1)}/${pad(t.m1)}/${yy}`,
-                        end: `${pad(t.d2)}/${pad(t.m2)}/${yy}`,
-                    };
-                }
-            } else if (code >= c1 || code <= c2) {
-                const startYear = mm === 1 ? yy - 1 : yy;
-                const endYear = mm === 12 ? yy + 1 : yy;
-                return {
-                    ...t,
-                    start: `${pad(t.d1)}/${pad(t.m1)}/${startYear}`,
-                    end: `${pad(t.d2)}/${pad(t.m2)}/${endYear}`,
-                };
-            }
+        if (window.SolarTermsShared?.getTermRangeForDate) {
+            return window.SolarTermsShared.getTermRangeForDate(dd, mm, yy);
         }
         return {
-            ...SOLAR_TERMS_24[20],
-            start: `07/11/${yy}`,
-            end: `21/11/${yy}`,
+            name: "Lập Xuân",
+            icon: "term-spring.svg",
+            animGroup: "sprout",
+            season: "Mùa Xuân • Hành Mộc",
+            meaning: "",
+            advice: "",
+            start: `04/02/${yy}`,
+            end: `18/02/${yy}`,
         };
     };
 
@@ -1175,27 +868,19 @@
             if (seoLabelEl) seoLabelEl.textContent = "Tra cứu Hướng Xuất Hành & Cát Thần";
         } else if (colType === "solarterm" && currentDayContext) {
             const term = currentDayContext.termRange;
+            const curY = viewingDate.getFullYear();
 
-            if (catEl) catEl.textContent = "Nhị Thập Tứ Tiết Khí";
-            if (titleEl) titleEl.textContent = `Tiết ${term.name}`;
-            if (visualEl) {
-                visualEl.classList.add("is-zodiac-filtered");
-                visualEl.dataset.termAnim = term.animGroup || "wind";
-                visualEl.innerHTML = `
-                    <img src="./assets/icons/weather/${term.icon}" alt="" />
-                    <strong>${escapeHtml(term.season)}</strong>
-                `;
+            if (window.SolarTermsShared?.openTermModal) {
+                window.SolarTermsShared.openTermModal(term, {
+                    year: curY,
+                    startDate: term.start,
+                    endDate: term.end,
+                    category: "Nhị Thập Tứ Tiết Khí",
+                    ctaLabel: `Xem bảng 24 Tiết Khí năm ${curY}`,
+                    ctaHref: `./year.html?year=${curY}#year-terms-section`,
+                });
+                return;
             }
-            if (pillsEl) {
-                pillsEl.innerHTML = `
-                    <span class="day-term-modal__pill day-term-modal__pill--highlight">${escapeHtml(term.season)}</span>
-                    <span class="day-term-modal__pill">Bắt đầu: ${escapeHtml(term.start)}</span>
-                    <span class="day-term-modal__pill">Kết thúc: ${escapeHtml(term.end)}</span>
-                `;
-            }
-            if (descEl) descEl.textContent = `Tiết ${term.name}: ${term.meaning}`;
-            if (adviceEl) adviceEl.textContent = term.advice;
-            if (seoLabelEl) seoLabelEl.textContent = "Xem bảng 24 Tiết Khí trong năm";
         } else {
             const rowData = currentDayHoursData[hourIdx];
             if (!rowData) return;

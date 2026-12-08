@@ -31,7 +31,7 @@
     <!-- 3. Main Bento Grid: Trang Bát Tự Tứ Trụ (bazi.html) -->
     <main id="main" class="main bazi-page" data-bazi-bound="false">
         <div class="container">
-            <!-- ==================== TẦNG 1: BỘ ĐIỀU KHIỂN LẬP LÁ SỐ ==================== -->
+            <!-- ==================== TẦNG 1: BỘ ĐIỀU KHIỂN LẬP LÁ SỐ (DÙNG COMPONENT BENTO-PICKER & SEGMENTED-CONTROL) ==================== -->
             <section class="bazi-card bazi-toolbar" aria-labelledby="bazi-main-heading">
                 <header class="bazi-toolbar__head">
                     <div class="bazi-toolbar__title-wrap">
@@ -64,7 +64,7 @@
                     </div>
                 </header>
 
-                <!-- Thanh chuyển nhanh Dương lịch / Âm lịch (Component Segmented Control dùng chung) -->
+                <!-- Thanh chuyển nhanh Dương lịch / Âm lịch -->
                 <div class="bazi-toolbar__mode-bar">
                     <div class="bazi-toolbar__mode-left">
                         <span class="bazi-toolbar__mode-label">Loại lịch nhập:</span>
@@ -86,24 +86,24 @@
                     </span>
                 </div>
 
-                <!-- Form 6 Cột Đồng Phẳng -->
+                <!-- Form 6 Cột Đồng Phẳng dùng Component .bento-picker -->
                 <div class="bazi-toolbar__form" id="bazi-input-form" role="group"
                     aria-label="Thông số lập lá số Bát Tự">
                     <!-- 1. Ngày sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-day">Ngày sinh (DL)</span>
-                        <details class="bazi-picker js-cal-dropdown" id="bazi-day-dropdown">
-                            <summary class="bazi-picker__summary" aria-labelledby="bazi-label-day">
-                                <span class="bazi-picker__summary-text" id="bazi-day-text">Ngày 13</span>
+                        <details class="bento-picker js-cal-dropdown" id="bazi-day-dropdown">
+                            <summary class="bento-picker__summary" aria-labelledby="bazi-label-day">
+                                <span class="bento-picker__summary-text" id="bazi-day-text">Ngày 13</span>
                                 <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bazi-picker__arrow icon" />
+                                    class="bento-picker__arrow icon" />
                             </summary>
-                            <div class="bazi-picker__popover bazi-picker__popover--days">
-                                <div class="bazi-picker__popover-head" id="bazi-day-pop-head">
+                            <div class="bento-picker__popover bento-picker__popover--days">
+                                <div class="bento-picker__head" id="bazi-day-pop-head">
                                     Chọn ngày sinh Dương lịch
                                 </div>
-                                <ul class="bazi-picker__grid bazi-picker__grid--days" id="bazi-day-list" role="listbox">
-                                </ul>
+                                <ul class="bento-picker__grid bento-picker__grid--days" id="bazi-day-list"
+                                    role="listbox"></ul>
                             </div>
                         </details>
                     </div>
@@ -111,90 +111,91 @@
                     <!-- 2. Tháng sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-month">Tháng sinh (DL)</span>
-                        <details class="bazi-picker js-cal-dropdown" id="bazi-month-dropdown">
-                            <summary class="bazi-picker__summary" aria-labelledby="bazi-label-month">
-                                <span class="bazi-picker__summary-text" id="bazi-month-text">Tháng 11</span>
+                        <details class="bento-picker js-cal-dropdown" id="bazi-month-dropdown">
+                            <summary class="bento-picker__summary" aria-labelledby="bazi-label-month">
+                                <span class="bento-picker__summary-text" id="bazi-month-text">Tháng 11</span>
                                 <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bazi-picker__arrow icon" />
+                                    class="bento-picker__arrow icon" />
                             </summary>
-                            <div class="bazi-picker__popover bazi-picker__popover--months">
-                                <div class="bazi-picker__popover-head" id="bazi-month-pop-head">
+                            <div class="bento-picker__popover bento-picker__popover--months">
+                                <div class="bento-picker__head" id="bazi-month-pop-head">
                                     Chọn tháng sinh (1 – 12)
                                 </div>
-                                <ul class="bazi-picker__grid bazi-picker__grid--months" id="bazi-month-list"
+                                <ul class="bento-picker__grid bento-picker__grid--months" id="bazi-month-list"
                                     role="listbox"></ul>
                             </div>
                         </details>
                     </div>
 
-                    <!-- 3. Năm sinh (Hướng A: Gõ nhanh + Lưới 12 năm kèm Can Chi) -->
+                    <!-- 3. Năm sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-year">Năm sinh (DL)</span>
-                        <details class="bazi-picker js-cal-dropdown" id="bazi-year-dropdown">
-                            <summary class="bazi-picker__summary" aria-labelledby="bazi-label-year">
-                                <span class="bazi-picker__summary-text" id="bazi-year-text">Năm 2026</span>
+                        <details class="bento-picker js-cal-dropdown" id="bazi-year-dropdown">
+                            <summary class="bento-picker__summary" aria-labelledby="bazi-label-year">
+                                <span class="bento-picker__summary-text" id="bazi-year-text">Năm 2026</span>
                                 <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bazi-picker__arrow icon" />
+                                    class="bento-picker__arrow icon" />
                             </summary>
-                            <div class="bazi-picker__popover bazi-picker__popover--years">
-                                <div class="bazi-picker__year-search-wrap">
-                                    <input type="search" id="bazi-year-search" class="bazi-picker__year-search"
-                                        inputmode="numeric" placeholder="Gõ năm sinh (VD: 1987)..." autocomplete="off"
-                                        aria-label="Gõ nhanh năm sinh từ 1900 đến 2100" />
+                            <div class="bento-picker__popover bento-picker__popover--years">
+                                <div class="bento-picker__search-wrap">
+                                    <input type="search" id="bazi-year-search" class="bento-picker__search"
+                                        data-picker-search inputmode="numeric" placeholder="Gõ năm sinh (VD: 1987)..."
+                                        autocomplete="off" aria-label="Gõ nhanh năm sinh từ 1900 đến 2100" />
                                 </div>
-                                <div class="bazi-picker__year-nav">
-                                    <button type="button" class="bazi-picker__year-step" id="bazi-year-prev-range"
+                                <div class="bento-picker__nav">
+                                    <button type="button" class="bento-picker__step" id="bazi-year-prev-range"
                                         title="Lùi 12 năm">
                                         &#10094;
                                     </button>
-                                    <span class="bazi-picker__year-range" id="bazi-year-range-label">
+                                    <span class="bento-picker__range" id="bazi-year-range-label">
                                         2016 – 2027
                                     </span>
-                                    <button type="button" class="bazi-picker__year-step" id="bazi-year-next-range"
+                                    <button type="button" class="bento-picker__step" id="bazi-year-next-range"
                                         title="Tiến 12 năm">
                                         &#10095;
                                     </button>
                                 </div>
-                                <ul class="bazi-picker__grid bazi-picker__grid--years" id="bazi-year-list"
+                                <ul class="bento-picker__grid bento-picker__grid--years" id="bazi-year-list"
                                     role="listbox"></ul>
                             </div>
                         </details>
                     </div>
 
-                    <!-- 4. Canh Giờ Sinh (Có thêm tùy chọn Chưa rõ giờ sinh) -->
+                    <!-- 4. Canh Giờ Sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-hour">Canh giờ sinh</span>
-                        <details class="bazi-picker js-cal-dropdown" id="bazi-hour-dropdown">
-                            <summary class="bazi-picker__summary" aria-labelledby="bazi-label-hour">
-                                <span class="bazi-picker__summary-text" id="bazi-hour-text">
+                        <details class="bento-picker js-cal-dropdown" id="bazi-hour-dropdown">
+                            <summary class="bento-picker__summary" aria-labelledby="bazi-label-hour">
+                                <span class="bento-picker__summary-text" id="bazi-hour-text">
                                     Giờ Hợi (21:00 - 23:00)
                                 </span>
                                 <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bazi-picker__arrow icon" />
+                                    class="bento-picker__arrow icon" />
                             </summary>
-                            <div class="bazi-picker__popover bazi-picker__popover--hours">
-                                <div class="bazi-picker__popover-head">
+                            <div class="bento-picker__popover bento-picker__popover--hours">
+                                <div class="bento-picker__head">
                                     Chọn Canh Giờ sinh hoặc Tam Trụ (Chưa rõ giờ)
                                 </div>
-                                <ul class="bazi-picker__grid bazi-picker__grid--hours" id="bazi-hour-list"
+                                <ul class="bento-picker__grid bento-picker__grid--hours" id="bazi-hour-list"
                                     role="listbox"></ul>
                             </div>
                         </details>
                     </div>
 
-                    <!-- 5. Giới tính (Component Segmented Control có thanh trượt) -->
+                    <!-- 5. Giới tính (Icon gender-male / gender-female đồng bộ thanh trượt) -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label">Giới tính (An Đại Vận)</span>
                         <div class="segmented-control" id="bazi-gender-switch" role="radiogroup"
                             aria-label="Chọn giới tính" style="--seg-count: 2; --seg-index: 0">
                             <button type="button" class="segmented-control__item is-active" data-bazi-gender="male"
                                 aria-pressed="true">
-                                <span class="segmented-control__dot" aria-hidden="true"></span>
+                                <i class="segmented-control__icon segmented-control__icon--male" aria-hidden="true"></i>
                                 <span>Nam mệnh</span>
                             </button>
                             <button type="button" class="segmented-control__item" data-bazi-gender="female"
                                 aria-pressed="false">
-                                <span class="segmented-control__dot" aria-hidden="true"></span>
+                                <i class="segmented-control__icon segmented-control__icon--female"
+                                    aria-hidden="true"></i>
                                 <span>Nữ mệnh</span>
                             </button>
                         </div>
@@ -203,17 +204,17 @@
                     <!-- 6. Khu vực sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-region">Nơi sinh (Giờ Mặt Trời)</span>
-                        <details class="bazi-picker js-cal-dropdown" id="bazi-region-dropdown">
-                            <summary class="bazi-picker__summary" aria-labelledby="bazi-label-region">
-                                <span class="bazi-picker__summary-text" id="bazi-region-text">
+                        <details class="bento-picker js-cal-dropdown" id="bazi-region-dropdown">
+                            <summary class="bento-picker__summary" aria-labelledby="bazi-label-region">
+                                <span class="bento-picker__summary-text" id="bazi-region-text">
                                     Miền Nam • TP.HCM (106.6°Đ)
                                 </span>
                                 <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bazi-picker__arrow icon" />
+                                    class="bento-picker__arrow icon" />
                             </summary>
-                            <div class="bazi-picker__popover bazi-picker__popover--regions">
-                                <div class="bazi-picker__popover-head">Kinh độ hiệu chỉnh Chân Thái Dương Thời</div>
-                                <ul class="bazi-picker__list" id="bazi-region-list" role="listbox"></ul>
+                            <div class="bento-picker__popover bento-picker__popover--align-right">
+                                <div class="bento-picker__head">Kinh độ hiệu chỉnh Chân Thái Dương Thời</div>
+                                <ul class="bento-picker__list" id="bazi-region-list" role="listbox"></ul>
                             </div>
                         </details>
                     </div>
@@ -245,7 +246,8 @@
                                     <div class="bazi-master-card__icon-box" id="bazi-daymaster-icon-box"
                                         data-element="metal">
                                         <img src="./assets/icons/metal.svg" alt="" aria-hidden="true"
-                                            class="bazi-master-card__elem-icon" id="bazi-daymaster-icon" />
+                                            class="bazi-master-card__elem-icon el-icon" id="bazi-daymaster-icon"
+                                            data-element="metal" data-element-anim="always" />
                                     </div>
 
                                     <div class="bazi-master-card__title-group">
@@ -680,6 +682,7 @@
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>
+    <script src="./assets/js/bento-picker.js"></script>
     <script src="./assets/js/bazi.js"></script>
 </body>
 

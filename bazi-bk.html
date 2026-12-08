@@ -31,7 +31,7 @@
     <!-- 3. Main Bento Grid: Trang Bát Tự Tứ Trụ (bazi.html) -->
     <main id="main" class="main bazi-page" data-bazi-bound="false">
         <div class="container">
-            <!-- ==================== TẦNG 1: BỘ ĐIỀU KHIỂN LẬP LÁ SỐ (CUSTOM BENTO DROPDOWN ĐỒNG BỘ 100%) ==================== -->
+            <!-- ==================== TẦNG 1: BỘ ĐIỀU KHIỂN LẬP LÁ SỐ ==================== -->
             <section class="bazi-card bazi-toolbar" aria-labelledby="bazi-main-heading">
                 <header class="bazi-toolbar__head">
                     <div class="bazi-toolbar__title-wrap">
@@ -46,6 +46,10 @@
                     </div>
 
                     <div class="bazi-toolbar__quick-actions">
+                        <button type="button" class="btn bazi-toolbar__profile-btn" id="bazi-profile-btn">
+                            <span id="bazi-profile-label">Điền từ Hồ sơ</span>
+                        </button>
+
                         <button type="button" class="btn bazi-toolbar__preset-btn" id="bazi-now-btn">
                             <span class="bazi-toolbar__preset-icon-box" aria-hidden="true">
                                 <img src="./assets/icons/clock.svg" alt="" class="bazi-toolbar__preset-icon" />
@@ -60,10 +64,32 @@
                     </div>
                 </header>
 
-                <!-- Form 6 Cột Đồng Phẳng dùng Custom Bento Dropdown (<details class="bazi-picker js-cal-dropdown">) -->
+                <!-- Thanh chuyển nhanh Dương lịch / Âm lịch (Component Segmented Control dùng chung) -->
+                <div class="bazi-toolbar__mode-bar">
+                    <div class="bazi-toolbar__mode-left">
+                        <span class="bazi-toolbar__mode-label">Loại lịch nhập:</span>
+                        <div class="segmented-control segmented-control--sm" id="bazi-cal-mode-switch" role="radiogroup"
+                            aria-label="Chọn loại lịch nhập ngày sinh" style="--seg-count: 2; --seg-index: 0">
+                            <button type="button" class="segmented-control__item is-active" data-bazi-cal-mode="solar"
+                                aria-pressed="true">
+                                <span>Dương lịch</span>
+                            </button>
+                            <button type="button" class="segmented-control__item" data-bazi-cal-mode="lunar"
+                                aria-pressed="false">
+                                <span>Âm lịch</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <span class="bazi-toolbar__mode-preview" id="bazi-cal-preview">
+                        Quy đổi: <strong>--/--/----</strong>
+                    </span>
+                </div>
+
+                <!-- Form 6 Cột Đồng Phẳng -->
                 <div class="bazi-toolbar__form" id="bazi-input-form" role="group"
                     aria-label="Thông số lập lá số Bát Tự">
-                    <!-- 1. Ngày Dương -->
+                    <!-- 1. Ngày sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-day">Ngày sinh (DL)</span>
                         <details class="bazi-picker js-cal-dropdown" id="bazi-day-dropdown">
@@ -73,14 +99,16 @@
                                     class="bazi-picker__arrow icon" />
                             </summary>
                             <div class="bazi-picker__popover bazi-picker__popover--days">
-                                <div class="bazi-picker__popover-head">Chọn ngày sinh Dương lịch</div>
+                                <div class="bazi-picker__popover-head" id="bazi-day-pop-head">
+                                    Chọn ngày sinh Dương lịch
+                                </div>
                                 <ul class="bazi-picker__grid bazi-picker__grid--days" id="bazi-day-list" role="listbox">
                                 </ul>
                             </div>
                         </details>
                     </div>
 
-                    <!-- 2. Tháng Dương -->
+                    <!-- 2. Tháng sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-month">Tháng sinh (DL)</span>
                         <details class="bazi-picker js-cal-dropdown" id="bazi-month-dropdown">
@@ -90,14 +118,16 @@
                                     class="bazi-picker__arrow icon" />
                             </summary>
                             <div class="bazi-picker__popover bazi-picker__popover--months">
-                                <div class="bazi-picker__popover-head">Chọn tháng sinh (1 - 12)</div>
+                                <div class="bazi-picker__popover-head" id="bazi-month-pop-head">
+                                    Chọn tháng sinh (1 – 12)
+                                </div>
                                 <ul class="bazi-picker__grid bazi-picker__grid--months" id="bazi-month-list"
                                     role="listbox"></ul>
                             </div>
                         </details>
                     </div>
 
-                    <!-- 3. Năm Dương -->
+                    <!-- 3. Năm sinh (Hướng A: Gõ nhanh + Lưới 12 năm kèm Can Chi) -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-year">Năm sinh (DL)</span>
                         <details class="bazi-picker js-cal-dropdown" id="bazi-year-dropdown">
@@ -107,13 +137,18 @@
                                     class="bazi-picker__arrow icon" />
                             </summary>
                             <div class="bazi-picker__popover bazi-picker__popover--years">
+                                <div class="bazi-picker__year-search-wrap">
+                                    <input type="search" id="bazi-year-search" class="bazi-picker__year-search"
+                                        inputmode="numeric" placeholder="Gõ năm sinh (VD: 1987)..." autocomplete="off"
+                                        aria-label="Gõ nhanh năm sinh từ 1900 đến 2100" />
+                                </div>
                                 <div class="bazi-picker__year-nav">
                                     <button type="button" class="bazi-picker__year-step" id="bazi-year-prev-range"
                                         title="Lùi 12 năm">
                                         &#10094;
                                     </button>
                                     <span class="bazi-picker__year-range" id="bazi-year-range-label">
-                                        2016 - 2027
+                                        2016 – 2027
                                     </span>
                                     <button type="button" class="bazi-picker__year-step" id="bazi-year-next-range"
                                         title="Tiến 12 năm">
@@ -126,7 +161,7 @@
                         </details>
                     </div>
 
-                    <!-- 4. Canh Giờ Sinh -->
+                    <!-- 4. Canh Giờ Sinh (Có thêm tùy chọn Chưa rõ giờ sinh) -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-hour">Canh giờ sinh</span>
                         <details class="bazi-picker js-cal-dropdown" id="bazi-hour-dropdown">
@@ -138,31 +173,34 @@
                                     class="bazi-picker__arrow icon" />
                             </summary>
                             <div class="bazi-picker__popover bazi-picker__popover--hours">
-                                <div class="bazi-picker__popover-head">Chọn 1 trong 12 Canh Giờ Âm Lịch</div>
+                                <div class="bazi-picker__popover-head">
+                                    Chọn Canh Giờ sinh hoặc Tam Trụ (Chưa rõ giờ)
+                                </div>
                                 <ul class="bazi-picker__grid bazi-picker__grid--hours" id="bazi-hour-list"
                                     role="listbox"></ul>
                             </div>
                         </details>
                     </div>
 
-                    <!-- 5. Giới tính (Đã bỏ hoàn toàn chữ Hán) -->
+                    <!-- 5. Giới tính (Component Segmented Control có thanh trượt) -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label">Giới tính (An Đại Vận)</span>
-                        <div class="bazi-toolbar__gender-group" role="radiogroup" aria-label="Chọn giới tính">
-                            <button type="button" class="bazi-toolbar__gender-btn is-active" data-bazi-gender="male"
+                        <div class="segmented-control" id="bazi-gender-switch" role="radiogroup"
+                            aria-label="Chọn giới tính" style="--seg-count: 2; --seg-index: 0">
+                            <button type="button" class="segmented-control__item is-active" data-bazi-gender="male"
                                 aria-pressed="true">
-                                <span class="bazi-toolbar__gender-dot" aria-hidden="true"></span>
+                                <span class="segmented-control__dot" aria-hidden="true"></span>
                                 <span>Nam mệnh</span>
                             </button>
-                            <button type="button" class="bazi-toolbar__gender-btn" data-bazi-gender="female"
+                            <button type="button" class="segmented-control__item" data-bazi-gender="female"
                                 aria-pressed="false">
-                                <span class="bazi-toolbar__gender-dot" aria-hidden="true"></span>
+                                <span class="segmented-control__dot" aria-hidden="true"></span>
                                 <span>Nữ mệnh</span>
                             </button>
                         </div>
                     </div>
 
-                    <!-- 6. Khu vực sinh (Tính Chân Thái Dương Thời) -->
+                    <!-- 6. Khu vực sinh -->
                     <div class="bazi-toolbar__field">
                         <span class="bazi-toolbar__label" id="bazi-label-region">Nơi sinh (Giờ Mặt Trời)</span>
                         <details class="bazi-picker js-cal-dropdown" id="bazi-region-dropdown">
@@ -179,6 +217,10 @@
                             </div>
                         </details>
                     </div>
+                </div>
+
+                <!-- Ghi chú thông minh (Ranh giới Lập Xuân / Giờ Tý / Tam Trụ) -->
+                <div class="bazi-boundary-notice" id="bazi-boundary-notice" role="status" aria-live="polite" hidden>
                 </div>
             </section>
 
@@ -200,7 +242,8 @@
                                 </div>
 
                                 <div class="bazi-master-card__hero">
-                                    <div class="bazi-master-card__icon-box">
+                                    <div class="bazi-master-card__icon-box" id="bazi-daymaster-icon-box"
+                                        data-element="metal">
                                         <img src="./assets/icons/metal.svg" alt="" aria-hidden="true"
                                             class="bazi-master-card__elem-icon" id="bazi-daymaster-icon" />
                                     </div>

@@ -1,6 +1,5 @@
 // assets/js/bazi.js
-// Trang Bát Tự (bazi.html): Segmented Control trượt, Dương/Âm lịch, Tam Trụ (Chưa rõ giờ),
-// Picker thoáng theo Hướng A (gõ nhanh năm + Can Chi), Điền từ Hồ sơ & Cảnh báo Lập Xuân / Giờ Tý
+// Trang Bát Tự (bazi.html): Dùng chung BentoPicker, SegmentedControl, ElementIcons & DayTermModal
 (() => {
     const MIN_YEAR = 1900;
     const MAX_YEAR = 2100;
@@ -43,7 +42,7 @@
                 await navigator.clipboard.writeText(text);
                 return true;
             } catch (e) {
-                // fallback
+                // fallback bên dưới
             }
         }
         try {
@@ -426,14 +425,17 @@
         return { sYear: selectedYear, sMonth: selectedMonth, sDay: safeDay };
     };
 
-    const syncSegmentedControl = (containerId, activeIndex) => {
+    const syncSegmented = (containerId, activeIndex) => {
+        if (window.BentoPicker?.syncSegmented) {
+            window.BentoPicker.syncSegmented(containerId, activeIndex);
+            return;
+        }
         const container = document.getElementById(containerId);
         if (!container) return;
         const items = Array.from(container.querySelectorAll(".segmented-control__item"));
         const safeIdx = Math.max(0, Math.min(items.length - 1, activeIndex));
         container.style.setProperty("--seg-count", String(items.length || 2));
         container.style.setProperty("--seg-index", String(safeIdx));
-
         items.forEach((btn, idx) => {
             const isAct = idx === safeIdx;
             btn.classList.toggle("is-active", isAct);
@@ -465,11 +467,9 @@
             let d = Number(src.birthDay || 0);
 
             if (typeof rawDate === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(rawDate.trim())) {
-                const parts = rawDate.trim().split("-").map(Number);
-                [y, m, d] = parts;
+                [y, m, d] = rawDate.trim().split("-").map(Number);
             } else if (typeof rawDate === "string" && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(rawDate.trim())) {
-                const parts = rawDate.trim().split("/").map(Number);
-                [d, m, y] = parts;
+                [d, m, y] = rawDate.trim().split("/").map(Number);
             }
 
             if (y >= MIN_YEAR && y <= MAX_YEAR && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
@@ -568,7 +568,58 @@
         `;
     };
 
-    // 1. Render 5 Custom Bento Pickers (Thoáng nhẹ, Hướng A cho Năm, có Chưa rõ giờ sinh)
+    const buildRemediesList = (yongObj, xiObj, jiObj) => [
+        {
+            label: "Phương vị & Hướng đại lợi",
+            tag: `Theo ${yongObj.short} & ${xiObj.short}`,
+            icon: "./assets/icons/weather/region-compass.svg",
+            val: `${yongObj.directions} • ${xiObj.directions}`,
+            sub: "Ưu tiên chọn hướng bàn làm việc, hướng nhà hoặc xuất hành theo phương vị Dụng Thần.",
+            modalCat: "Ứng Dụng Phương Vị Cải Vận",
+            modalPills: [
+                `Dụng Thần: ${yongObj.directions}`,
+                `Hỷ Thần: ${xiObj.directions}`,
+                `Tiết chế: ${jiObj.directions}`,
+            ],
+            modalDesc: `Hướng ${yongObj.directions} thuộc năng lượng ${yongObj.name} (Dụng Thần chủ đạo), kết hợp hướng ${xiObj.directions} của ${xiObj.name} (Hỷ Thần) giúp dẫn khí cát lành và nâng cao sự tập trung.`,
+            modalAdvice: `Bố trí lưng ghế vững chắc và xoay mặt bàn làm việc, hướng ngồi họp hoặc hướng xuất hành mở đầu công việc về ${yongObj.directions}. Hạn chế ngồi quay lâu về hướng ${jiObj.directions} (${jiObj.name} – Kỵ Thần).`,
+        },
+        {
+            label: "Màu sắc & Trang phục bổ khuyết",
+            tag: "Năng lượng Dụng Thần",
+            icon: "./assets/icons/theme.svg",
+            val: yongObj.colors,
+            sub: `Có thể kết hợp thêm gam màu ${xiObj.colors.toLowerCase()} của Hỷ Thần trong không gian sống.`,
+            modalCat: "Ứng Dụng Màu Sắc Bản Mệnh",
+            modalPills: [`Màu chủ đạo: ${yongObj.name}`, `Màu phụ trợ: ${xiObj.name}`, `Hạn chế: ${jiObj.name}`],
+            modalDesc: `Nhóm màu ${yongObj.colors} mang tần số ${yongObj.name} giúp cân bằng trực tiếp phần khí đang thiếu hụt trong mệnh cục, phối cùng ${xiObj.colors.toLowerCase()} tạo cảm giác hài hòa và tăng sức hút cá nhân.`,
+            modalAdvice: `Ưu tiên gam màu này cho trang phục những dịp quan trọng (ký kết, phỏng vấn), phụ kiện cá nhân, hình nền thiết bị và vật dụng trên bàn làm việc. Nên tiết chế gam màu ${jiObj.colors.toLowerCase()} làm màu chủ đạo diện tích lớn.`,
+        },
+        {
+            label: "Con số Hà Đồ may mắn",
+            tag: "Tần số tương hợp",
+            icon: "./assets/icons/sparkle.svg",
+            val: `${yongObj.numbers} • ${xiObj.numbers}`,
+            sub: "Ứng dụng khi chọn số tầng, số phòng hoặc các mốc thời gian khởi sự quan trọng.",
+            modalCat: "Ứng Dụng Con Số Hà Đồ",
+            modalPills: [yongObj.numbers, xiObj.numbers, `Bổ trợ ${yongObj.short} – ${xiObj.short}`],
+            modalDesc: `Theo quy luật Hà Đồ Ngũ Hành, ${yongObj.numbers} tương ứng với ${yongObj.name} và ${xiObj.numbers} tương ứng với ${xiObj.name} — hai nhóm số tạo cộng hưởng tích cực với Dụng – Hỷ Thần của lá số.`,
+            modalAdvice: `Có thể tham khảo ưu tiên các con số này khi chọn số tầng căn hộ, số phòng làm việc, biển số hoặc chia nhóm mục tiêu nhỏ trong kế hoạch công việc hàng tháng.`,
+        },
+        {
+            label: "Lĩnh vực & Thói quen vượng khí",
+            tag: "Ứng dụng đời sống",
+            icon: "./assets/icons/fengshui/tai-than.svg",
+            val: yongObj.career,
+            sub: `Chủ động kết nối với đối tác hoặc quý nhân có bản mệnh vượng ${yongObj.name} và ${xiObj.name}.`,
+            modalCat: "Định Hướng Lĩnh Vực & Thói Quen",
+            modalPills: [`Ngành vượng ${yongObj.short}`, `Trợ lực ${xiObj.short}`, "Ứng dụng thực tế"],
+            modalDesc: `Các lĩnh vực thuộc tính ${yongObj.name} như ${yongObj.career} cùng nhóm ngành hỗ trợ của ${xiObj.name} (${xiObj.career}) giúp bạn dễ phát huy đúng thế mạnh và gặp nhiều quý nhân hơn.`,
+            modalAdvice: `Ngay cả khi đang làm lĩnh vực khác, bạn vẫn có thể lồng ghép yếu tố ${yongObj.name} vào vai trò công việc, môi trường làm việc hoặc hợp tác với cộng sự vượng ${yongObj.name} – ${xiObj.name} để tạo đội ngũ cân bằng.`,
+        },
+    ];
+
+    // 1. Render 5 Custom Bento Pickers dùng window.BentoPicker
     const renderCustomBaziPickers = () => {
         const dayListEl = document.getElementById("bazi-day-list");
         const monthListEl = document.getElementById("bazi-month-list");
@@ -600,66 +651,45 @@
         yearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, yearGridStart));
         setText("bazi-year-range-label", `${yearGridStart} – ${yearGridStart + 11}`);
 
-        syncSegmentedControl("bazi-cal-mode-switch", isLunar ? 1 : 0);
-        syncSegmentedControl("bazi-gender-switch", selectedGender === "female" ? 1 : 0);
+        syncSegmented("bazi-cal-mode-switch", isLunar ? 1 : 0);
+        syncSegmented("bazi-gender-switch", selectedGender === "female" ? 1 : 0);
 
-        // Ngày 1..31 (khóa mềm ngày không tồn tại theo tháng để lưới không nhảy hàng)
-        if (dayListEl) {
-            const totalSlots = isLunar ? 30 : 31;
-            let daysHtml = "";
-            for (let d = 1; d <= totalSlots; d++) {
-                const isSel = d === selectedDay;
-                const isDisabled = d > maxDays;
-                daysHtml += `<li><button type="button" role="option" aria-selected="${isSel}" data-bazi-day="${d}" ${isDisabled ? "disabled" : ""} class="bazi-picker__option ${isSel ? "is-selected" : ""}">${pad(d)}</button></li>`;
-            }
-            dayListEl.innerHTML = daysHtml;
+        if (dayListEl && window.BentoPicker) {
+            dayListEl.innerHTML = window.BentoPicker.renderDaysHtml({
+                selectedDay,
+                maxDays,
+                totalSlots: isLunar ? 30 : 31,
+                dataAttr: "data-bazi-day",
+            });
         }
 
-        // Tháng 1..12 kèm mùa / Chi Lệnh Tháng
-        if (monthListEl) {
-            const metaList = isLunar ? LUNAR_MONTH_META : SOLAR_MONTH_META;
-            let monthsHtml = "";
-            for (let m = 1; m <= 12; m++) {
-                const isSel = m === selectedMonth;
-                monthsHtml += `
-                    <li>
-                        <button type="button" role="option" aria-selected="${isSel}" data-bazi-month="${m}" class="bazi-picker__option bazi-picker__option--stack ${isSel ? "is-selected" : ""}">
-                            <span>Tháng ${m}</span>
-                            <small>${metaList[m - 1]}</small>
-                        </button>
-                    </li>
-                `;
-            }
-            monthListEl.innerHTML = monthsHtml;
+        if (monthListEl && window.BentoPicker) {
+            monthListEl.innerHTML = window.BentoPicker.renderMonthsHtml({
+                selectedMonth,
+                metaList: isLunar ? LUNAR_MONTH_META : SOLAR_MONTH_META,
+                dataAttr: "data-bazi-month",
+            });
         }
 
-        // Năm sinh 12 ô kèm Can Chi (Hướng A)
-        if (yearListEl) {
-            let yearsHtml = "";
-            for (let y = yearGridStart; y < yearGridStart + 12 && y <= MAX_YEAR; y++) {
-                const isSel = y === selectedYear;
-                yearsHtml += `
-                    <li>
-                        <button type="button" role="option" aria-selected="${isSel}" data-bazi-year="${y}" class="bazi-picker__option bazi-picker__option--stack ${isSel ? "is-selected" : ""}">
-                            <span>${y}</span>
-                            <small>${getYearCanChi(y)}</small>
-                        </button>
-                    </li>
-                `;
-            }
-            yearListEl.innerHTML = yearsHtml;
+        if (yearListEl && window.BentoPicker) {
+            yearListEl.innerHTML = window.BentoPicker.renderYearsHtml({
+                selectedYear,
+                startYear: yearGridStart,
+                maxYear: MAX_YEAR,
+                getSubLabel: getYearCanChi,
+                dataAttr: "data-bazi-year",
+            });
         }
 
-        // Canh giờ sinh + tùy chọn Chưa rõ giờ sinh (Tam Trụ)
         if (hourListEl) {
             const unknownHtml = `
-                <li class="bazi-picker__full-row">
+                <li class="bento-picker__full-row">
                     <button
                         type="button"
                         role="option"
                         aria-selected="${isUnknownHour}"
                         data-bazi-hour="unknown"
-                        class="bazi-picker__option bazi-picker__option--row bazi-picker__option--unknown ${isUnknownHour ? "is-selected" : ""}"
+                        class="bento-picker__option bento-picker__option--row bento-picker__option--dashed ${isUnknownHour ? "is-selected" : ""}"
                     >
                         <span>Chưa rõ giờ sinh</span>
                         <small>Lập Tam Trụ (3 cột)</small>
@@ -676,7 +706,7 @@
                             role="option"
                             aria-selected="${isSel}"
                             data-bazi-hour="${b.key}"
-                            class="bazi-picker__option bazi-picker__option--row ${isSel ? "is-selected" : ""}"
+                            class="bento-picker__option bento-picker__option--row ${isSel ? "is-selected" : ""}"
                         >
                             <span>Giờ ${b.name}</span>
                             <small>${b.range}</small>
@@ -698,7 +728,7 @@
                             role="option"
                             aria-selected="${isSel}"
                             data-bazi-lon="${r.lon}"
-                            class="bazi-picker__option bazi-picker__option--row ${isSel ? "is-selected" : ""}"
+                            class="bento-picker__option bento-picker__option--row ${isSel ? "is-selected" : ""}"
                         >
                             <span>${r.label}</span>
                             <small>${r.note}</small>
@@ -741,7 +771,6 @@
         const notes = [];
         const { sYear, sMonth, sDay } = solarDate;
 
-        // 1. Ranh giới Lập Xuân (02/02 - 06/02 DL) hoặc ngày sinh trước Tết/Lập Xuân
         if (sMonth === 2 && sDay >= 2 && sDay <= 6) {
             notes.push({
                 badge: "Ranh giới Lập Xuân",
@@ -754,7 +783,6 @@
             });
         }
 
-        // 2. Ranh giới Giờ Tý (23:00 - 01:00)
         if (selectedHourKey === "ty") {
             notes.push({
                 badge: "Ranh giới Giờ Tý",
@@ -762,7 +790,6 @@
             });
         }
 
-        // 3. Chế độ Tam Trụ khi chưa rõ giờ sinh
         if (isUnknownHour) {
             notes.push({
                 badge: "Chế độ Tam Trụ",
@@ -929,11 +956,11 @@
         const supportPct = (elementPercentages[dmElemKey] || 0) + (elementPercentages[dmElemInfo.genBy] || 0);
 
         const tenGodGroups = [
-            { name: "Ấn Tinh", sub: "Chính/Thiên Ấn", pct: elementPercentages[dmElemInfo.genBy] || 0 },
-            { name: "Tỷ Kiếp", sub: "Tỷ Kiên/Kiếp Tài", pct: elementPercentages[dmElemKey] || 0 },
-            { name: "Thực Thương", sub: "Thực/Thương Quan", pct: elementPercentages[dmElemInfo.generates] || 0 },
-            { name: "Tài Tinh", sub: "Chính/Thiên Tài", pct: elementPercentages[dmElemInfo.controls] || 0 },
-            { name: "Quan Sát", sub: "Chính Quan/Thất Sát", pct: elementPercentages[dmElemInfo.ctrlBy] || 0 },
+            { name: "Ấn Tinh", sub: "Chính / Thiên Ấn", pct: elementPercentages[dmElemInfo.genBy] || 0 },
+            { name: "Tỷ Kiếp", sub: "Tỷ Kiên / Kiếp Tài", pct: elementPercentages[dmElemKey] || 0 },
+            { name: "Thực Thương", sub: "Thực / Thương Quan", pct: elementPercentages[dmElemInfo.generates] || 0 },
+            { name: "Tài Tinh", sub: "Chính / Thiên Tài", pct: elementPercentages[dmElemInfo.controls] || 0 },
+            { name: "Quan Sát", sub: "Chính Quan / Thất Sát", pct: elementPercentages[dmElemInfo.ctrlBy] || 0 },
         ];
 
         const scopeNote = isUnknownHour ? " (tính trên Tam Trụ)" : "";
@@ -995,6 +1022,12 @@
             };
         });
 
+        const remedies = buildRemediesList(
+            ELEMENT_INFO_MAP[yongShinKey],
+            ELEMENT_INFO_MAP[xiShinKey],
+            ELEMENT_INFO_MAP[jiShinKey],
+        );
+
         return {
             solarDate,
             isUnknownHour,
@@ -1018,6 +1051,7 @@
             yongShinKey,
             xiShinKey,
             jiShinKey,
+            remedies,
             luckCycles8,
         };
     };
@@ -1047,10 +1081,10 @@
             yongShinKey,
             xiShinKey,
             jiShinKey,
+            remedies,
             luckCycles8,
         } = chart;
 
-        // Cập nhật dòng quy đổi Dương <-> Âm ngay trên thanh mode bar
         const previewEl = document.getElementById("bazi-cal-preview");
         if (previewEl) {
             previewEl.innerHTML =
@@ -1065,7 +1099,8 @@
         setText("bazi-gender-destiny-tag", genderText);
         setText("bazi-solar-term-badge", `Tiết ${dayInfo.solarTerm}`);
         setAttr("bazi-daymaster-icon", "src", `./assets/icons/${dayMasterMeta.icon}`);
-        setAttr("bazi-daymaster-icon-box", "data-element", dayMasterMeta.element);
+        setAttr("bazi-daymaster-icon", "data-element", dayMasterMeta.element);
+        setAttr("bazi-daymaster-icon", "data-element-anim", "always");
         setText("bazi-daymaster-name", dayMasterProfile.title);
         setText("bazi-daymaster-archetype", dayMasterProfile.archetype);
         setText("bazi-daymaster-desc", dayMasterProfile.desc);
@@ -1082,7 +1117,6 @@
         setAttr("bazi-jump-day-link", "href", `./day.html?date=${isoDate}`);
         setAttr("bazi-master-watermark", "src", `./assets/icons/zodiac/${dayInfo.yearZodiacFile}.svg`);
 
-        // Đồng bộ tiêu đề Tứ Trụ / Tam Trụ & Lưu niên hiện tại
         setText(
             "heading-four-pillars",
             isUnknownHour ? "Bàn Lá Số Tam Trụ (Khuyết Trụ Giờ)" : "Bàn Lá Số Tứ Trụ Bát Tự (8 Chữ Can Chi)",
@@ -1091,7 +1125,7 @@
         const nowInfo = window.LunarEngine.getFullDayInfo(15, 6, nowY);
         setText("bazi-current-liunian-pill", `Lưu niên hiện tại: ${nowY} ${nowInfo.yearCanChi} (${nowInfo.yearNapAm})`);
 
-        // 1. Render 4 Cột Tứ Trụ (Hỗ trợ trạng thái Tam Trụ khi khuyết giờ)
+        // 1. Render 4 Cột Tứ Trụ
         const pillarsGridEl = document.getElementById("bazi-pillars-grid");
         if (pillarsGridEl) {
             pillarsGridEl.innerHTML = pillars
@@ -1181,7 +1215,7 @@
                 .join("");
         }
 
-        // 2. Biểu đồ Ngũ Hành + 5 Thanh % + 5 Nhóm Thập Thần
+        // 2. Biểu đồ Ngũ Hành + 5 Thanh % (dùng .el-icon màu bản thể + hover animation) + 5 Nhóm Thập Thần (nhãn 2 dòng)
         setText(
             "bazi-missing-badge",
             missingElements.length > 0 ? `Khuyết: ${missingElements.join(", ")}` : "Hội Tụ Đủ 5 Hành",
@@ -1208,10 +1242,17 @@
                     else if (pct <= 12) stateLabel = "Hơi yếu";
 
                     return `
-                        <div class="bazi-element-row">
+                        <div class="bazi-element-row has-el-icon-hover">
                             <div class="bazi-element-row__top">
                                 <span class="bazi-element-row__name">
-                                    <img src="./assets/icons/${info.icon}" alt="" aria-hidden="true" />
+                                    <img
+                                        src="./assets/icons/${info.icon}"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="el-icon"
+                                        data-element="${key}"
+                                        data-element-anim="hover"
+                                    />
                                     <span>${info.name}</span>
                                 </span>
                                 <div class="bazi-element-row__meta">
@@ -1234,7 +1275,10 @@
                 .map(
                     (g, idx) => `
                         <div class="bazi-tengods-row">
-                            <span class="bazi-tengods-row__label">${g.name} <small>(${g.sub})</small></span>
+                            <span class="bazi-tengods-row__label">
+                                <span>${g.name}</span>
+                                <small>${g.sub}</small>
+                            </span>
                             <div class="bazi-tengods-row__track">
                                 <div class="bazi-tengods-row__fill" style="--target-w: ${Math.max(4, g.pct)}%; transition-delay: ${idx * 0.08}s"></div>
                             </div>
@@ -1247,7 +1291,7 @@
 
         triggerBarsScrollAnimation();
 
-        // 3. Dụng Thần, Hỷ Thần, Kỵ Thần & 4 Hộp Cải Vận
+        // 3. Dụng Thần, Hỷ Thần, Kỵ Thần (.el-icon bản thể) & 4 Hộp Cải Vận (Tooltip + Modal)
         setText("bazi-strength-badge", strengthState);
         setText("bazi-strength-subtitle", strengthAdvice);
 
@@ -1284,12 +1328,21 @@
             godsGridEl.innerHTML = godItems
                 .map(
                     (g) => `
-                        <article class="bazi-god-box bazi-god-box--${g.mod} has-bento-tooltip" data-bazi-modal="god" data-god-role="${g.role}" data-god-key="${g.key}">
+                        <article class="bazi-god-box bazi-god-box--${g.mod} has-bento-tooltip has-el-icon-hover" data-bazi-modal="god" data-god-role="${g.role}" data-god-key="${g.key}">
                             <span class="bazi-god-box__bg-wrap" aria-hidden="true">
                                 <img src="./assets/icons/${g.obj.icon}" alt="" class="bazi-god-box__watermark" />
                             </span>
                             <div class="bazi-god-box__top">
-                                <span class="bazi-god-box__icon-wrap"><img src="./assets/icons/${g.obj.icon}" alt="" aria-hidden="true" /></span>
+                                <span class="bazi-god-box__icon-wrap">
+                                    <img
+                                        src="./assets/icons/${g.obj.icon}"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="el-icon"
+                                        data-element="${g.key}"
+                                        data-element-anim="hover"
+                                    />
+                                </span>
                                 <span class="bazi-god-box__role">${g.role}</span>
                             </div>
                             <strong class="bazi-god-box__elem">${g.obj.name}</strong>
@@ -1303,42 +1356,13 @@
 
         const remedyGridEl = document.getElementById("bazi-remedy-grid");
         if (remedyGridEl) {
-            const remedies = [
-                {
-                    label: "Phương vị & Hướng đại lợi",
-                    tag: `Theo ${yongObj.short} & ${xiObj.short}`,
-                    icon: "./assets/icons/weather/region-compass.svg",
-                    val: `${yongObj.directions} • ${xiObj.directions}`,
-                    sub: "Ưu tiên chọn hướng bàn làm việc, hướng nhà hoặc xuất hành theo phương vị Dụng Thần.",
-                },
-                {
-                    label: "Màu sắc & Trang phục bổ khuyết",
-                    tag: "Năng lượng Dụng Thần",
-                    icon: "./assets/icons/theme.svg",
-                    val: yongObj.colors,
-                    sub: `Có thể kết hợp thêm gam màu ${xiObj.colors.toLowerCase()} của Hỷ Thần trong không gian sống.`,
-                },
-                {
-                    label: "Con số Hà Đồ may mắn",
-                    tag: "Tần số tương hợp",
-                    icon: "./assets/icons/sparkle.svg",
-                    val: `${yongObj.numbers} • ${xiObj.numbers}`,
-                    sub: "Ứng dụng khi chọn số tầng, số phòng hoặc các mốc thời gian khởi sự quan trọng.",
-                },
-                {
-                    label: "Lĩnh vực & Thói quen vượng khí",
-                    tag: "Ứng dụng đời sống",
-                    icon: "./assets/icons/fengshui/tai-than.svg",
-                    val: yongObj.career,
-                    sub: `Chủ động kết nối với đối tác hoặc quý nhân có bản mệnh vượng ${yongObj.name} và ${xiObj.name}.`,
-                },
-            ];
-
             remedyGridEl.innerHTML = remedies
                 .map(
-                    (r) => `
-                        <article class="bazi-remedy-box">
-                            <img src="${r.icon}" alt="" aria-hidden="true" class="bazi-remedy-box__watermark" />
+                    (r, idx) => `
+                        <article class="bazi-remedy-box has-bento-tooltip" data-bazi-modal="remedy" data-remedy-idx="${idx}">
+                            <span class="bazi-remedy-box__bg-wrap" aria-hidden="true">
+                                <img src="${r.icon}" alt="" class="bazi-remedy-box__watermark" />
+                            </span>
                             <div class="bazi-remedy-box__head">
                                 <div class="bazi-remedy-box__title-wrap">
                                     <span class="bazi-remedy-box__icon-wrap"><img src="${r.icon}" alt="" aria-hidden="true" /></span>
@@ -1348,6 +1372,7 @@
                             </div>
                             <strong class="bazi-remedy-box__val">${r.val}</strong>
                             <p class="bazi-remedy-box__sub">${r.sub}</p>
+                            ${buildBentoTooltipHtml(r.label, `${r.val}. ${r.sub}`, "✦ Bấm để xem hướng dẫn ứng dụng chi tiết")}
                         </article>
                     `,
                 )
@@ -1441,6 +1466,7 @@
         const adviceEl = document.getElementById("bazi-term-modal-advice");
 
         visualEl?.classList.remove("is-zodiac-filtered");
+        visualEl?.removeAttribute("data-modal-kind");
 
         if (modalType === "pillar") {
             const pIdx = Number(triggerEl.dataset.pillarIdx || 0);
@@ -1450,8 +1476,10 @@
             if (p.isUnknown) {
                 if (catEl) catEl.textContent = "Chế Độ Tam Trụ (Khuyết Giờ Sinh)";
                 if (titleEl) titleEl.textContent = "Trụ Giờ (Thời Trụ) • Chưa xác định";
-                if (visualEl)
+                if (visualEl) {
+                    visualEl.dataset.modalKind = "time";
                     visualEl.innerHTML = `<img src="./assets/icons/clock.svg" alt="" /><strong>Tam Trụ (6 chữ)</strong>`;
+                }
                 if (pillsEl) {
                     pillsEl.innerHTML = `
                         <span class="day-term-modal__pill day-term-modal__pill--highlight">Đang lập theo 3 trụ</span>
@@ -1495,8 +1523,9 @@
 
             if (catEl) catEl.textContent = "Phân Tích Dụng Thần & Cải Vận";
             if (titleEl) titleEl.textContent = `${role} • ${info.name}`;
-            if (visualEl)
-                visualEl.innerHTML = `<img src="./assets/icons/${info.icon}" alt="" /><strong>${info.name}</strong>`;
+            if (visualEl) {
+                visualEl.innerHTML = `<img src="./assets/icons/${info.icon}" alt="" class="el-icon" data-element="${elemKey}" data-element-anim="always" /><strong>${info.name}</strong>`;
+            }
             if (pillsEl) {
                 pillsEl.innerHTML = `
                     <span class="day-term-modal__pill day-term-modal__pill--highlight">${currentBaziChart.strengthState}</span>
@@ -1508,6 +1537,28 @@
             if (adviceEl) {
                 adviceEl.textContent = `Ứng dụng ${info.name}: Ưu tiên màu sắc (${info.colors}), phương hướng (${info.directions}) và các ngành nghề/hoạt động gắn với ${info.career}.`;
             }
+        } else if (modalType === "remedy") {
+            const rIdx = Number(triggerEl.dataset.remedyIdx || 0);
+            const r = currentBaziChart.remedies?.[rIdx];
+            if (!r) return;
+
+            if (catEl) catEl.textContent = r.modalCat;
+            if (titleEl) titleEl.textContent = r.label;
+            visualEl?.classList.add("is-zodiac-filtered");
+            if (visualEl) {
+                visualEl.dataset.modalKind = "remedy";
+                visualEl.innerHTML = `<img src="${r.icon}" alt="" /><strong>${r.tag}</strong>`;
+            }
+            if (pillsEl) {
+                pillsEl.innerHTML = r.modalPills
+                    .map(
+                        (text, i) =>
+                            `<span class="day-term-modal__pill ${i === 0 ? "day-term-modal__pill--highlight" : ""}">${text}</span>`,
+                    )
+                    .join("");
+            }
+            if (descEl) descEl.textContent = r.modalDesc;
+            if (adviceEl) adviceEl.textContent = r.modalAdvice;
         } else if (modalType === "luck") {
             const lIdx = Number(triggerEl.dataset.luckIdx || 0);
             const lk = currentBaziChart.luckCycles8[lIdx];
@@ -1516,8 +1567,9 @@
             if (catEl) catEl.textContent = `Chu Kỳ Đại Vận 10 Năm (Đại Vận ${lk.step})`;
             if (titleEl) titleEl.textContent = `Đại Vận ${lk.canchi} (${lk.ageRange})`;
             visualEl?.classList.add("is-zodiac-filtered");
-            if (visualEl)
+            if (visualEl) {
                 visualEl.innerHTML = `<img src="./assets/icons/zodiac/${lk.branchObj.zodiac}" alt="" /><strong>${lk.yearRange}</strong>`;
+            }
             if (pillsEl) {
                 pillsEl.innerHTML = `
                     <span class="day-term-modal__pill day-term-modal__pill--highlight">Sao chủ vận: ${lk.tenGod}</span>
@@ -1542,6 +1594,8 @@
         if (!mainEl || !window.LunarEngine) return;
         if (mainEl.dataset.baziBound === "true") return;
         mainEl.dataset.baziBound = "true";
+
+        window.BentoPicker?.bind();
 
         const params = new URLSearchParams(window.location.search);
         const dateParam = params.get("date") || params.get("dob");
@@ -1579,7 +1633,7 @@
         yearGridStart = Math.floor((selectedYear - 1900) / 12) * 12 + 1900;
         renderCustomBaziPickers();
 
-        // Chuyển đổi Dương lịch <-> Âm lịch (tự quy đổi giữ đúng ngày sinh hiện tại)
+        // Chuyển Dương lịch <-> Âm lịch
         document.getElementById("bazi-cal-mode-switch")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bazi-cal-mode]");
             if (!btn) return;
@@ -1604,29 +1658,14 @@
             renderBaziPage();
         });
 
-        // Đồng bộ đóng/mở giữa 5 Custom Bento Dropdowns + focus ô gõ năm nhanh
-        const allDropdowns = Array.from(mainEl.querySelectorAll(".bazi-picker"));
         const yearSearchInput = document.getElementById("bazi-year-search");
-
-        allDropdowns.forEach((current) => {
-            current.ontoggle = () => {
-                if (current.open) {
-                    allDropdowns.forEach((other) => {
-                        if (other !== current) other.removeAttribute("open");
-                    });
-                    if (current.id === "bazi-year-dropdown" && yearSearchInput) {
-                        setTimeout(() => yearSearchInput.focus(), 30);
-                    }
-                }
-            };
-        });
 
         document.getElementById("bazi-day-dropdown")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bazi-day]");
             if (!btn || btn.disabled) return;
             e.stopPropagation();
             selectedDay = Number(btn.dataset.baziDay);
-            document.getElementById("bazi-day-dropdown")?.removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderCustomBaziPickers();
             renderBaziPage();
         });
@@ -1636,7 +1675,7 @@
             if (!btn) return;
             e.stopPropagation();
             selectedMonth = Number(btn.dataset.baziMonth);
-            document.getElementById("bazi-month-dropdown")?.removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderCustomBaziPickers();
             renderBaziPage();
         });
@@ -1647,7 +1686,7 @@
             e.stopPropagation();
             selectedYear = Number(btn.dataset.baziYear);
             if (yearSearchInput) yearSearchInput.value = "";
-            document.getElementById("bazi-year-dropdown")?.removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderCustomBaziPickers();
             renderBaziPage();
         });
@@ -1668,7 +1707,7 @@
                     selectedYear = typed;
                     yearGridStart = Math.floor((typed - 1900) / 12) * 12 + 1900;
                     yearSearchInput.value = "";
-                    document.getElementById("bazi-year-dropdown")?.removeAttribute("open");
+                    window.BentoPicker?.closeAll();
                     renderCustomBaziPickers();
                     renderBaziPage();
                 }
@@ -1692,7 +1731,7 @@
             if (!btn) return;
             e.stopPropagation();
             selectedHourKey = btn.dataset.baziHour || "hoi";
-            document.getElementById("bazi-hour-dropdown")?.removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderCustomBaziPickers();
             renderBaziPage();
         });
@@ -1702,19 +1741,19 @@
             if (!btn) return;
             e.stopPropagation();
             selectedLongitude = Number(btn.dataset.baziLon) || 106.6;
-            document.getElementById("bazi-region-dropdown")?.removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderCustomBaziPickers();
             renderBaziPage();
         });
 
-        // Segmented Control Giới tính (thanh trượt mượt)
+        // Segmented Control Giới tính
         document.getElementById("bazi-gender-switch")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bazi-gender]");
             if (!btn) return;
             const nextGender = btn.dataset.baziGender === "female" ? "female" : "male";
             if (nextGender === selectedGender) return;
             selectedGender = nextGender;
-            syncSegmentedControl("bazi-gender-switch", selectedGender === "female" ? 1 : 0);
+            syncSegmented("bazi-gender-switch", selectedGender === "female" ? 1 : 0);
             renderBaziPage();
         });
 

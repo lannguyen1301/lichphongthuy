@@ -73,10 +73,6 @@
             background-color: var(--body-bg);
             color: var(--primary-color);
             transform: translateY(-2px);
-
-            .footer__element-icon {
-                filter: var(--zodiac-filter);
-            }
         }
 
         &.is-active,
@@ -90,6 +86,16 @@
                 filter: brightness(0) invert(1);
             }
         }
+    }
+
+    &__element-icon {
+        width: 2.2rem;
+        height: 2.2rem;
+        object-fit: contain;
+        transition:
+            filter 0.2s ease,
+            transform 0.3s ease;
+        @extend %flexItemFixed;
     }
 
     &__element-icon {

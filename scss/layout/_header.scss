@@ -707,3 +707,35 @@ body[data-page="signup"] {
         display: none;
     }
 }
+
+// ==========================================================================
+// ĐỒNG BỘ MÀU SẮC & MICRO-ANIMATION ICON HEADER
+// ==========================================================================
+.header {
+    // Nút Đổi Âm/Dương: icon sparkle đồng bộ màu bản mệnh & lấp lánh khi hover
+    &__widget-icon {
+        filter: var(--zodiac-filter);
+        transition:
+            transform 0.25s ease,
+            filter 0.25s ease;
+    }
+
+    &__widget-btn:hover &__widget-icon,
+    &__widget-btn:focus-visible &__widget-icon {
+        animation: detailIconTwinkle 0.85s ease-in-out;
+    }
+
+    // Các nút tiện ích trung tính: giữ màu chữ thường, chỉ lên màu bản mệnh khi hover / mở dropdown
+    &__lang-summary:hover &__lang-icon,
+    &__lang-details[open] &__lang-icon,
+    &__theme-summary:hover &__theme-icon,
+    &__theme-details[open] &__theme-icon {
+        filter: var(--zodiac-filter);
+    }
+
+    // Chuông thông báo rung nhẹ đồng bộ khi rê chuột
+    &__notif-summary:hover &__notif-icon,
+    &__notif-summary:focus-visible &__notif-icon {
+        @extend %animFestivalBell;
+    }
+}

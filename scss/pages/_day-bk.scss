@@ -1,6 +1,57 @@
 // scss/pages/_day.scss
 @use "../abstracts" as abs;
 
+// Animation riêng cho 3 vị thần Hướng Xuất Hành (chạy đồng bộ cả trên Card lẫn Modal)
+@keyframes dayDirHyFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-3px) scale(1.06) rotate(3deg);
+    }
+}
+
+@keyframes dayDirTaiBounce {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    35% {
+        transform: translateY(-3.5px) scale(1.08);
+    }
+    65% {
+        transform: translateY(0.5px) scale(0.98);
+    }
+}
+
+@keyframes dayDirHacWarn {
+    0%,
+    65%,
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+    74% {
+        transform: rotate(-7deg) scale(1.05);
+    }
+    82% {
+        transform: rotate(7deg) scale(1.05);
+    }
+    90% {
+        transform: rotate(-4deg) scale(1.02);
+    }
+}
+
+@keyframes dayModalFloatSoft {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-4px) scale(1.04);
+    }
+}
+
 .day-page {
     padding-bottom: abs.$gap-section-default;
 
@@ -69,6 +120,18 @@
         }
     }
 
+    // Phản hồi trực quan cho nút Chia sẻ trên Tờ Lịch Bloc
+    .bloc-card__date-hero {
+        position: relative;
+    }
+
+    .bloc-card__share-btn.is-copied {
+        background-color: var(--color-success);
+        border-color: var(--color-success);
+        color: #ffffff;
+        transform: scale(1.06);
+    }
+
     // ==========================================================================
     // 2. HỆ THỐNG 3 CẶP HÀNG NGANG KHÓA CHẶT 2 NGÃ TƯ
     // ==========================================================================
@@ -82,17 +145,32 @@
         align-items: stretch;
     }
 
+    // Nâng z-index cột khi rê chuột để Tooltip ở cột Trái không bao giờ bị cột Phải đè khuất
     &__pair-col {
         @extend %flexColumn;
+        position: relative;
+        z-index: 1;
         gap: 2rem;
+
+        &:hover,
+        &:focus-within {
+            z-index: 35;
+        }
     }
 
-    // Đã vá lỗi bị "lỗ" khoảng trắng ở giữa Trực & Nhị Thập Bát Tú: giữ nội dung khít trên, đẩy Tuổi hợp/xung sát đáy
+    // Khóa nhịp thẻ Trực / Nhị Thập Bát Tú / Tuổi hợp-xung cân đối (hết khoảng trống "lỗ")
     &__fill-card {
         @extend %flexColumn;
         flex: 1;
         height: 100%;
         justify-content: flex-start;
+
+        .fengshui-card__group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
 
         .fengshui-card__ages {
             margin-top: auto;
@@ -161,6 +239,29 @@
     &__sun-card {
         justify-content: flex-start;
         gap: 1.5rem;
+    }
+}
+
+// Pill thông báo sao chép link ngay phía trên nút Chia sẻ
+.day-share-toast {
+    position: absolute;
+    bottom: calc(100% + 0.7rem);
+    right: 0;
+    z-index: 60;
+    padding: 0.45rem 1.15rem;
+    border-radius: 99.9rem;
+    background-color: var(--color-success);
+    color: #ffffff;
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+    box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+    pointer-events: none;
+    @extend %animDropdownFadeIn;
+
+    &[hidden] {
+        display: none !important;
     }
 }
 
@@ -310,7 +411,7 @@
 }
 
 // ==========================================================================
-// 1. HƯỚNG XUẤT HÀNH
+// 1. HƯỚNG XUẤT HÀNH (CÓ ANIMATION RIÊNG CHO HỶ THẦN, TÀI THẦN, HẠC THẦN)
 // ==========================================================================
 .day-directions-grid {
     flex: 1;
@@ -384,7 +485,20 @@
             height: 2.6rem;
             object-fit: contain;
             filter: var(--zodiac-filter);
+            will-change: transform;
         }
+    }
+
+    &[data-dir-code="hy"] &__icon-wrap img {
+        animation: dayDirHyFloat 2.8s ease-in-out infinite;
+    }
+
+    &[data-dir-code="tai"] &__icon-wrap img {
+        animation: dayDirTaiBounce 2.6s ease-in-out infinite;
+    }
+
+    &[data-dir-code="hac"] &__icon-wrap img {
+        animation: dayDirHacWarn 3.2s ease-in-out infinite;
     }
 
     &__body {
@@ -1333,11 +1447,12 @@
         @extend %absCover;
         background-color: var(--overlay-bg);
         backdrop-filter: blur(6px);
+        @extend %animModalBackdrop;
     }
 
     &__dialog {
         @extend %bentoCardElevated;
-        @extend %animDropdownFadeIn;
+        @extend %animModalDialog;
         position: relative;
         z-index: 1;
         width: 100%;
@@ -1394,6 +1509,7 @@
             background-color: var(--primary-color);
             border-color: var(--primary-color);
             color: #ffffff;
+            transform: rotate(90deg);
         }
     }
 
@@ -1410,9 +1526,10 @@
         }
     }
 
+    // Khung hình ảnh lớn trong Modal: đồng bộ animation của Hướng Xuất Hành, 6 Tiết Khí & 6 Lục Diệu
     &__visual {
         @extend %flexColumnCenterAll;
-        gap: 1rem;
+        gap: 1.2rem;
         min-height: 18rem;
         padding: 1.6rem;
         background-color: var(--bg-surface);
@@ -1424,17 +1541,97 @@
             width: 8.4rem;
             height: 8.4rem;
             object-fit: contain;
-            filter: var(--icon-filter);
+            will-change: transform;
+
+            &:not(.el-icon) {
+                filter: var(--icon-filter);
+            }
         }
 
-        &.is-zodiac-filtered img {
+        &.is-zodiac-filtered img:not(.el-icon) {
             filter: var(--zodiac-filter);
+        }
+
+        // Animation bồng bềnh nhẹ cho ảnh 12 Con Giáp (Tứ Trụ, 8 Đại Vận, Lễ Tết) mà không ảnh hưởng day.html
+        &.is-zodiac-filtered:not([data-dir-code]):not([data-term-anim]):not([data-lucdieu-slug]) img {
+            animation: yearZodiacFloat 3.2s ease-in-out infinite;
         }
 
         strong {
             font-size: 1.4rem;
             font-weight: 800;
             color: var(--primary-color);
+        }
+
+        // Animation đồng bộ 3 vị thần Hướng Xuất Hành
+        &[data-dir-code="hy"] img {
+            animation: dayDirHyFloat 2.8s ease-in-out infinite;
+        }
+
+        &[data-dir-code="tai"] img {
+            animation: dayDirTaiBounce 2.6s ease-in-out infinite;
+        }
+
+        &[data-dir-code="hac"] img {
+            animation: dayDirHacWarn 3.2s ease-in-out infinite;
+        }
+
+        // Animation đồng bộ 6 nhóm 24 Tiết Khí
+        &[data-term-anim="wind"] img {
+            @extend %animTermWind;
+        }
+
+        &[data-term-anim="rain"] img {
+            @extend %animTermRain;
+        }
+
+        &[data-term-anim="sun"] img {
+            @extend %animTermSun;
+        }
+
+        &[data-term-anim="thunder"] img {
+            @extend %animTermThunder;
+        }
+
+        &[data-term-anim="sprout"] img {
+            @extend %animTermSprout;
+        }
+
+        &[data-term-anim="snow"] img {
+            @extend %animTermSnow;
+        }
+
+        // Animation đồng bộ 6 cung Khổng Minh Lục Diệu
+        &[data-lucdieu-slug="dai-an"] img {
+            @extend %animLucDieuDaiAn;
+        }
+
+        &[data-lucdieu-slug="luu-nien"] img {
+            @extend %animLucDieuLuuNien;
+        }
+
+        &[data-lucdieu-slug="toc-hy"] img {
+            @extend %animLucDieuTocHy;
+        }
+
+        &[data-lucdieu-slug="xich-khau"] img {
+            @extend %animLucDieuXichKhau;
+        }
+
+        &[data-lucdieu-slug="tieu-cat"] img {
+            @extend %animLucDieuTieuCat;
+        }
+
+        &[data-lucdieu-slug="khong-vong"] img {
+            @extend %animLucDieuKhongVong;
+        }
+
+        // Animation mềm cho Canh Giờ / Nạp Âm / Bát Quái
+        &[data-modal-kind="time"] img,
+        &[data-modal-kind="napam"] img,
+        &[data-modal-kind="bagua"] img,
+        &[data-modal-kind="remedy"] img {
+            animation: dayModalFloatSoft 3s ease-in-out infinite;
         }
     }
 
@@ -1537,5 +1734,12 @@
             background-color: var(--primary-hover);
             transform: translateY(-1px);
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .day-dir-box__icon-wrap img,
+    .day-term-modal__visual img {
+        animation: none !important;
     }
 }
