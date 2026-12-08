@@ -1,107 +1,871 @@
 // assets/js/festival-calendar.js
-// Bản Sạch Hoàn Chỉnh (Không có listener scroll gây giật + Đã đo tự động --countdown-exact-h khóa chuẩn Gap 2rem)
+// Đồng bộ 100% với ./api/holidays/vietnam.json, ./api/holidays/buddhism.json & ./api/holidays/guides.json
 (() => {
-    let countdownInterval = null;
-    const pad = (n) => String(n).padStart(2, "0");
+    const MIN_YEAR = 1900;
+    const MAX_YEAR = 2100;
+    const BATCH_SIZE = 24;
+    const REMINDER_STORAGE_KEY = "feng_shui_festival_reminders_v1";
+
+    const WEEKDAY_VN = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
     const viWeekdayFormatter = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });
 
-    // 1. Tự động lấp đầy hàng cuối của Lưới Bento 3 cột
-    const syncBentoRowFill = (visibleTiles) => {
-        visibleTiles.forEach((t) => t.removeAttribute("data-fill-span"));
-        if (!visibleTiles.length) return;
+    const ARROW_DIAG_SVG = `
+        <svg class="festival-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+        </svg>
+    `;
 
-        const cols = window.innerWidth <= 991 ? 2 : 3;
-        const totalUnits = visibleTiles.reduce((sum, tile) => sum + (tile.dataset.major === "true" ? 4 : 1), 0);
-        const remainder = totalUnits % cols;
-        if (remainder === 0) return;
+    // Cấp 1 (2x2 đậm, xen kẽ trái - phải): 4 Đại lễ lớn rải đều 4 mùa
+    const HERO_SLUGS = new Set([
+        "tet-nguyen-dan-mung-1",
+        "gio-to-hung-vuong",
+        "dai-le-phat-dan",
+        "quoc-khanh-viet-nam",
+    ]);
 
-        const neededExtraCols = cols - remainder;
-        const normalTiles = visibleTiles.filter((t) => t.dataset.major !== "true");
-        const lastNormal = normalTiles[normalTiles.length - 1];
+    // Cấp 2 (2x1 thẻ ngang tint dịu có mô tả ngắn): Rải đều 4 mùa, không dồn cục ở chế độ mặc định
+    const HIGHLIGHT_SLUGS = new Set([
+        "tet-duong-lich",
+        "le-tinh-nhan-valentine",
+        "tet-nguyen-tieu",
+        "ngay-gia-dinh-viet-nam",
+        "dai-le-vu-lan-bao-hieu",
+        "nha-giao-viet-nam",
+        "tet-dong-chi",
+    ]);
 
-        if (lastNormal && neededExtraCols <= 2) {
-            lastNormal.dataset.fillSpan = String(1 + neededExtraCols);
+    // Bộ 21 sự kiện tiêu biểu mặc định (4 Đại lễ 2x2 + 4 Nổi bật 2x1 + 13 thẻ 1x1 -> khít đều 4 quý, đúng thứ tự ngày)
+    const DEFAULT_FEATURED_SLUGS = new Set([
+        "tet-duong-lich",
+        "ong-cong-ong-tao",
+        "dem-giao-thua",
+        "tet-nguyen-dan-mung-1",
+        "tet-nguyen-dan-mung-2",
+        "ngay-via-than-tai",
+        "tet-nguyen-tieu",
+        "quoc-te-phu-nu",
+        "tet-thanh-minh",
+        "tet-han-thuc",
+        "gio-to-hung-vuong",
+        "ngay-giai-phong-mien-nam",
+        "ngay-quoc-te-lao-dong",
+        "ngay-sinh-chu-tich-ho-chi-minh",
+        "dai-le-phat-dan",
+        "tet-doan-ngo",
+        "ngay-thuong-binh-liet-si",
+        "dai-le-vu-lan-bao-hieu",
+        "quoc-khanh-viet-nam",
+        "tet-trung-thu",
+        "ngay-phu-nu-viet-nam",
+        "nha-giao-viet-nam",
+        "ngay-thanh-lap-qdnd-viet-nam",
+    ]);
+
+    // Ánh xạ slug mới <-> key cũ trong guides.json để luôn khớp lời chúc dù chưa đổi tên key
+    const GUIDE_KEY_ALIASES = {
+        "tet-nguyen-dan-mung-1": "tet-nguyen-dan",
+        "tet-nguyen-dan-mung-2": "mung-2-tet",
+        "tet-nguyen-dan-mung-3": "mung-3-tet",
+        "dem-giao-thua": "giao-thua",
+        "ngay-via-than-tai": "via-than-tai",
+        "le-tinh-nhan-valentine": "valentine",
+        "ngay-thay-thuoc-viet-nam": "thay-thuoc-viet-nam",
+        "ngay-giai-phong-mien-nam": "giai-phong-mien-nam",
+        "ngay-quoc-te-lao-dong": "quoc-te-lao-dong",
+        "dai-le-vu-lan-bao-hieu": "le-vu-lan",
+        "quoc-khanh-viet-nam": "quoc-khanh",
+        "ngay-doanh-nhan-viet-nam": "doanh-nhan-viet-nam",
+        "ngay-phu-nu-viet-nam": "phu-nu-viet-nam",
+    };
+
+    let countdownInterval = null;
+    let activeYear = new Date().getFullYear();
+    let activeEventId = "";
+    let visibleBatch = 0;
+    let rawApiHolidays = [];
+    let externalGuidesMap = {};
+    let currentYearEvents = [];
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const toIsoDate = (y, m, d) => `${y}-${pad(m)}-${pad(d)}`;
+    const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val ?? "";
+    };
+    const escapeHtml = (str) =>
+        String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    const toSlug = (str) =>
+        String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
+
+    const copyTextSafe = async (text) => {
+        if (navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                // fallback bên dưới
+            }
+        }
+        try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+        } catch (err) {
+            return false;
         }
     };
 
-    // 2. Tính ngày mục tiêu trong cửa sổ 365 ngày tới (Nếu sự kiện năm nay đã qua, tự động tính kỳ lễ năm tiếp theo)
-    const resolveSmartCountdownTarget = (tile) => {
+    const loadHolidaysApi = async () => {
+        const [vnRes, budRes, guidesRes] = await Promise.all([
+            fetch("./api/holidays/vietnam.json")
+                .then((r) => (r.ok ? r.json() : []))
+                .catch(() => []),
+            fetch("./api/holidays/buddhism.json")
+                .then((r) => (r.ok ? r.json() : []))
+                .catch(() => []),
+            fetch("./api/holidays/guides.json")
+                .then((r) => (r.ok ? r.json() : {}))
+                .catch(() => ({})),
+        ]);
+
+        externalGuidesMap = guidesRes && typeof guidesRes === "object" ? guidesRes : {};
+
+        rawApiHolidays = [...(Array.isArray(vnRes) ? vnRes : []), ...(Array.isArray(budRes) ? budRes : [])].filter(
+            (item) => item && typeof item === "object" && (item.name?.vi || item.short_label),
+        );
+        return rawApiHolidays;
+    };
+
+    const loadRemindersMap = () => {
+        try {
+            const raw = localStorage.getItem(REMINDER_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (err) {
+            return {};
+        }
+    };
+
+    const saveRemindersMap = (mapObj) => {
+        try {
+            localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(mapObj));
+            window.dispatchEvent(new CustomEvent("reminder-updated"));
+        } catch (err) {
+            // ignore
+        }
+    };
+
+    const syncUrlState = (year, eventId) => {
+        try {
+            const url = new URL(window.location.href);
+            if (Number(year) === new Date().getFullYear()) url.searchParams.delete("year");
+            else url.searchParams.set("year", String(year));
+
+            if (eventId) url.searchParams.set("event", eventId);
+            else url.searchParams.delete("event");
+
+            window.history.replaceState({ year, eventId }, "", `${url.pathname}${url.search}${url.hash}`);
+        } catch (err) {
+            // ignore on file://
+        }
+    };
+
+    const resolveNthWeekdayDate = (year, month, weekday, nth) => {
+        const firstDay = new Date(year, month - 1, 1);
+        const offset = (Number(weekday) - firstDay.getDay() + 7) % 7;
+        const day = 1 + offset + (Math.max(1, Number(nth)) - 1) * 7;
+        if (day > new Date(year, month, 0).getDate()) return null;
+        return { sYear: year, sMonth: month, sDay: day };
+    };
+
+    const resolveSolarTermDate = (year, item) => {
+        const targetSlug = item.rule?.slug || "";
+        if (!targetSlug) {
+            return item.month && item.day ? { sYear: year, sMonth: Number(item.month), sDay: Number(item.day) } : null;
+        }
+        const mStart = item.month ? Math.max(1, Number(item.month) - 1) : 1;
+        const mEnd = item.month ? Math.min(12, Number(item.month) + 1) : 12;
+        let prevSlug = "";
+
+        for (let m = mStart; m <= mEnd; m++) {
+            const maxD = new Date(year, m, 0).getDate();
+            for (let d = 1; d <= maxD; d++) {
+                const curSlug = toSlug(window.LunarEngine.getFullDayInfo(d, m, year).solarTerm);
+                if (curSlug === targetSlug && prevSlug && prevSlug !== targetSlug) {
+                    return { sYear: year, sMonth: m, sDay: d };
+                }
+                prevSlug = curSlug;
+            }
+        }
+        return item.month && item.day ? { sYear: year, sMonth: Number(item.month), sDay: Number(item.day) } : null;
+    };
+
+    const resolveApiItemDateInYear = (item, solarYear) => {
+        const type = item.calendar_type;
+
+        if (type === "solar") {
+            const m = Number(item.month);
+            const d = Number(item.day);
+            if (!m || !d || d > new Date(solarYear, m, 0).getDate()) return null;
+            return { sYear: solarYear, sMonth: m, sDay: d };
+        }
+        if (type === "nth_weekday" && item.rule) {
+            return resolveNthWeekdayDate(solarYear, Number(item.month), item.rule.weekday, item.rule.nth);
+        }
+        if (type === "solar_term") {
+            return resolveSolarTermDate(solarYear, item);
+        }
+        if (type === "lunar" && window.LunarEngine) {
+            if (item.rule?.type === "last_day_of_lunar_year") {
+                const tet = window.LunarEngine.convertLunar2Solar(1, 1, solarYear, 0);
+                if (tet && tet.sDay > 0) {
+                    const eve = new Date(tet.sYear, tet.sMonth - 1, tet.sDay - 1);
+                    return { sYear: eve.getFullYear(), sMonth: eve.getMonth() + 1, sDay: eve.getDate() };
+                }
+                return null;
+            }
+            if (item.rule?.type === "last_day_of_lunar_month") {
+                const lMonth = Number(item.month);
+                const nextM = lMonth === 12 ? 1 : lMonth + 1;
+                for (const lYear of [solarYear, solarYear - 1]) {
+                    const nextStart = window.LunarEngine.convertLunar2Solar(
+                        1,
+                        nextM,
+                        lMonth === 12 ? lYear + 1 : lYear,
+                        0,
+                    );
+                    if (nextStart && nextStart.sDay > 0) {
+                        const lastDate = new Date(nextStart.sYear, nextStart.sMonth - 1, nextStart.sDay - 1);
+                        if (lastDate.getFullYear() === solarYear) {
+                            return {
+                                sYear: lastDate.getFullYear(),
+                                sMonth: lastDate.getMonth() + 1,
+                                sDay: lastDate.getDate(),
+                            };
+                        }
+                    }
+                }
+                return null;
+            }
+
+            const lMonth = Number(item.month);
+            const lDay = Number(item.day);
+            if (!lMonth || !lDay) return null;
+
+            const tryYears = lMonth >= 11 ? [solarYear - 1, solarYear] : [solarYear, solarYear - 1];
+            for (const lYear of tryYears) {
+                const conv = window.LunarEngine.convertLunar2Solar(lDay, lMonth, lYear, 0);
+                if (conv && conv.sDay > 0 && conv.sYear === solarYear) return conv;
+            }
+        }
+        return null;
+    };
+
+    const buildEventsForYear = (year) => {
+        const seenSlugs = new Set();
+        const built = [];
+
+        rawApiHolidays.forEach((raw, idx) => {
+            const resolved = resolveApiItemDateInYear(raw, year);
+            if (!resolved) return;
+
+            const { sYear, sMonth, sDay } = resolved;
+            const rawTitle = raw.name?.vi || raw.short_label || `Sự kiện ${idx + 1}`;
+            const slug = raw.slug || toSlug(rawTitle);
+            if (seenSlugs.has(slug)) return;
+            seenSlugs.add(slug);
+
+            const iso = toIsoDate(sYear, sMonth, sDay);
+            const dateObj = new Date(sYear, sMonth - 1, sDay);
+            const solarShort = `${pad(sDay)}/${pad(sMonth)}`;
+            const weekday = WEEKDAY_VN[dateObj.getDay()];
+            const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
+            const lunarShort = `${pad(info.lunarDay)}/${pad(info.lunarMonth)}`;
+            const calType = raw.calendar_type === "lunar" ? "lunar" : "solar";
+            const isSolarTerm = raw.calendar_type === "solar_term";
+
+            let displayName = rawTitle;
+            if (slug === "tet-nguyen-dan-mung-1") {
+                displayName = `${rawTitle} ${info.yearCanChi}`;
+            }
+
+            const aliasKey = GUIDE_KEY_ALIASES[slug];
+            const extGuide = externalGuidesMap[slug] || (aliasKey ? externalGuidesMap[aliasKey] : null);
+
+            const practicesArr = Array.isArray(raw.practices) ? raw.practices.filter(Boolean) : [];
+            const extCustoms = extGuide?.customs?.vi || extGuide?.customs || "";
+            const customsText = extCustoms
+                ? practicesArr.length
+                    ? `${extCustoms} • Gợi ý thực hành: ${practicesArr.join(", ")}.`
+                    : extCustoms
+                : practicesArr.length
+                  ? `Gợi ý thực hành trong ngày lễ: ${practicesArr.join(" • ")}.`
+                  : "Dành thời gian nghỉ ngơi, gắn kết gia đình và thực hiện những dự định tích cực trong khung giờ Hoàng Đạo của ngày.";
+
+            const extWishes = Array.isArray(extGuide?.wishes?.vi)
+                ? extGuide.wishes.vi
+                : Array.isArray(extGuide?.wishes)
+                  ? extGuide.wishes
+                  : [];
+
+            const defaultWishes = [
+                `Nhân dịp ${displayName}, chúc bạn và gia đình luôn mạnh khỏe, bình an và gặp thật nhiều may mắn!`,
+                `Chúc một ngày ${displayName} thật ý nghĩa, ấm áp yêu thương và trọn vẹn niềm vui bên người thân.`,
+            ];
+
+            const isDayOff = Boolean(raw.is_day_off);
+            const isMajor = HERO_SLUGS.has(slug);
+            const isHighlight = !isMajor && HIGHLIGHT_SLUGS.has(slug);
+            const tier = isMajor ? "major" : isHighlight ? "highlight" : "normal";
+
+            built.push({
+                raw,
+                id: slug,
+                name: rawTitle,
+                displayName,
+                calType,
+                isSolarTerm,
+                tradition: raw.tradition || "vietnam",
+                legalBasis: raw.legal_basis || "",
+                sYear,
+                sMonth,
+                sDay,
+                dateObj,
+                iso,
+                solarShort,
+                weekday,
+                lunarShort,
+                info,
+                zodiac: info.zodiacFile || "horse",
+                dayOff: isDayOff,
+                major: isMajor,
+                highlight: isHighlight,
+                tier,
+                featured: DEFAULT_FEATURED_SLUGS.has(slug),
+                majorTag:
+                    extGuide?.majorTag ||
+                    (raw.tradition === "buddhism"
+                        ? "Đại Lễ Phật Giáo"
+                        : isDayOff
+                          ? "Đại Lễ Quốc Gia"
+                          : "Sự Kiện Tiêu Biểu"),
+                shortTag: raw.short_label && raw.short_label !== rawTitle ? raw.short_label : "",
+                desc:
+                    extGuide?.desc ||
+                    raw.summary ||
+                    `${displayName} diễn ra vào ${weekday}, ngày ${solarShort}/${sYear} Dương lịch (nhằm ngày ${lunarShort} Âm lịch).`,
+                customs: customsText,
+                wishes: extWishes.length ? extWishes : defaultWishes,
+            });
+        });
+
+        built.sort(
+            (a, b) => a.dateObj - b.dateObj || Number(b.dayOff) - Number(a.dayOff) || Number(b.major) - Number(a.major),
+        );
+
+        // Nếu API khác cấu trúc slug mặc định -> lấy fallback 18 sự kiện tiêu biểu
+        if (built.filter((e) => e.featured).length < 10) {
+            let count = 0;
+            built.forEach((e) => {
+                if (e.major || e.dayOff || (e.raw.show_on_grid && count < 18)) {
+                    e.featured = true;
+                    count += 1;
+                }
+            });
+        }
+
+        return built;
+    };
+
+    const resolveSmartCountdownTarget = (ev) => {
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-        const [origY, origM, origD] = String(tile.dataset.date || "2026-11-20")
-            .split("-")
-            .map(Number);
-        let targetDate = new Date(origY, origM - 1, origD, 0, 0, 0);
+        let targetDate = new Date(ev.sYear, ev.sMonth - 1, ev.sDay, 0, 0, 0);
         let isRolloverNextYear = false;
 
         if (targetDate < todayStart) {
             isRolloverNextYear = true;
-            const nextYear = now.getFullYear() + 1;
-
-            if (tile.dataset.calendarType === "lunar" && window.LunarEngine && tile.dataset.lunarDay) {
-                const lDay = Number(tile.dataset.lunarDay);
-                const lMonth = Number(tile.dataset.lunarMonth);
-                const lYearToConvert = lMonth === 12 ? nextYear - 1 : nextYear;
-                const conv = window.LunarEngine.convertLunar2Solar(lDay, lMonth, lYearToConvert, 0);
-                if (conv && conv.sDay > 0) {
-                    targetDate = new Date(conv.sYear, conv.sMonth - 1, conv.sDay, 0, 0, 0);
-                } else {
-                    targetDate = new Date(nextYear, origM - 1, origD, 0, 0, 0);
-                }
-            } else {
-                targetDate = new Date(nextYear, origM - 1, origD, 0, 0, 0);
+            const curYear = now.getFullYear();
+            let cand = resolveApiItemDateInYear(ev.raw, curYear);
+            let candDate = cand ? new Date(cand.sYear, cand.sMonth - 1, cand.sDay, 0, 0, 0) : null;
+            if (!candDate || candDate < todayStart) {
+                cand = resolveApiItemDateInYear(ev.raw, curYear + 1);
+                candDate = cand ? new Date(cand.sYear, cand.sMonth - 1, cand.sDay, 0, 0, 0) : targetDate;
             }
+            targetDate = candDate;
         }
 
-        const diffDaysFromToday = Math.round((targetDate - todayStart) / 86400000);
-        return { targetDate, isRolloverNextYear, diffDaysFromToday };
+        return {
+            targetDate,
+            isRolloverNextYear,
+            diffDaysFromToday: Math.round((targetDate - todayStart) / 86400000),
+        };
     };
 
-    // 3. Duy nhất 1 Singleton Interval đọc data-target-iso qua dataset (0 Memory Leak)
     const tickMasterCountdown = () => {
         if (document.hidden) return;
         const timerEl = document.getElementById("festival-master-timer");
         if (!timerEl || !timerEl.dataset.targetIso) return;
 
-        const targetMs = new Date(timerEl.dataset.targetIso).getTime();
-        const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
+        const diffSec = Math.max(0, Math.floor((new Date(timerEl.dataset.targetIso).getTime() - Date.now()) / 1000));
+        const parts = {
+            days: pad(Math.floor(diffSec / 86400)),
+            hours: pad(Math.floor((diffSec % 86400) / 3600)),
+            minutes: pad(Math.floor((diffSec % 3600) / 60)),
+            seconds: pad(diffSec % 60),
+        };
 
-        const days = Math.floor(diffSec / 86400);
-        const hours = Math.floor((diffSec % 86400) / 3600);
-        const minutes = Math.floor((diffSec % 3600) / 60);
-        const seconds = diffSec % 60;
-
-        const dEl = timerEl.querySelector('[data-timer-part="days"]');
-        const hEl = timerEl.querySelector('[data-timer-part="hours"]');
-        const mEl = timerEl.querySelector('[data-timer-part="minutes"]');
-        const sEl = timerEl.querySelector('[data-timer-part="seconds"]');
-
-        if (dEl) dEl.textContent = pad(days);
-        if (hEl) hEl.textContent = pad(hours);
-        if (mEl) mEl.textContent = pad(minutes);
-        if (sEl) sEl.textContent = pad(seconds);
+        Object.entries(parts).forEach(([k, v]) => {
+            const el = timerEl.querySelector(`[data-timer-part="${k}"]`);
+            if (el) el.textContent = v;
+        });
     };
 
-    const initFestivalCalendar = () => {
+    // ==================== THẺ BENTO NHỎ GỌN DƯỚI HERO TRÁI (TỔNG QUAN NĂM & RẰM / MÙNG 1) ====================
+    const renderYearSummaryCard = (year, events) => {
+        const card = document.getElementById("festival-summary-card");
+        if (!card || !window.LunarEngine) return;
+
+        const canChi = `${window.LunarEngine.THIEN_CAN[(year + 6) % 10]} ${window.LunarEngine.DIA_CHI[(year + 8) % 12]}`;
+        setText("festival-summary-year", String(year));
+        setText("festival-summary-canchi", canChi);
+
+        setText("festival-stat-total", String(events.length));
+        setText("festival-stat-dayoff", String(events.filter((e) => e.dayOff).length));
+        setText("festival-stat-lunar", String(events.filter((e) => e.calType === "lunar").length));
+        setText("festival-stat-buddhism", String(events.filter((e) => e.tradition === "buddhism").length));
+
+        const now = new Date();
+        const isCurrentYear = year === now.getFullYear();
+        const startCursor = isCurrentYear
+            ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+            : new Date(year, 0, 1);
+
+        let nextNewMoon = null;
+        let nextFullMoon = null;
+
+        for (let offset = 0; offset <= 35 && (!nextNewMoon || !nextFullMoon); offset++) {
+            const d = new Date(startCursor.getFullYear(), startCursor.getMonth(), startCursor.getDate() + offset);
+            const info = window.LunarEngine.getFullDayInfo(d.getDate(), d.getMonth() + 1, d.getFullYear());
+            if (!nextNewMoon && info.lunarDay === 1) nextNewMoon = { d, info };
+            if (!nextFullMoon && info.lunarDay === 15) nextFullMoon = { d, info };
+        }
+
+        if (nextNewMoon) {
+            const { d, info } = nextNewMoon;
+            const iso = toIsoDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+            setText("festival-next-newmoon-label", isCurrentYear ? `Mùng 1/${info.lunarMonth} ÂL` : "Mùng 1 đầu năm");
+            setText("festival-next-newmoon-date", `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`);
+            document.getElementById("festival-next-newmoon")?.setAttribute("href", `./day.html?date=${iso}`);
+        }
+
+        if (nextFullMoon) {
+            const { d, info } = nextFullMoon;
+            const iso = toIsoDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+            setText("festival-next-fullmoon-label", isCurrentYear ? `Rằm T.${info.lunarMonth} ÂL` : "Rằm đầu năm");
+            setText("festival-next-fullmoon-date", `${pad(d.getDate())}/${pad(d.getMonth() + 1)}`);
+            document.getElementById("festival-next-fullmoon")?.setAttribute("href", `./day.html?date=${iso}`);
+        }
+    };
+
+    const buildHolidayPlannerCards = (year) => {
+        const gridEl = document.getElementById("festival-planner-grid");
+        setText("festival-planner-year", String(year));
+        if (!gridEl || !window.LunarEngine) return;
+
+        const tetConv = window.LunarEngine.convertLunar2Solar(1, 1, year, 0);
+        const hungConv = window.LunarEngine.convertLunar2Solar(10, 3, year, 0);
+
+        const analyzeSingleHoliday = (dObj) => {
+            const w = dObj.getDay();
+            if (w === 1) return { daysOff: 3, tip: "Nghỉ sẵn 3 ngày liên tiếp (T7 → T2), không cần xin phép!" };
+            if (w === 5)
+                return { daysOff: 3, tip: "Nghỉ sẵn 3 ngày liên tiếp (T6 → CN), lý tưởng cho chuyến đi ngắn!" };
+            if (w === 6 || w === 0)
+                return { daysOff: 3, tip: "Rơi cuối tuần nên được nghỉ bù Thứ Hai → Nghỉ liền 3 ngày!" };
+            if (w === 2)
+                return { daysOff: 1, tip: "Xin nghỉ thêm Thứ Hai (1 ngày phép) → Nghỉ 4 ngày liên tiếp (T7 → T3)." };
+            if (w === 4)
+                return { daysOff: 1, tip: "Xin nghỉ thêm Thứ Sáu (1 ngày phép) → Nghỉ 4 ngày liên tiếp (T5 → CN)." };
+            return { daysOff: 1, tip: "Rơi Thứ Tư giữa tuần — Xin nghỉ T5–T6 (2 ngày phép) để nghỉ 5 ngày liền." };
+        };
+
+        const dNewYear = new Date(year, 0, 1);
+        const nyPlan = analyzeSingleHoliday(dNewYear);
+
+        const dTet1 = new Date(tetConv.sYear, tetConv.sMonth - 1, tetConv.sDay);
+        const dTetEve = new Date(tetConv.sYear, tetConv.sMonth - 1, tetConv.sDay - 1);
+        const dTet5 = new Date(tetConv.sYear, tetConv.sMonth - 1, tetConv.sDay + 4);
+        const tetDaysOff = dTet1.getDay() >= 1 && dTet1.getDay() <= 3 ? 9 : 7;
+        const tetTip =
+            tetDaysOff >= 9
+                ? "Lịch rơi đẹp đầu tuần, dễ nối liền 2 cuối tuần thành kỳ nghỉ đại lễ tới 9 ngày!"
+                : "Nghỉ luật định 5 ngày + cuối tuần (~7 ngày). Xin thêm 1–2 ngày phép nếu cần về quê xa.";
+
+        const dHung = new Date(hungConv.sYear, hungConv.sMonth - 1, hungConv.sDay);
+        const hungPlan = analyzeSingleHoliday(dHung);
+
+        const d304 = new Date(year, 3, 30);
+        const w304 = d304.getDay();
+        let aprilDaysOff = 4;
+        let aprilTip = "Nghỉ sẵn 4 ngày liên tiếp (T5 → CN), không cần dùng phép năm!";
+        if (w304 === 1) aprilTip = "Nghỉ sẵn 4 ngày liên tiếp (T7 → T3), không cần ghép phép!";
+        else if (w304 === 2) {
+            aprilDaysOff = 2;
+            aprilTip = "Xin nghỉ thêm Thứ Hai 29/4 (1 ngày phép) → Nghỉ 5 ngày liên tiếp (T7 → T4).";
+        } else if (w304 === 3) {
+            aprilDaysOff = 2;
+            aprilTip = "Xin nghỉ thêm Thứ Sáu 02/5 (1 ngày phép) → Nghỉ 5 ngày liên tiếp (T4 → CN).";
+        } else if (w304 >= 5 || w304 === 0) {
+            aprilTip = "Có ngày nghỉ bù cuối tuần → Nghỉ liền 4 ngày cực thoáng!";
+        }
+
+        const d29 = new Date(year, 8, 2);
+        const w29 = d29.getDay();
+        let sepDaysOff = 4;
+        let sepTip = "Nối liền cuối tuần (hoặc nghỉ bù) tạo kỳ nghỉ 4 ngày không cần xin phép!";
+        if (w29 === 3) {
+            sepDaysOff = 2;
+            sepTip = "Lễ 02/9 rơi Thứ Tư — ghép thêm 2 ngày phép (T5–T6 hoặc T2–T3) để nghỉ liền 5–6 ngày.";
+        } else if (w29 === 2) sepTip = "Nghỉ liền 01–02/9 nối T7–CN thành kỳ nghỉ 4 ngày trọn vẹn!";
+        else if (w29 === 4) sepTip = "Nghỉ liền 02–03/9 nối T7–CN thành kỳ nghỉ 4 ngày trọn vẹn!";
+
+        const plans = [
+            {
+                eventId: "tet-duong-lich",
+                title: "Tết Dương Lịch",
+                dateRange: `01/01/${year}`,
+                weekday: WEEKDAY_VN[dNewYear.getDay()],
+                daysBadge: `${nyPlan.daysOff} ngày`,
+                tip: nyPlan.tip,
+            },
+            {
+                eventId: "tet-nguyen-dan-mung-1",
+                title: "Tết Nguyên Đán",
+                dateRange: `${pad(dTetEve.getDate())}/${pad(dTetEve.getMonth() + 1)} – ${pad(dTet5.getDate())}/${pad(dTet5.getMonth() + 1)}`,
+                weekday: `Mùng 1 rơi ${WEEKDAY_VN[dTet1.getDay()]}`,
+                daysBadge: `${tetDaysOff} ngày`,
+                tip: tetTip,
+            },
+            {
+                eventId: "gio-to-hung-vuong",
+                title: "Giỗ Tổ Hùng Vương",
+                dateRange: `${pad(dHung.getDate())}/${pad(dHung.getMonth() + 1)}/${year}`,
+                weekday: `${WEEKDAY_VN[dHung.getDay()]} • 10/3 ÂL`,
+                daysBadge: `${hungPlan.daysOff} ngày`,
+                tip: hungPlan.tip,
+            },
+            {
+                eventId: "ngay-giai-phong-mien-nam",
+                title: "Lễ 30/4 & 1/5",
+                dateRange: `30/04 – 01/05/${year}`,
+                weekday: `${WEEKDAY_VN[d304.getDay()]} – ${WEEKDAY_VN[new Date(year, 4, 1).getDay()]}`,
+                daysBadge: `${aprilDaysOff} ngày`,
+                tip: aprilTip,
+            },
+            {
+                eventId: "quoc-khanh-viet-nam",
+                title: "Quốc Khánh 2/9",
+                dateRange: `02/09/${year}`,
+                weekday: `${WEEKDAY_VN[d29.getDay()]} (+1 ngày liền kề)`,
+                daysBadge: `${sepDaysOff} ngày`,
+                tip: sepTip,
+            },
+        ];
+
+        setText(
+            "festival-planner-total-days",
+            `~${nyPlan.daysOff + tetDaysOff + hungPlan.daysOff + aprilDaysOff + sepDaysOff} ngày`,
+        );
+
+        gridEl.innerHTML = plans
+            .map(
+                (p) => `
+                    <button type="button" class="festival-plan-card" data-planner-event="${escapeHtml(p.eventId)}">
+                        <div class="festival-plan-card__top">
+                            <span class="festival-plan-card__date">${escapeHtml(p.dateRange)}</span>
+                            <span class="festival-plan-card__days-badge">${escapeHtml(p.daysBadge)}</span>
+                        </div>
+                        <div>
+                            <h3 class="festival-plan-card__title">${escapeHtml(p.title)}</h3>
+                            <p class="festival-plan-card__weekday">${escapeHtml(p.weekday)}</p>
+                        </div>
+                        <div class="festival-plan-card__tip">
+                            <strong>Mẹo ghép phép</strong>
+                            <span>${escapeHtml(p.tip)}</span>
+                        </div>
+                    </button>
+                `,
+            )
+            .join("");
+    };
+
+    const closeGuideModal = () => {
+        const modal = document.getElementById("festival-guide-modal");
+        if (!modal) return;
+        modal.hidden = true;
+        document.body.style.overflow = "";
+    };
+
+    const openGuideModal = (ev) => {
+        const modal = document.getElementById("festival-guide-modal");
+        if (!modal || !ev) return;
+
+        setText(
+            "festival-guide-category",
+            ev.tradition === "buddhism"
+                ? "Cẩm Nang Lễ Phật Giáo"
+                : ev.calType === "lunar"
+                  ? "Cẩm Nang Lễ Tết Âm Lịch"
+                  : "Cẩm Nang Sự Kiện & Ngày Lễ",
+        );
+        setText("festival-guide-title", ev.displayName);
+        setText("festival-guide-origin", ev.desc);
+        setText("festival-guide-customs", ev.customs);
+
+        const visualEl = document.getElementById("festival-guide-visual");
+        if (visualEl) {
+            visualEl.innerHTML = `<img src="./assets/icons/zodiac/${ev.zodiac}.svg" alt="" /><strong>${escapeHtml(ev.solarShort)}/${ev.sYear}</strong>`;
+        }
+
+        const pillsEl = document.getElementById("festival-guide-pills");
+        if (pillsEl) {
+            pillsEl.innerHTML = `
+                <span class="day-term-modal__pill day-term-modal__pill--highlight">${escapeHtml(ev.weekday)}, ${escapeHtml(ev.solarShort)}/${ev.sYear}</span>
+                <span class="day-term-modal__pill">Âm lịch: ${escapeHtml(ev.lunarShort)}</span>
+                ${ev.dayOff ? `<span class="day-term-modal__pill">Nghỉ lễ chính thức</span>` : ""}
+                <span class="day-term-modal__pill">Ngày ${escapeHtml(ev.info.dayCanChi)}</span>
+            `;
+        }
+
+        const wishesEl = document.getElementById("festival-guide-wishes");
+        if (wishesEl) {
+            wishesEl.innerHTML = ev.wishes
+                .map(
+                    (wish, idx) => `
+                        <li class="festival-wish-item">
+                            <p class="festival-wish-item__text">"${escapeHtml(wish)}"</p>
+                            <button type="button" class="festival-wish-item__copy" data-copy-wish-idx="${idx}" data-wish-text="${escapeHtml(wish)}">
+                                <span>Sao chép</span>
+                            </button>
+                        </li>
+                    `,
+                )
+                .join("");
+        }
+
+        document.getElementById("festival-guide-day-link")?.setAttribute("href", `./day.html?date=${ev.iso}`);
+        modal.hidden = false;
+        document.body.style.overflow = "hidden";
+    };
+
+    // ==================== THUẬT TOÁN XẾP LƯỚI BENTO 3 CỘT KHÔNG HỔNG Ô ====================
+    const simulateGrid3 = (tiles) => {
+        const occupied = [];
+        const isFree = (r, c) => !(occupied[r] && occupied[r][c] != null);
+        const mark = (r, c, rs, cs, idx) => {
+            for (let dr = 0; dr < rs; dr++) {
+                if (!occupied[r + dr]) occupied[r + dr] = [null, null, null];
+                for (let dc = 0; dc < cs; dc++) occupied[r + dr][c + dc] = idx;
+            }
+        };
+
+        const placements = [];
+        tiles.forEach((tile, idx) => {
+            const tier = tile.dataset.tier || "normal";
+            const isMajor = tier === "major";
+            const isHighlight = tier === "highlight";
+            const isWide = tile.dataset.majorWide === "true";
+            const fillSpan = Number(tile.dataset.fillSpan || 0);
+            const rowSpan = Number(tile.dataset.rowSpan || 0);
+
+            const cs = isWide ? 3 : fillSpan > 0 ? fillSpan : isMajor || isHighlight ? 2 : 1;
+            const rs = isWide ? 1 : rowSpan > 0 ? rowSpan : isMajor ? 2 : 1;
+            const forceRight = isMajor && !isWide && tile.dataset.majorAlign === "right";
+
+            let placed = false;
+            for (let r = 0; !placed; r++) {
+                const colStart = forceRight ? 1 : 0;
+                const colEnd = forceRight ? 1 : 3 - cs;
+                for (let c = colStart; c <= colEnd; c++) {
+                    let fits = true;
+                    for (let dr = 0; dr < rs && fits; dr++) {
+                        for (let dc = 0; dc < cs && fits; dc++) {
+                            if (!isFree(r + dr, c + dc)) fits = false;
+                        }
+                    }
+                    if (fits) {
+                        mark(r, c, rs, cs, idx);
+                        placements.push({ tile, idx, r, c, rs, cs, isMajor, isHighlight, isWide });
+                        placed = true;
+                        break;
+                    }
+                }
+            }
+        });
+
+        return { occupied, placements };
+    };
+
+    const syncBentoRowFill = (visibleTiles) => {
+        visibleTiles.forEach((t) => {
+            t.removeAttribute("data-fill-span");
+            t.removeAttribute("data-row-span");
+            t.removeAttribute("data-major-wide");
+            t.removeAttribute("data-major-align");
+        });
+        if (!visibleTiles.length) return;
+
+        const cols = window.innerWidth <= 991 ? (window.innerWidth <= 575 ? 1 : 2) : 3;
+        if (cols === 1) return;
+
+        if (cols === 2) {
+            const normals = visibleTiles.filter((t) => t.dataset.tier === "normal");
+            if (normals.length % 2 === 1 && normals.length > 0) {
+                normals[normals.length - 1].dataset.fillSpan = "2";
+            }
+            return;
+        }
+
+        // Tự động chọn vế trái/phải cho Đại Lễ 2x2 dựa trên vị trí thực tế trên lưới để giữ thứ tự thời gian
+        let simRowUnits = 0;
+        let lastMajorSide = "left";
+        visibleTiles.forEach((t) => {
+            const tier = t.dataset.tier || "normal";
+            if (tier === "major") {
+                if (simRowUnits === 1) {
+                    t.dataset.majorAlign = "right";
+                    lastMajorSide = "right";
+                    simRowUnits = 0;
+                } else {
+                    const useRight = simRowUnits === 0 && lastMajorSide === "left" && visibleTiles.length > 25;
+                    if (useRight) {
+                        t.dataset.majorAlign = "right";
+                        lastMajorSide = "right";
+                    } else {
+                        lastMajorSide = "left";
+                    }
+                    simRowUnits = 0;
+                }
+            } else {
+                const span = tier === "highlight" ? 2 : 1;
+                simRowUnits = simRowUnits + span > 3 ? span : (simRowUnits + span) % 3;
+            }
+        });
+
+        // Bước 1: Đại lễ 2x2 nào trống nguyên cả cột bên cạnh (2 hàng) -> mở thành banner ngang 3x1
+        for (let pass = 0; pass < 6; pass++) {
+            const { occupied, placements } = simulateGrid3(visibleTiles);
+            let changed = false;
+
+            for (let i = placements.length - 1; i >= 0; i--) {
+                const p = placements[i];
+                if (p.isMajor && !p.isWide) {
+                    const sideCol = p.c === 0 ? 2 : 0;
+                    const topEmpty = occupied[p.r]?.[sideCol] == null;
+                    const botEmpty = occupied[p.r + 1]?.[sideCol] == null;
+                    if (topEmpty && botEmpty) {
+                        p.tile.dataset.majorWide = "true";
+                        p.tile.removeAttribute("data-major-align");
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+            if (!changed) break;
+        }
+
+        // Bước 2: Đại lễ 2x2 chỉ có 1 thẻ 1x1 nằm cạnh -> kéo cao thẻ 1x1 thành 2 hàng khớp mép
+        const simAfterWide = simulateGrid3(visibleTiles);
+        simAfterWide.placements.forEach((p) => {
+            if (p.isMajor && !p.isWide) {
+                const sideCol = p.c === 0 ? 2 : 0;
+                const topIdx = simAfterWide.occupied[p.r]?.[sideCol];
+                const botIdx = simAfterWide.occupied[p.r + 1]?.[sideCol];
+                if (topIdx != null && botIdx == null) {
+                    const sideTile = visibleTiles[topIdx];
+                    if (sideTile && sideTile.dataset.tier === "normal") {
+                        sideTile.dataset.rowSpan = "2";
+                    }
+                }
+            }
+        });
+
+        // Bước 3: Lấp mọi hàng còn dư 1 hoặc 2 ô trống (như thẻ 2x1 đứng một mình -> span 3)
+        for (let pass = 0; pass < 8; pass++) {
+            const { occupied, placements } = simulateGrid3(visibleTiles);
+            let changed = false;
+
+            for (let r = 0; r < occupied.length; r++) {
+                const row = occupied[r];
+                const emptyCount = row.filter((cell) => cell == null).length;
+                if (emptyCount === 0 || emptyCount === 3) continue;
+
+                const uniqueIds = [...new Set(row.filter((cell) => cell != null))];
+                const rowItems = uniqueIds.map((id) => placements[id]).filter((p) => p && p.rs === 1);
+                if (!rowItems.length) continue;
+
+                // Chọn thẻ sát mép trống nhất trên hàng đó để mở rộng cho kín 3 cột
+                const target = rowItems[rowItems.length - 1];
+                const nextSpan = Math.min(3, target.cs + emptyCount);
+                if (nextSpan > target.cs) {
+                    target.tile.dataset.fillSpan = String(nextSpan);
+                    changed = true;
+                    break;
+                }
+            }
+            if (!changed) break;
+        }
+    };
+
+    // ==================== KHỞI TẠO & ĐIỀU PHỐI TOÀN TRANG ====================
+    const initFestivalCalendar = async () => {
         const rootEl = document.getElementById("festival-calendar-root");
         const app = document.getElementById("festival-cal-app");
-        if (!app) return;
+        if (!app || !window.LunarEngine) return;
 
         if (rootEl) rootEl.setAttribute("aria-busy", "false");
         if (app.dataset.bound === "true") return;
         app.dataset.bound = "true";
 
-        const allTiles = Array.from(app.querySelectorAll(".festival-tile"));
+        await loadHolidaysApi();
+
+        const gridEl = document.getElementById("festival-bento-grid");
         const filterBtns = Array.from(app.querySelectorAll("[data-festival-filter]"));
         const monthTabs = Array.from(app.querySelectorAll("[data-month-filter]"));
         const moreBtn = document.getElementById("festival-more-btn");
         const moreLabel = document.getElementById("festival-more-label");
+        const collapseBtn = document.getElementById("festival-collapse-btn");
         const totalCountEl = document.getElementById("festival-total-count");
+        const searchInput = document.getElementById("festival-search-input");
+        const resetBtn = document.getElementById("festival-reset-btn");
+
         const yearDropdown = document.getElementById("festival-year-dropdown");
+        const yearSearch = document.getElementById("festival-year-search");
+        const yearListEl = document.getElementById("festival-year-list");
         const prevYearBtn = document.getElementById("festival-prev-year");
         const nextYearBtn = document.getElementById("festival-next-year");
-        const scrollViewport = document.getElementById("festival-scroll-viewport");
 
         const customDropdown = document.getElementById("festival-countdown-dropdown");
         const pickerListEl = document.getElementById("festival-picker-list");
@@ -109,82 +873,121 @@
         const pickerTabs = Array.from(app.querySelectorAll("[data-picker-filter]"));
         const pickerFootEl = document.getElementById("festival-picker-foot");
 
-        // Đo chiều cao thực tế của thanh Countdown để khóa chuẩn khoảng cách Gap 2rem xuống Hero & List Event
+        const remindBtn = document.getElementById("festival-remind-btn");
+        const shareBtn = document.getElementById("festival-share-btn");
+
         const syncCountdownStickyGap = () => {
             const cdBar = document.getElementById("festival-countdown-bar");
-            if (cdBar) {
-                app.style.setProperty("--countdown-exact-h", `${cdBar.offsetHeight}px`);
-            }
+            if (cdBar) app.style.setProperty("--countdown-exact-h", `${cdBar.offsetHeight}px`);
         };
-        syncCountdownStickyGap();
-        window.addEventListener("resize", syncCountdownStickyGap, { passive: true });
 
-        // 4. Render danh sách sự kiện vào Custom Dropdown Kiểu A (Khóa giới hạn trong vòng 365 ngày tới)
+        window.addEventListener(
+            "resize",
+            () => {
+                syncCountdownStickyGap();
+                const vis = Array.from(gridEl?.querySelectorAll(".festival-tile") || []).filter((t) => !t.hidden);
+                syncBentoRowFill(vis);
+            },
+            { passive: true },
+        );
+
+        const updateReminderButtonState = (ev) => {
+            if (!remindBtn || !ev) return;
+            const { targetDate } = resolveSmartCountdownTarget(ev);
+            const saved = Boolean(loadRemindersMap()[`${ev.id}::${targetDate.getFullYear()}`]);
+            remindBtn.classList.toggle("is-active", saved);
+            remindBtn.setAttribute("aria-pressed", String(saved));
+            setText("festival-remind-label", saved ? "Đã bật nhắc trước 3 ngày" : "Nhắc trước 3 ngày");
+        };
+
+        const renderYearDropdownList = (query = "") => {
+            if (!yearListEl) return;
+            const q = String(query || "")
+                .trim()
+                .toLowerCase();
+            const rows = [];
+
+            for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+                const canChi = `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
+                if (q && !`${y} ${canChi}`.toLowerCase().includes(q)) continue;
+                rows.push({ y, canChi });
+            }
+
+            if (!rows.length) {
+                yearListEl.innerHTML = `<li class="festival-controls__year-empty">Không tìm thấy năm "${escapeHtml(query)}"</li>`;
+                return;
+            }
+
+            yearListEl.innerHTML = rows
+                .map(({ y, canChi }) => {
+                    const isSel = y === activeYear;
+                    return `<li><button type="button" role="option" aria-selected="${isSel}" data-year="${y}" class="festival-controls__year-opt ${isSel ? "is-selected" : ""}"><span>Năm ${y}</span><small>${escapeHtml(canChi)}</small></button></li>`;
+                })
+                .join("");
+        };
+
+        const renderUpcomingTop3Strip = () => {
+            const stripEl = document.getElementById("festival-upcoming-strip");
+            if (!stripEl) return;
+
+            const ranked = currentYearEvents
+                .map((ev) => ({ ev, smart: resolveSmartCountdownTarget(ev) }))
+                .sort((a, b) => a.smart.diffDaysFromToday - b.smart.diffDaysFromToday)
+                .slice(0, 3);
+
+            stripEl.innerHTML = ranked
+                .map(({ ev, smart }) => {
+                    const d = smart.targetDate;
+                    const dateStr = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+                    const daysText = smart.diffDaysFromToday === 0 ? "Hôm nay" : `Còn ${smart.diffDaysFromToday} ngày`;
+                    const typeSub = ev.isSolarTerm
+                        ? "Tiết khí"
+                        : ev.calType === "lunar"
+                          ? `${ev.lunarShort} ÂL`
+                          : "Dương lịch";
+                    return `
+                        <button type="button" class="festival-upcoming-bar__item ${ev.id === activeEventId ? "is-active" : ""}" data-pick-upcoming="${escapeHtml(ev.id)}">
+                            <span class="festival-upcoming-bar__item-main">
+                                <strong>${escapeHtml(ev.displayName)}</strong>
+                                <small>${escapeHtml(dateStr)} • ${escapeHtml(typeSub)}</small>
+                            </span>
+                            <span class="festival-upcoming-bar__days">${escapeHtml(daysText)}</span>
+                        </button>
+                    `;
+                })
+                .join("");
+        };
+
         const renderCustomPickerOptions = () => {
             if (!pickerListEl) return;
-            const currentVal = app.dataset.activeEvent || "nha-giao-viet-nam";
             const activePickerTab = app.dataset.pickerTab || "upcoming";
             const query = (pickerSearchInput?.value || "").trim().toLowerCase();
 
-            const enrichedEvents = allTiles
-                .map((tile) => {
-                    const { targetDate, diffDaysFromToday } = resolveSmartCountdownTarget(tile);
-                    const id = tile.dataset.eventId;
-                    const name = tile.querySelector('[itemprop="name"]')?.textContent?.trim() || "";
-                    const calType = tile.dataset.calendarType || "solar";
-                    const isMajor = tile.dataset.major === "true";
-                    const dispDate = `${pad(targetDate.getDate())}/${pad(targetDate.getMonth() + 1)}/${targetDate.getFullYear()}`;
-                    const shortDate = `${pad(targetDate.getDate())}/${pad(targetDate.getMonth() + 1)}`;
-
-                    return {
-                        tile,
-                        id,
-                        name,
-                        calType,
-                        isMajor,
-                        dispDate,
-                        shortDate,
-                        diffDaysFromToday,
-                    };
+            const enriched = currentYearEvents
+                .map((ev) => {
+                    const smart = resolveSmartCountdownTarget(ev);
+                    const d = smart.targetDate;
+                    return { ev, smart, dispDate: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` };
                 })
-                .filter((item) => item.diffDaysFromToday >= 0 && item.diffDaysFromToday <= 370)
-                .sort((a, b) => a.diffDaysFromToday - b.diffDaysFromToday);
+                .sort((a, b) => a.smart.diffDaysFromToday - b.smart.diffDaysFromToday);
 
             let visibleCount = 0;
+            pickerListEl.innerHTML = enriched
+                .map(({ ev, smart, dispDate }, idx) => {
+                    const isSel = ev.id === activeEventId;
+                    let matches = true;
+                    if (query) matches = `${ev.displayName} ${dispDate} ${ev.lunarShort}`.toLowerCase().includes(query);
+                    else if (activePickerTab === "upcoming")
+                        matches = smart.diffDaysFromToday <= 150 || ev.major || idx < 12;
+                    else if (activePickerTab === "lunar") matches = ev.calType === "lunar";
+                    else if (activePickerTab === "solar") matches = ev.calType === "solar";
 
-            pickerListEl.innerHTML = enrichedEvents
-                .map((item, idx) => {
-                    const isSelected = item.id === currentVal;
-
-                    let matchesTab = true;
-                    if (!query) {
-                        if (activePickerTab === "upcoming") {
-                            matchesTab = item.diffDaysFromToday <= 120 || item.isMajor || idx < 12;
-                        } else if (activePickerTab === "lunar") {
-                            matchesTab = item.calType === "lunar";
-                        } else if (activePickerTab === "solar") {
-                            matchesTab = item.calType === "solar";
-                        }
-                    } else {
-                        const haystack = `${item.name} ${item.dispDate} ${item.shortDate}`.toLowerCase();
-                        matchesTab = haystack.includes(query);
-                    }
-
-                    if (matchesTab) visibleCount++;
-
+                    if (matches) visibleCount++;
                     return `
-                        <li role="presentation" ${matchesTab ? "" : "hidden"}>
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected="${isSelected}"
-                                class="festival-picker__option ${isSelected ? "is-selected" : ""}"
-                                data-pick-event-id="${item.id}"
-                                data-pick-date="${item.dispDate}"
-                                title="${item.name} — Diễn ra ngày ${item.dispDate} (Còn ${item.diffDaysFromToday} ngày)"
-                            >
-                                <span class="festival-picker__opt-name">${item.name}</span>
-                                <small class="festival-picker__opt-date">${item.dispDate}</small>
+                        <li role="presentation" ${matches ? "" : "hidden"}>
+                            <button type="button" role="option" aria-selected="${isSel}" class="festival-picker__option ${isSel ? "is-selected" : ""}" data-pick-event-id="${escapeHtml(ev.id)}">
+                                <span class="festival-picker__opt-name">${escapeHtml(ev.displayName)}</span>
+                                <small class="festival-picker__opt-date">${escapeHtml(dispDate)}</small>
                             </button>
                         </li>
                     `;
@@ -194,28 +997,36 @@
             if (pickerFootEl) {
                 pickerFootEl.textContent = query
                     ? `Tìm thấy ${visibleCount} sự kiện khớp từ khóa`
-                    : `Hiển thị ${visibleCount} sự kiện trong vòng 365 ngày tới`;
+                    : `Hiển thị ${visibleCount} sự kiện trong chu kỳ 12 tháng tới`;
             }
         };
 
-        // 5. Cập nhật Hàng Countdown trên cùng
-        const syncTileToMasterCountdown = (tile) => {
-            if (!tile) return;
-            const eventId = tile.dataset.eventId;
-            const titleText = tile.querySelector('[itemprop="name"]')?.textContent?.trim() || "";
-            app.dataset.activeEvent = eventId;
+        const selectEventById = (eventId, { syncUrl = true } = {}) => {
+            const ev = currentYearEvents.find((item) => item.id === eventId) || currentYearEvents[0];
+            if (!ev) return;
 
-            const { targetDate, isRolloverNextYear, diffDaysFromToday } = resolveSmartCountdownTarget(tile);
-            const tYear = targetDate.getFullYear();
-            const tMonth = targetDate.getMonth() + 1;
-            const tDay = targetDate.getDate();
-            const isoTarget = `${tYear}-${pad(tMonth)}-${pad(tDay)}T00:00:00`;
-            const dispDate = `${pad(tDay)}/${pad(tMonth)}/${tYear}`;
+            activeEventId = ev.id;
+            app.dataset.activeEvent = ev.id;
+            if (syncUrl) syncUrlState(activeYear, ev.id);
 
-            const curNameEl = document.getElementById("festival-picker-current-name");
-            const curDateEl = document.getElementById("festival-picker-current-date");
-            if (curNameEl) curNameEl.textContent = titleText;
-            if (curDateEl) curDateEl.textContent = dispDate;
+            const { targetDate, isRolloverNextYear, diffDaysFromToday } = resolveSmartCountdownTarget(ev);
+            const tY = targetDate.getFullYear();
+            const tM = targetDate.getMonth() + 1;
+            const tD = targetDate.getDate();
+            const isoTarget = `${tY}-${pad(tM)}-${pad(tD)}T00:00:00`;
+            const dispDate = `${pad(tD)}/${pad(tM)}/${tY}`;
+
+            setText("festival-picker-current-name", ev.displayName);
+            setText("festival-picker-current-date", dispDate);
+            setText("festival-countdown-event-name", ev.displayName);
+            setText(
+                "festival-countdown-rollover-tag",
+                diffDaysFromToday === 0
+                    ? `Đang diễn ra hôm nay (${dispDate})`
+                    : isRolloverNextYear
+                      ? `Kỳ lễ tiếp theo (${tY}) • Còn ${diffDaysFromToday} ngày`
+                      : `Sắp diễn ra • Còn ${diffDaysFromToday} ngày`,
+            );
 
             const timerEl = document.getElementById("festival-master-timer");
             if (timerEl) {
@@ -223,179 +1034,433 @@
                 timerEl.setAttribute("datetime", `${isoTarget}+07:00`);
             }
 
-            const headingEl = document.getElementById("festival-countdown-heading");
-            const nameEl = document.getElementById("festival-countdown-event-name");
-            const rolloverTag = document.getElementById("festival-countdown-rollover-tag");
-            const fullSolarEl = document.getElementById("festival-countdown-full-solar");
-            const fullLunarEl = document.getElementById("festival-countdown-full-lunar");
+            setText(
+                "festival-countdown-solar-text",
+                `${viWeekdayFormatter.format(targetDate)}, ngày ${pad(tD)} tháng ${pad(tM)} năm ${tY} Dương lịch`,
+            );
 
-            if (nameEl) nameEl.textContent = titleText;
-            if (headingEl) {
-                headingEl.setAttribute("title", `Thời gian còn lại đến ${titleText} (${dispDate})`);
+            const lInfo = window.LunarEngine.getFullDayInfo(tD, tM, tY);
+            setText(
+                "festival-countdown-lunar-text",
+                `Nhằm ngày ${pad(lInfo.lunarDay)}/${pad(lInfo.lunarMonth)} Âm lịch (Năm ${lInfo.yearCanChi} • Ngày ${lInfo.dayCanChi} – ${lInfo.dayNapAm})`,
+            );
+
+            updateReminderButtonState(ev);
+            tickMasterCountdown();
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const diffInYear = Math.round((ev.dateObj - today) / 86400000);
+            setText(
+                "festival-hero-countdown",
+                diffInYear > 0
+                    ? `Còn ${diffInYear} ngày`
+                    : diffInYear < 0
+                      ? `Kỳ tới • ${diffDaysFromToday} ngày`
+                      : "Diễn ra hôm nay",
+            );
+
+            const typeWrap = document.getElementById("festival-hero-type");
+            if (typeWrap) typeWrap.dataset.calendarType = ev.calType;
+            setText(
+                "festival-hero-type-text",
+                ev.tradition === "buddhism"
+                    ? "Lễ Phật giáo"
+                    : ev.isSolarTerm
+                      ? "Tiết khí"
+                      : ev.calType === "lunar"
+                        ? ev.major
+                            ? "Đại lễ Âm lịch"
+                            : "Lễ Âm lịch"
+                        : ev.major
+                          ? "Đại lễ Dương lịch"
+                          : "Lễ Dương lịch",
+            );
+            const dotEl = document.querySelector("#festival-hero-type .festival-cal__dot");
+            if (dotEl) {
+                dotEl.className = `festival-cal__dot festival-cal__dot--${ev.tradition === "buddhism" ? "buddhism" : ev.calType === "lunar" ? "lunar" : "solar"}`;
             }
 
-            if (rolloverTag) {
-                rolloverTag.textContent = isRolloverNextYear
-                    ? `Kỳ lễ tiếp theo (${tYear}) • Còn ${diffDaysFromToday} ngày`
-                    : `Sắp diễn ra • Còn ${diffDaysFromToday} ngày`;
+            const heroSolarEl = document.getElementById("festival-hero-solar");
+            if (heroSolarEl) {
+                heroSolarEl.textContent = ev.solarShort;
+                heroSolarEl.setAttribute("datetime", ev.iso);
+            }
+            setText("festival-hero-weekday", ev.weekday);
+            setText("festival-hero-year", `Năm ${ev.sYear} (${ev.info.yearCanChi})`);
+            setText("festival-hero-title", ev.displayName);
+
+            const heroLunarEl = document.getElementById("festival-hero-lunar");
+            if (heroLunarEl) {
+                heroLunarEl.innerHTML = `Nhằm ngày <strong>${escapeHtml(ev.lunarShort)} Âm lịch</strong> (Ngày ${escapeHtml(ev.info.dayCanChi)} • ${escapeHtml(ev.info.dayNapAm)})`;
             }
 
-            const weekdayStr = viWeekdayFormatter.format(targetDate);
-            const solarLineStr = `📅 ${weekdayStr}, ngày ${pad(tDay)} tháng ${pad(tMonth)} năm ${tYear} Dương lịch`;
-            if (fullSolarEl) {
-                fullSolarEl.textContent = solarLineStr;
-                fullSolarEl.setAttribute("title", solarLineStr);
-            }
+            setText("festival-hero-desc", ev.desc);
+            setText("festival-hero-hours", ev.info.goodHoursStr);
+            document.getElementById("festival-hero-link")?.setAttribute("href", `./day.html?date=${ev.iso}`);
+            document
+                .getElementById("festival-hero-zodiac")
+                ?.setAttribute("src", `./assets/icons/zodiac/${ev.zodiac}.svg`);
 
-            if (window.LunarEngine && fullLunarEl) {
-                const lInfo = window.LunarEngine.getFullDayInfo(tDay, tMonth, tYear);
-                const lunarLineStr = `🌙 Nhằm ngày ${pad(lInfo.lunarDay)}/${pad(lInfo.lunarMonth)} Âm lịch (Năm ${lInfo.yearCanChi} • Ngày ${lInfo.dayCanChi} - ${lInfo.dayNapAm})`;
-                fullLunarEl.textContent = lunarLineStr;
-                fullLunarEl.setAttribute("title", lunarLineStr);
-            }
+            gridEl?.querySelectorAll(".festival-tile").forEach((tile) => {
+                const isSel = tile.dataset.eventId === activeEventId;
+                tile.classList.toggle("is-active", isSel);
+                tile.setAttribute("aria-pressed", String(isSel));
+                tile.setAttribute("tabindex", isSel ? "0" : "-1");
+            });
+
+            document.querySelectorAll("#festival-upcoming-strip .festival-upcoming-bar__item").forEach((item) => {
+                item.classList.toggle("is-active", item.dataset.pickUpcoming === activeEventId);
+            });
 
             renderCustomPickerOptions();
-            tickMasterCountdown();
             syncCountdownStickyGap();
         };
 
-        // 6. Cập nhật Thẻ Hero bên trái
-        const syncTileToHero = (tile, alsoUpdateCountdown = false) => {
-            if (!tile) return;
-            const { date, solar, lunar, weekday, calendarType, zodiac, major, desc } = tile.dataset;
-            const titleText = tile.querySelector('[itemprop="name"]')?.textContent?.trim() || "";
-            const activeYear = app.dataset.activeYear || "2026";
+        const renderBentoGridMarkup = () => {
+            if (!gridEl) return;
 
-            const [y, m, d] = String(date).split("-").map(Number);
-            const eventDate = new Date(y, m - 1, d);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const diffDays = Math.round((eventDate - today) / 86400000);
-
-            let subtlePrediction = `Hôm nay diễn ra ${titleText}`;
-            if (diffDays > 0) {
-                subtlePrediction = `Còn ${diffDays} ngày nữa là đến ${titleText}`;
-            } else if (diffDays < 0) {
-                const { targetDate, diffDaysFromToday } = resolveSmartCountdownTarget(tile);
-                subtlePrediction = `Kỳ tới còn ${diffDaysFromToday} ngày (${pad(targetDate.getDate())}/${pad(targetDate.getMonth() + 1)}/${targetDate.getFullYear()})`;
-            }
-
-            const heroPillEl = document.getElementById("festival-hero-countdown");
-            if (heroPillEl) {
-                heroPillEl.textContent = subtlePrediction;
-                heroPillEl.setAttribute(
-                    "title",
-                    diffDays < 0 ? `Đã qua ${Math.abs(diffDays)} ngày • ${subtlePrediction}` : subtlePrediction,
-                );
-            }
-
-            document.getElementById("festival-hero-type").dataset.calendarType = calendarType;
-            document.getElementById("festival-hero-type-text").textContent =
-                calendarType === "lunar"
-                    ? major === "true"
-                        ? "Đại lễ Âm lịch"
-                        : "Lễ Âm lịch"
-                    : major === "true"
-                      ? "Đại lễ Dương lịch"
-                      : "Lễ Dương lịch";
-
-            const dotEl = document.querySelector("#festival-hero-type .festival-cal__dot");
-            if (dotEl) {
-                dotEl.className = `festival-cal__dot festival-cal__dot--${calendarType === "lunar" ? "lunar" : "solar"}`;
-            }
-
-            document.getElementById("festival-hero-solar").textContent = solar;
-            document.getElementById("festival-hero-solar").setAttribute("datetime", date);
-            document.getElementById("festival-hero-weekday").textContent = weekday;
-
-            const descText =
-                desc ||
-                tile.querySelector(".festival-tile__desc")?.textContent?.trim() ||
-                `Sự kiện ${titleText} diễn ra vào ngày ${solar}/${activeYear} Dương lịch (nhằm ngày ${lunar} Âm lịch).`;
-            const heroDescEl = document.getElementById("festival-hero-desc");
-            if (heroDescEl) {
-                heroDescEl.textContent = descText;
-                heroDescEl.setAttribute("title", descText);
-            }
-
-            const heroLunarEl = document.getElementById("festival-hero-lunar");
-            const heroHoursEl = document.getElementById("festival-hero-hours");
-
-            if (window.LunarEngine && y && m && d) {
-                const info = window.LunarEngine.getFullDayInfo(d, m, y);
-                document.getElementById("festival-hero-year").textContent = `Năm ${activeYear} (${info.yearCanChi})`;
-                if (heroLunarEl) {
-                    heroLunarEl.innerHTML = `Nhằm ngày <strong>${lunar} Âm lịch</strong> (Ngày ${info.dayCanChi} • ${info.dayNapAm})`;
-                    heroLunarEl.setAttribute(
-                        "title",
-                        `Nhằm ngày ${lunar} Âm lịch (Ngày ${info.dayCanChi} • ${info.dayNapAm})`,
-                    );
+            const monthsWithMajor = new Set(
+                currentYearEvents.filter((e) => e.major || e.dayOff).map((e) => String(e.sMonth)),
+            );
+            monthTabs.forEach((tab) => {
+                const m = tab.dataset.monthFilter;
+                if (m && m !== "all") {
+                    if (monthsWithMajor.has(m)) tab.dataset.hasMajor = "true";
+                    else tab.removeAttribute("data-has-major");
                 }
-                if (heroHoursEl) {
-                    heroHoursEl.textContent = info.goodHoursStr;
-                    heroHoursEl.setAttribute("title", info.goodHoursStr);
+            });
+
+            gridEl.innerHTML = currentYearEvents
+                .map((ev) => {
+                    const isSel = ev.id === activeEventId;
+                    const dayOffBadge = ev.dayOff
+                        ? `<span class="festival-tile__badge festival-tile__badge--dayoff">Nghỉ lễ</span>`
+                        : "";
+                    const typeLabel = ev.isSolarTerm
+                        ? "Tiết khí"
+                        : ev.calType === "lunar"
+                          ? `${ev.lunarShort} ÂL`
+                          : "Dương lịch";
+
+                    // Cấp 1: Đại lễ 2x2 đậm
+                    if (ev.tier === "major") {
+                        return `
+                            <button type="button" class="festival-tile festival-tile--major ${isSel ? "is-active" : ""}" tabindex="${isSel ? "0" : "-1"}" aria-pressed="${isSel}" aria-controls="festival-hero-card festival-countdown-bar" itemprop="itemListElement" itemscope itemtype="https://schema.org/Event" data-event-id="${escapeHtml(ev.id)}" data-tier="major" data-major="true" data-extra="${!ev.featured}" data-dayoff="${ev.dayOff}" data-date="${ev.iso}" data-month="${ev.sMonth}" data-calendar-type="${ev.calType}" data-tradition="${ev.tradition}">
+                                <link itemprop="url" href="./day.html?date=${ev.iso}" />
+                                <div class="festival-tile__head">
+                                    <span class="festival-tile__major-tag">${escapeHtml(ev.majorTag)}</span>
+                                    <span class="festival-tile__type-pill">${ev.calType === "lunar" ? `${escapeHtml(ev.lunarShort)} Âm lịch` : "Dương lịch"}</span>
+                                </div>
+                                <div class="festival-tile__main">
+                                    <h3 class="festival-tile__title" itemprop="name">${escapeHtml(ev.displayName)}</h3>
+                                    <p class="festival-tile__desc" itemprop="description">${escapeHtml(ev.desc)}</p>
+                                </div>
+                                <div class="festival-tile__foot">
+                                    <div class="festival-tile__big-date">
+                                        <time itemprop="startDate" datetime="${ev.iso}" class="festival-tile__big-num">${escapeHtml(ev.solarShort)}</time>
+                                        <span class="festival-tile__big-sub">${escapeHtml(ev.weekday)} • ${ev.shortTag ? escapeHtml(ev.shortTag) : `${escapeHtml(ev.lunarShort)} Âm lịch`}</span>
+                                    </div>
+                                    <span class="festival-tile__cta" aria-hidden="true">${ARROW_DIAG_SVG}</span>
+                                </div>
+                                <img src="./assets/icons/zodiac/${ev.zodiac}.svg" alt="" aria-hidden="true" class="festival-tile__zodiac" />
+                            </button>
+                        `;
+                    }
+
+                    // Cấp 2: Lễ Nổi Bật 2x1 ngang, nền tint dịu + mô tả ngắn
+                    if (ev.tier === "highlight") {
+                        return `
+                            <button type="button" class="festival-tile festival-tile--highlight ${isSel ? "is-active" : ""}" tabindex="${isSel ? "0" : "-1"}" aria-pressed="${isSel}" aria-controls="festival-hero-card festival-countdown-bar" itemprop="itemListElement" itemscope itemtype="https://schema.org/Event" data-event-id="${escapeHtml(ev.id)}" data-tier="highlight" data-major="false" data-extra="${!ev.featured}" data-dayoff="${ev.dayOff}" data-date="${ev.iso}" data-month="${ev.sMonth}" data-calendar-type="${ev.calType}" data-tradition="${ev.tradition}">
+                                <link itemprop="url" href="./day.html?date=${ev.iso}" />
+                                <div class="festival-tile__head">
+                                    <span class="festival-tile__day-badge ${ev.calType === "lunar" ? "festival-tile__day-badge--lunar" : ""}">${escapeHtml(ev.solarShort)}</span>
+                                    <div class="festival-tile__head-badges">
+                                        ${dayOffBadge || `<span class="festival-tile__badge festival-tile__badge--highlight">Lễ nổi bật</span>`}
+                                        <span class="festival-tile__badge festival-tile__badge--${ev.calType === "lunar" ? "lunar" : "solar"}">${escapeHtml(typeLabel)}</span>
+                                    </div>
+                                </div>
+                                <div class="festival-tile__body">
+                                    <strong class="festival-tile__name" itemprop="name">${escapeHtml(ev.displayName)}</strong>
+                                    <p class="festival-tile__summary" itemprop="description">${escapeHtml(ev.desc)}</p>
+                                    <span class="festival-tile__meta"><time itemprop="startDate" datetime="${ev.iso}">${escapeHtml(ev.weekday)}</time> • ${ev.shortTag ? escapeHtml(ev.shortTag) : `${escapeHtml(ev.lunarShort)} ÂL`}</span>
+                                </div>
+                            </button>
+                        `;
+                    }
+
+                    // Cấp 3: Sự kiện chuẩn 1x1
+                    return `
+                        <button type="button" class="festival-tile ${isSel ? "is-active" : ""}" tabindex="${isSel ? "0" : "-1"}" aria-pressed="${isSel}" aria-controls="festival-hero-card festival-countdown-bar" itemprop="itemListElement" itemscope itemtype="https://schema.org/Event" data-event-id="${escapeHtml(ev.id)}" data-tier="normal" data-major="false" data-extra="${!ev.featured}" data-dayoff="${ev.dayOff}" data-date="${ev.iso}" data-month="${ev.sMonth}" data-calendar-type="${ev.calType}" data-tradition="${ev.tradition}">
+                            <link itemprop="url" href="./day.html?date=${ev.iso}" />
+                            <div class="festival-tile__head">
+                                <span class="festival-tile__day-badge ${ev.calType === "lunar" ? "festival-tile__day-badge--lunar" : ""}">${escapeHtml(ev.solarShort)}</span>
+                                <div class="festival-tile__head-badges">
+                                    ${dayOffBadge}
+                                    <span class="festival-tile__badge festival-tile__badge--${ev.calType === "lunar" ? "lunar" : "solar"}">${escapeHtml(typeLabel)}</span>
+                                </div>
+                            </div>
+                            <div class="festival-tile__body">
+                                <strong class="festival-tile__name" itemprop="name">${escapeHtml(ev.displayName)}</strong>
+                                <span class="festival-tile__meta"><time itemprop="startDate" datetime="${ev.iso}">${escapeHtml(ev.weekday)}</time> • ${ev.shortTag ? escapeHtml(ev.shortTag) : `${escapeHtml(ev.lunarShort)} ÂL`}</span>
+                            </div>
+                        </button>
+                    `;
+                })
+                .join("");
+        };
+
+        // Lọc sự kiện + Mở rộng theo từng đợt (+24 sự kiện mỗi lần bấm)
+        const applyGridFilters = () => {
+            const { activeFilter = "all", activeMonth = "all" } = app.dataset;
+            const query = (searchInput?.value || "").trim().toLowerCase();
+            const now = new Date();
+            const todayIso = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+            const isFilteringSpecific = activeFilter !== "all" || activeMonth !== "all" || Boolean(query);
+
+            const tiles = Array.from(gridEl?.querySelectorAll(".festival-tile") || []);
+            const matchingAll = [];
+
+            let cAll = 0;
+            let cDayoff = 0;
+            let cLunar = 0;
+            let cSolar = 0;
+            let cBuddhism = 0;
+            let cUpcoming = 0;
+
+            tiles.forEach((tile) => {
+                const ev = currentYearEvents.find((e) => e.id === tile.dataset.eventId);
+                if (!ev) return;
+
+                const inMonth = activeMonth === "all" || String(ev.sMonth) === String(activeMonth);
+                const matchQuery =
+                    !query ||
+                    `${ev.displayName} ${ev.desc} ${ev.solarShort} ${ev.lunarShort} ${ev.shortTag || ""}`
+                        .toLowerCase()
+                        .includes(query);
+
+                if (inMonth && matchQuery) {
+                    cAll++;
+                    if (ev.dayOff) cDayoff++;
+                    if (ev.calType === "lunar") cLunar++;
+                    if (ev.calType === "solar") cSolar++;
+                    if (ev.tradition === "buddhism") cBuddhism++;
+                    if (ev.iso >= todayIso) cUpcoming++;
+                }
+
+                let ok = inMonth && matchQuery;
+                if (activeFilter === "dayoff" && !ev.dayOff) ok = false;
+                if (activeFilter === "lunar" && ev.calType !== "lunar") ok = false;
+                if (activeFilter === "solar" && ev.calType !== "solar") ok = false;
+                if (activeFilter === "buddhism" && ev.tradition !== "buddhism") ok = false;
+                if (activeFilter === "upcoming" && ev.iso < todayIso) ok = false;
+
+                if (ok) matchingAll.push(tile);
+                else tile.hidden = true;
+            });
+
+            // Xác định tập thẻ hiển thị theo đợt (+24)
+            const visibleSet = new Set();
+            if (!isFilteringSpecific) {
+                const featuredTiles = matchingAll.filter((t) => t.dataset.extra !== "true");
+                const extraTiles = matchingAll.filter((t) => t.dataset.extra === "true");
+                featuredTiles.forEach((t) => visibleSet.add(t));
+                extraTiles.slice(0, visibleBatch * BATCH_SIZE).forEach((t) => visibleSet.add(t));
+            } else {
+                const limit = BATCH_SIZE * (visibleBatch + 1);
+                matchingAll.slice(0, limit).forEach((t) => visibleSet.add(t));
+            }
+
+            const visibleTiles = [];
+            matchingAll.forEach((tile) => {
+                const show = visibleSet.has(tile);
+                tile.hidden = !show;
+                if (show) visibleTiles.push(tile);
+            });
+
+            setText("count-filter-all", String(cAll));
+            setText("count-filter-dayoff", String(cDayoff));
+            setText("count-filter-lunar", String(cLunar));
+            setText("count-filter-solar", String(cSolar));
+            setText("count-filter-buddhism", String(cBuddhism));
+            setText("count-filter-upcoming", String(cUpcoming));
+
+            syncBentoRowFill(visibleTiles);
+
+            const emptyEl = document.getElementById("festival-empty-state");
+            if (emptyEl) emptyEl.hidden = visibleTiles.length > 0;
+            if (resetBtn) resetBtn.hidden = !isFilteringSpecific;
+
+            const remaining = matchingAll.length - visibleTiles.length;
+            if (moreBtn && moreLabel) {
+                if (remaining > 0) {
+                    const nextChunk = Math.min(BATCH_SIZE, remaining);
+                    moreBtn.hidden = false;
+                    moreBtn.setAttribute("aria-expanded", String(visibleBatch > 0));
+                    moreLabel.textContent = `+ Xem thêm ${nextChunk} sự kiện (còn ${remaining})`;
+                } else {
+                    moreBtn.hidden = true;
                 }
             }
 
-            const heroTitleEl = document.getElementById("festival-hero-title");
-            if (heroTitleEl) {
-                heroTitleEl.textContent = titleText;
-                heroTitleEl.setAttribute("title", titleText);
+            if (collapseBtn) {
+                collapseBtn.hidden = visibleBatch === 0;
             }
 
-            document.getElementById("festival-hero-link").href = `./day.html?date=${date}`;
-            document.getElementById("festival-hero-zodiac").src = `./assets/icons/zodiac/${zodiac || "horse"}.svg`;
-
-            if (alsoUpdateCountdown) {
-                allTiles.forEach((el) => {
-                    const isSel = el === tile;
-                    el.classList.toggle("is-active", isSel);
-                    el.setAttribute("aria-pressed", String(isSel));
-                    el.setAttribute("tabindex", isSel ? "0" : "-1");
-                });
-                syncTileToMasterCountdown(tile);
+            if (totalCountEl) {
+                totalCountEl.textContent = `Đang hiển thị ${visibleTiles.length} / ${matchingAll.length} sự kiện`;
             }
         };
 
-        // 7. Sự kiện Hover & Click trên 38 Card <button>
-        allTiles.forEach((tile) => {
-            tile.addEventListener("mouseenter", () => syncTileToHero(tile, false));
-            tile.addEventListener("focus", () => syncTileToHero(tile, false));
-            tile.addEventListener("click", () => syncTileToHero(tile, true));
+        const loadYear = (targetYear, { preferredEventId = "", syncUrl = true } = {}) => {
+            activeYear = Math.min(MAX_YEAR, Math.max(MIN_YEAR, Number(targetYear) || new Date().getFullYear()));
+            visibleBatch = 0;
+            app.dataset.activeYear = String(activeYear);
 
-            tile.addEventListener("keydown", (e) => {
-                const visibleTiles = allTiles.filter((t) => !t.hidden);
-                const curVisIdx = visibleTiles.indexOf(tile);
-                if (curVisIdx === -1) return;
+            const headingYear = document.getElementById("festival-heading-year");
+            if (headingYear) {
+                headingYear.textContent = String(activeYear);
+                headingYear.setAttribute("datetime", String(activeYear));
+            }
+            setText("festival-year-label", `Năm ${activeYear}`);
+            document.title = `Sự Kiện & Lễ Tết Trong Năm ${activeYear} - Lịch Phong Thủy`;
 
-                let nextTile = null;
-                if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                    nextTile = visibleTiles[(curVisIdx + 1) % visibleTiles.length];
-                } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
-                    nextTile = visibleTiles[(curVisIdx - 1 + visibleTiles.length) % visibleTiles.length];
-                }
+            if (prevYearBtn) prevYearBtn.disabled = activeYear <= MIN_YEAR;
+            if (nextYearBtn) nextYearBtn.disabled = activeYear >= MAX_YEAR;
 
-                if (nextTile) {
-                    e.preventDefault();
-                    syncTileToHero(nextTile, true);
-                    nextTile.focus();
-                }
-            });
+            currentYearEvents = buildEventsForYear(activeYear);
+            renderYearSummaryCard(activeYear, currentYearEvents);
+            renderYearDropdownList(yearSearch?.value || "");
+            renderBentoGridMarkup();
+            applyGridFilters();
+            buildHolidayPlannerCards(activeYear);
+
+            const now = new Date();
+            const todayIso = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
+            const chosen =
+                currentYearEvents.find((e) => e.id === preferredEventId) ||
+                currentYearEvents.find((e) => e.id === activeEventId) ||
+                currentYearEvents.find((e) => e.iso >= todayIso) ||
+                currentYearEvents.find((e) => e.id === "tet-nguyen-dan-mung-1") ||
+                currentYearEvents[0];
+
+            if (chosen) selectEventById(chosen.id, { syncUrl });
+            renderUpcomingTop3Strip();
+        };
+
+        // Click-only trên lưới Bento
+        gridEl?.addEventListener("click", (e) => {
+            const tile = e.target.closest(".festival-tile");
+            if (tile) selectEventById(tile.dataset.eventId, { syncUrl: true });
         });
 
-        // 8. Sự kiện trên Custom Dropdown chọn sự kiện (Kiểu A + Search + 3 Tabs)
+        gridEl?.addEventListener("keydown", (e) => {
+            const tile = e.target.closest(".festival-tile");
+            if (!tile) return;
+            const vis = Array.from(gridEl.querySelectorAll(".festival-tile")).filter((t) => !t.hidden);
+            const idx = vis.indexOf(tile);
+            if (idx === -1) return;
+
+            let nextTile = null;
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") nextTile = vis[(idx + 1) % vis.length];
+            if (e.key === "ArrowLeft" || e.key === "ArrowUp") nextTile = vis[(idx - 1 + vis.length) % vis.length];
+            if (nextTile) {
+                e.preventDefault();
+                selectEventById(nextTile.dataset.eventId, { syncUrl: true });
+                nextTile.focus();
+            }
+        });
+
+        document.getElementById("festival-upcoming-strip")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pick-upcoming]");
+            if (btn) selectEventById(btn.dataset.pickUpcoming, { syncUrl: true });
+        });
+
+        document.getElementById("festival-planner-grid")?.addEventListener("click", (e) => {
+            const card = e.target.closest("[data-planner-event]");
+            if (!card || !card.dataset.plannerEvent) return;
+            selectEventById(card.dataset.plannerEvent, { syncUrl: true });
+            document.getElementById("festival-hero-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        document.getElementById("festival-hero-guide-btn")?.addEventListener("click", () => {
+            const cur = currentYearEvents.find((e) => e.id === activeEventId);
+            if (cur) openGuideModal(cur);
+        });
+
+        document.getElementById("festival-guide-close")?.addEventListener("click", closeGuideModal);
+        document.getElementById("festival-guide-cancel")?.addEventListener("click", closeGuideModal);
+        document.getElementById("festival-guide-backdrop")?.addEventListener("click", closeGuideModal);
+        document.addEventListener("keydown", (e) => {
+            const modal = document.getElementById("festival-guide-modal");
+            if (e.key === "Escape" && modal && !modal.hidden) closeGuideModal();
+        });
+
+        document.getElementById("festival-guide-wishes")?.addEventListener("click", async (e) => {
+            const btn = e.target.closest("[data-wish-text]");
+            if (!btn) return;
+            const ok = await copyTextSafe(btn.dataset.wishText || "");
+            const label = btn.querySelector("span");
+            btn.classList.add("is-copied");
+            if (label) label.textContent = ok ? "✓ Đã chép" : "Thử lại";
+            setTimeout(() => {
+                btn.classList.remove("is-copied");
+                if (label) label.textContent = "Sao chép";
+            }, 1800);
+        });
+
+        remindBtn?.addEventListener("click", () => {
+            const ev = currentYearEvents.find((e) => e.id === activeEventId);
+            if (!ev) return;
+            const { targetDate } = resolveSmartCountdownTarget(ev);
+            const key = `${ev.id}::${targetDate.getFullYear()}`;
+            const map = loadRemindersMap();
+
+            if (map[key]) {
+                delete map[key];
+            } else {
+                const remindDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate() - 3);
+                map[key] = {
+                    eventId: ev.id,
+                    title: ev.displayName,
+                    eventDate: toIsoDate(targetDate.getFullYear(), targetDate.getMonth() + 1, targetDate.getDate()),
+                    remindDate: toIsoDate(remindDate.getFullYear(), remindDate.getMonth() + 1, remindDate.getDate()),
+                };
+            }
+            saveRemindersMap(map);
+            updateReminderButtonState(ev);
+        });
+
+        if (shareBtn) {
+            let resetShareTimer = null;
+            shareBtn.addEventListener("click", async () => {
+                const url = new URL(window.location.href);
+                url.searchParams.set("year", String(activeYear));
+                if (activeEventId) url.searchParams.set("event", activeEventId);
+
+                const ok = await copyTextSafe(url.toString());
+                shareBtn.classList.add("is-copied");
+                setText("festival-share-label", ok ? "Đã sao chép link!" : "Sao chép trên thanh URL");
+
+                clearTimeout(resetShareTimer);
+                resetShareTimer = setTimeout(() => {
+                    shareBtn.classList.remove("is-copied");
+                    setText("festival-share-label", "Chia sẻ đếm ngược");
+                }, 2200);
+            });
+        }
+
         if (customDropdown) {
             const summaryEl = customDropdown.querySelector("summary");
             customDropdown.addEventListener("toggle", () => {
                 summaryEl?.setAttribute("aria-expanded", String(customDropdown.open));
                 if (customDropdown.open) {
                     renderCustomPickerOptions();
+                    setTimeout(() => pickerSearchInput?.focus(), 30);
                 }
             });
 
-            pickerSearchInput?.addEventListener("input", () => {
-                renderCustomPickerOptions();
-            });
+            pickerSearchInput?.addEventListener("input", renderCustomPickerOptions);
 
             pickerTabs.forEach((tab) => {
                 tab.addEventListener("click", (e) => {
@@ -412,139 +1477,17 @@
             });
 
             pickerListEl?.addEventListener("click", (e) => {
-                const optBtn = e.target.closest("[data-pick-event-id]");
-                if (!optBtn) return;
+                const opt = e.target.closest("[data-pick-event-id]");
+                if (!opt) return;
                 e.stopPropagation();
-
-                const chosenId = optBtn.dataset.pickEventId;
-                const targetTile = allTiles.find((t) => t.dataset.eventId === chosenId);
                 customDropdown.removeAttribute("open");
-
-                if (!targetTile) return;
-
-                if (targetTile.hidden) {
-                    app.dataset.expanded = "true";
-                    app.dataset.activeFilter = "all";
-                    app.dataset.activeMonth = "all";
-                    applyGridFilters();
-                }
-
-                syncTileToHero(targetTile, true);
-
-                if (scrollViewport) {
-                    const topPos =
-                        targetTile.offsetTop -
-                        scrollViewport.offsetTop -
-                        scrollViewport.clientHeight / 2 +
-                        targetTile.clientHeight / 2;
-                    scrollViewport.scrollTo({ top: Math.max(0, topPos), behavior: "smooth" });
-                }
-            });
-        }
-
-        // 9. Hàm lọc O(n) trong 1 vòng lặp duy nhất
-        const applyGridFilters = () => {
-            const { activeFilter = "all", activeMonth = "all", expanded } = app.dataset;
-            const isExpanded = expanded === "true";
-
-            const now = new Date();
-            const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-            const isFilteringSpecific = activeFilter !== "all" || activeMonth !== "all";
-
-            const matchingAll = [];
-            const visibleTiles = [];
-
-            let countMonthAll = 0;
-            let countMonthLunar = 0;
-            let countMonthSolar = 0;
-            let countMonthUpcoming = 0;
-
-            allTiles.forEach((tile) => {
-                const { calendarType, month, date = "", extra } = tile.dataset;
-
-                const isBelongToMonth = activeMonth === "all" || String(month) === String(activeMonth);
-                if (isBelongToMonth) {
-                    countMonthAll++;
-                    if (calendarType === "lunar") countMonthLunar++;
-                    if (calendarType === "solar") countMonthSolar++;
-                    if (date >= todayIso) countMonthUpcoming++;
-                }
-
-                let matchesCriteria = isBelongToMonth;
-                if (activeFilter === "lunar" && calendarType !== "lunar") matchesCriteria = false;
-                if (activeFilter === "solar" && calendarType !== "solar") matchesCriteria = false;
-                if (activeFilter === "upcoming" && date < todayIso) matchesCriteria = false;
-
-                if (matchesCriteria) {
-                    matchingAll.push(tile);
-                    const shouldShow = isFilteringSpecific || isExpanded || extra !== "true";
-                    tile.hidden = !shouldShow;
-                    if (shouldShow) visibleTiles.push(tile);
-                } else {
-                    tile.hidden = true;
-                }
-            });
-
-            document.getElementById("count-filter-all").textContent = String(countMonthAll);
-            document.getElementById("count-filter-lunar").textContent = String(countMonthLunar);
-            document.getElementById("count-filter-solar").textContent = String(countMonthSolar);
-            document.getElementById("count-filter-upcoming").textContent = String(countMonthUpcoming);
-
-            syncBentoRowFill(visibleTiles);
-
-            const emptyStateEl = document.getElementById("festival-empty-state");
-            if (emptyStateEl) emptyStateEl.hidden = visibleTiles.length > 0;
-
-            const hasActiveVisible = visibleTiles.some((t) => t.classList.contains("is-active"));
-            if (!hasActiveVisible && visibleTiles.length > 0) {
-                syncTileToHero(visibleTiles[0], false);
-            }
-
-            const resetBtn = document.getElementById("festival-reset-btn");
-            if (resetBtn) {
-                resetBtn.hidden = activeMonth === "all" && activeFilter === "all";
-                if (!resetBtn.dataset.hasListener) {
-                    resetBtn.addEventListener("click", () => {
-                        app.dataset.activeFilter = "all";
-                        filterBtns.forEach((b) => {
-                            const isAll = b.dataset.festivalFilter === "all";
-                            b.classList.toggle("is-active", isAll);
-                            b.setAttribute("aria-pressed", String(isAll));
-                        });
-                        selectMonthTab(app.querySelector('[data-month-filter="all"]'), false);
-                    });
-                    resetBtn.dataset.hasListener = "true";
-                }
-            }
-
-            if (moreBtn && moreLabel) {
-                const hiddenExtraCount = matchingAll.length - visibleTiles.length;
-                if (isFilteringSpecific || (hiddenExtraCount === 0 && !isExpanded)) {
-                    moreBtn.hidden = true;
-                } else {
-                    moreBtn.hidden = false;
-                    moreBtn.setAttribute("aria-expanded", String(isExpanded));
-                    moreLabel.textContent = isExpanded
-                        ? "Thu gọn danh sách sự kiện"
-                        : `+ Xem thêm ${hiddenExtraCount} sự kiện khác trong năm`;
-                }
-            }
-
-            if (totalCountEl) {
-                totalCountEl.textContent = `Đang hiển thị ${visibleTiles.length} / ${matchingAll.length} sự kiện`;
-            }
-        };
-
-        if (moreBtn) {
-            moreBtn.addEventListener("click", () => {
-                const nextExpanded = app.dataset.expanded !== "true";
-                app.dataset.expanded = String(nextExpanded);
-                applyGridFilters();
+                selectEventById(opt.dataset.pickEventId, { syncUrl: true });
             });
         }
 
         filterBtns.forEach((btn) => {
             btn.addEventListener("click", () => {
+                visibleBatch = 0;
                 app.dataset.activeFilter = btn.dataset.festivalFilter || "all";
                 filterBtns.forEach((b) => {
                     const isMatch = b === btn;
@@ -552,21 +1495,26 @@
                     b.setAttribute("aria-pressed", String(isMatch));
                 });
                 applyGridFilters();
-                if (scrollViewport) scrollViewport.scrollTo({ top: 0, behavior: "smooth" });
             });
+        });
+
+        searchInput?.addEventListener("input", () => {
+            visibleBatch = 0;
+            applyGridFilters();
         });
 
         const selectMonthTab = (targetTab, shouldFocus = false) => {
             if (!targetTab) return;
+            visibleBatch = 0;
             const { monthFilter = "all", quarter = "all" } = targetTab.dataset;
             app.dataset.activeMonth = monthFilter;
             app.dataset.activeQuarter = quarter;
 
             monthTabs.forEach((tab) => {
-                const isSelected = tab === targetTab;
-                tab.classList.toggle("is-active", isSelected);
-                tab.setAttribute("aria-selected", String(isSelected));
-                tab.setAttribute("tabindex", isSelected ? "0" : "-1");
+                const isSel = tab === targetTab;
+                tab.classList.toggle("is-active", isSel);
+                tab.setAttribute("aria-selected", String(isSel));
+                tab.setAttribute("tabindex", isSel ? "0" : "-1");
             });
 
             app.querySelectorAll(".festival-seasons-bento__quarter").forEach((qBox) => {
@@ -574,7 +1522,6 @@
             });
 
             applyGridFilters();
-            if (scrollViewport) scrollViewport.scrollTo({ top: 0, behavior: "smooth" });
             if (shouldFocus) targetTab.focus();
         };
 
@@ -592,121 +1539,86 @@
             });
         });
 
-        // 10. Giới hạn chọn Năm trong phạm vi hợp lý (2025 - 2027)
-        const updateFestivalYear = (newYear) => {
-            const clampedYear = Math.min(2027, Math.max(2025, Number(newYear) || 2026));
-            app.dataset.activeYear = String(clampedYear);
+        resetBtn?.addEventListener("click", () => {
+            visibleBatch = 0;
+            app.dataset.activeFilter = "all";
+            if (searchInput) searchInput.value = "";
+            filterBtns.forEach((b) => {
+                const isAll = b.dataset.festivalFilter === "all";
+                b.classList.toggle("is-active", isAll);
+                b.setAttribute("aria-pressed", String(isAll));
+            });
+            selectMonthTab(app.querySelector('[data-month-filter="all"]'), false);
+        });
 
-            document.getElementById("festival-heading-year").textContent = String(clampedYear);
-            document.getElementById("festival-heading-year").setAttribute("datetime", String(clampedYear));
-            document.getElementById("festival-year-label").textContent = `Năm ${clampedYear}`;
-
-            if (yearDropdown) {
-                yearDropdown.querySelectorAll(".month-cal__option").forEach((opt) => {
-                    const isSel = Number(opt.dataset.year) === clampedYear;
-                    opt.classList.toggle("is-selected", isSel);
-                    opt.setAttribute("aria-selected", String(isSel));
-                });
-            }
-
-            if (window.LunarEngine) {
-                allTiles.forEach((tile) => {
-                    const calType = tile.dataset.calendarType;
-                    let sDay;
-                    let sMonth;
-                    let sYear = clampedYear;
-
-                    if (calType === "lunar" && tile.dataset.lunarDay && tile.dataset.lunarMonth) {
-                        const lDay = Number(tile.dataset.lunarDay);
-                        const lMonth = Number(tile.dataset.lunarMonth);
-                        const lYearForConvert = lMonth === 12 ? clampedYear - 1 : clampedYear;
-                        const converted = window.LunarEngine.convertLunar2Solar(lDay, lMonth, lYearForConvert, 0);
-                        if (converted && converted.sDay > 0) {
-                            sDay = converted.sDay;
-                            sMonth = converted.sMonth;
-                            sYear = converted.sYear;
-                        }
-                    } else {
-                        const [origD, origM] = String(tile.dataset.solar || "01/01")
-                            .split("/")
-                            .map(Number);
-                        sDay = origD;
-                        sMonth = origM;
-                    }
-
-                    if (sDay && sMonth) {
-                        const isoStr = `${sYear}-${pad(sMonth)}-${pad(sDay)}`;
-                        const solarShort = `${pad(sDay)}/${pad(sMonth)}`;
-                        const dateObj = new Date(sYear, sMonth - 1, sDay);
-                        const weekdayStr = viWeekdayFormatter.format(dateObj);
-                        const lunarObj = window.LunarEngine.convertSolar2Lunar(sDay, sMonth, sYear);
-                        const lunarShort = `${pad(lunarObj.lunarDay)}/${pad(lunarObj.lunarMonth)}`;
-
-                        tile.dataset.date = isoStr;
-                        tile.dataset.solar = solarShort;
-                        tile.dataset.lunar = lunarShort;
-                        tile.dataset.weekday = weekdayStr;
-                        tile.dataset.month = String(sMonth);
-
-                        const linkTag = tile.querySelector("link[itemprop='url']");
-                        if (linkTag) linkTag.setAttribute("href", `./day.html?date=${isoStr}`);
-
-                        const badgeNum = tile.querySelector(".festival-tile__day-badge, .festival-tile__big-num");
-                        if (badgeNum) badgeNum.textContent = solarShort;
-
-                        const timeTag = tile.querySelector("time[itemprop='startDate']");
-                        if (timeTag) timeTag.setAttribute("datetime", isoStr);
-                    }
-                });
-            }
-
-            renderCustomPickerOptions();
+        moreBtn?.addEventListener("click", () => {
+            visibleBatch += 1;
             applyGridFilters();
+        });
 
-            const activeTile =
-                allTiles.find((t) => t.dataset.eventId === app.dataset.activeEvent) || allTiles.find((t) => !t.hidden);
-            if (activeTile) syncTileToHero(activeTile, true);
-        };
+        collapseBtn?.addEventListener("click", () => {
+            visibleBatch = 0;
+            applyGridFilters();
+            document.querySelector(".festival-bento-box")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
 
         if (yearDropdown) {
             const summary = yearDropdown.querySelector("summary");
             yearDropdown.addEventListener("toggle", () => {
                 summary?.setAttribute("aria-expanded", String(yearDropdown.open));
-            });
-            yearDropdown.addEventListener("click", (e) => {
-                const opt = e.target.closest("[data-year]");
-                if (!opt) return;
-                e.stopPropagation();
-                yearDropdown.removeAttribute("open");
-                updateFestivalYear(Number(opt.dataset.year));
-            });
-        }
-
-        if (prevYearBtn) {
-            prevYearBtn.addEventListener("click", () => {
-                updateFestivalYear(Number(app.dataset.activeYear || 2026) - 1);
+                if (yearDropdown.open) {
+                    renderYearDropdownList(yearSearch?.value || "");
+                    setTimeout(() => {
+                        yearSearch?.focus();
+                        yearListEl?.querySelector(".is-selected")?.scrollIntoView({ block: "center" });
+                    }, 30);
+                }
             });
         }
 
-        if (nextYearBtn) {
-            nextYearBtn.addEventListener("click", () => {
-                updateFestivalYear(Number(app.dataset.activeYear || 2026) + 1);
-            });
-        }
+        yearSearch?.addEventListener("input", () => renderYearDropdownList(yearSearch.value));
 
-        renderCustomPickerOptions();
-        applyGridFilters();
+        yearSearch?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const typed = Number(yearSearch.value.trim());
+                if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
+                    loadYear(typed, { syncUrl: true });
+                    yearSearch.value = "";
+                    yearDropdown?.removeAttribute("open");
+                }
+            }
+        });
 
-        const now = new Date();
-        const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-        const upcomingDefaultTile =
-            allTiles.find((t) => !t.hidden && (t.dataset.date || "") >= todayIso) ||
-            allTiles.find((t) => t.dataset.eventId === "nha-giao-viet-nam") ||
-            allTiles[0];
+        yearListEl?.addEventListener("click", (e) => {
+            const opt = e.target.closest("[data-year]");
+            if (!opt) return;
+            loadYear(Number(opt.dataset.year), { syncUrl: true });
+            if (yearSearch) yearSearch.value = "";
+            yearDropdown?.removeAttribute("open");
+        });
 
-        if (upcomingDefaultTile) {
-            syncTileToHero(upcomingDefaultTile, true);
-        }
+        prevYearBtn?.addEventListener("click", () => {
+            if (activeYear > MIN_YEAR) loadYear(activeYear - 1, { syncUrl: true });
+        });
+
+        nextYearBtn?.addEventListener("click", () => {
+            if (activeYear < MAX_YEAR) loadYear(activeYear + 1, { syncUrl: true });
+        });
+
+        window.addEventListener("converter-jump-to-date", (e) => {
+            if (!e.detail?.year) return;
+            loadYear(e.detail.year, { syncUrl: true });
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const urlYear = Number(params.get("year"));
+        const initialYear =
+            Number.isInteger(urlYear) && urlYear >= MIN_YEAR && urlYear <= MAX_YEAR
+                ? urlYear
+                : new Date().getFullYear();
+
+        loadYear(initialYear, { preferredEventId: params.get("event") || "", syncUrl: false });
 
         if (countdownInterval) clearInterval(countdownInterval);
         countdownInterval = setInterval(tickMasterCountdown, 1000);

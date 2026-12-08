@@ -1,14 +1,15 @@
 // assets/js/reminder-engine.js
-// Bộ máy Thời Vận Cá Nhân (Âm lịch + Bát Tự), Lịch Ăn Chay (tự xử lý tháng thiếu),
-// Lễ Phật Giáo API, Nhắc Trước (T-1) / Nhắc Lại Trong Ngày (T-0) & Xuất file .ics
+// Bộ máy Thời Vận Cá Nhân (Âm lịch + Bát Tự + Cung Phi + Hoàng Đạo + Kinh Dịch + Nhịp Sinh Học),
+// Nối thật API ./api/holidays/buddhism.json & fasting-presets.json,
+// Chấm Hợp/Xung Người thân, Nhắc Trước (T-1) / Trong Ngày (T-0), Chuông Header & Xuất .ics
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
+    const FAMILY_STORAGE_KEY = "feng_shui_family_members";
     const ANNIV_STORAGE_KEY = "feng_shui_lunar_anniversaries";
     const REMINDER_STATE_KEY = "feng_shui_reminder_state";
 
     const pad = (n) => String(n).padStart(2, "0");
 
-    // 1. Dữ liệu Ngũ Hành, Chi Xung / Hợp & Cầu Thông Quan hóa giải xung khắc
     const ELEMENT_META = {
         metal: {
             key: "metal",
@@ -69,9 +70,9 @@
 
     const STEM_ELEMENTS = ["wood", "wood", "fire", "fire", "earth", "earth", "metal", "metal", "water", "water"];
     const BRANCH_KEYS = ["ty", "suu", "dan", "mao", "thin", "ty_snake", "ngo", "mui", "than", "dau", "tuat", "hoi"];
-    const BRANCH_CLASH = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5]; // Lục xung (Tý-Ngọ, Dần-Thân...)
-    const BRANCH_HARM = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8]; // Tương hại (Dần-Tỵ...)
-    const BRANCH_SIX_HARMONY = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]; // Lục hợp (Dần-Hợi...)
+    const BRANCH_CLASH = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5];
+    const BRANCH_HARM = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8];
+    const BRANCH_SIX_HARMONY = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
     const BRANCH_TRINE_GROUPS = [
         [0, 4, 8],
         [1, 5, 9],
@@ -105,39 +106,174 @@
         Bế: { do: ["Học tập", "Tu dưỡng", "Rà soát hồ sơ"], dont: ["Khai trương", "Xuất hành xa"] },
     };
 
-    // 2. Kỳ ăn chay chuẩn (Tháng thiếu 29 ngày tự động lùi nhóm cuối tháng)
-    const VEGAN_PLANS = {
-        nhi_trai: { label: "Nhị trai (2 ngày/tháng)", days: [1, 15] },
-        tu_trai: { label: "Tứ trai (4 ngày/tháng)", days: [1, 14, 15, 30] },
-        luc_trai: { label: "Lục trai (6 ngày/tháng)", days: [8, 14, 15, 23, 29, 30] },
-        bat_trai: { label: "Bát trai (8 ngày/tháng)", days: [1, 8, 14, 15, 18, 23, 24, 30] },
-        thap_trai: { label: "Thập trai (10 ngày/tháng)", days: [1, 8, 14, 15, 18, 23, 24, 28, 29, 30] },
-        chay_truong: { label: "Chay trường (Hằng ngày)", days: "all" },
-        custom: { label: "Tự chọn theo sức", days: [] },
+    // Bảng Cung Phi Bát Trạch chuẩn (Lạc Thư 1..9)
+    const CUNG_PHI_MAP = {
+        1: {
+            quai: "Khảm",
+            element: "Thủy",
+            elementKey: "water",
+            group: "Đông Tứ Mệnh",
+            good: [
+                { dir: "Đông Nam", star: "Sinh Khí" },
+                { dir: "Chính Đông", star: "Thiên Y" },
+                { dir: "Chính Nam", star: "Diên Niên" },
+                { dir: "Chính Bắc", star: "Phục Vị" },
+            ],
+            bad: ["Tây Nam", "Đông Bắc", "Tây Bắc", "Chính Tây"],
+        },
+        2: {
+            quai: "Khôn",
+            element: "Thổ",
+            elementKey: "earth",
+            group: "Tây Tứ Mệnh",
+            good: [
+                { dir: "Đông Bắc", star: "Sinh Khí" },
+                { dir: "Chính Tây", star: "Thiên Y" },
+                { dir: "Tây Bắc", star: "Diên Niên" },
+                { dir: "Tây Nam", star: "Phục Vị" },
+            ],
+            bad: ["Chính Bắc", "Đông Nam", "Chính Đông", "Chính Nam"],
+        },
+        3: {
+            quai: "Chấn",
+            element: "Mộc",
+            elementKey: "wood",
+            group: "Đông Tứ Mệnh",
+            good: [
+                { dir: "Chính Nam", star: "Sinh Khí" },
+                { dir: "Chính Bắc", star: "Thiên Y" },
+                { dir: "Đông Nam", star: "Diên Niên" },
+                { dir: "Chính Đông", star: "Phục Vị" },
+            ],
+            bad: ["Chính Tây", "Tây Bắc", "Tây Nam", "Đông Bắc"],
+        },
+        4: {
+            quai: "Tốn",
+            element: "Mộc",
+            elementKey: "wood",
+            group: "Đông Tứ Mệnh",
+            good: [
+                { dir: "Chính Bắc", star: "Sinh Khí" },
+                { dir: "Chính Nam", star: "Thiên Y" },
+                { dir: "Chính Đông", star: "Diên Niên" },
+                { dir: "Đông Nam", star: "Phục Vị" },
+            ],
+            bad: ["Đông Bắc", "Tây Nam", "Chính Tây", "Tây Bắc"],
+        },
+        6: {
+            quai: "Càn",
+            element: "Kim",
+            elementKey: "metal",
+            group: "Tây Tứ Mệnh",
+            good: [
+                { dir: "Chính Tây", star: "Sinh Khí" },
+                { dir: "Đông Bắc", star: "Thiên Y" },
+                { dir: "Tây Nam", star: "Diên Niên" },
+                { dir: "Tây Bắc", star: "Phục Vị" },
+            ],
+            bad: ["Chính Nam", "Chính Đông", "Chính Bắc", "Đông Nam"],
+        },
+        7: {
+            quai: "Đoài",
+            element: "Kim",
+            elementKey: "metal",
+            group: "Tây Tứ Mệnh",
+            good: [
+                { dir: "Tây Bắc", star: "Sinh Khí" },
+                { dir: "Tây Nam", star: "Thiên Y" },
+                { dir: "Đông Bắc", star: "Diên Niên" },
+                { dir: "Chính Tây", star: "Phục Vị" },
+            ],
+            bad: ["Chính Đông", "Chính Nam", "Đông Nam", "Chính Bắc"],
+        },
+        8: {
+            quai: "Cấn",
+            element: "Thổ",
+            elementKey: "earth",
+            group: "Tây Tứ Mệnh",
+            good: [
+                { dir: "Tây Nam", star: "Sinh Khí" },
+                { dir: "Tây Bắc", star: "Thiên Y" },
+                { dir: "Chính Tây", star: "Diên Niên" },
+                { dir: "Đông Bắc", star: "Phục Vị" },
+            ],
+            bad: ["Đông Nam", "Chính Bắc", "Chính Nam", "Chính Đông"],
+        },
+        9: {
+            quai: "Ly",
+            element: "Hỏa",
+            elementKey: "fire",
+            group: "Đông Tứ Mệnh",
+            good: [
+                { dir: "Chính Đông", star: "Sinh Khí" },
+                { dir: "Đông Nam", star: "Thiên Y" },
+                { dir: "Chính Bắc", star: "Diên Niên" },
+                { dir: "Chính Nam", star: "Phục Vị" },
+            ],
+            bad: ["Tây Bắc", "Chính Tây", "Đông Bắc", "Tây Nam"],
+        },
     };
 
-    // 3. Danh sách Lễ / Vía Phật Giáo Việt Nam chuẩn (dự phòng khi chưa tải được file API riêng)
-    const DEFAULT_BUDDHIST_HOLIDAYS = [
-        { lunarDay: 1, lunarMonth: 1, name: "Vía Đức Phật Di Lặc" },
-        { lunarDay: 15, lunarMonth: 1, name: "Rằm Tháng Giêng (Thượng Nguyên)" },
-        { lunarDay: 8, lunarMonth: 2, name: "Ngày Phật Thích Ca Xuất Gia" },
-        { lunarDay: 15, lunarMonth: 2, name: "Ngày Phật Thích Ca Nhập Niết Bàn" },
-        { lunarDay: 19, lunarMonth: 2, name: "Vía Bồ Tát Quán Thế Âm Đản Sanh" },
-        { lunarDay: 21, lunarMonth: 2, name: "Vía Bồ Tát Phổ Hiền" },
-        { lunarDay: 15, lunarMonth: 4, name: "Đại Lễ Phật Đản (Vesak)" },
-        { lunarDay: 19, lunarMonth: 6, name: "Vía Bồ Tát Quán Thế Âm Thành Đạo" },
-        { lunarDay: 13, lunarMonth: 7, name: "Vía Bồ Tát Đại Thế Chí" },
-        { lunarDay: 15, lunarMonth: 7, name: "Đại Lễ Vu Lan Báo Hiếu" },
-        { lunarDay: 30, lunarMonth: 7, name: "Vía Bồ Tát Địa Tạng Vương" },
-        { lunarDay: 19, lunarMonth: 9, name: "Vía Bồ Tát Quán Thế Âm Xuất Gia" },
-        { lunarDay: 30, lunarMonth: 9, name: "Vía Đức Phật Dược Sư" },
-        { lunarDay: 15, lunarMonth: 10, name: "Rằm Tháng Mười (Hạ Nguyên)" },
-        { lunarDay: 17, lunarMonth: 11, name: "Vía Đức Phật A Di Đà" },
-        { lunarDay: 8, lunarMonth: 12, name: "Ngày Đức Phật Thích Ca Thành Đạo" },
+    // Ma trận 8x8 Văn Vương (Hàng = Thượng quái 1..8, Cột = Hạ quái 1..8: Càn, Đoài, Ly, Chấn, Tốn, Khảm, Cấn, Khôn)
+    const KING_WEN_MATRIX = [
+        [1, 10, 13, 25, 44, 6, 33, 12],
+        [43, 58, 49, 17, 28, 47, 31, 45],
+        [14, 38, 30, 21, 50, 64, 56, 35],
+        [34, 54, 55, 51, 32, 40, 62, 16],
+        [9, 61, 37, 42, 57, 59, 53, 20],
+        [5, 60, 63, 3, 48, 29, 39, 8],
+        [26, 41, 22, 27, 18, 4, 52, 23],
+        [11, 19, 36, 24, 46, 7, 15, 2],
     ];
 
-    let buddhistHolidaysCache = [...DEFAULT_BUDDHIST_HOLIDAYS];
+    const TRIGRAM_NAMES = [
+        "",
+        "Càn (Trời)",
+        "Đoài (Đầm)",
+        "Ly (Lửa)",
+        "Chấn (Sấm)",
+        "Tốn (Gió)",
+        "Khảm (Nước)",
+        "Cấn (Núi)",
+        "Khôn (Đất)",
+    ];
+
+    const BIO_CYCLES = [
+        { key: "phys", name: "Thể chất", period: 23, color: "#2563eb" },
+        { key: "emo", name: "Tình cảm", period: 28, color: "#10b981" },
+        { key: "intel", name: "Trí tuệ", period: 33, color: "#f97316" },
+        { key: "intuit", name: "Trực giác", period: 38, color: "#8b5cf6" },
+    ];
+
+    // Kỳ ăn chay mặc định (sẽ tự đồng bộ bổ sung từ ./api/holidays/fasting-presets.json)
+    const VEGAN_PLANS = {
+        nhi_trai: { label: "Nhị trai (2 ngày/tháng)", days: [1, 15], shortDays: [1, 15] },
+        tam_trai: { label: "Tam trai (3 ngày/tháng)", days: [1, 15, 30], shortDays: [1, 15, 29] },
+        tu_trai: { label: "Tứ trai (4 ngày/tháng)", days: [1, 14, 15, 30], shortDays: [1, 14, 15, 29] },
+        luc_trai: {
+            label: "Lục trai (6 ngày/tháng)",
+            days: [8, 14, 15, 23, 29, 30],
+            shortDays: [8, 14, 15, 23, 28, 29],
+        },
+        bat_trai: {
+            label: "Bát trai (8 ngày/tháng)",
+            days: [1, 8, 14, 15, 18, 23, 24, 30],
+            shortDays: [1, 8, 14, 15, 18, 23, 24, 29],
+        },
+        thap_trai: {
+            label: "Thập trai (10 ngày/tháng)",
+            days: [1, 8, 14, 15, 18, 23, 24, 28, 29, 30],
+            shortDays: [1, 8, 14, 15, 18, 23, 24, 27, 28, 29],
+        },
+        chay_truong: { label: "Chay trường (Hằng ngày)", days: "all", shortDays: "all" },
+        custom: { label: "Tự chọn theo sức", days: [], shortDays: [] },
+    };
+
+    let buddhistHolidaysCache = [];
+
     let buddhistLoaded = false;
+    let ichingMapCache = null;
+    let ichingLoadPromise = null;
 
     const DEFAULT_VEGETARIAN_CFG = {
         enabled: true,
@@ -155,8 +291,9 @@
             goodBadHours: true,
             vegetarian: true,
             lunarAnniversaries: true,
+            biorhythmCritical: true,
         },
-        onDayMode: "schedule", // "all_day" | "schedule" | "interval"
+        onDayMode: "schedule",
         customTimes: ["06:30", "11:15", "17:00"],
         repeatIntervalHours: 2,
         quietHours: { start: "22:00", end: "06:00" },
@@ -164,67 +301,116 @@
         soundAlert: true,
     };
 
-    // Chuẩn hóa linh hoạt nhiều định dạng JSON API lễ Phật giáo của người dùng
+    const DEFAULT_USER_TEMPLATE = {
+        name: "Nguyễn Ngọc Lân",
+        email: "ngoclan@lichphongthuy.vn",
+        birthdate: "1987-01-13",
+        inputCalendar: "solar",
+        birthHourKnown: true,
+        birthHourKey: "mao",
+        gender: "male",
+        element: "fire",
+        password: "Demo@1234",
+    };
+
+    // Chuẩn hóa JSON API lễ Phật giáo (tương thích chuẩn ./api/holidays/buddhism.json)
     const normalizeBuddhistItems = (raw) => {
         const list = Array.isArray(raw) ? raw : raw?.data || raw?.events || raw?.holidays || [];
         const normalized = [];
 
         list.forEach((item) => {
-            const cat = String(item.category || item.type || item.group || item.loai || "").toLowerCase();
-            const title = item.name || item.ten || item.title || item.event_name || "";
+            const title =
+                typeof item.name === "object"
+                    ? item.name?.vi || item.name?.en || ""
+                    : item.name || item.ten || item.title || "";
             if (!title) return;
 
-            const isBuddhist =
-                cat.includes("phat") ||
-                cat.includes("buddh") ||
-                cat.includes("chay") ||
-                /phật|bồ tát|quán thế âm|vu lan|vía|niết bàn|thành đạo|di lặc|a di đà|dược sư|địa tạng/i.test(title);
+            const isLunar = !item.calendar_type || item.calendar_type === "lunar";
+            if (!isLunar) return;
 
-            if (cat && !isBuddhist) return;
-
-            let lDay = Number(item.lunarDay || item.lunar_day || item.ngay_am || 0);
-            let lMonth = Number(item.lunarMonth || item.lunar_month || item.thang_am || 0);
-
-            const combined = String(item.lunarDate || item.lunar_date || item.am_lich || "");
-            if ((!lDay || !lMonth) && /^\d{1,2}\/\d{1,2}/.test(combined)) {
-                const [d, m] = combined.split("/").map(Number);
-                lDay = d;
-                lMonth = m;
-            }
+            let lDay = Number(item.day || item.lunarDay || item.lunar_day || 0);
+            let lMonth = Number(item.month || item.lunarMonth || item.lunar_month || 0);
+            const lastDayRule = item.rule?.type === "last_day_of_lunar_month" || lDay === 30;
 
             if (lDay >= 1 && lDay <= 30 && lMonth >= 1 && lMonth <= 12) {
-                normalized.push({ lunarDay: lDay, lunarMonth: lMonth, name: title });
+                normalized.push({ lunarDay: lDay, lunarMonth: lMonth, name: title, lastDayRule });
             }
         });
 
         return normalized;
     };
 
+    // Nạp đồng thời API buddhism.json & fasting-presets.json từ ./api/holidays/
     const loadBuddhistHolidays = async () => {
         if (buddhistLoaded) return buddhistHolidaysCache;
         buddhistLoaded = true;
 
-        const candidates = ["./api/buddhist-holidays.json", "./api/holidays-2026.json", "./api/holidays-2027.json"];
-        for (const path of candidates) {
-            try {
-                const res = await fetch(path);
-                if (!res.ok) continue;
+        try {
+            const res = await fetch("./api/holidays/buddhism.json");
+            if (res.ok) {
                 const parsed = normalizeBuddhistItems(await res.json());
-                if (parsed.length > 0) {
-                    const merged = [...DEFAULT_BUDDHIST_HOLIDAYS];
-                    parsed.forEach((p) => {
-                        if (!merged.some((m) => m.lunarDay === p.lunarDay && m.lunarMonth === p.lunarMonth)) {
-                            merged.push(p);
+                if (parsed.length > 0) buddhistHolidaysCache = parsed;
+            }
+        } catch (err) {
+            // Dùng DEFAULT_BUDDHIST_HOLIDAYS dự phòng
+        }
+
+        try {
+            const presetRes = await fetch("./api/holidays/fasting-presets.json");
+            if (presetRes.ok) {
+                const presets = await presetRes.json();
+                if (Array.isArray(presets)) {
+                    presets.forEach((p) => {
+                        if (!p.id || p.id === "none") return;
+                        VEGAN_PLANS[p.id] = {
+                            label: p.label || VEGAN_PLANS[p.id]?.label || p.id,
+                            days: p.mode === "every_day" ? "all" : p.full_month_days || [],
+                            shortDays: p.mode === "every_day" ? "all" : p.short_month_days || p.full_month_days || [],
+                        };
+                    });
+                }
+            }
+        } catch (err) {
+            // Giữ VEGAN_PLANS mặc định
+        }
+
+        return buddhistHolidaysCache;
+    };
+
+    const loadIchingIndex = async () => {
+        if (ichingMapCache) return ichingMapCache;
+        if (ichingLoadPromise) return ichingLoadPromise;
+
+        ichingLoadPromise = (async () => {
+            const map = new Map();
+            for (const path of ["./api/iching.json", "./api/iching-cards.json", "./api/iching-card.json"]) {
+                try {
+                    const res = await fetch(path);
+                    if (!res.ok) continue;
+                    const data = await res.json();
+                    const list = Array.isArray(data) ? data : data?.data || [];
+                    list.forEach((item) => {
+                        const id = Number(item.id ?? item.number);
+                        if (id >= 1 && id <= 64) {
+                            map.set(id, {
+                                id,
+                                name: typeof item.name === "object" ? item.name.full || item.name.short : item.name,
+                                slug: item.slug || `${pad(id)}`,
+                                fortune: item.fortune?.label || item.status?.label || "Bình Hòa",
+                                advice: item.meaning?.advice || item.advice || "",
+                            });
                         }
                     });
-                    buddhistHolidaysCache = merged;
-                    break;
+                    if (map.size > 0) break;
+                } catch (err) {
+                    // Thử path kế tiếp
                 }
-            } catch (err) {
-                // Thử nguồn kế tiếp
             }
-        }
-        return buddhistHolidaysCache;
+            ichingMapCache = map;
+            return ichingMapCache;
+        })();
+
+        return ichingLoadPromise;
     };
 
     const getStoredUser = () => {
@@ -233,7 +419,9 @@
             if (!raw) return null;
             const u = JSON.parse(raw);
             return {
+                ...DEFAULT_USER_TEMPLATE,
                 ...u,
+                birthHourKnown: u.birthHourKnown !== false && u.birthHourKey !== "unknown",
                 birthHourKey: u.birthHourKey || "mao",
                 gender: u.gender || "male",
                 vegetarian: { ...DEFAULT_VEGETARIAN_CFG, ...(u.vegetarian || {}) },
@@ -246,6 +434,16 @@
             };
         } catch (err) {
             return null;
+        }
+    };
+
+    const getFamilyList = () => {
+        try {
+            const raw = localStorage.getItem(FAMILY_STORAGE_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (err) {
+            return [];
         }
     };
 
@@ -272,7 +470,6 @@
         window.dispatchEvent(new Event("reminder-updated"));
     };
 
-    // Tính Con số chủ đạo Pythagoras từ chuỗi YYYY-MM-DD
     const computeLifePathNumber = (birthdateStr) => {
         const digits = String(birthdateStr || "").replace(/\D/g, "");
         if (digits.length < 8) return 1;
@@ -285,17 +482,181 @@
         return sum;
     };
 
-    // Tính hồ sơ Bản mệnh (Nạp âm năm + Nhật Chủ & Dụng Thần Bát Tự chuẩn Lập Xuân)
+    const calcCungPhi = (lunarYear, gender = "male") => {
+        const rem = lunarYear % 9 || 9;
+        let num = gender === "female" ? (rem + 4) % 9 || 9 : (11 - rem) % 9 || 9;
+        if (num === 5) num = gender === "female" ? 8 : 2;
+        return { number: num, ...(CUNG_PHI_MAP[num] || CUNG_PHI_MAP[2]) };
+    };
+
+    const getWesternZodiac = (month, day) => {
+        const code = month * 100 + day;
+        if (code >= 1222 || code <= 119)
+            return {
+                slug: "capricorn",
+                name: "Ma Kết",
+                symbol: "♑",
+                element: "Đất",
+                planet: "Sao Thổ",
+                range: "22/12 – 19/01",
+            };
+        if (code <= 218)
+            return {
+                slug: "aquarius",
+                name: "Bảo Bình",
+                symbol: "♒",
+                element: "Khí",
+                planet: "Sao Thiên Vương",
+                range: "20/01 – 18/02",
+            };
+        if (code <= 320)
+            return {
+                slug: "pisces",
+                name: "Song Ngư",
+                symbol: "♓",
+                element: "Nước",
+                planet: "Sao Hải Vương",
+                range: "19/02 – 20/03",
+            };
+        if (code <= 419)
+            return {
+                slug: "aries",
+                name: "Bạch Dương",
+                symbol: "♈",
+                element: "Lửa",
+                planet: "Sao Hỏa",
+                range: "21/03 – 19/04",
+            };
+        if (code <= 520)
+            return {
+                slug: "taurus",
+                name: "Kim Ngưu",
+                symbol: "♉",
+                element: "Đất",
+                planet: "Sao Kim",
+                range: "20/04 – 20/05",
+            };
+        if (code <= 621)
+            return {
+                slug: "gemini",
+                name: "Song Tử",
+                symbol: "♊",
+                element: "Khí",
+                planet: "Sao Thủy",
+                range: "21/05 – 21/06",
+            };
+        if (code <= 722)
+            return {
+                slug: "cancer",
+                name: "Cự Giải",
+                symbol: "♋",
+                element: "Nước",
+                planet: "Mặt Trăng",
+                range: "22/06 – 22/07",
+            };
+        if (code <= 822)
+            return {
+                slug: "leo",
+                name: "Sư Tử",
+                symbol: "♌",
+                element: "Lửa",
+                planet: "Mặt Trời",
+                range: "23/07 – 22/08",
+            };
+        if (code <= 922)
+            return {
+                slug: "virgo",
+                name: "Xử Nữ",
+                symbol: "♍",
+                element: "Đất",
+                planet: "Sao Thủy",
+                range: "23/08 – 22/09",
+            };
+        if (code <= 1023)
+            return {
+                slug: "libra",
+                name: "Thiên Bình",
+                symbol: "♎",
+                element: "Khí",
+                planet: "Sao Kim",
+                range: "23/09 – 23/10",
+            };
+        if (code <= 1121)
+            return {
+                slug: "scorpio",
+                name: "Bọ Cạp",
+                symbol: "♏",
+                element: "Nước",
+                planet: "Sao Diêm Vương",
+                range: "24/10 – 21/11",
+            };
+        return {
+            slug: "sagittarius",
+            name: "Nhân Mã",
+            symbol: "♐",
+            element: "Lửa",
+            planet: "Sao Mộc",
+            range: "22/11 – 21/12",
+        };
+    };
+
+    const calcBiorhythmSnapshot = (birthdateStr, targetDate = new Date()) => {
+        const [y, m, d] = String(birthdateStr || "")
+            .split("-")
+            .map(Number);
+        if (!y || !m || !d) return null;
+        const birth = new Date(y, m - 1, d);
+        const target = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+        const daysAlive = Math.floor((target - birth) / 86400000);
+
+        let sum = 0;
+        const items = BIO_CYCLES.map((c) => {
+            const rad = (2 * Math.PI * daysAlive) / c.period;
+            const pct = Math.round(Math.sin(rad) * 100);
+            const isRising = Math.cos(rad) >= 0;
+            sum += pct;
+            const isCritical = Math.abs(pct) <= 12;
+            const isPeak = pct >= 75;
+            return { ...c, pct, isRising, isCritical, isPeak };
+        });
+
+        return {
+            daysAlive,
+            avgPct: Math.round(sum / items.length),
+            items,
+            criticalItems: items.filter((i) => i.isCritical),
+            peakItems: items.filter((i) => i.isPeak),
+        };
+    };
+
+    const calcBirthHexagram = (yearChiIdx, lunarMonth, lunarDay, hourChiIdx, hourKnown) => {
+        const yNum = (yearChiIdx || 0) + 1;
+        const upper = (yNum + lunarMonth + lunarDay) % 8 || 8;
+        const lowerSeed = hourKnown ? yNum + lunarMonth + lunarDay + (hourChiIdx + 1) : lunarMonth + lunarDay;
+        const lower = lowerSeed % 8 || 8;
+        const hexId = KING_WEN_MATRIX[upper - 1]?.[lower - 1] || 14;
+        const cached = ichingMapCache?.get(hexId);
+        return {
+            id: hexId,
+            upperName: TRIGRAM_NAMES[upper],
+            lowerName: TRIGRAM_NAMES[lower],
+            name: cached?.name || `Quẻ số ${pad(hexId)}`,
+            fortune: cached?.fortune || "Chu Dịch",
+            href: `./iching-detail.html?num=${hexId}`,
+        };
+    };
+
+    // Hồ sơ Bản mệnh đầy đủ (Hỗ trợ cả Tứ Trụ & Tam Trụ khi không nhớ giờ sinh)
     const buildUserDestinyProfile = (user) => {
         if (!window.LunarEngine || !user?.birthdate) return null;
         const [y, m, d] = String(user.birthdate).split("-").map(Number);
         if (!y || !m || !d) return null;
 
-        const hourIdx = Math.max(0, BRANCH_KEYS.indexOf(user.birthHourKey || "mao"));
+        const hourKnown = user.birthHourKnown !== false && user.birthHourKey !== "unknown";
+        const hourIdx = hourKnown ? Math.max(0, BRANCH_KEYS.indexOf(user.birthHourKey || "mao")) : 3;
         const repHour24 = hourIdx === 0 ? 0 : hourIdx * 2 - 1;
         const info = window.LunarEngine.getFullDayInfo(d, m, y, repHour24);
 
-        // Chuẩn Tử Bình: chuyển Trụ Năm theo mốc Tiết Lập Xuân (~04/02 Dương lịch)
         const baziYear = m < 2 || (m === 2 && d < 4) ? y - 1 : y;
         const yearStemIdx = (baziYear + 6) % 10;
         const yearChiIdx = (baziYear + 8) % 12;
@@ -304,18 +665,14 @@
         const ratStemIdx = ((dayStemIdx % 5) * 2) % 10;
         const hourStemIdx = (ratStemIdx + hourIdx) % 10;
 
-        // Ước lượng Cường / Nhược Nhật Chủ -> Dụng Thần / Hỷ Thần / Kỵ Thần
         const dmKey = STEM_ELEMENTS[dayStemIdx];
         const dmMeta = ELEMENT_META[dmKey];
-        const pillarsElem = [
-            STEM_ELEMENTS[yearStemIdx],
-            STEM_ELEMENTS[monthStemIdx],
-            dmKey,
-            STEM_ELEMENTS[hourStemIdx],
-        ];
+        const pillarsElem = hourKnown
+            ? [STEM_ELEMENTS[yearStemIdx], STEM_ELEMENTS[monthStemIdx], dmKey, STEM_ELEMENTS[hourStemIdx]]
+            : [STEM_ELEMENTS[yearStemIdx], STEM_ELEMENTS[monthStemIdx], dmKey];
         const supportCount = pillarsElem.filter((k) => k === dmKey || k === dmMeta.genBy).length;
 
-        const isWeak = supportCount <= 2;
+        const isWeak = hourKnown ? supportCount <= 2 : supportCount <= 1;
         const yongShinKey = isWeak ? dmMeta.genBy : dmMeta.generates;
         const xiShinKey = isWeak ? dmKey : dmMeta.controls;
         const jiShinKey = isWeak ? dmMeta.controls : dmMeta.genBy;
@@ -333,6 +690,11 @@
         return {
             solarStr: `${pad(d)}/${pad(m)}/${y}`,
             lunarStr: `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}`,
+            lunarYear: info.lunarYear,
+            lunarMonth: info.lunarMonth,
+            lunarDay: info.lunarDay,
+            calculationMode: hourKnown ? "Tứ Trụ" : "Tam Trụ (ẩn giờ)",
+            hourKnown,
             yearCanChi: info.yearCanChi,
             yearChiIdx: info.yearChiIdx,
             baziYearChiIdx: yearChiIdx,
@@ -345,10 +707,57 @@
             xiShinKey,
             jiShinKey,
             lifePath: computeLifePathNumber(user.birthdate),
+            cungPhi: calcCungPhi(info.lunarYear, user.gender || "male"),
+            westernZodiac: getWesternZodiac(m, d),
+            birthHexagram: calcBirthHexagram(info.yearChiIdx, info.lunarMonth, info.lunarDay, hourIdx, hourKnown),
         };
     };
 
-    // Kiểm tra 1 ngày Dương lịch có phải ngày ăn chay / Lễ Phật giáo không (Xử lý chuẩn tháng thiếu 29 ngày)
+    // Chấm độ Hợp / Xung tuổi giữa Chủ tài khoản & Người thân
+    const evaluateCompatibility = (ownerDestiny, memberDestiny) => {
+        if (!ownerDestiny || !memberDestiny) return null;
+        let score = 68;
+        const notes = [];
+
+        const c1 = ownerDestiny.yearChiIdx;
+        const c2 = memberDestiny.yearChiIdx;
+        if (BRANCH_SIX_HARMONY[c1] === c2) {
+            score += 20;
+            notes.push("Lục Hợp Địa Chi");
+        } else if (BRANCH_TRINE_GROUPS.some((g) => g.includes(c1) && g.includes(c2))) {
+            score += 18;
+            notes.push("Tam Hợp Địa Chi");
+        } else if (BRANCH_CLASH[c1] === c2) {
+            score -= 22;
+            notes.push("Lục Xung (cần nhường nhịn)");
+        } else if (BRANCH_HARM[c1] === c2) {
+            score -= 12;
+            notes.push("Tương Hại nhẹ");
+        } else {
+            notes.push("Địa Chi bình hòa");
+        }
+
+        const e1 = ELEMENT_META[ownerDestiny.yearNapAmElemKey];
+        const e2 = ELEMENT_META[memberDestiny.yearNapAmElemKey];
+        if (e1 && e2) {
+            if (e1.generates === e2.key || e2.generates === e1.key) {
+                score += 14;
+                notes.push(`Ngũ hành Tương Sinh (${e1.vn} – ${e2.vn})`);
+            } else if (e1.key === e2.key) {
+                score += 8;
+                notes.push(`Đồng hành (${e1.vn})`);
+            } else if (e1.controls === e2.key || e2.controls === e1.key) {
+                score -= 12;
+                notes.push(`Ngũ hành Tương Khắc (${e1.vn} – ${e2.vn})`);
+            }
+        }
+
+        score = Math.max(30, Math.min(98, score));
+        const level = score >= 80 ? "good" : score < 55 ? "caution" : "neutral";
+        const label = score >= 80 ? "Rất hợp" : score < 55 ? "Cần dung hòa" : "Bình hòa";
+        return { score, level, label, summary: notes.join(" • ") };
+    };
+
     const evaluateVeganDate = (dateObj, vegCfg = DEFAULT_VEGETARIAN_CFG) => {
         if (!window.LunarEngine) return { isVegan: false, reasons: [] };
 
@@ -369,16 +778,14 @@
                     reasons.push("Chay trường");
                 } else {
                     const rawDays = vegCfg.plan === "custom" ? vegCfg.customLunarDays || [] : planDef.days;
-                    // Tự động lùi nhóm ngày cuối tháng (28/29/30) khi tháng thiếu chỉ có 29 ngày
-                    let effectiveDays = [...rawDays];
-                    if (!info.isFullMonth && effectiveDays.includes(30)) {
-                        if (effectiveDays.includes(28) && effectiveDays.includes(29)) {
-                            effectiveDays = effectiveDays.filter((x) => ![28, 29, 30].includes(x)).concat([27, 28, 29]);
-                        } else if (effectiveDays.includes(29)) {
-                            effectiveDays = effectiveDays.filter((x) => ![29, 30].includes(x)).concat([28, 29]);
-                        } else {
-                            effectiveDays = effectiveDays.filter((x) => x !== 30).concat([29]);
-                        }
+                    let effectiveDays =
+                        !info.isFullMonth && vegCfg.plan !== "custom" && Array.isArray(planDef.shortDays)
+                            ? [...planDef.shortDays]
+                            : [...rawDays];
+
+                    if (!info.isFullMonth && vegCfg.plan === "custom" && effectiveDays.includes(30)) {
+                        effectiveDays = effectiveDays.filter((x) => x !== 30);
+                        if (!effectiveDays.includes(29)) effectiveDays.push(29);
                     }
 
                     if (effectiveDays.includes(info.lunarDay)) {
@@ -394,7 +801,7 @@
         const matchedHolidays = [];
         if (vegCfg.includeBuddhistHolidays && !info.lunarLeap) {
             buddhistHolidaysCache.forEach((h) => {
-                const targetDay = !info.isFullMonth && h.lunarDay === 30 ? 29 : h.lunarDay;
+                const targetDay = !info.isFullMonth && (h.lastDayRule || h.lunarDay === 30) ? 29 : h.lunarDay;
                 if (h.lunarMonth === info.lunarMonth && targetDay === info.lunarDay) {
                     matchedHolidays.push(h.name);
                     isVegan = true;
@@ -414,7 +821,6 @@
         };
     };
 
-    // Chấm điểm Thời vận ngày theo Bản mệnh + Lọc giờ + Hướng + Cách hóa giải
     const evaluatePersonalDay = (dateObj, user) => {
         if (!window.LunarEngine) return null;
 
@@ -424,6 +830,7 @@
         const info = window.LunarEngine.getFullDayInfo(d, m, y);
         const destiny = buildUserDestinyProfile(user);
         const veg = evaluateVeganDate(dateObj, user?.vegetarian || DEFAULT_VEGETARIAN_CFG);
+        const bio = user?.birthdate ? calcBiorhythmSnapshot(user.birthdate, dateObj) : null;
 
         const dayStemIdx = (info.jd + 9) % 10;
         const dayElemKey = info.elementInfo.key;
@@ -439,9 +846,7 @@
             const userChi = destiny.yearChiIdx;
             const userElemMeta = ELEMENT_META[destiny.yearNapAmElemKey];
             const yongMeta = ELEMENT_META[destiny.yongShinKey];
-            const xiMeta = ELEMENT_META[destiny.xiShinKey];
 
-            // 1. Kiểm tra Địa Chi Hợp / Xung / Hại
             if (BRANCH_CLASH[userChi] === info.dayChiIdx) {
                 score -= 22;
                 warnings.push(`Ngày ${info.dayCanChi} Lục Xung với tuổi ${destiny.yearCanChi}`);
@@ -456,10 +861,9 @@
                 tags.push(`Tam Hợp / Lục Hợp tuổi ${destiny.yearCanChi}`);
             }
 
-            // 2. Kiểm tra Ngũ Hành khắc bản mệnh & Dụng Thần
             if (dayElemKey === userElemMeta.ctrlBy) {
                 score -= 14;
-                const bridgeKey = userElemMeta.genBy; // Cầu thông quan: Hành khắc sinh Cầu -> Cầu sinh Bản mệnh
+                const bridgeKey = userElemMeta.genBy;
                 const bridgeMeta = ELEMENT_META[bridgeKey];
                 warnings.push(`Ngày hành ${ELEMENT_META[dayElemKey].vn} khắc Niên mệnh ${userElemMeta.vn}`);
                 remedies.push(
@@ -475,7 +879,6 @@
                 );
             }
 
-            // 3. Lọc Giờ Tốt / Giờ Tránh theo tuổi & bản mệnh
             const userClashBranch = BRANCH_CLASH[userChi];
             const goodHoursList = info.hours12.filter((h) => h.isGood && h.index !== userClashBranch);
             const badHoursList = info.hours12.filter((h) => !h.isGood || h.index === userClashBranch);
@@ -483,7 +886,6 @@
                 goodHoursList.find((h) => h.elementKey === destiny.yongShinKey || h.elementKey === destiny.xiShinKey) ||
                 goodHoursList[0];
 
-            // 4. Hướng xuất hành ưu tiên
             const preferredDirs = [info.directions.tai, info.directions.hy].filter((dir) => dir !== hacThanDir);
             const matchedYongDir = preferredDirs.find((dir) => yongMeta.dirs.includes(dir));
             const bestDirection = matchedYongDir
@@ -506,7 +908,6 @@
                 status === "cat" ? "Ngày Đại Cát" : status === "xau" ? "Ngày Xấu • Cần Lưu Ý" : "Bình Hòa";
             const actions = TRUC_ACTIONS[info.trucObj.name] || TRUC_ACTIONS.Bế;
 
-            // Quét 7 ngày tới tìm ngày tốt gần nhất nếu hôm nay xấu
             let nextGoodDayText = "";
             for (let offset = 1; offset <= 7; offset++) {
                 const probe = new Date(y, m - 1, d + offset);
@@ -528,6 +929,7 @@
                 info,
                 destiny,
                 veg,
+                bio,
                 score: Math.max(25, Math.min(98, score)),
                 status,
                 statusLabel,
@@ -547,7 +949,6 @@
         return null;
     };
 
-    // Tìm ngày ăn chay kế tiếp trong 35 ngày
     const findNextVeganDay = (fromDate, vegCfg) => {
         for (let offset = 1; offset <= 35; offset++) {
             const probe = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate() + offset);
@@ -564,7 +965,6 @@
         return null;
     };
 
-    // Quy đổi Ngày giỗ Âm lịch -> Ngày Dương lịch sắp tới gần nhất
     const resolveUpcomingAnniversary = (anniv, fromDate = new Date()) => {
         if (!window.LunarEngine) return null;
         const todayStart = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
@@ -589,7 +989,6 @@
         return null;
     };
 
-    // Tổng hợp Bản tin Nhắc Thông Minh (Smart Digest) cho Hôm nay (T-0) và Ngày mai (T-1)
     const buildSmartDigest = (user) => {
         if (!user || !window.LunarEngine) return { items: [], hasTomorrowAlert: false, hasTodayAlert: false };
 
@@ -600,7 +999,6 @@
         const rem = user.reminders || DEFAULT_REMINDER_CFG;
         const items = [];
 
-        // 1. Nhắc trong ngày (T-0)
         if (todayEval) {
             if (rem.types.vegetarian && todayEval.veg.isVegan) {
                 items.push({
@@ -619,7 +1017,14 @@
                     detail: `${todayEval.warnings[0] || "Ngày Hắc Đạo"}. ${todayEval.remedies[0] || ""}`,
                 });
             }
-            // Cảnh báo trước 15 phút khi sắp bước vào canh giờ xấu / xung tuổi
+            if (rem.types.biorhythmCritical !== false && todayEval.bio?.criticalItems?.length) {
+                const names = todayEval.bio.criticalItems.map((c) => `${c.name} (${c.pct}%)`).join(", ");
+                items.push({
+                    scope: "today",
+                    title: `Nhịp Sinh Học chạm Ngày Giao Điểm (0%)`,
+                    detail: `Chu kỳ ${names} đang đổi pha hôm nay — nên làm việc điều độ, tránh quyết định vội vàng.`,
+                });
+            }
             if (rem.types.goodBadHours) {
                 const mins = now.getMinutes();
                 const nextHour24 = (now.getHours() + 1) % 24;
@@ -638,12 +1043,11 @@
             }
         }
 
-        // 2. Nhắc trước cho Ngày mai (T-1)
         if (tomorrowEval) {
             if (rem.types.vegetarian && tomorrowEval.veg.isVegan) {
                 items.push({
                     scope: "tomorrow",
-                    title: `Nhắc trước: Ngày mai ${tomorrowEval.veg.lunarDay}/${tomorrowEval.veg.lunarMonth} ÂL bạn nhớ ăn chay nhé!`,
+                    title: `Nhắc trước: Ngày mai ${tomorrowEval.veg.lunarDay}/${tomorrowEval.veg.lunarMonth} ÂL ăn chay`,
                     detail: `Dương lịch ${tomorrowEval.solarStr} (${tomorrowEval.veg.summary}). Nhớ chuẩn bị thực đơn chay từ tối nay.`,
                 });
             }
@@ -651,12 +1055,34 @@
                 items.push({
                     scope: "tomorrow",
                     title: `Cảnh báo sớm ngày mai (${tomorrowEval.solarStr} • ${tomorrowEval.info.dayCanChi})`,
-                    detail: `${tomorrowEval.warnings[0] || "Ngày không thuận bản mệnh"}. Khắc phục: ${tomorrowEval.remedies[0] || ""} Hướng tốt: ${tomorrowEval.bestDirection}.`,
+                    detail: `${tomorrowEval.warnings[0] || "Ngày không thuận bản mệnh"}. Hướng tốt: ${tomorrowEval.bestDirection}.`,
                 });
             }
         }
 
-        // 3. Nhắc Ngày giỗ Âm lịch sắp tới
+        // Nhắc sinh nhật người thân trong vòng 3 ngày tới
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        getFamilyList().forEach((m) => {
+            const [, bm, bd] = String(m.birthdate || "")
+                .split("-")
+                .map(Number);
+            if (!bm || !bd) return;
+            let nextBday = new Date(todayStart.getFullYear(), bm - 1, bd);
+            if (nextBday < todayStart) nextBday = new Date(todayStart.getFullYear() + 1, bm - 1, bd);
+            const diff = Math.round((nextBday - todayStart) / 86400000);
+            if (diff >= 0 && diff <= 3) {
+                items.push({
+                    scope: diff === 0 ? "today" : "tomorrow",
+                    title:
+                        diff === 0
+                            ? `Hôm nay là sinh nhật ${m.name} (${pad(bd)}/${pad(bm)})`
+                            : `Còn ${diff} ngày nữa đến sinh nhật ${m.name} (${pad(bd)}/${pad(bm)})`,
+                    detail: `Quan hệ: ${m.relation || "Người thân"}. Đừng quên gửi lời chúc hoặc chuẩn bị quà nhỏ nhé!`,
+                });
+            }
+        });
+
+        // Nhắc Ngày giỗ Âm lịch
         if (rem.types.lunarAnniversaries) {
             getAnniversaries().forEach((a) => {
                 const up = resolveUpcomingAnniversary(a, now);
@@ -681,7 +1107,6 @@
         };
     };
 
-    // Phát âm chuông nhẹ bằng Web Audio API (không cần file MP3 ngoài)
     const playGentleChime = () => {
         try {
             const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -698,11 +1123,10 @@
             osc.start();
             osc.stop(ctx.currentTime + 0.9);
         } catch (err) {
-            // Trình duyệt chặn autoplay trước khi người dùng tương tác
+            // Trình duyệt chặn autoplay
         }
     };
 
-    // Hiện Toast nổi + Web Notification (nếu bật)
     const showReminderToast = (title, lines = [], options = {}) => {
         let toast = document.getElementById("fs-reminder-toast");
         if (!toast) {
@@ -762,7 +1186,6 @@
         return startM > endM ? curMins >= startM || curMins < endM : curMins >= startM && curMins < endM;
     };
 
-    // Vòng lặp kiểm tra mốc giờ nhắc T-1 & T-0 mỗi 60 giây
     const runSchedulerTick = () => {
         const user = getStoredUser();
         if (!user || !user.reminders?.enabled) return;
@@ -783,12 +1206,9 @@
         state.fired = state.fired || {};
         let triggerKey = "";
 
-        // Kiểm tra mốc nhắc trước tối hôm trước (T-1)
         if (digest.hasTomorrowAlert && curHHMM === rem.preRemindTime) {
             triggerKey = `${todayKey}_pre_${curHHMM}`;
-        }
-        // Kiểm tra mốc nhắc trong ngày (T-0)
-        else if (digest.hasTodayAlert && rem.onDayMode === "schedule" && rem.customTimes.includes(curHHMM)) {
+        } else if (digest.hasTodayAlert && rem.onDayMode === "schedule" && rem.customTimes.includes(curHHMM)) {
             triggerKey = `${todayKey}_slot_${curHHMM}`;
         } else if (digest.hasTodayAlert && rem.onDayMode === "interval") {
             const step = Math.max(1, Number(rem.repeatIntervalHours || 2));
@@ -808,7 +1228,6 @@
         }
     };
 
-    // Xuất file .ics (12 tháng Ăn chay + Lễ Phật giáo + Ngày giỗ Âm lịch kèm VALARM nhắc trước)
     const exportPersonalIcsCalendar = (user) => {
         if (!window.LunarEngine) return;
         const now = new Date();
@@ -844,7 +1263,6 @@
             );
         };
 
-        // 365 ngày ăn chay & Lễ Phật giáo
         for (let i = 0; i < 365; i++) {
             const probe = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
             const veg = evaluateVeganDate(probe, user?.vegetarian || DEFAULT_VEGETARIAN_CFG);
@@ -852,12 +1270,11 @@
                 addEvent(
                     probe,
                     `Ăn chay (${veg.lunarDay}/${veg.lunarMonth} ÂL): ${veg.summary}`,
-                    `Ngày ăn chay & Lễ Phật giáo theo cài đặt Lịch Phong Thủy.`,
+                    "Ngày ăn chay & Lễ Phật giáo theo cài đặt Lịch Phong Thủy.",
                 );
             }
         }
 
-        // Ngày giỗ Âm lịch
         getAnniversaries().forEach((a) => {
             const up = resolveUpcomingAnniversary(a, now);
             if (up) {
@@ -939,9 +1356,7 @@
                   : `${digest.items.length} lưu ý cho Hôm nay & Ngày mai`;
         }
 
-        if (actionsEl) {
-            actionsEl.hidden = digest.items.length === 0 || isDoneToday;
-        }
+        if (actionsEl) actionsEl.hidden = digest.items.length === 0 || isDoneToday;
 
         if (!digest.items.length) {
             listEl.innerHTML = `
@@ -968,7 +1383,6 @@
                 .join("");
         }
 
-        // Gắn sự kiện click 1 lần duy nhất trên vùng Popover
         if (root.dataset.notifBound !== "true") {
             root.dataset.notifBound = "true";
             root.addEventListener("click", (e) => {
@@ -997,12 +1411,17 @@
         BRANCH_KEYS,
         DEFAULT_VEGETARIAN_CFG,
         DEFAULT_REMINDER_CFG,
+        DEFAULT_USER_TEMPLATE,
         loadBuddhistHolidays,
+        loadIchingIndex,
         getStoredUser,
+        getFamilyList,
         getAnniversaries,
         getReminderState,
         saveReminderState,
+        calcBiorhythmSnapshot,
         buildUserDestinyProfile,
+        evaluateCompatibility,
         evaluateVeganDate,
         evaluatePersonalDay,
         findNextVeganDay,
@@ -1019,7 +1438,7 @@
     };
 
     const bootReminderEngine = async () => {
-        await loadBuddhistHolidays();
+        await Promise.all([loadBuddhistHolidays(), loadIchingIndex()]);
         syncHeaderNotifBell();
         runSchedulerTick();
     };

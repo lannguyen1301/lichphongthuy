@@ -1,8 +1,10 @@
 const $ = document.querySelector.bind(document);
 const $$ = document.querySelectorAll.bind(document);
 
+const TEMPLATE_CACHE_PREFIX = "lpt_tpl_v2:";
+
 /**
- * Hàm tải template
+ * Hàm tải template (đã bỏ cache cũ dễ bị cụt UTF-8, luôn fetch bản mới không dùng HTTP cache)
  *
  * Cách dùng:
  * <div id="parent"></div>
@@ -10,34 +12,63 @@ const $$ = document.querySelectorAll.bind(document);
  *  load("#parent", "./path-to-template.html");
  * </script>
  */
-// Trong assets/js/script.js (Dòng 13 - 29)
 function load(selector, path) {
     const targetEl = $(selector);
     if (!targetEl) {
-        console.warn(`[load] Không tìm thấy thẻ "${selector}" trong index.html!`);
+        console.warn(`[load] Không tìm thấy thẻ "${selector}" trong tài liệu!`);
         return;
     }
 
-    const cached = localStorage.getItem(path);
-    if (cached && cached.trim() !== "") {
-        targetEl.innerHTML = cached;
+    // Dọn dẹp khóa cache cũ (không có prefix) từng gây lỗi cụt nội dung Footer
+    try {
+        if (localStorage.getItem(path) !== null) {
+            localStorage.removeItem(path);
+        }
+    } catch (e) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
     }
 
-    fetch(path)
+    const cacheKey = `${TEMPLATE_CACHE_PREFIX}${path}`;
+    let cached = "";
+    try {
+        const rawCached = localStorage.getItem(cacheKey) || "";
+        if (rawCached.trim() !== "" && !rawCached.includes("\uFFFD")) {
+            cached = rawCached;
+            targetEl.innerHTML = cached;
+        } else if (rawCached) {
+            localStorage.removeItem(cacheKey);
+        }
+    } catch (e) {
+        cached = "";
+    }
+
+    fetch(path, { cache: "no-store" })
         .then((res) => {
             if (!res.ok) {
                 throw new Error(`HTTP ${res.status} - Không tìm thấy file tại đường dẫn: ${path}`);
             }
-            return res.text();
+            return res.arrayBuffer();
         })
-        .then((html) => {
+        .then((buffer) => {
+            const html = new TextDecoder("utf-8").decode(buffer);
             if (html.trim() === "") {
                 console.warn(`[load] File "${path}" đang RỖNG (0 ký tự). Hãy kiểm tra và bấm Ctrl+S trong VS Code!`);
                 return;
             }
+            if (html.includes("\uFFFD")) {
+                console.warn(
+                    `[load] Phát hiện ký tự lỗi mã hóa UTF-8 trong "${path}" (${buffer.byteLength} bytes). Hãy kiểm tra encoding UTF-8 của file hoặc server local.`,
+                );
+            }
             if (html !== cached) {
                 targetEl.innerHTML = html;
-                localStorage.setItem(path, html);
+                if (!html.includes("\uFFFD")) {
+                    try {
+                        localStorage.setItem(cacheKey, html);
+                    } catch (e) {
+                        // Bỏ qua nếu bộ nhớ đầy
+                    }
+                }
             }
         })
         .catch((err) => {
@@ -86,10 +117,6 @@ function debounce(func, timeout = 300) {
 
 /**
  * Hàm tính toán vị trí arrow cho dropdown
- *
- * Cách dùng:
- * 1. Thêm class "js-dropdown-list" vào thẻ ul cấp 1
- * 2. CSS "left" cho arrow qua biến "--arrow-left-pos"
  */
 const calArrowPos = debounce(() => {
     if (isHidden($(".js-dropdown-list"))) return;
@@ -102,19 +129,11 @@ const calArrowPos = debounce(() => {
     });
 });
 
-// Tính toán lại vị trí arrow khi resize trình duyệt
 window.addEventListener("resize", calArrowPos);
-
-// Tính toán lại vị trí arrow sau khi tải template
 window.addEventListener("template-loaded", calArrowPos);
 
 /**
  * Giữ active menu khi hover
- *
- * Cách dùng:
- * 1. Thêm class "js-menu-list" vào thẻ ul menu chính
- * 2. Thêm class "js-dropdown" vào class "dropdown" hiện tại
- *  nếu muốn reset lại item active khi ẩn menu
  */
 window.addEventListener("template-loaded", handleActiveMenu);
 
@@ -160,47 +179,11 @@ function handleActiveMenu() {
 
 /**
  * JS toggle
- *
- * Cách dùng:
- * <button class="js-toggle" toggle-target="#box">Click</button>
- * <div id="box">Content show/hide</div>
  */
 window.addEventListener("template-loaded", initJsToggle);
 
-// function initJsToggle() {
-//     $$(".js-toggle").forEach((button) => {
-//         const target = button.getAttribute("toggle-target");
-//         if (!target) {
-//             document.body.innerText = `Cần thêm toggle-target cho: ${button.outerHTML}`;
-//         }
-//         button.onclick = (e) => {
-//             e.preventDefault();
-
-//             if (!$(target)) {
-//                 return (document.body.innerText = `Không tìm thấy phần tử "${target}"`);
-//             }
-//             const isHidden = $(target).classList.contains("hide");
-
-//             requestAnimationFrame(() => {
-//                 $(target).classList.toggle("hide", !isHidden);
-//                 $(target).classList.toggle("show", isHidden);
-//             });
-//         };
-
-//         document.onclick = function (e) {
-//             if (!e.target.closest(target)) {
-//                 const isHidden = $(target).classList.contains("hide");
-//                 if (!isHidden) {
-//                     button.click();
-//                 }
-//             }
-//         };
-//     });
-// }
-
 function initJsToggle() {
     $$(".js-toggle").forEach((button) => {
-        // Đọc qua dataset.toggleTarget chuẩn HTML5 (hỗ trợ lùi về toggle-target cũ nếu còn sót)
         const target = button.dataset.toggleTarget || button.getAttribute("toggle-target");
         if (!target) return;
 
@@ -209,11 +192,11 @@ function initJsToggle() {
             const targetEl = $(target);
             if (!targetEl) return;
 
-            const isHidden = targetEl.classList.contains("hide");
+            const isHiddenState = targetEl.classList.contains("hide");
             requestAnimationFrame(() => {
-                targetEl.classList.toggle("hide", !isHidden);
-                targetEl.classList.toggle("show", isHidden);
-                button.setAttribute("aria-expanded", String(isHidden));
+                targetEl.classList.toggle("hide", !isHiddenState);
+                targetEl.classList.toggle("show", isHiddenState);
+                button.setAttribute("aria-expanded", String(isHiddenState));
             });
         };
     });

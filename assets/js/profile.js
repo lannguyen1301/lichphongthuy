@@ -1,13 +1,13 @@
-// copy thêm file reminder-engine.js
-
 // assets/js/profile.js
-// Điều khiển trọn bộ profile.html: Banner Bản Mệnh, Radar Thời Vận (Hôm nay / Ngày mai),
-// Custom Bento Picker Ngày & 12 Canh Giờ, Gia đình 2x2, Ăn chay & Nhắc nhở, Ngày giỗ ÂL, Bảo mật & Backup JSON
+// Điều khiển trọn bộ profile.html: Banner Bản Mệnh, Radar Thời Vận, Checklist Đời Sống (Life Todo),
+// 4 Thẻ Chỉ Số Mở Rộng (Biorhythm, Cung Phi, Hoàng Đạo, Kinh Dịch),
+// Custom Picker Dương/Âm lịch + Tùy chọn Không nhớ giờ sinh, Gia đình có Hợp/Xung, Ăn chay API, Ngày giỗ & Backup JSON
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const USERS_DB_KEY = "feng_shui_registered_users";
     const FAMILY_STORAGE_KEY = "feng_shui_family_members";
     const ANNIV_STORAGE_KEY = "feng_shui_lunar_anniversaries";
+    const LIFE_TODO_KEY = "feng_shui_life_todos_v1";
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const STRONG_PW_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
 
@@ -28,11 +28,13 @@
 
     const ELEM_VN = { metal: "Hành Kim", wood: "Hành Mộc", water: "Hành Thủy", fire: "Hành Hỏa", earth: "Hành Thổ" };
 
+    let pickerCalMode = "solar"; // "solar" | "lunar"
     let pickerDay = 13;
     let pickerMonth = 1;
     let pickerYear = 1987;
     let pickerYearStart = 1980;
     let pickerHourKey = "mao";
+    let pickerHourKnown = true;
     let activeRadarMode = "today";
 
     const pad = (n) => String(n).padStart(2, "0");
@@ -58,17 +60,16 @@
             : `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
     };
 
+    const getTodayKey = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    };
+
     const ensureUser = () => {
         let user = window.ReminderEngine?.getStoredUser();
         if (!user) {
             user = {
-                name: "Nguyễn Ngọc Lân",
-                email: "ngoclan@lichphongthuy.vn",
-                birthdate: "1987-01-13",
-                birthHourKey: "mao",
-                gender: "male",
-                element: "fire",
-                password: "Demo@1234",
+                ...window.ReminderEngine.DEFAULT_USER_TEMPLATE,
                 vegetarian: { ...window.ReminderEngine.DEFAULT_VEGETARIAN_CFG },
                 reminders: { ...window.ReminderEngine.DEFAULT_REMINDER_CFG },
             };
@@ -82,8 +83,8 @@
         if (userObj.element && typeof window.setFengShuiTheme === "function") {
             window.setFengShuiTheme(userObj.element);
         }
-        // Thông báo để auth.js tự đồng bộ lại Header
         window.dispatchEvent(new Event("template-loaded"));
+        window.dispatchEvent(new Event("reminder-updated"));
     };
 
     const showAlert = (msg, type = "success") => {
@@ -95,17 +96,27 @@
         box.focus();
     };
 
-    // 1. Render Custom Bento Pickers cho Ngày / Tháng / Năm / 12 Canh Giờ
+    // ==================== 1. CUSTOM BENTO PICKER (DƯƠNG/ÂM + TAM TRỤ) ====================
     const renderBirthPickers = () => {
-        const maxDays = new Date(pickerYear, pickerMonth, 0).getDate();
+        const maxDays = pickerCalMode === "lunar" ? 30 : new Date(pickerYear, pickerMonth, 0).getDate();
         if (pickerDay > maxDays) pickerDay = maxDays;
         const hourObj = HOURS_12.find((h) => h.key === pickerHourKey) || HOURS_12[3];
+        const calSuffix = pickerCalMode === "lunar" ? "(ÂL)" : "(DL)";
 
+        setText("pf-label-day", `Ngày sinh ${calSuffix}`);
+        setText("pf-label-month", `Tháng sinh ${calSuffix}`);
+        setText("pf-label-year", `Năm sinh ${calSuffix}`);
         setText("pf-day-text", `Ngày ${pad(pickerDay)}`);
         setText("pf-month-text", `Tháng ${pad(pickerMonth)}`);
         setText("pf-year-text", `Năm ${pickerYear}`);
-        setText("pf-hour-text", `Giờ ${hourObj.name} (${hourObj.range})`);
+        setText("pf-hour-text", pickerHourKnown ? `Giờ ${hourObj.name} (${hourObj.range})` : "Bỏ qua (Chế độ Tam Trụ)");
         setText("pf-year-range-label", `${pickerYearStart} - ${pickerYearStart + 11}`);
+
+        const hourDd = document.getElementById("pf-hour-dropdown");
+        if (hourDd) {
+            hourDd.classList.toggle("is-disabled", !pickerHourKnown);
+            if (!pickerHourKnown) hourDd.removeAttribute("open");
+        }
 
         const dayList = document.getElementById("pf-day-list");
         if (dayList) {
@@ -152,7 +163,176 @@
         }
     };
 
-    // 2. Render Tầng 1 (Banner), Thanh Nhắc Thông Minh & Tầng 2 (Radar 4 thẻ)
+    // ==================== 2. CHECKLIST ĐỜI SỐNG HÔM NAY (LIFE TODO) ====================
+    const loadLifeTodoStore = () => {
+        const todayKey = getTodayKey();
+        try {
+            const raw = JSON.parse(localStorage.getItem(LIFE_TODO_KEY) || "{}");
+            if (raw.date === todayKey) return raw;
+        } catch (err) {
+            // Reset ngày mới
+        }
+        return { date: todayKey, doneIds: [], customTasks: [] };
+    };
+
+    const saveLifeTodoStore = (store) => {
+        localStorage.setItem(LIFE_TODO_KEY, JSON.stringify(store));
+    };
+
+    const renderLifeTodoList = (user, todayEval) => {
+        const listEl = document.getElementById("profile-life-todo-list");
+        if (!listEl || !todayEval) return;
+
+        const store = loadLifeTodoStore();
+        const doneSet = new Set(store.doneIds || []);
+        const autoItems = [];
+
+        if (todayEval.veg.isVegan) {
+            autoItems.push({
+                id: "auto_vegan",
+                tag: "Ăn chay",
+                text: `Duy trì thực đơn chay hôm nay (${todayEval.veg.summary})`,
+                isCustom: false,
+            });
+        }
+        if (todayEval.priorityHour) {
+            autoItems.push({
+                id: "auto_hour",
+                tag: "Giờ đẹp",
+                text: `Ưu tiên việc quan trọng khung ${todayEval.priorityHour.range} (Giờ ${todayEval.priorityHour.canchi} • ${todayEval.priorityHour.lucDieuName})`,
+                isCustom: false,
+            });
+        }
+        autoItems.push({
+            id: "auto_dir",
+            tag: "Xuất hành",
+            text: `Đi hướng ${todayEval.bestDirection} • Tránh ${todayEval.avoidDirection}`,
+            isCustom: false,
+        });
+        if (todayEval.bio?.criticalItems?.length) {
+            const cNames = todayEval.bio.criticalItems.map((c) => c.name).join(", ");
+            autoItems.push({
+                id: "auto_bio",
+                tag: "Sức khỏe",
+                text: `Nhịp ${cNames} chạm điểm giao (0%) — ngủ sớm, tránh căng thẳng`,
+                isCustom: false,
+            });
+        } else if (todayEval.bio?.peakItems?.length) {
+            autoItems.push({
+                id: "auto_bio_peak",
+                tag: "Năng lượng",
+                text: `Tận dụng đỉnh năng lượng ${todayEval.bio.peakItems[0].name} (+${todayEval.bio.peakItems[0].pct}%) để xử lý việc lớn`,
+                isCustom: false,
+            });
+        }
+
+        const customItems = (store.customTasks || []).map((t) => ({
+            id: t.id,
+            tag: "Cá nhân",
+            text: t.text,
+            isCustom: true,
+        }));
+
+        const allTasks = [...autoItems, ...customItems];
+        const doneCount = allTasks.filter((t) => doneSet.has(t.id)).length;
+
+        setText("profile-todo-count", `${doneCount}/${allTasks.length} xong`);
+        setText(
+            "profile-todo-progress",
+            doneCount === allTasks.length && allTasks.length > 0
+                ? "Tuyệt vời! Bạn đã hoàn thành trọn vẹn các lưu ý hôm nay."
+                : `Tổng hợp từ Lịch Âm ${todayEval.lunarStr}, Dụng Thần & Nhịp Sinh Học của bạn.`,
+        );
+
+        listEl.innerHTML = allTasks
+            .map((task) => {
+                const checked = doneSet.has(task.id);
+                return `
+                    <li class="profile-todo-item ${checked ? "is-done" : ""}">
+                        <label class="profile-todo-item__label">
+                            <input type="checkbox" data-todo-toggle="${task.id}" ${checked ? "checked" : ""} />
+                            <span class="profile-todo-item__tag">${escapeHtml(task.tag)}</span>
+                            <span class="profile-todo-item__text">${escapeHtml(task.text)}</span>
+                        </label>
+                        ${
+                            task.isCustom
+                                ? `<button type="button" class="profile-todo-item__del" data-todo-del="${task.id}" aria-label="Xóa nhắc việc">&#10005;</button>`
+                                : ""
+                        }
+                    </li>
+                `;
+            })
+            .join("");
+    };
+
+    // ==================== 3. 4 THẺ CHỈ SỐ BẢN MỆNH MỞ RỘNG ====================
+    const renderExtendedInsights = (user, todayEval) => {
+        if (!todayEval?.destiny) return;
+        const { destiny, bio } = todayEval;
+
+        // 1. Nhịp sinh học mini 4 thanh
+        const bioListEl = document.getElementById("profile-bio-mini-list");
+        if (bioListEl && bio) {
+            bioListEl.innerHTML = bio.items
+                .map((c, idx) => {
+                    const width = Math.max(8, Math.round(((c.pct + 100) / 200) * 100));
+                    const delay = (idx * 0.12).toFixed(2);
+                    return `
+                        <div
+                            class="profile-bio-mini-row ${c.isCritical ? "is-critical" : ""}"
+                            style="--bio-target:${width}%;--bio-delay:${delay}s;--bio-color:${c.color}"
+                        >
+                            <span class="profile-bio-mini-row__name">${c.name}</span>
+                            <div class="profile-bio-mini-row__bar" aria-hidden="true">
+                                <span class="profile-bio-mini-row__fill"></span>
+                            </div>
+                            <strong class="profile-bio-mini-row__val">
+                                ${c.pct > 0 ? `+${c.pct}%` : `${c.pct}%`}
+                            </strong>
+                        </div>
+                    `;
+                })
+                .join("");
+
+            setText(
+                "profile-bio-mini-note",
+                bio.criticalItems.length
+                    ? `⚠️ Lưu ý giao điểm: ${bio.criticalItems.map((i) => i.name).join(", ")}`
+                    : `Năng lượng trung bình hôm nay: ${bio.avgPct > 0 ? `+${bio.avgPct}%` : `${bio.avgPct}%`}`,
+            );
+        }
+
+        // 2. Cung Phi Bát Trạch
+        if (destiny.cungPhi) {
+            setText("profile-cungphi-group", destiny.cungPhi.group);
+            setText("profile-cungphi-title", `Cung ${destiny.cungPhi.quai} (Hành ${destiny.cungPhi.element})`);
+            const dirsEl = document.getElementById("profile-cungphi-dirs");
+            if (dirsEl) {
+                dirsEl.innerHTML = destiny.cungPhi.good
+                    .map((g) => `<span class="profile-dir-chip"><strong>${g.dir}</strong> • ${g.star}</span>`)
+                    .join("");
+            }
+            setText("profile-cungphi-bad", `Hướng nên tránh: ${destiny.cungPhi.bad.join(", ")}`);
+        }
+
+        // 3. Cung Hoàng Đạo & Thần Số Học
+        if (destiny.westernZodiac) {
+            const z = destiny.westernZodiac;
+            setText("profile-zodiac-title", `${z.symbol} ${z.name} • Đường đời ${destiny.lifePath}`);
+            setText("profile-zodiac-meta", `Nguyên tố ${z.element} • ${z.planet} chủ quản (${z.range})`);
+        }
+
+        // 4. Quẻ Kinh Dịch Bản Mệnh
+        if (destiny.birthHexagram) {
+            const h = destiny.birthHexagram;
+            setText("profile-hex-fortune", h.fortune);
+            setText("profile-hex-title", `#${pad(h.id)} • ${h.name}`);
+            setText("profile-hex-trigrams", `Thượng ${h.upperName} • Hạ ${h.lowerName}`);
+            document.getElementById("profile-hex-link")?.setAttribute("href", h.href);
+        }
+    };
+
+    // ==================== 4. BANNER + SMART DIGEST + RADAR ====================
     const renderTopDashboard = (user) => {
         if (!window.ReminderEngine) return;
         const destiny = window.ReminderEngine.buildUserDestinyProfile(user);
@@ -163,7 +343,10 @@
 
         if (destiny) {
             setText("profile-hero-element-pill", `Niên mệnh: ${destiny.yearNapAm}`);
-            setText("profile-hero-bazi-pill", `Dụng Thần: ${ELEM_VN[destiny.yongShinKey]}`);
+            setText(
+                "profile-hero-bazi-pill",
+                `Dụng Thần: ${ELEM_VN[destiny.yongShinKey]} (${destiny.calculationMode})`,
+            );
             setText("profile-hero-lifepath-pill", `Số chủ đạo ${destiny.lifePath}`);
             setText("profile-hero-canchi-pill", `${destiny.yearCanChi} (${destiny.lunarStr} ÂL)`);
 
@@ -174,14 +357,14 @@
 
         const baziLink = document.getElementById("profile-open-bazi-btn");
         if (baziLink) {
-            baziLink.href = `./bazi.html?date=${encodeURIComponent(user.birthdate)}&hour=${encodeURIComponent(user.birthHourKey || "mao")}&gender=${encodeURIComponent(user.gender || "male")}`;
+            const hParam =
+                user.birthHourKnown !== false ? `&hour=${encodeURIComponent(user.birthHourKey || "mao")}` : "";
+            baziLink.href = `./bazi.html?date=${encodeURIComponent(user.birthdate)}${hParam}&gender=${encodeURIComponent(user.gender || "male")}`;
         }
 
-        // Thanh nhắc ghim đầu trang (Smart Digest T-1 & T-0)
         const banner = document.getElementById("profile-reminder-banner");
         const state = window.ReminderEngine.getReminderState();
-        const now = new Date();
-        const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const todayKey = getTodayKey();
         const digest = window.ReminderEngine.buildSmartDigest(user);
 
         if (banner) {
@@ -204,7 +387,12 @@
             }
         }
 
+        const todayEval = window.ReminderEngine.evaluatePersonalDay(new Date(), user);
         renderRadarCards(user);
+        if (todayEval) {
+            renderLifeTodoList(user, todayEval);
+            renderExtendedInsights(user, todayEval);
+        }
     };
 
     const renderRadarCards = (user) => {
@@ -220,7 +408,6 @@
             `${dayPrefix}: ${evalData.solarStr} • Âm lịch ${evalData.lunarStr} (Ngày ${evalData.info.dayCanChi} — ${evalData.info.dayNapAm})`,
         );
 
-        // Card 1: Hợp / Xung & Hóa giải
         const fortuneCard = document.getElementById("radar-card-fortune");
         const badgeEl = document.getElementById("radar-fortune-badge");
         if (fortuneCard) fortuneCard.dataset.status = evalData.status;
@@ -248,7 +435,6 @@
         }
         setText("radar-next-good-day", evalData.nextGoodDayText);
 
-        // Card 2: Giờ tốt / Giờ tránh
         setText("radar-good-hours", evalData.goodHours.map((h) => h.shortRange).join(", "));
         setText(
             "radar-bad-hours",
@@ -264,7 +450,6 @@
                 : "",
         );
 
-        // Card 3: Hướng đi & Nên/Tránh
         setText("radar-best-dir", evalData.bestDirection);
         setText("radar-avoid-dir", evalData.avoidDirection);
         const doWrap = document.getElementById("radar-do-chips");
@@ -272,7 +457,6 @@
         if (doWrap) doWrap.innerHTML = evalData.actions.do.map((t) => `<span>${t}</span>`).join("");
         if (dontWrap) dontWrap.innerHTML = evalData.actions.dont.map((t) => `<span>${t}</span>`).join("");
 
-        // Card 4: Ăn chay & Lễ Phật giáo
         const vegCard = document.getElementById("radar-card-vegan");
         const vegBadge = document.getElementById("radar-veg-badge");
         const nextVeg = window.ReminderEngine.findNextVeganDay(targetDate, user.vegetarian);
@@ -302,21 +486,17 @@
         );
     };
 
-    // 3. Render Tab 2: Danh sách Người thân 2x2
+    // ==================== 5. TAB 2: GIA ĐÌNH & CHẤM HỢP/XUNG VỚI CHỦ TÀI KHOẢN ====================
     const renderFamilyGrid = () => {
         const listEl = document.getElementById("profile-family-list");
         if (!listEl) return;
 
-        let members = [];
-        try {
-            members = JSON.parse(localStorage.getItem(FAMILY_STORAGE_KEY) || "[]");
-        } catch (err) {
-            members = [];
-        }
+        const members = window.ReminderEngine.getFamilyList();
+        const ownerDestiny = window.ReminderEngine.buildUserDestinyProfile(ensureUser());
         setText("tab-family-count", String(members.length));
 
         if (!members.length) {
-            listEl.innerHTML = `<div class="profile-empty">Chưa có hồ sơ người thân. Bấm <strong>+ Thêm người thân</strong> ở góc trên để lưu ngày sinh và tra Bát Tự nhanh.</div>`;
+            listEl.innerHTML = `<div class="profile-empty">Chưa có hồ sơ người thân. Bấm <strong>+ Thêm người thân</strong> để lưu ngày sinh, chấm độ Hợp/Xung và nhận nhắc sinh nhật tự động.</div>`;
             return;
         }
 
@@ -329,6 +509,7 @@
                     gender: m.gender || "female",
                 });
                 const d = evalToday?.destiny;
+                const compat = window.ReminderEngine.evaluateCompatibility(ownerDestiny, d);
                 const baziHref = `./bazi.html?date=${encodeURIComponent(m.birthdate)}&hour=${encodeURIComponent(m.birthHourKey || "mao")}&gender=${encodeURIComponent(m.gender || "female")}`;
 
                 return `
@@ -348,6 +529,13 @@
                                 <span class="profile-member-card__harmony">
                                     ${d ? `${d.yearCanChi} (${d.yearNapAm})` : ""} • Hôm nay: ${evalToday?.statusLabel || "Bình hòa"}
                                 </span>
+                                ${
+                                    compat
+                                        ? `<span class="profile-compat-badge profile-compat-badge--${compat.level}">
+                                               Hợp tuổi chủ nhà: <strong>${compat.label} (${compat.score}%)</strong> — ${compat.summary}
+                                           </span>`
+                                        : ""
+                                }
                             </div>
                         </div>
                         <div class="profile-member-card__foot">
@@ -360,7 +548,7 @@
             .join("");
     };
 
-    // 4. Render Tab 3: Lịch Ăn Chay 30 ngày tới + Đồng bộ Form
+    // ==================== 6. TAB 3 & TAB 4: ĂN CHAY + NGÀY GIỖ ====================
     const renderVeganTabUI = (user) => {
         const veg = user.vegetarian;
         const rem = user.reminders;
@@ -389,12 +577,14 @@
                 .join("");
         }
 
-        // Đồng bộ nhắc nhở
         document.getElementById("rem-enabled").checked = Boolean(rem.enabled);
         document.getElementById("rem-type-badday").checked = Boolean(rem.types.badDayForElement);
         document.getElementById("rem-type-hours").checked = Boolean(rem.types.goodBadHours);
         document.getElementById("rem-type-veg").checked = Boolean(rem.types.vegetarian);
         document.getElementById("rem-type-anniv").checked = Boolean(rem.types.lunarAnniversaries);
+        const bioRemCb = document.getElementById("rem-type-bio");
+        if (bioRemCb) bioRemCb.checked = rem.types.biorhythmCritical !== false;
+
         document.getElementById("rem-pre-time").value = rem.preRemindTime || "20:00";
         document.getElementById("rem-quiet-start").value = rem.quietHours?.start || "22:00";
         document.getElementById("rem-quiet-end").value = rem.quietHours?.end || "06:00";
@@ -412,7 +602,6 @@
             cb.checked = (rem.customTimes || []).includes(cb.dataset.remSlot);
         });
 
-        // Danh sách 30 ngày chay & lễ Phật giáo sắp tới
         const upcomingEl = document.getElementById("veg-upcoming-list");
         if (upcomingEl) {
             const now = new Date();
@@ -436,7 +625,6 @@
         }
     };
 
-    // 5. Render Tab 4: Danh sách Ngày giỗ Âm lịch
     const renderAnniversaries = () => {
         const listEl = document.getElementById("profile-anniv-list");
         if (!listEl) return;
@@ -475,36 +663,33 @@
             .join("");
     };
 
-    // 6. Khởi tạo toàn bộ sự kiện trang Profile
+    // ==================== 7. BOOTSTRAP PROFILE ====================
     const initProfileDashboard = async () => {
         const tablist = document.getElementById("profile-tablist");
         if (!tablist || !window.ReminderEngine) return;
 
-        await window.ReminderEngine.loadBuddhistHolidays();
+        await Promise.all([window.ReminderEngine.loadBuddhistHolidays(), window.ReminderEngine.loadIchingIndex()]);
+
         let user = ensureUser();
 
-        // Đánh dấu bound trước để auth.js không gắn trùng sự kiện
-        tablist.dataset.bound = "true";
-        document.getElementById("form-profile").dataset.bound = "true";
-        document.getElementById("form-family-add").dataset.bound = "true";
-        document.getElementById("profile-family-list").dataset.delBound = "true";
-        document.getElementById("form-change-password").dataset.bound = "true";
-        document.getElementById("profile-element-group").dataset.bound = "true";
-
-        // Nạp giá trị ban đầu vào Form Tab 1
         const [y, m, d] = String(user.birthdate || "1987-01-13")
             .split("-")
             .map(Number);
+        pickerCalMode = "solar";
         pickerYear = y || 1987;
         pickerMonth = m || 1;
         pickerDay = d || 13;
         pickerYearStart = Math.floor(pickerYear / 12) * 12;
         pickerHourKey = user.birthHourKey || "mao";
+        pickerHourKnown = user.birthHourKnown !== false && pickerHourKey !== "unknown";
 
         document.getElementById("profile-name").value = user.name || "";
         document.getElementById("profile-email").value = user.email || "";
         document.getElementById("profile-gender-input").value = user.gender || "male";
         document.getElementById("profile-element-input").value = user.element || "fire";
+
+        const unknownHourCb = document.getElementById("pf-unknown-hour");
+        if (unknownHourCb) unknownHourCb.checked = !pickerHourKnown;
 
         document.querySelectorAll("[data-profile-gender]").forEach((btn) => {
             const active = btn.dataset.profileGender === (user.gender || "male");
@@ -523,7 +708,49 @@
         renderVeganTabUI(user);
         renderAnniversaries();
 
-        // Chuyển đổi Radar Hôm nay / Ngày mai
+        // Nút Đăng xuất trên Banner Profile
+        document.querySelector('.profile-banner [data-auth-action="logout"]')?.addEventListener("click", () => {
+            localStorage.removeItem(USER_STORAGE_KEY);
+            window.location.href = "./sign-in.html";
+        });
+
+        // Checklist Đời Sống: tick hoàn thành / thêm việc / xóa việc
+        document.getElementById("profile-life-todo-list")?.addEventListener("change", (e) => {
+            const cb = e.target.closest("[data-todo-toggle]");
+            if (!cb) return;
+            const store = loadLifeTodoStore();
+            const set = new Set(store.doneIds || []);
+            if (cb.checked) set.add(cb.dataset.todoToggle);
+            else set.delete(cb.dataset.todoToggle);
+            store.doneIds = Array.from(set);
+            saveLifeTodoStore(store);
+            renderLifeTodoList(ensureUser(), window.ReminderEngine.evaluatePersonalDay(new Date(), ensureUser()));
+        });
+
+        document.getElementById("profile-life-todo-list")?.addEventListener("click", (e) => {
+            const delBtn = e.target.closest("[data-todo-del]");
+            if (!delBtn) return;
+            const store = loadLifeTodoStore();
+            store.customTasks = (store.customTasks || []).filter((t) => t.id !== delBtn.dataset.todoDel);
+            store.doneIds = (store.doneIds || []).filter((id) => id !== delBtn.dataset.todoDel);
+            saveLifeTodoStore(store);
+            renderLifeTodoList(ensureUser(), window.ReminderEngine.evaluatePersonalDay(new Date(), ensureUser()));
+        });
+
+        document.getElementById("form-life-todo-add")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const input = document.getElementById("life-todo-input");
+            const text = input?.value.trim() || "";
+            if (!text) return;
+            const store = loadLifeTodoStore();
+            store.customTasks = store.customTasks || [];
+            store.customTasks.push({ id: `custom_${Date.now()}`, text });
+            saveLifeTodoStore(store);
+            input.value = "";
+            renderLifeTodoList(ensureUser(), window.ReminderEngine.evaluatePersonalDay(new Date(), ensureUser()));
+        });
+
+        // Radar Hôm nay / Ngày mai
         document.querySelectorAll("[data-radar-day]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 activeRadarMode = btn.dataset.radarDay;
@@ -536,7 +763,7 @@
             });
         });
 
-        // Điều khiển 5 Tab Roving Tabindex (hỗ trợ cả ArrowUp/Down và ArrowLeft/Right)
+        // 5 Tab (Roving Tabindex)
         const tabs = Array.from(tablist.querySelectorAll("[data-profile-tab]"));
         const activateTab = (key, shouldFocus = false) => {
             const target = tabs.find((t) => t.dataset.profileTab === key) || tabs[0];
@@ -570,7 +797,45 @@
             activateTab(hash, false);
         }
 
-        // Sự kiện Custom Pickers
+        // Chuyển đổi nhập Dương lịch <-> Âm lịch
+        document.querySelectorAll("[data-birth-cal]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const nextMode = btn.dataset.birthCal;
+                if (nextMode === pickerCalMode) return;
+
+                if (window.LunarEngine) {
+                    if (nextMode === "lunar") {
+                        const info = window.LunarEngine.getFullDayInfo(pickerDay, pickerMonth, pickerYear);
+                        pickerDay = info.lunarDay;
+                        pickerMonth = info.lunarMonth;
+                        pickerYear = info.lunarYear;
+                    } else {
+                        const conv = window.LunarEngine.convertLunar2Solar(pickerDay, pickerMonth, pickerYear, 0);
+                        if (conv && conv.sDay > 0) {
+                            pickerDay = conv.sDay;
+                            pickerMonth = conv.sMonth;
+                            pickerYear = conv.sYear;
+                        }
+                    }
+                    pickerYearStart = Math.floor(pickerYear / 12) * 12;
+                }
+
+                pickerCalMode = nextMode;
+                document.querySelectorAll("[data-birth-cal]").forEach((b) => {
+                    const isAct = b === btn;
+                    b.classList.toggle("is-active", isAct);
+                    b.setAttribute("aria-pressed", String(isAct));
+                });
+                renderBirthPickers();
+            });
+        });
+
+        unknownHourCb?.addEventListener("change", () => {
+            pickerHourKnown = !unknownHourCb.checked;
+            renderBirthPickers();
+        });
+
+        // Custom Pickers
         document.getElementById("pf-day-dropdown")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-pf-day]");
             if (!btn) return;
@@ -603,6 +868,10 @@
             renderBirthPickers();
         });
         document.getElementById("pf-hour-dropdown")?.addEventListener("click", (e) => {
+            if (!pickerHourKnown) {
+                e.preventDefault();
+                return;
+            }
             const btn = e.target.closest("[data-pf-hour]");
             if (!btn) return;
             pickerHourKey = btn.dataset.pfHour;
@@ -610,7 +879,6 @@
             renderBirthPickers();
         });
 
-        // Giới tính & Ngũ hành
         document.getElementById("profile-gender-group")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-profile-gender]");
             if (!btn) return;
@@ -635,7 +903,7 @@
             if (typeof window.setFengShuiTheme === "function") window.setFengShuiTheme(elem);
         });
 
-        // Submit Tab 1: Lưu Hồ sơ & Bản mệnh
+        // Submit Tab 1 (Tự quy đổi Âm -> Dương trước khi lưu)
         document.getElementById("form-profile")?.addEventListener("submit", (e) => {
             e.preventDefault();
             const nameEl = document.getElementById("profile-name");
@@ -649,21 +917,36 @@
                 return;
             }
 
+            let saveY = pickerYear;
+            let saveM = pickerMonth;
+            let saveD = pickerDay;
+            if (pickerCalMode === "lunar" && window.LunarEngine) {
+                const conv = window.LunarEngine.convertLunar2Solar(pickerDay, pickerMonth, pickerYear, 0);
+                if (conv && conv.sDay > 0) {
+                    saveY = conv.sYear;
+                    saveM = conv.sMonth;
+                    saveD = conv.sDay;
+                }
+            }
+
             user = {
                 ...ensureUser(),
                 name: nameEl.value.trim(),
                 email: emailEl.value.trim(),
-                birthdate: `${pickerYear}-${pad(pickerMonth)}-${pad(pickerDay)}`,
-                birthHourKey: pickerHourKey,
+                birthdate: `${saveY}-${pad(saveM)}-${pad(saveD)}`,
+                inputCalendar: pickerCalMode,
+                birthHourKnown: pickerHourKnown,
+                birthHourKey: pickerHourKnown ? pickerHourKey : "unknown",
                 gender: document.getElementById("profile-gender-input").value,
                 element: document.getElementById("profile-element-input").value,
             };
             saveUser(user);
             renderTopDashboard(user);
-            showAlert("Đã lưu hồ sơ, giờ sinh và đồng bộ Thời Vận thành công!");
+            renderFamilyGrid();
+            showAlert("Đã lưu hồ sơ, đồng bộ Bản mệnh, Cung Phi & Nhịp Sinh Học thành công!");
         });
 
-        // Tab 2: Bật/tắt Form thêm người thân + Submit + Xóa
+        // Tab 2: Gia đình & Người thân
         const toggleFamBtn = document.getElementById("btn-toggle-family-form");
         const famPanel = document.getElementById("family-add-panel");
         toggleFamBtn?.addEventListener("click", () => {
@@ -680,7 +963,7 @@
                 showAlert("Vui lòng nhập đầy đủ tên và ngày sinh người thân.", "error");
                 return;
             }
-            const list = JSON.parse(localStorage.getItem(FAMILY_STORAGE_KEY) || "[]");
+            const list = window.ReminderEngine.getFamilyList();
             list.unshift({
                 id: String(Date.now()),
                 name: nameVal,
@@ -694,21 +977,23 @@
             famPanel.hidden = true;
             toggleFamBtn.setAttribute("aria-expanded", "false");
             renderFamilyGrid();
-            showAlert("Đã thêm hồ sơ người thân mới!");
+            renderTopDashboard(ensureUser());
+            showAlert("Đã thêm hồ sơ người thân và chấm độ Hợp/Xung!");
         });
 
         document.getElementById("profile-family-list")?.addEventListener("click", (e) => {
             const delBtn = e.target.closest("[data-del-family-id]");
             if (!delBtn) return;
-            const list = JSON.parse(localStorage.getItem(FAMILY_STORAGE_KEY) || "[]").filter(
+            const list = window.ReminderEngine.getFamilyList().filter(
                 (m) => String(m.id) !== String(delBtn.dataset.delFamilyId),
             );
             localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(list));
             renderFamilyGrid();
+            renderTopDashboard(ensureUser());
             showAlert("Đã xóa hồ sơ khỏi danh sách người thân.");
         });
 
-        // Tab 3: Tương tác chọn Kỳ ăn chay, ngày tùy chỉnh & chế độ nhắc lại
+        // Tab 3: Ăn chay & Nhắc nhở
         let draftVegPlan = user.vegetarian.plan;
         let draftCustomDays = new Set(user.vegetarian.customLunarDays || [1, 14, 15, 30]);
 
@@ -776,6 +1061,7 @@
                         goodBadHours: document.getElementById("rem-type-hours").checked,
                         vegetarian: document.getElementById("rem-type-veg").checked,
                         lunarAnniversaries: document.getElementById("rem-type-anniv").checked,
+                        biorhythmCritical: document.getElementById("rem-type-bio")?.checked ?? true,
                     },
                     onDayMode,
                     customTimes: selectedSlots.length ? selectedSlots : ["06:30"],
@@ -807,7 +1093,6 @@
             });
         });
 
-        // Nút Hoãn / Đã ghi nhớ trên thanh nhắc ghim đầu trang
         const snoozeBanner = (mins) => {
             const st = window.ReminderEngine.getReminderState();
             st.snoozeUntil = Date.now() + mins * 60000;
@@ -818,8 +1103,7 @@
         document.getElementById("profile-reminder-snooze-60")?.addEventListener("click", () => snoozeBanner(60));
         document.getElementById("profile-reminder-done-btn")?.addEventListener("click", () => {
             const st = window.ReminderEngine.getReminderState();
-            const now = new Date();
-            st.doneDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            st.doneDate = getTodayKey();
             window.ReminderEngine.saveReminderState(st);
             document.getElementById("profile-reminder-banner").hidden = true;
         });
@@ -862,7 +1146,7 @@
             showAlert("Đã xóa ngày giỗ khỏi danh sách.");
         });
 
-        // Tab 5: Đổi mật khẩu & Sao lưu / Khôi phục JSON
+        // Tab 5: Bảo mật & Backup
         const pwNew = document.getElementById("pw-new");
         const pwMeter = document.getElementById("pw-new-meter");
         pwNew?.addEventListener("input", () => {
@@ -916,7 +1200,7 @@
         document.getElementById("btn-export-json")?.addEventListener("click", () => {
             const payload = {
                 user: ensureUser(),
-                family: JSON.parse(localStorage.getItem(FAMILY_STORAGE_KEY) || "[]"),
+                family: window.ReminderEngine.getFamilyList(),
                 anniversaries: window.ReminderEngine.getAnniversaries(),
                 exportedAt: new Date().toISOString(),
             };
@@ -938,12 +1222,10 @@
             try {
                 const parsed = JSON.parse(await file.text());
                 if (parsed.user) saveUser(parsed.user);
-                if (Array.isArray(parsed.family)) {
+                if (Array.isArray(parsed.family))
                     localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(parsed.family));
-                }
-                if (Array.isArray(parsed.anniversaries)) {
+                if (Array.isArray(parsed.anniversaries))
                     localStorage.setItem(ANNIV_STORAGE_KEY, JSON.stringify(parsed.anniversaries));
-                }
                 showAlert("Khôi phục dữ liệu thành công! Đang làm mới giao diện...");
                 setTimeout(() => window.location.reload(), 600);
             } catch (err) {

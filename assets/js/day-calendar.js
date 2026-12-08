@@ -1,11 +1,32 @@
 // assets/js/day-calendar.js
-// Chuyên trách Trang Ngày (day.html): Tích hợp 39 Icon SVG trong ./assets/icons/fengshui/ & ./assets/icons/weather/,
-// Khóa 3 Cặp Hàng Ngang chống lệch Ngã tư, 6 Animation Tiết Khí + 6 Animation Lục Diệu + 2 Animation Hoàng/Hắc Đạo (Phương án 1)
+// Chuyên trách Trang Chi Tiết Ngày (day.html):
+// - Đồng bộ URL ?date=YYYY-MM-DD (giữ ngày khi F5, nút Hôm nay dọn URL sạch)
+// - Nút Chia sẻ hoạt động đầy đủ (Clipboard API + fallback + đổi icon ✓ & hiện pill "Đã sao chép link!")
+// - Đồng bộ 6 chip Giờ Hoàng/Hắc Đạo + Bento Tooltip + mở Modal khi click & tính động Nhị Thập Bát Tú
+// - Đồng bộ animation icon cho Hướng Xuất Hành, Tiết Khí và Khổng Minh Lục Diệu ở cả thẻ ngoài lẫn Modal
 (() => {
     const DEFAULT_COVER_IMG = "./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg";
+    const MIN_YEAR = 1900;
+    const MAX_YEAR = 2100;
+
+    const SHARE_SVG_ICON = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+    `;
+
+    const CHECK_SVG_ICON = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+    `;
 
     let viewingDate = new Date();
-    let activeHourFilter = "all"; // "all" | "good" | "bad"
+    let activeHourFilter = "all";
     let currentDayHoursData = [];
     let currentDayContext = null;
     const monthApiCache = new Map();
@@ -14,7 +35,23 @@
     let currentVnEventIndex = 0;
     let currentIntlEventIndex = 0;
 
+    let holidaysList = [];
+    let holidaysLoaded = false;
+
     const pad = (n) => String(n).padStart(2, "0");
+
+    const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text ?? "";
+    };
+
+    const escapeHtml = (str) =>
+        String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
 
     const toSlug = (str) =>
         String(str || "")
@@ -33,18 +70,140 @@
         year: "numeric",
     });
 
-    const STEM_TO_ELEMENT = [
-        "wood", // Giáp
-        "wood", // Ất
-        "fire", // Bính
-        "fire", // Đinh
-        "earth", // Mậu
-        "earth", // Kỷ
-        "metal", // Canh
-        "metal", // Tân
-        "water", // Nhâm
-        "water", // Quý
-    ];
+    // ==================== 1. ĐỒNG BỘ URL (?date=YYYY-MM-DD) & COPY LINK ====================
+    const syncDateToUrl = (dateObj, { clear = false } = {}) => {
+        try {
+            const url = new URL(window.location.href);
+            if (clear) {
+                url.searchParams.delete("date");
+            } else {
+                const iso = `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+                url.searchParams.set("date", iso);
+            }
+            window.history.replaceState(
+                { date: url.searchParams.get("date") || "" },
+                "",
+                `${url.pathname}${url.search}${url.hash}`,
+            );
+        } catch (err) {
+            // Bỏ qua nếu mở trực tiếp qua file://
+        }
+    };
+
+    const parseDateFromUrl = () => {
+        const raw = new URLSearchParams(window.location.search).get("date");
+        if (!raw || !/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+        const [y, m, d] = raw.split("-").map(Number);
+        if (y < MIN_YEAR || y > MAX_YEAR || m < 1 || m > 12) return null;
+        const maxD = new Date(y, m, 0).getDate();
+        if (d < 1 || d > maxD) return null;
+        return new Date(y, m - 1, d);
+    };
+
+    const copyTextSafe = async (text) => {
+        if (navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                // Chuyển xuống fallback textarea
+            }
+        }
+        try {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            temp.setAttribute("readonly", "");
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(temp);
+            return ok;
+        } catch (err) {
+            return false;
+        }
+    };
+
+    // ==================== 2. DỮ LIỆU NGÀY LỄ (api/holidays/) ====================
+    const loadHolidaysData = async () => {
+        if (holidaysLoaded) return holidaysList;
+        const sources = ["./api/holidays/vietnam.json", "./api/holidays/buddhism.json"];
+        const results = await Promise.all(
+            sources.map((url) =>
+                fetch(url)
+                    .then((res) => (res.ok ? res.json() : []))
+                    .catch(() => []),
+            ),
+        );
+        holidaysList = results.flat().filter((item) => item && typeof item === "object");
+        holidaysLoaded = true;
+        return holidaysList;
+    };
+
+    const getHolidayNamesForDate = (sDay, sMonth, sYear, dayInfo) => {
+        if (!holidaysList.length) return [];
+
+        const dateObj = new Date(sYear, sMonth - 1, sDay);
+        const weekday = dateObj.getDay();
+        const nthOccurrence = Math.ceil(sDay / 7);
+        const termSlug = toSlug(dayInfo.solarTerm);
+
+        let prevTermSlug = null;
+        const getPrevTermSlug = () => {
+            if (prevTermSlug !== null) return prevTermSlug;
+            const prevDate = new Date(sYear, sMonth - 1, sDay - 1);
+            const prevInfo = window.LunarEngine.getFullDayInfo(
+                prevDate.getDate(),
+                prevDate.getMonth() + 1,
+                prevDate.getFullYear(),
+            );
+            prevTermSlug = toSlug(prevInfo.solarTerm);
+            return prevTermSlug;
+        };
+
+        const matched = holidaysList.filter((item) => {
+            const type = item.calendar_type;
+            if (type === "solar") return Number(item.month) === sMonth && Number(item.day) === sDay;
+            if (type === "lunar") {
+                if (dayInfo.lunarLeap) return false;
+                const lastDay = dayInfo.isFullMonth ? 30 : 29;
+                if (item.rule?.type === "last_day_of_lunar_year") {
+                    return dayInfo.lunarMonth === 12 && dayInfo.lunarDay === lastDay;
+                }
+                if (item.rule?.type === "last_day_of_lunar_month") {
+                    return dayInfo.lunarMonth === Number(item.month) && dayInfo.lunarDay === lastDay;
+                }
+                return dayInfo.lunarMonth === Number(item.month) && dayInfo.lunarDay === Number(item.day);
+            }
+            if (type === "nth_weekday" && item.rule) {
+                return (
+                    Number(item.month) === sMonth &&
+                    weekday === Number(item.rule.weekday) &&
+                    nthOccurrence === Number(item.rule.nth)
+                );
+            }
+            if (type === "solar_term") {
+                if (item.rule?.slug) return termSlug === item.rule.slug && getPrevTermSlug() !== item.rule.slug;
+                return Number(item.month) === sMonth && Number(item.day) === sDay;
+            }
+            return false;
+        });
+
+        const score = (it) =>
+            (it.is_day_off ? 100 : 0) +
+            (it.tradition === "vietnam" ? 30 : 0) +
+            (it.is_major ? 20 : 0) +
+            (it.show_on_grid ? 10 : 0);
+
+        return matched
+            .sort((a, b) => score(b) - score(a))
+            .map((it) => it.name?.vi || it.short_label)
+            .filter(Boolean);
+    };
+
+    // ==================== 3. BẢNG DỮ LIỆU PHONG THỦY, 12 SAO GIỜ & 28 TÚ ====================
+    const STEM_TO_ELEMENT = ["wood", "wood", "fire", "fire", "earth", "earth", "metal", "metal", "water", "water"];
 
     const ELEMENT_VN_NAME = {
         fire: "Hỏa",
@@ -81,6 +240,181 @@
             note: "Thổ sinh Kim và tương hợp mệnh Thổ; người mệnh Thủy (Thổ khắc Thủy) nên ưu tiên sự ổn định.",
         },
     };
+
+    // 12 Thần Sát Hoàng Đạo / Hắc Đạo theo Canh Giờ (đồng bộ 100% với index.html)
+    const HOUR_STARS_12 = [
+        { name: "Thanh Long", isGood: true, note: "Cát tinh bậc nhất, rất tốt cho khởi sự, xuất hành, ký kết." },
+        { name: "Minh Đường", isGood: true, note: "Quý nhân phù trợ, hợp gặp gỡ đối tác, bàn việc công danh." },
+        { name: "Thiên Hình", isGood: false, note: "Dễ phát sinh tranh cãi, trở ngại; tránh kiện tụng, việc lớn." },
+        { name: "Chu Tước", isGood: false, note: "Dễ gặp thị phi khẩu thiệt; nên giữ lời ăn tiếng nói cẩn trọng." },
+        { name: "Kim Quỹ", isGood: true, note: "Vượng tài lộc và hôn nhân, hợp giao dịch, cầu tài, đính ước." },
+        { name: "Bảo Quang", isGood: true, note: "Cát khí ôn hòa, thuận lợi cho học tập, chữa bệnh, việc gia đạo." },
+        { name: "Bạch Hổ", isGood: false, note: "Sát khí mạnh, nên tránh động thổ, khởi công, đi xa mạo hiểm." },
+        { name: "Ngọc Đường", isGood: true, note: "Cát tinh hanh thông, hợp khai trương, chuyển nhà, ký hợp đồng." },
+        { name: "Thiên Lao", isGood: false, note: "Dễ bị ràng buộc, chậm tiến độ; chỉ hợp xử lý việc nội bộ." },
+        { name: "Huyền Vũ", isGood: false, note: "Dễ hao tổn, thất thoát; cẩn trọng giấy tờ, tiền bạc khi giao dịch." },
+        { name: "Tư Mệnh", isGood: true, note: "Khí vận ổn định, hợp làm việc vào buổi chiều tối, tổng kết." },
+        { name: "Câu Trần", isGood: false, note: "Dễ chậm trễ, vướng mắc; nên ưu tiên nghỉ ngơi hoặc việc nhẹ." },
+    ];
+
+    const HOUR_BRANCH_RELATIONS = [
+        { good: "Thìn, Thân, Sửu", clash: "Ngọ" },
+        { good: "Tỵ, Dậu, Tý", clash: "Mùi" },
+        { good: "Ngọ, Tuất, Hợi", clash: "Thân" },
+        { good: "Mùi, Hợi, Tuất", clash: "Dậu" },
+        { good: "Tý, Thân, Dậu", clash: "Tuất" },
+        { good: "Sửu, Dậu, Thân", clash: "Hợi" },
+        { good: "Dần, Tuất, Mùi", clash: "Tý" },
+        { good: "Mão, Hợi, Ngọ", clash: "Sửu" },
+        { good: "Tý, Thìn, Tỵ", clash: "Dần" },
+        { good: "Sửu, Tỵ, Thìn", clash: "Mão" },
+        { good: "Dần, Ngọ, Mão", clash: "Thìn" },
+        { good: "Mão, Mùi, Dần", clash: "Tỵ" },
+    ];
+
+    // Nhị Thập Bát Tú (28 sao chuẩn theo lịch cổ truyền: (jd + 11) % 28)
+    const NHI_THAP_BAT_TU_28 = [
+        {
+            title: "Sao Giác (Mộc)",
+            isGood: true,
+            desc: "Cát tinh thuận lợi cho cưới gả, xuất hành, xây dựng, thi cử và khởi sự công danh.",
+        },
+        {
+            title: "Sao Cang (Kim)",
+            isGood: false,
+            desc: "Không hợp cưới gả, động thổ hay khởi công lớn; nên ưu tiên công việc nội bộ ổn định.",
+        },
+        {
+            title: "Sao Đê (Thổ)",
+            isGood: false,
+            desc: "Kỵ cưới hỏi, khởi tạo, đi thuyền xa; hợp xử lý công việc thường nhật nhẹ nhàng.",
+        },
+        {
+            title: "Sao Phòng (Nhật)",
+            isGood: true,
+            desc: "Đại cát cho khởi công, cưới gả, nhập trạch, khai trương và giao kết đối tác.",
+        },
+        {
+            title: "Sao Tâm (Nguyệt)",
+            isGood: false,
+            desc: "Nên tránh khởi sự việc lớn, động thổ hay tranh chấp; hợp tu dưỡng, nghỉ ngơi.",
+        },
+        {
+            title: "Sao Vĩ (Hỏa)",
+            isGood: true,
+            desc: "Rất tốt cho xây dựng, cưới hỏi, mở cửa hàng, khai trương và thu hút tài lộc.",
+        },
+        {
+            title: "Sao Cơ (Thủy)",
+            isGood: true,
+            desc: "Thuận lợi cho sửa chữa, khởi công, khai trương, xuất hành và mở rộng giao thương.",
+        },
+        {
+            title: "Sao Đẩu (Mộc)",
+            isGood: true,
+            desc: "Cát tinh tốt cho tạo tác, trồng trọt, ký kết, nhập học và mưu cầu công danh.",
+        },
+        {
+            title: "Sao Ngưu (Kim)",
+            isGood: false,
+            desc: "Kỵ cưới gả, động thổ; nên cẩn trọng trong các quyết định đầu tư mạo hiểm.",
+        },
+        {
+            title: "Sao Nữ (Thổ)",
+            isGood: false,
+            desc: "Không lợi cho cưới hỏi, tranh tụng hay khởi công lớn; hợp học tập và sắp xếp việc nhà.",
+        },
+        {
+            title: "Sao Hư (Nhật)",
+            isGood: false,
+            desc: "Dễ gặp hao hụt nếu khởi tạo lớn; nên giữ ổn định, tránh mở kho hay xây dựng.",
+        },
+        {
+            title: "Sao Nguy (Nguyệt)",
+            isGood: false,
+            desc: "Cẩn trọng khi đi xa, trèo cao hay khởi công; thích hợp giải quyết việc tồn đọng.",
+        },
+        {
+            title: "Sao Thất (Hỏa)",
+            isGood: true,
+            desc: "Đại cát cho khởi công xây dựng, cưới gả, khai trương, nhập trạch và cầu tài.",
+        },
+        {
+            title: "Sao Bích (Thủy)",
+            isGood: true,
+            desc: "Cát tinh vượng học thuật, khởi tạo, cưới gả, ký kết hợp đồng và mở rộng sự nghiệp.",
+        },
+        {
+            title: "Sao Khuê (Mộc)",
+            isGood: false,
+            desc: "Hợp đọc sách, nghiên cứu, sửa sang nhỏ; kỵ khởi công lớn và khai trương.",
+        },
+        {
+            title: "Sao Lâu (Kim)",
+            isGood: true,
+            desc: "Tốt cho cưới hỏi, khởi tạo, lập giao ước, trồng trọt và gặp gỡ quý nhân.",
+        },
+        {
+            title: "Sao Vị (Thổ)",
+            isGood: true,
+            desc: "Đại cát cho dựng nhà, cưới gả, khai trương, cầu tài và các việc trọng đại.",
+        },
+        {
+            title: "Sao Mão (Nhật)",
+            isGood: false,
+            desc: "Kỵ xây dựng, mở cửa mới hay xuất hành xa; nên ưu tiên bảo toàn nguồn lực.",
+        },
+        {
+            title: "Sao Tất (Nguyệt)",
+            isGood: true,
+            desc: "Cát tinh rất tốt cho khởi công, cưới gả, mở đường, khai trương và đón tin vui.",
+        },
+        {
+            title: "Sao Chủy (Hỏa)",
+            isGood: false,
+            desc: "Xây dựng, chôn cất, đi xa, cưới gả đều không tốt; nên thận trọng lời ăn tiếng nói.",
+        },
+        {
+            title: "Sao Sâm (Thủy)",
+            isGood: true,
+            desc: "Khởi công tạo tác nhiều việc tốt lành: xây cất nhà, trổ cửa, nhập học, đi thuyền.",
+        },
+        {
+            title: "Sao Tỉnh (Mộc)",
+            isGood: true,
+            desc: "Thuận lợi cho tế tự, xây dựng, khai trương, trồng trọt và thi cử cầu danh.",
+        },
+        {
+            title: "Sao Quỷ (Kim)",
+            isGood: false,
+            desc: "Kỵ cưới hỏi, khởi công xây nhà; chỉ hợp cúng tế, làm việc thiện và rà soát sổ sách.",
+        },
+        {
+            title: "Sao Liễu (Thổ)",
+            isGood: false,
+            desc: "Tránh động thổ, sửa nhà, đi xa; nên giữ tâm thái bình hòa, xử lý việc nhẹ nhàng.",
+        },
+        {
+            title: "Sao Tinh (Nhật)",
+            isGood: false,
+            desc: "Hợp khởi tạo nhẹ hoặc tu sửa; tránh cưới gả và giao dịch tài chính rủi ro.",
+        },
+        {
+            title: "Sao Trương (Nguyệt)",
+            isGood: true,
+            desc: "Đại cát cho khởi công, cưới hỏi, khai trương, nhập trạch và tiệc mừng sum họp.",
+        },
+        {
+            title: "Sao Dực (Hỏa)",
+            isGood: false,
+            desc: "Không lợi cho xây dựng, cưới gả hay xuất hành xa; hợp học hỏi và hoạch định kế hoạch.",
+        },
+        {
+            title: "Sao Chẩn (Thủy)",
+            isGood: true,
+            desc: "Tốt cho xuất hành, cưới hỏi, khởi công, nhập học và mở rộng mối quan hệ hợp tác.",
+        },
+    ];
 
     const TRUC_ACTIONS_MAP = {
         Kiến: {
@@ -422,7 +756,6 @@
         { name: "Đại Hải Thủy", meaning: "Nước biển lớn — Bao la, hùng vĩ và dung nạp trăm sông." },
     ];
 
-    // 24 Tiết Khí kèm thuộc tính animGroup ("wind" | "rain" | "sun" | "thunder" | "sprout" | "snow")
     const SOLAR_TERMS_24 = [
         {
             name: "Tiểu Hàn",
@@ -718,9 +1051,9 @@
 
     const buildBentoTooltipHtml = (title, desc, tagLabel) => `
         <span class="bento-tooltip" role="tooltip">
-            <strong class="bento-tooltip__title">✦ ${title}</strong>
-            <span class="bento-tooltip__desc">${desc}</span>
-            <span class="bento-tooltip__tag">${tagLabel} &#8594;</span>
+            <strong class="bento-tooltip__title">✦ ${escapeHtml(title)}</strong>
+            <span class="bento-tooltip__desc">${escapeHtml(desc)}</span>
+            <span class="bento-tooltip__tag">${escapeHtml(tagLabel)} &#8594;</span>
         </span>
     `;
 
@@ -784,6 +1117,7 @@
         };
     };
 
+    // ==================== 4. MODAL GIẢI NGHĨA (ĐỒNG BỘ ANIMATION HƯỚNG, TIẾT KHÍ, LỤC DIỆU) ====================
     const closeDayTermModal = () => {
         const modal = document.getElementById("day-term-modal");
         if (!modal) return;
@@ -804,43 +1138,64 @@
         const seoLinkEl = document.getElementById("day-term-modal-seo-link");
         const seoLabelEl = document.getElementById("day-term-modal-seo-label");
 
-        visualEl.classList.remove("is-zodiac-filtered");
+        if (visualEl) {
+            visualEl.classList.remove("is-zodiac-filtered");
+            delete visualEl.dataset.dirCode;
+            delete visualEl.dataset.termAnim;
+            delete visualEl.dataset.lucdieuSlug;
+            delete visualEl.dataset.modalKind;
+        }
 
         if (colType === "direction" && currentDayContext) {
-            const deity = DIRECTION_DEITIES[extraKey] || DIRECTION_DEITIES.hy;
-            const dirVal = currentDayContext.directions[extraKey] || "Đông Nam";
-            catEl.textContent = "Hướng Xuất Hành Theo Thiên Can";
-            titleEl.textContent = `${deity.name} • Hướng ${dirVal}`;
-            visualEl.classList.add("is-zodiac-filtered");
-            visualEl.innerHTML = `
-                <img src="${deity.icon}" alt="" />
-                <strong>Hướng ${dirVal}</strong>
-            `;
-            pillsEl.innerHTML = `
-                <span class="day-term-modal__pill day-term-modal__pill--highlight">${deity.status}</span>
-                <span class="day-term-modal__pill">Ngày: ${currentDayContext.dayCanChi}</span>
-                <span class="day-term-modal__pill">Phương vị: ${dirVal}</span>
-            `;
-            descEl.textContent = deity.desc;
-            adviceEl.textContent = `${deity.advice} (Trong ngày ${currentDayContext.dayCanChi} - ${currentDayContext.dayNapAm}, hướng ${deity.name} nằm tại phương ${dirVal}).`;
-            seoLabelEl.textContent = `Tra cứu Hướng Xuất Hành & Cát Thần`;
+            const deityCode = extraKey || "hy";
+            const deity = DIRECTION_DEITIES[deityCode] || DIRECTION_DEITIES.hy;
+            const dirVal = currentDayContext.directions[deityCode] || "Đông Nam";
+
+            if (catEl) catEl.textContent = "Hướng Xuất Hành Theo Thiên Can";
+            if (titleEl) titleEl.textContent = `${deity.name} • Hướng ${dirVal}`;
+            if (visualEl) {
+                visualEl.classList.add("is-zodiac-filtered");
+                visualEl.dataset.dirCode = deityCode;
+                visualEl.innerHTML = `
+                    <img src="${deity.icon}" alt="" />
+                    <strong>Hướng ${escapeHtml(dirVal)}</strong>
+                `;
+            }
+            if (pillsEl) {
+                pillsEl.innerHTML = `
+                    <span class="day-term-modal__pill day-term-modal__pill--highlight">${escapeHtml(deity.status)}</span>
+                    <span class="day-term-modal__pill">Ngày: ${escapeHtml(currentDayContext.dayCanChi)}</span>
+                    <span class="day-term-modal__pill">Phương vị: ${escapeHtml(dirVal)}</span>
+                `;
+            }
+            if (descEl) descEl.textContent = deity.desc;
+            if (adviceEl) {
+                adviceEl.textContent = `${deity.advice} (Trong ngày ${currentDayContext.dayCanChi} - ${currentDayContext.dayNapAm}, hướng ${deity.name} nằm tại phương ${dirVal}).`;
+            }
+            if (seoLabelEl) seoLabelEl.textContent = "Tra cứu Hướng Xuất Hành & Cát Thần";
         } else if (colType === "solarterm" && currentDayContext) {
             const term = currentDayContext.termRange;
-            catEl.textContent = "Nhị Thập Tứ Tiết Khí";
-            titleEl.textContent = `Tiết ${term.name}`;
-            visualEl.classList.add("is-zodiac-filtered");
-            visualEl.innerHTML = `
-                <img src="./assets/icons/weather/${term.icon}" alt="" />
-                <strong>${term.season}</strong>
-            `;
-            pillsEl.innerHTML = `
-                <span class="day-term-modal__pill day-term-modal__pill--highlight">${term.season}</span>
-                <span class="day-term-modal__pill">Bắt đầu: ${term.start}</span>
-                <span class="day-term-modal__pill">Kết thúc: ${term.end}</span>
-            `;
-            descEl.textContent = `Tiết ${term.name}: ${term.meaning}`;
-            adviceEl.textContent = term.advice;
-            seoLabelEl.textContent = `Xem bảng 24 Tiết Khí trong năm`;
+
+            if (catEl) catEl.textContent = "Nhị Thập Tứ Tiết Khí";
+            if (titleEl) titleEl.textContent = `Tiết ${term.name}`;
+            if (visualEl) {
+                visualEl.classList.add("is-zodiac-filtered");
+                visualEl.dataset.termAnim = term.animGroup || "wind";
+                visualEl.innerHTML = `
+                    <img src="./assets/icons/weather/${term.icon}" alt="" />
+                    <strong>${escapeHtml(term.season)}</strong>
+                `;
+            }
+            if (pillsEl) {
+                pillsEl.innerHTML = `
+                    <span class="day-term-modal__pill day-term-modal__pill--highlight">${escapeHtml(term.season)}</span>
+                    <span class="day-term-modal__pill">Bắt đầu: ${escapeHtml(term.start)}</span>
+                    <span class="day-term-modal__pill">Kết thúc: ${escapeHtml(term.end)}</span>
+                `;
+            }
+            if (descEl) descEl.textContent = `Tiết ${term.name}: ${term.meaning}`;
+            if (adviceEl) adviceEl.textContent = term.advice;
+            if (seoLabelEl) seoLabelEl.textContent = "Xem bảng 24 Tiết Khí trong năm";
         } else {
             const rowData = currentDayHoursData[hourIdx];
             if (!rowData) return;
@@ -850,85 +1205,125 @@
                 : "./assets/icons/fengshui/hac-dao.svg";
 
             if (colType === "time") {
-                catEl.textContent = "Canh Giờ Âm Lịch";
-                titleEl.textContent = `Giờ ${rowData.hCanChi} (${rowData.h.range})`;
-                visualEl.classList.add("is-zodiac-filtered");
-                visualEl.innerHTML = `
-                    <img src="./assets/icons/zodiac/${rowData.h.icon}" alt="" />
-                    <strong>${rowData.h.animalName}</strong>
-                `;
-                pillsEl.innerHTML = `
-                    <span class="day-term-modal__pill day-term-modal__pill--highlight">
-                        <img src="${daoImgPath}" alt="" />
-                        <span>${rowData.isHoangDao ? "Giờ Hoàng Đạo (Tốt)" : "Giờ Hắc Đạo (Xấu)"}</span>
-                    </span>
-                    <span class="day-term-modal__pill">Hợp mệnh: ${rowData.harmonyObj.good}</span>
-                    <span class="day-term-modal__pill">Kỵ mệnh: ${rowData.harmonyObj.bad}</span>
-                `;
-                descEl.textContent = `Canh giờ ${rowData.hCanChi} bắt đầu từ ${rowData.h.range}. Trong ngày ${rowData.dayCanChi}, đây là khung giờ ${rowData.isHoangDao ? "Hoàng Đạo (Cát thần bảo hộ, thuận lợi cho việc quan trọng)" : "Hắc Đạo (Nên thận trọng khi khởi sự việc lớn)"}.`;
-                adviceEl.textContent = `${rowData.h.baguaAdvice} • ${rowData.harmonyObj.note}`;
-                seoLabelEl.textContent = "Xem trên Đồng hồ 12 Canh Giờ";
+                if (catEl) catEl.textContent = "Canh Giờ Âm Lịch";
+                if (titleEl) titleEl.textContent = `Giờ ${rowData.hCanChi} (${rowData.h.range})`;
+                if (visualEl) {
+                    visualEl.classList.add("is-zodiac-filtered");
+                    visualEl.dataset.modalKind = "time";
+                    visualEl.innerHTML = `
+                        <img src="./assets/icons/zodiac/${rowData.h.icon}" alt="" />
+                        <strong>${escapeHtml(rowData.h.animalName)}</strong>
+                    `;
+                }
+                if (pillsEl) {
+                    pillsEl.innerHTML = `
+                        <span class="day-term-modal__pill day-term-modal__pill--highlight">
+                            <img src="${daoImgPath}" alt="" />
+                            <span>Sao ${escapeHtml(rowData.hourStar.name)} • ${rowData.isHoangDao ? "Hoàng Đạo" : "Hắc Đạo"}</span>
+                        </span>
+                        <span class="day-term-modal__pill">Hợp tuổi: ${escapeHtml(rowData.branchRel.good)}</span>
+                        <span class="day-term-modal__pill">Xung tuổi: ${escapeHtml(rowData.branchRel.clash)}</span>
+                    `;
+                }
+                if (descEl) {
+                    descEl.textContent = `Canh giờ ${rowData.hCanChi} (${rowData.h.range}) ứng với sao ${rowData.hourStar.name} (${rowData.isHoangDao ? "Hoàng Đạo" : "Hắc Đạo"}). ${rowData.hourStar.note}`;
+                }
+                if (adviceEl) {
+                    adviceEl.textContent = `${rowData.h.baguaAdvice} • Hợp tuổi: ${rowData.branchRel.good}; riêng tuổi ${rowData.branchRel.clash} (Lục Xung) nên thận trọng việc đại sự. ${rowData.harmonyObj.note}`;
+                }
+                if (seoLabelEl) seoLabelEl.textContent = "Xem trên Đồng hồ 12 Canh Giờ";
             } else if (colType === "napam") {
-                catEl.textContent = "Nạp Âm Lục Thập Hoa Giáp";
-                titleEl.textContent = rowData.hNapAm;
-                visualEl.innerHTML = `
-                    <img src="./assets/icons/${rowData.elemIcon}" alt="" />
-                    <strong>${rowData.elemShort}</strong>
-                `;
-                pillsEl.innerHTML = `
-                    <span class="day-term-modal__pill day-term-modal__pill--highlight">${rowData.elemShort}</span>
-                    <span class="day-term-modal__pill">Hợp mệnh: ${rowData.harmonyObj.good}</span>
-                    <span class="day-term-modal__pill">Kỵ mệnh: ${rowData.harmonyObj.bad}</span>
-                `;
-                descEl.textContent = rowData.napAmObj.meaning;
-                adviceEl.textContent = `Giờ ${rowData.hCanChi} mang nạp âm ${rowData.hNapAm} (${rowData.elemShort}). ${rowData.harmonyObj.note}`;
-                seoLabelEl.textContent = `Tìm hiểu chuyên sâu về ${rowData.hNapAm}`;
+                if (catEl) catEl.textContent = "Nạp Âm Lục Thập Hoa Giáp";
+                if (titleEl) titleEl.textContent = rowData.hNapAm;
+                if (visualEl) {
+                    visualEl.dataset.modalKind = "napam";
+                    visualEl.innerHTML = `
+                        <img src="./assets/icons/${rowData.elemIcon}" alt="" />
+                        <strong>${escapeHtml(rowData.elemShort)}</strong>
+                    `;
+                }
+                if (pillsEl) {
+                    pillsEl.innerHTML = `
+                        <span class="day-term-modal__pill day-term-modal__pill--highlight">${escapeHtml(rowData.elemShort)}</span>
+                        <span class="day-term-modal__pill">Hợp mệnh: ${escapeHtml(rowData.harmonyObj.good)}</span>
+                        <span class="day-term-modal__pill">Kỵ mệnh: ${escapeHtml(rowData.harmonyObj.bad)}</span>
+                    `;
+                }
+                if (descEl) descEl.textContent = rowData.napAmObj.meaning;
+                if (adviceEl) {
+                    adviceEl.textContent = `Giờ ${rowData.hCanChi} mang nạp âm ${rowData.hNapAm} (${rowData.elemShort}). ${rowData.harmonyObj.note}`;
+                }
+                if (seoLabelEl) seoLabelEl.textContent = `Tìm hiểu chuyên sâu về ${rowData.hNapAm}`;
             } else if (colType === "lucdieu") {
-                catEl.textContent = "Khổng Minh Lục Diệu";
-                titleEl.textContent = `Sao ${rowData.starObj.name} • Giờ ${rowData.hCanChi}`;
-                visualEl.classList.add("is-zodiac-filtered");
-                visualEl.innerHTML = `
-                    <img src="${rowData.starObj.icon}" alt="" />
-                    <strong>Giờ ${rowData.h.chi} (${rowData.h.short}h)</strong>
-                `;
-                pillsEl.innerHTML = `
-                    <span class="day-term-modal__pill day-term-modal__pill--highlight">${rowData.starObj.isGood ? "Cát Tinh (Tốt)" : "Hung Tinh (Xấu)"}</span>
-                    <span class="day-term-modal__pill">Hợp mệnh: ${rowData.harmonyObj.good}</span>
-                    <span class="day-term-modal__pill">Lưu ý mệnh: ${rowData.harmonyObj.bad}</span>
-                `;
-                descEl.textContent = rowData.starObj.desc;
-                adviceEl.textContent = `${rowData.starObj.advice} • Ngũ hành giờ thuộc ${rowData.elemShort}: Rất tốt cho người mệnh ${rowData.harmonyObj.good}, người mệnh ${rowData.harmonyObj.bad} nên lưu ý.`;
-                seoLabelEl.textContent = `Tra cứu thuật Khổng Minh Lục Diệu`;
+                if (catEl) catEl.textContent = "Khổng Minh Lục Diệu";
+                if (titleEl) titleEl.textContent = `Sao ${rowData.starObj.name} • Giờ ${rowData.hCanChi}`;
+                if (visualEl) {
+                    visualEl.classList.add("is-zodiac-filtered");
+                    visualEl.dataset.lucdieuSlug = rowData.starObj.slug;
+                    visualEl.innerHTML = `
+                        <img src="${rowData.starObj.icon}" alt="" />
+                        <strong>Giờ ${escapeHtml(rowData.h.chi)} (${escapeHtml(rowData.h.short.replace("-", "–"))}h)</strong>
+                    `;
+                }
+                if (pillsEl) {
+                    pillsEl.innerHTML = `
+                        <span class="day-term-modal__pill day-term-modal__pill--highlight">${rowData.starObj.isGood ? "Cát Tinh (Tốt)" : "Hung Tinh (Xấu)"}</span>
+                        <span class="day-term-modal__pill">Hợp mệnh: ${escapeHtml(rowData.harmonyObj.good)}</span>
+                        <span class="day-term-modal__pill">Lưu ý mệnh: ${escapeHtml(rowData.harmonyObj.bad)}</span>
+                    `;
+                }
+                if (descEl) descEl.textContent = rowData.starObj.desc;
+                if (adviceEl) {
+                    adviceEl.textContent = `${rowData.starObj.advice} • Ngũ hành giờ thuộc ${rowData.elemShort}: Rất tốt cho người mệnh ${rowData.harmonyObj.good}, người mệnh ${rowData.harmonyObj.bad} nên lưu ý.`;
+                }
+                if (seoLabelEl) seoLabelEl.textContent = "Tra cứu thuật Khổng Minh Lục Diệu";
             } else if (colType === "wuxing") {
-                catEl.textContent = "Bát Tự Ngũ Hành Tứ Trụ";
-                titleEl.textContent = `Ngũ Hành Giờ ${rowData.hCanChi}`;
-                visualEl.innerHTML = buildWuXingSvgHtml(rowData.activeElementsForHour, rowData.hourElementKey, true);
-                pillsEl.innerHTML = `
-                    <span class="day-term-modal__pill day-term-modal__pill--highlight">Hội tụ (Sáng): ${rowData.activeNames}</span>
-                    <span class="day-term-modal__pill">Đang khuyết (Chìm): ${rowData.missingNames}</span>
-                `;
-                descEl.textContent = `Tứ Trụ tại thời điểm này gồm: Năm ${rowData.yearCanChi} • Tháng ${rowData.monthCanChi} • Ngày ${rowData.dayCanChi} • Giờ ${rowData.hCanChi}. Các đỉnh sáng trên biểu đồ là các hành xuất hiện trong Thiên Can của 4 trụ.`;
-                adviceEl.textContent =
-                    rowData.missingNames === "Không khuyết"
-                        ? "Khung giờ này hội tụ đầy đủ Ngũ Hành cân bằng, rất tốt cho các hoạt động tổng hợp."
-                        : `Khung giờ này đang khuyết hành ${rowData.missingNames}. Người có Dụng Thần hoặc bản mệnh hợp với ${rowData.harmonyObj.good} sẽ rất vượng khí khi hành sự vào giờ này.`;
-                seoLabelEl.textContent = "Lập Lá Số Bát Tự Chuyên Sâu";
+                if (catEl) catEl.textContent = "Bát Tự Ngũ Hành Tứ Trụ";
+                if (titleEl) titleEl.textContent = `Ngũ Hành Giờ ${rowData.hCanChi}`;
+                if (visualEl) {
+                    visualEl.innerHTML = buildWuXingSvgHtml(
+                        rowData.activeElementsForHour,
+                        rowData.hourElementKey,
+                        true,
+                    );
+                }
+                if (pillsEl) {
+                    pillsEl.innerHTML = `
+                        <span class="day-term-modal__pill day-term-modal__pill--highlight">Hội tụ (Sáng): ${escapeHtml(rowData.activeNames)}</span>
+                        <span class="day-term-modal__pill">Đang khuyết (Chìm): ${escapeHtml(rowData.missingNames)}</span>
+                    `;
+                }
+                if (descEl) {
+                    descEl.textContent = `Tứ Trụ tại thời điểm này gồm: Năm ${rowData.yearCanChi} • Tháng ${rowData.monthCanChi} • Ngày ${rowData.dayCanChi} • Giờ ${rowData.hCanChi}. Các đỉnh sáng trên biểu đồ là các hành xuất hiện trong Thiên Can của 4 trụ.`;
+                }
+                if (adviceEl) {
+                    adviceEl.textContent =
+                        rowData.missingNames === "Không khuyết"
+                            ? "Khung giờ này hội tụ đầy đủ Ngũ Hành cân bằng, rất tốt cho các hoạt động tổng hợp."
+                            : `Khung giờ này đang khuyết hành ${rowData.missingNames}. Người có Dụng Thần hoặc bản mệnh hợp với ${rowData.harmonyObj.good} sẽ rất vượng khí khi hành sự vào giờ này.`;
+                }
+                if (seoLabelEl) seoLabelEl.textContent = "Lập Lá Số Bát Tự Chuyên Sâu";
             } else {
-                catEl.textContent = "Phương Vị Bát Quái & Linh Vật";
-                titleEl.textContent = `Quẻ ${rowData.baguaName} • Hướng ${rowData.baguaDir}`;
-                visualEl.classList.add("is-zodiac-filtered");
-                visualEl.innerHTML = `
-                    <img src="./assets/icons/zodiac/${rowData.h.icon}" alt="" />
-                    <strong>${rowData.h.animalName}</strong>
-                `;
-                pillsEl.innerHTML = `
-                    <span class="day-term-modal__pill day-term-modal__pill--highlight">Quẻ ${rowData.baguaName}</span>
-                    <span class="day-term-modal__pill">Phương vị: ${rowData.baguaDir}</span>
-                    <span class="day-term-modal__pill">Hợp mệnh: ${rowData.harmonyObj.good}</span>
-                `;
-                descEl.textContent = rowData.h.baguaDesc;
-                adviceEl.textContent = `${rowData.h.baguaAdvice} (${rowData.harmonyObj.note})`;
-                seoLabelEl.textContent = `Tra cứu Bát Quái & 12 Linh Vật`;
+                if (catEl) catEl.textContent = "Phương Vị Bát Quái & Linh Vật";
+                if (titleEl) titleEl.textContent = `Quẻ ${rowData.baguaName} • Hướng ${rowData.baguaDir}`;
+                if (visualEl) {
+                    visualEl.classList.add("is-zodiac-filtered");
+                    visualEl.dataset.modalKind = "bagua";
+                    visualEl.innerHTML = `
+                        <img src="./assets/icons/zodiac/${rowData.h.icon}" alt="" />
+                        <strong>${escapeHtml(rowData.h.animalName)}</strong>
+                    `;
+                }
+                if (pillsEl) {
+                    pillsEl.innerHTML = `
+                        <span class="day-term-modal__pill day-term-modal__pill--highlight">Quẻ ${escapeHtml(rowData.baguaName)}</span>
+                        <span class="day-term-modal__pill">Phương vị: ${escapeHtml(rowData.baguaDir)}</span>
+                        <span class="day-term-modal__pill">Hợp mệnh: ${escapeHtml(rowData.harmonyObj.good)}</span>
+                    `;
+                }
+                if (descEl) descEl.textContent = rowData.h.baguaDesc;
+                if (adviceEl) adviceEl.textContent = `${rowData.h.baguaAdvice} (${rowData.harmonyObj.note})`;
+                if (seoLabelEl) seoLabelEl.textContent = "Tra cứu Bát Quái & 12 Linh Vật";
             }
         }
 
@@ -937,6 +1332,7 @@
         document.body.style.overflow = "hidden";
     };
 
+    // ==================== 5. MẶT TRỜI 4 MIỀN & LỊCH SỬ TRONG NGÀY ====================
     const computeSunTimes4Regions = (dd, mm, yy) => {
         const startOfYear = new Date(yy, 0, 0);
         const current = new Date(yy, mm - 1, dd);
@@ -988,7 +1384,7 @@
     };
 
     const fetchMonthHistoryData = async (monthNum) => {
-        const m = Number(monthNum) || 11;
+        const m = Number(monthNum) || 1;
         if (monthApiCache.has(m)) return monthApiCache.get(m);
 
         for (const path of [`./api/thang-${m}.json`, `./api/thang-${pad(m)}.json`]) {
@@ -1071,6 +1467,10 @@
             }
             if (mediaLinkEl) mediaLinkEl.href = `./detail.html?day=${solarDay}&month=${monthNum}`;
             if (captionLinkEl) captionLinkEl.href = `./detail.html?day=${solarDay}&month=${monthNum}`;
+            if (quoteTextEl) {
+                quoteTextEl.textContent = '"Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam."';
+            }
+            if (quoteAuthorEl) quoteAuthorEl.textContent = "- Chủ tịch Hồ Chí Minh -";
             return;
         }
 
@@ -1160,70 +1560,147 @@
         });
     };
 
-    const renderDayPage = (dateObj) => {
+    // ==================== 6. RENDER 6 CHIP GIỜ HOÀNG ĐẠO / HẮC ĐẠO (ĐỒNG BỘ index.html) ====================
+    const renderDayHourChips = () => {
+        const goodContainer = document.getElementById("detail-good-hours");
+        const badContainer = document.getElementById("detail-bad-hours");
+        if (!goodContainer || !badContainer || !currentDayHoursData.length) return;
+
+        const buildChipHtml = (rowData) => {
+            const { h, hIdx, hCanChi, hNapAm, starObj, hourStar, branchRel, isHoangDao } = rowData;
+            const daoLabel = isHoangDao ? "Hoàng Đạo" : "Hắc Đạo";
+            const chipMod = isHoangDao ? "good" : "bad";
+            const shortTime = `${h.chi} (${h.short.replace("-", "–")})`;
+
+            const adviceLine = isHoangDao
+                ? `Cát chung theo ngày (${hourStar.note}) Riêng tuổi ${branchRel.clash} (Lục Xung) nên thận trọng việc đại sự.`
+                : `Hung chung theo ngày (${hourStar.note}) Tuổi hợp (${branchRel.good}) vẫn có thể xử lý việc thường ngày nhẹ nhàng.`;
+
+            return `
+                <a
+                    href="./clock.html?branch=${h.key}"
+                    class="fengshui-hours__chip fengshui-hours__chip--${chipMod} has-bento-tooltip"
+                    data-col-modal="time"
+                    data-hour-idx="${hIdx}"
+                    aria-label="Giờ ${escapeHtml(hCanChi)} (${escapeHtml(h.range)}), ${daoLabel} sao ${escapeHtml(hourStar.name)}, hợp tuổi ${escapeHtml(branchRel.good)}, xung tuổi ${escapeHtml(branchRel.clash)}"
+                >
+                    <span>${escapeHtml(shortTime)}</span>
+                    <span class="bento-tooltip" role="tooltip">
+                        <strong class="bento-tooltip__title">
+                            ✦ Giờ ${escapeHtml(hCanChi)} (${escapeHtml(h.range)})
+                        </strong>
+                        <span class="bento-tooltip__meta">
+                            <b>Sao ${escapeHtml(hourStar.name)}</b> (${daoLabel}) • ${escapeHtml(hNapAm)} • Cung ${escapeHtml(starObj.name)}
+                        </span>
+                        <span class="bento-tooltip__desc">${escapeHtml(adviceLine)}</span>
+                        <span class="bento-tooltip__ages">
+                            <span class="bento-tooltip__age bento-tooltip__age--good">Hợp tuổi: <b>${escapeHtml(branchRel.good)}</b></span>
+                            <span class="bento-tooltip__age bento-tooltip__age--bad">Xung tuổi: <b>${escapeHtml(branchRel.clash)}</b></span>
+                        </span>
+                        <span class="bento-tooltip__tag">Bấm xem luận giải canh giờ này &#8594;</span>
+                    </span>
+                </a>
+            `;
+        };
+
+        const goodRows = currentDayHoursData.filter((r) => r.isHoangDao);
+        const badRows = currentDayHoursData.filter((r) => !r.isHoangDao);
+
+        goodContainer.innerHTML = goodRows.map(buildChipHtml).join("");
+        badContainer.innerHTML = badRows.map(buildChipHtml).join("");
+    };
+
+    // ==================== 7. RENDER TOÀN TRANG CHI TIẾT NGÀY ====================
+    const renderDayPage = (dateObj, { syncUrl = false, clearUrl = false } = {}) => {
         if (!window.LunarEngine) return;
 
         viewingDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        if (clearUrl) syncDateToUrl(viewingDate, { clear: true });
+        else if (syncUrl) syncDateToUrl(viewingDate);
+
         const sDay = viewingDate.getDate();
         const sMonth = viewingDate.getMonth() + 1;
         const sYear = viewingDate.getFullYear();
         const isoDateStr = `${sYear}-${pad(sMonth)}-${pad(sDay)}`;
 
         const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
+        const holidayNames = getHolidayNamesForDate(sDay, sMonth, sYear, info);
+
         const yearStemIdx = (info.lunarYear + 6) % 10;
         const monthStemIdx = (yearStemIdx * 2 + info.lunarMonth + 1) % 10;
         const dayStemIdx = (info.jd + 9) % 10;
         const ratHourStemIdx = ((dayStemIdx % 5) * 2) % 10;
+        const thanhLongStart = ((info.dayChiIdx % 6) * 2 + 8) % 12;
 
-        const toolbarHeading = document.getElementById("day-toolbar-heading");
-        if (toolbarHeading) toolbarHeading.textContent = fullViDateFormatter.format(viewingDate);
+        setText("day-toolbar-heading", fullViDateFormatter.format(viewingDate));
 
-        // 1. CỘT TRÁI (Tờ Lịch Bloc, Giờ Hoàng/Hắc Đạo, Trực/Sao & Việc nên làm động theo Trực)
-        document.getElementById("detail-solar-year").textContent = String(sYear);
-        document.getElementById("detail-solar-month-vn").textContent = info.solarMonthVnLabel;
-        document.getElementById("detail-solar-month-en").textContent = info.solarMonthEnLabel;
-        document.getElementById("detail-solar-day").textContent = String(sDay);
-        document.getElementById("detail-lunar-year").textContent = `NĂM ${info.yearCanChi.toUpperCase()}`;
-        document.getElementById("detail-weekday").textContent = info.bilingualWeekday;
+        // 1. CỘT TRÁI — TỜ LỊCH BLOC
+        setText("detail-solar-year", String(sYear));
+        setText("detail-solar-month-vn", info.solarMonthVnLabel);
+        setText("detail-solar-month-en", info.solarMonthEnLabel);
+        setText("detail-solar-day", String(sDay));
+        setText("detail-lunar-year", `NĂM ${info.yearCanChi.toUpperCase()}`);
+        setText("detail-weekday", info.bilingualWeekday);
 
         const statusEl = document.getElementById("detail-day-status");
         if (statusEl) {
-            statusEl.textContent = info.badgeText
-                ? `Ngày ${info.badgeText}`
-                : info.fortuneStatus === "good"
-                  ? "Ngày Hoàng Đạo"
-                  : info.fortuneStatus === "bad"
-                    ? "Ngày Hắc Đạo"
-                    : "Ngày bình thường";
+            if (holidayNames.length > 0) {
+                const extra = holidayNames.length - 1;
+                statusEl.textContent = extra > 0 ? `${holidayNames[0]} (+${extra})` : holidayNames[0];
+                statusEl.title = holidayNames.join(" • ");
+            } else if (info.badgeText) {
+                statusEl.textContent = `Ngày ${info.badgeText}`;
+                statusEl.title = `Ngày ${info.badgeText}`;
+            } else if (info.fortuneStatus === "good") {
+                statusEl.textContent = "Ngày Hoàng Đạo";
+                statusEl.title = "Ngày Hoàng Đạo (Tốt)";
+            } else if (info.fortuneStatus === "bad") {
+                statusEl.textContent = "Ngày Hắc Đạo";
+                statusEl.title = "Ngày Hắc Đạo (Xấu)";
+            } else {
+                statusEl.textContent = "Ngày bình thường";
+                statusEl.title = "Ngày bình thường";
+            }
         }
 
-        document.getElementById("detail-lunar-day").textContent = String(info.lunarDay);
-        document.getElementById("detail-lunar-month").textContent = info.lunarMonthFullLabel;
-        document.getElementById("detail-canchi-month").textContent = `Tháng ${info.monthCanChi}`;
-        document.getElementById("detail-canchi-day").textContent = `Ngày ${info.dayCanChi}`;
-        document.getElementById("detail-canchi-hour").textContent = `Giờ ${info.ratHourCanChi}`;
-        document.getElementById("detail-element").textContent = info.dayNapAm;
-        document.getElementById("detail-solar-term").textContent = info.solarTerm;
-        document.getElementById("detail-truc-name").textContent = info.trucObj.name;
+        setText("detail-lunar-day", String(info.lunarDay));
+        setText("detail-lunar-month", info.lunarMonthFullLabel);
+        setText("detail-canchi-month", `Tháng ${info.monthCanChi}`);
+        setText("detail-canchi-day", `Ngày ${info.dayCanChi}`);
+        setText("detail-canchi-hour", `Giờ ${info.ratHourCanChi}`);
+        setText("detail-element", info.dayNapAm);
+        setText("detail-solar-term", info.solarTerm);
+        setText("detail-truc-name", info.trucObj.name);
 
-        document.getElementById("detail-good-hours").textContent = info.goodHoursStr;
-        document.getElementById("detail-bad-hours").textContent = info.badHoursStr;
-        document.getElementById("detail-truc-title").textContent = info.trucObj.name;
-        document.getElementById("detail-truc-desc").textContent = info.trucObj.desc;
-        document.getElementById("detail-age-good").textContent = info.ageHarmony.good;
-        document.getElementById("detail-age-bad").textContent = info.ageHarmony.bad;
+        // Trực & Nhị Thập Bát Tú (tính động theo Julian Day)
+        setText("detail-truc-title", info.trucObj.name);
+        setText("detail-truc-desc", info.trucObj.desc);
+
+        const mansionIdx = (((info.jd + 11) % 28) + 28) % 28;
+        const mansionObj = NHI_THAP_BAT_TU_28[mansionIdx] || NHI_THAP_BAT_TU_28[20];
+        setText("detail-star-title", mansionObj.title);
+        setText("detail-star-desc", mansionObj.desc);
+        const starBadgeEl = document.getElementById("detail-star-badge");
+        if (starBadgeEl) {
+            starBadgeEl.textContent = mansionObj.isGood ? "Kiết" : "Hung";
+            starBadgeEl.classList.toggle("fengshui-card__badge--good", mansionObj.isGood);
+            starBadgeEl.classList.toggle("fengshui-card__badge--bad", !mansionObj.isGood);
+        }
+
+        setText("detail-age-good", info.ageHarmony.good);
+        setText("detail-age-bad", info.ageHarmony.bad);
 
         const actionSet = TRUC_ACTIONS_MAP[info.trucObj.name] || TRUC_ACTIONS_MAP["Bế"];
         const doListEl = document.getElementById("detail-do-list");
         const dontListEl = document.getElementById("detail-dont-list");
         if (doListEl) {
             doListEl.innerHTML = actionSet.doList
-                .map((item) => `<li class="fengshui-actions__chip">${item}</li>`)
+                .map((item) => `<li class="fengshui-actions__chip">${escapeHtml(item)}</li>`)
                 .join("");
         }
         if (dontListEl) {
             dontListEl.innerHTML = actionSet.dontList
-                .map((item) => `<li class="fengshui-actions__chip">${item}</li>`)
+                .map((item) => `<li class="fengshui-actions__chip">${escapeHtml(item)}</li>`)
                 .join("");
         }
 
@@ -1284,6 +1761,9 @@
 
             const harmonyObj = ELEMENT_HARMONY_MAP[napAmElementKey] || ELEMENT_HARMONY_MAP.earth;
             const starObj = LUC_DIEU_6[(dayLucDieuIdx + hIdx) % 6];
+            const hourStarIdx = (hIdx - thanhLongStart + 12) % 12;
+            const hourStar = HOUR_STARS_12[hourStarIdx] || HOUR_STARS_12[0];
+            const branchRel = HOUR_BRANCH_RELATIONS[hIdx] || HOUR_BRANCH_RELATIONS[0];
             const isHoangDao = goodHourSet.has(h.chi);
             const fortuneKey = isHoangDao ? "good" : "bad";
 
@@ -1316,6 +1796,8 @@
                 napAmElementKey,
                 harmonyObj,
                 starObj,
+                hourStar,
+                branchRel,
                 isHoangDao,
                 fortuneKey,
                 hourElementKey,
@@ -1331,7 +1813,10 @@
             };
         });
 
-        // 3. CỘT PHẢI — KHỐI 1: HƯỚNG XUẤT HÀNH
+        // Render 6 chip Giờ Hoàng Đạo & 6 chip Giờ Hắc Đạo đồng bộ với index.html
+        renderDayHourChips();
+
+        // 3. CỘT PHẢI — KHỐI 1: HƯỚNG XUẤT HÀNH (Gắn data-dir-code để chạy animation 3 vị thần)
         const dirGridEl = document.getElementById("day-directions-grid");
         if (dirGridEl) {
             const dirItems = [
@@ -1347,6 +1832,7 @@
                         <a
                             href="./utilities.html?direction=${d.key}"
                             class="day-dir-box day-dir-box--${mod} has-bento-tooltip"
+                            data-dir-code="${code}"
                             data-col-modal="direction"
                             data-extra-key="${code}"
                         >
@@ -1358,12 +1844,12 @@
                                 <span class="day-dir-box__icon-wrap">
                                     <img src="${d.icon}" alt="" aria-hidden="true" />
                                 </span>
-                                <span class="day-dir-box__label">${d.name} (${code === "hac" ? "Xấu" : "Tốt"})</span>
+                                <span class="day-dir-box__label">${escapeHtml(d.name)} (${code === "hac" ? "Xấu" : "Tốt"})</span>
                             </div>
 
                             <div class="day-dir-box__body">
-                                <strong class="day-dir-box__value">${dirVal}</strong>
-                                <span class="day-dir-box__sub">${d.sub}</span>
+                                <strong class="day-dir-box__value">${escapeHtml(dirVal)}</strong>
+                                <span class="day-dir-box__sub">${escapeHtml(d.sub)}</span>
                             </div>
 
                             ${buildBentoTooltipHtml(
@@ -1377,11 +1863,8 @@
                 .join("");
         }
 
-        // 4. CỘT PHẢI — KHỐI 2: THÔNG TIN TIẾT KHÍ (GẮN data-term-anim CHO PHƯƠNG ÁN 1)
-        const termSubEl = document.getElementById("day-term-summary-sub");
-        if (termSubEl) {
-            termSubEl.textContent = `Tiết ${termRange.name} (${termRange.season}) — ${termRange.meaning}`;
-        }
+        // 4. CỘT PHẢI — KHỐI 2: THÔNG TIN TIẾT KHÍ
+        setText("day-term-summary-sub", `Tiết ${termRange.name} (${termRange.season}) — ${termRange.meaning}`);
 
         const termGridEl = document.getElementById("day-solarterm-grid");
         if (termGridEl) {
@@ -1432,12 +1915,12 @@
                                 <span class="day-solarterm-box__icon-wrap">
                                     <img src="${termIconPath}" alt="" aria-hidden="true" />
                                 </span>
-                                <span class="day-solarterm-box__label">${b.label}</span>
+                                <span class="day-solarterm-box__label">${escapeHtml(b.label)}</span>
                             </div>
 
                             <div class="day-solarterm-box__body">
-                                <strong class="day-solarterm-box__val">${b.val}</strong>
-                                <span class="day-solarterm-box__sub">${b.sub}</span>
+                                <strong class="day-solarterm-box__val">${escapeHtml(b.val)}</strong>
+                                <span class="day-solarterm-box__sub">${escapeHtml(b.sub)}</span>
                             </div>
 
                             ${buildBentoTooltipHtml(
@@ -1451,10 +1934,9 @@
                 .join("");
         }
 
-        // 5. CỘT PHẢI — KHỐI 3: KHỔNG MINH LỤC DIỆU (6 ANIMATION ICON RIÊNG BIỆT)
-        document.getElementById("day-lucdieu-day-badge").textContent = dayLucDieuObj.name;
-        document.getElementById("day-lucdieu-summary").textContent =
-            `Ngày ${dayLucDieuObj.name} — ${dayLucDieuObj.desc}`;
+        // 5. CỘT PHẢI — KHỐI 3: KHỔNG MINH LỤC DIỆU
+        setText("day-lucdieu-day-badge", dayLucDieuObj.name);
+        setText("day-lucdieu-summary", `Ngày ${dayLucDieuObj.name} — ${dayLucDieuObj.desc}`);
 
         const lucDieuGridEl = document.getElementById("day-lucdieu-grid");
         if (lucDieuGridEl) {
@@ -1474,14 +1956,14 @@
                             </span>
 
                             <div class="day-lucdieu-cell__head">
-                                <strong class="day-lucdieu-cell__name">${starObj.name}</strong>
+                                <strong class="day-lucdieu-cell__name">${escapeHtml(starObj.name)}</strong>
                                 <img src="${starObj.icon}" alt="" aria-hidden="true" class="day-lucdieu-cell__icon" />
                             </div>
 
-                            <span class="day-lucdieu-cell__time">Giờ ${h.chi} (${h.short}h)</span>
+                            <span class="day-lucdieu-cell__time">Giờ ${escapeHtml(h.chi)} (${escapeHtml(h.short.replace("-", "–"))}h)</span>
 
                             <span class="day-lucdieu-cell__harmony">
-                                Hợp: <strong>${harmonyObj.good}</strong>
+                                Hợp: <strong>${escapeHtml(harmonyObj.good)}</strong>
                             </span>
 
                             ${buildBentoTooltipHtml(
@@ -1497,8 +1979,8 @@
 
         // 6. CỘT PHẢI — KHỐI 4: MẶT TRỜI 4 MIỀN
         const sunInfo = computeSunTimes4Regions(sDay, sMonth, sYear);
-        document.getElementById("day-sun-date-label").textContent = `${pad(sDay)}/${pad(sMonth)}/${sYear}`;
-        document.getElementById("day-sun-length-label").textContent = sunInfo.dayLengthLabel;
+        setText("day-sun-date-label", `${pad(sDay)}/${pad(sMonth)}/${sYear}`);
+        setText("day-sun-length-label", sunInfo.dayLengthLabel);
 
         const sunRowsEl = document.getElementById("day-sun-rows");
         if (sunRowsEl) {
@@ -1506,8 +1988,8 @@
                 .map(
                     (r) => `
                         <div class="day-sun-table__row" role="row">
-                            <span class="day-sun-table__region" role="cell">${r.region}</span>
-                            <span class="day-sun-table__place" role="cell">${r.place}</span>
+                            <span class="day-sun-table__region" role="cell">${escapeHtml(r.region)}</span>
+                            <span class="day-sun-table__place" role="cell">${escapeHtml(r.place)}</span>
                             <span class="day-sun-table__time" role="cell">
                                 <img
                                     src="./assets/icons/weather/sun-rise.svg"
@@ -1515,7 +1997,7 @@
                                     aria-hidden="true"
                                     class="day-sun-table__time-icon"
                                 />
-                                <span>${r.riseStr}</span>
+                                <span>${escapeHtml(r.riseStr)}</span>
                             </span>
                             <span class="day-sun-table__time" role="cell">
                                 <img
@@ -1524,7 +2006,7 @@
                                     aria-hidden="true"
                                     class="day-sun-table__time-icon"
                                 />
-                                <span>${r.setStr}</span>
+                                <span>${escapeHtml(r.setStr)}</span>
                             </span>
                         </div>
                     `,
@@ -1532,7 +2014,7 @@
                 .join("");
         }
 
-        // 7. TẦNG DƯỚI: 12 CANH GIỜ (ĐỒNG BỘ ANIMATION LỤC DIỆU & HOÀNG/HẮC ĐẠO Ở CỘT 3)
+        // 7. TẦNG DƯỚI: 12 CANH GIỜ FULL-WIDTH
         const hourlyListEl = document.getElementById("day-hourly-list");
         if (hourlyListEl) {
             hourlyListEl.innerHTML = currentDayHoursData
@@ -1547,6 +2029,8 @@
                         elemShort,
                         harmonyObj,
                         starObj,
+                        hourStar,
+                        branchRel,
                         isHoangDao,
                         fortuneKey,
                         hourElementKey,
@@ -1571,11 +2055,11 @@
                                 data-col-modal="time"
                                 data-hour-idx="${hIdx}"
                             >
-                                <strong>${hCanChi}</strong>
-                                <span>${h.range}</span>
+                                <strong>${escapeHtml(hCanChi)}</strong>
+                                <span>${escapeHtml(h.range)}</span>
                                 ${buildBentoTooltipHtml(
                                     `Giờ ${hCanChi} (${h.range})`,
-                                    `${isHoangDao ? "Giờ Hoàng Đạo (Cát thần bảo hộ)." : "Giờ Hắc Đạo (Nên cẩn trọng việc lớn)."} Hợp mệnh ${harmonyObj.good}, kỵ mệnh ${harmonyObj.bad}.`,
+                                    `Sao ${hourStar.name} (${isHoangDao ? "Hoàng Đạo" : "Hắc Đạo"}). Hợp tuổi ${branchRel.good}, xung tuổi ${branchRel.clash}.`,
                                     "✦ Bấm để mở thẻ luận giải Canh Giờ",
                                 )}
                             </a>
@@ -1591,8 +2075,8 @@
                                     <img src="./assets/icons/${elemIcon}" alt="" aria-hidden="true" />
                                 </span>
                                 <span class="day-hour-row__napam-info">
-                                    <strong>${hNapAm}</strong>
-                                    <small>${elemShort} • Hợp: ${harmonyObj.good}</small>
+                                    <strong>${escapeHtml(hNapAm)}</strong>
+                                    <small>${escapeHtml(elemShort)} • Hợp: ${escapeHtml(harmonyObj.good)}</small>
                                 </span>
                                 ${buildBentoTooltipHtml(
                                     hNapAm,
@@ -1601,7 +2085,7 @@
                                 )}
                             </a>
 
-                            <!-- CỘT 3: KHỔNG MINH LỤC DIỆU & ICON SVG HOÀNG/HẮC ĐẠO (CÓ ANIMATION ĐỒNG BỘ) -->
+                            <!-- CỘT 3: KHỔNG MINH LỤC DIỆU & HOÀNG/HẮC ĐẠO -->
                             <a
                                 href="./utilities.html?lucdieu=${starObj.slug}"
                                 class="day-hour-row__col-link day-hour-row__col-lucdieu has-bento-tooltip"
@@ -1613,7 +2097,7 @@
                                     data-lucdieu-slug="${starObj.slug}"
                                 >
                                     <img src="${starObj.icon}" alt="" aria-hidden="true" />
-                                    <span>${starObj.name}</span>
+                                    <span>${escapeHtml(starObj.name)}</span>
                                 </span>
                                 <span class="day-hour-row__dao-sub">
                                     <img
@@ -1658,8 +2142,8 @@
                                     <img src="./assets/icons/zodiac/${h.icon}" alt="" aria-hidden="true" />
                                 </span>
                                 <span class="day-hour-row__bagua-text">
-                                    <strong>Quẻ ${baguaName}</strong>
-                                    <small>Hướng ${baguaDir}</small>
+                                    <strong>Quẻ ${escapeHtml(baguaName)}</strong>
+                                    <small>Hướng ${escapeHtml(baguaDir)}</small>
                                 </span>
                                 ${buildBentoTooltipHtml(
                                     `Quẻ ${baguaName} • Hướng ${baguaDir}`,
@@ -1676,20 +2160,22 @@
         }
     };
 
-    const initDayCalendarPage = () => {
+    // ==================== 8. KHỞI TẠO & GẮN SỰ KIỆN ====================
+    const initDayCalendarPage = async () => {
         const prevBtn = document.getElementById("day-prev-btn");
         const nextBtn = document.getElementById("day-next-btn");
         const todayBtn = document.getElementById("day-today-btn");
         const sameDayBtn = document.getElementById("btn-same-day-events");
         const intlBtn = document.getElementById("btn-intl-events");
         const shareBtn = document.getElementById("day-share-btn");
+        const shareToast = document.getElementById("day-share-toast");
         const mainDayContainer = document.getElementById("main");
 
         if (prevBtn) {
             prevBtn.onclick = () => {
                 const prev = new Date(viewingDate);
                 prev.setDate(prev.getDate() - 1);
-                renderDayPage(prev);
+                renderDayPage(prev, { syncUrl: true });
             };
         }
 
@@ -1697,12 +2183,12 @@
             nextBtn.onclick = () => {
                 const next = new Date(viewingDate);
                 next.setDate(next.getDate() + 1);
-                renderDayPage(next);
+                renderDayPage(next, { syncUrl: true });
             };
         }
 
         if (todayBtn) {
-            todayBtn.onclick = () => renderDayPage(new Date());
+            todayBtn.onclick = () => renderDayPage(new Date(), { clearUrl: true });
         }
 
         if (sameDayBtn) {
@@ -1735,16 +2221,34 @@
         }
 
         if (shareBtn) {
+            let shareResetTimer = null;
             shareBtn.onclick = async () => {
                 const y = viewingDate.getFullYear();
                 const m = pad(viewingDate.getMonth() + 1);
                 const d = pad(viewingDate.getDate());
                 const shareUrl = `${window.location.origin}${window.location.pathname}?date=${y}-${m}-${d}`;
-                try {
-                    await navigator.clipboard.writeText(shareUrl);
-                } catch (e) {
-                    // Fallback
+                const copied = await copyTextSafe(shareUrl);
+
+                shareBtn.classList.add("is-copied");
+                shareBtn.innerHTML = CHECK_SVG_ICON;
+                shareBtn.title = copied
+                    ? `Đã sao chép link ngày ${d}/${m}/${y}!`
+                    : "Không thể tự sao chép trên trình duyệt này";
+
+                if (shareToast) {
+                    shareToast.textContent = copied
+                        ? `✓ Đã sao chép link ${d}/${m}/${y}`
+                        : "Hãy sao chép trên thanh địa chỉ";
+                    shareToast.hidden = false;
                 }
+
+                clearTimeout(shareResetTimer);
+                shareResetTimer = setTimeout(() => {
+                    shareBtn.classList.remove("is-copied");
+                    shareBtn.innerHTML = SHARE_SVG_ICON;
+                    shareBtn.title = "Sao chép liên kết ngày này";
+                    if (shareToast) shareToast.hidden = true;
+                }, 2200);
             };
         }
 
@@ -1786,14 +2290,15 @@
 
         window.addEventListener("converter-jump-to-date", (e) => {
             if (e.detail) {
-                renderDayPage(new Date(e.detail.year, e.detail.month - 1, e.detail.day));
+                renderDayPage(new Date(e.detail.year, e.detail.month - 1, e.detail.day), { syncUrl: true });
             }
         });
 
-        const urlDateParam = new URLSearchParams(window.location.search).get("date");
-        if (urlDateParam && /^\d{4}-\d{2}-\d{2}$/.test(urlDateParam)) {
-            const [y, m, d] = urlDateParam.split("-").map(Number);
-            renderDayPage(new Date(y, m - 1, d));
+        await loadHolidaysData();
+
+        const urlDate = parseDateFromUrl();
+        if (urlDate) {
+            renderDayPage(urlDate);
         } else {
             renderDayPage(new Date());
         }
