@@ -18,7 +18,8 @@
     </div>
 
     <div class="header__right">
-        <div class="header__datetime-wrapper d-lg-none" role="group" aria-label="Thời gian hiện tại">
+        <div class="header__datetime-wrapper" id="header-datetime-pill" role="group"
+            aria-label="Thời gian và thời tiết hiện tại">
             <div class="header__date-group">
                 <img src="./assets/icons/calendar.svg" alt="" aria-hidden="true" class="header__date-icon icon" />
                 <time datetime="2026-11-08" class="header__date-text" id="current-date">08/11/2026</time>
@@ -27,7 +28,157 @@
                 <img src="./assets/icons/clock.svg" alt="" aria-hidden="true" class="header__time-icon icon" />
                 <time datetime="14:00:00" class="header__time-text" id="current-time">14:00:00</time>
             </div>
+
+            <!-- Thời tiết & Cảnh báo UV / AQI / Mưa (Open-Meteo) -->
+            <div class="header__weather-group" id="header-weather-root" data-severity="ok">
+                <details class="header__weather-details js-header-dropdown" id="header-weather-dropdown">
+                    <summary class="header__weather-summary" id="header-weather-trigger"
+                        aria-label="Xem dự báo thời tiết, tia UV và chất lượng không khí" aria-expanded="false"
+                        aria-controls="header-weather-popover" title="Dự báo thời tiết, UV &amp; AQI hôm nay">
+                        <span class="header__weather-icon-wrap">
+                            <img src="./assets/icons/weather/wx-partly-cloudy.svg" alt="" aria-hidden="true"
+                                class="header__weather-icon" id="header-weather-icon" />
+                            <span class="header__weather-dot" id="header-weather-dot" aria-hidden="true" hidden></span>
+                        </span>
+                        <span class="header__weather-temp" id="header-weather-temp">--°</span>
+                    </summary>
+
+                    <div class="header__weather-popover" id="header-weather-popover" role="region"
+                        aria-label="Chi tiết thời tiết, tia UV và chất lượng không khí">
+                        <header class="header__weather-head">
+                            <div class="header__weather-place">
+                                <strong class="header__weather-city" id="header-weather-city">TP. Hồ Chí Minh</strong>
+                                <span class="header__weather-desc" id="header-weather-desc">Đang cập nhật thời
+                                    tiết...</span>
+                            </div>
+                            <button type="button" class="header__weather-gps-btn" id="header-weather-gps-btn"
+                                title="Định vị thời tiết tại vị trí hiện tại">
+                                <span>Vị trí tôi</span>
+                            </button>
+                        </header>
+
+                        <div class="header__weather-hero">
+                            <div class="header__weather-hero-main">
+                                <img src="./assets/icons/weather/wx-partly-cloudy.svg" alt="" aria-hidden="true"
+                                    class="header__weather-hero-icon" id="header-weather-hero-icon" />
+                                <div>
+                                    <strong class="header__weather-hero-temp"
+                                        id="header-weather-hero-temp">--°C</strong>
+                                    <span class="header__weather-feels" id="header-weather-feels">Cảm nhận: --°C</span>
+                                </div>
+                            </div>
+                            <span class="header__weather-status-pill" id="header-weather-status-pill">Đang tải</span>
+                        </div>
+
+                        <div class="header__weather-metrics">
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-rain.svg" data-fallback="term-rain.svg"
+                                        alt="" aria-hidden="true" class="header__weather-metric-icon" />
+                                    <span>Khả năng mưa</span>
+                                </span>
+                                <strong id="header-weather-rain">--%</strong>
+                            </div>
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-uv.svg"
+                                        data-fallback="term-summer-sun.svg" alt="" aria-hidden="true"
+                                        class="header__weather-metric-icon" />
+                                    <span>Chỉ số UV</span>
+                                </span>
+                                <strong id="header-weather-uv">--</strong>
+                            </div>
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-aqi.svg"
+                                        data-fallback="term-autumn-cool.svg" alt="" aria-hidden="true"
+                                        class="header__weather-metric-icon" />
+                                    <span>AQI / PM2.5</span>
+                                </span>
+                                <strong id="header-weather-aqi">--</strong>
+                            </div>
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-wind.svg"
+                                        data-fallback="term-autumn-wind.svg" alt="" aria-hidden="true"
+                                        class="header__weather-metric-icon" />
+                                    <span>Độ ẩm / Gió</span>
+                                </span>
+                                <strong id="header-weather-wind">--</strong>
+                            </div>
+                        </div>
+
+                        <p class="header__weather-advice" id="header-weather-advice">
+                            Đang lấy dữ liệu khí tượng và chất lượng không khí...
+                        </p>
+
+                        <div class="header__weather-picker">
+                            <div class="header__weather-search">
+                                <img src="./assets/icons/search.svg" alt="" aria-hidden="true"
+                                    class="header__weather-search-icon" />
+                                <label for="header-weather-search-input" class="clock-page__sr-only">
+                                    Tìm kiếm thành phố trên toàn thế giới
+                                </label>
+                                <input type="search" id="header-weather-search-input"
+                                    class="header__weather-search-input"
+                                    placeholder="Tìm thành phố bất kỳ (VD: Huế, Tokyo, Paris)..." autocomplete="off"
+                                    spellcheck="false" />
+                                <ul class="header__weather-search-results" id="header-weather-search-results"
+                                    role="listbox" aria-label="Gợi ý thành phố" hidden></ul>
+                            </div>
+
+                            <div class="segmented-control segmented-control--sm segmented-control--pill header__weather-region-tabs"
+                                id="header-weather-region-tabs" role="tablist" aria-label="Chọn khu vực thành phố"
+                                style="--seg-count: 2; --seg-index: 0">
+                                <button type="button" role="tab" class="segmented-control__item is-active"
+                                    data-wx-region="vn" aria-selected="true">
+                                    <span>Việt Nam</span>
+                                </button>
+                                <button type="button" role="tab" class="segmented-control__item" data-wx-region="intl"
+                                    aria-selected="false">
+                                    <span>Quốc tế</span>
+                                </button>
+                            </div>
+
+                            <div class="header__weather-cities" id="header-weather-cities" role="group"
+                                aria-label="Chọn nhanh thành phố"></div>
+                        </div>
+
+                        <footer class="header__weather-foot">
+                            <span id="header-weather-updated">Nguồn: Open-Meteo (CC BY 4.0)</span>
+                            <button type="button" class="header__weather-refresh" id="header-weather-refresh-btn"
+                                title="Làm mới dữ liệu thời tiết">
+                                Làm mới &#8635;
+                            </button>
+                        </footer>
+                    </div>
+                </details>
+
+                <!-- Tầng 3: Micro-toast cảnh báo chủ động (chỉ hiện 1 lần/phiên khi gặp mưa to, UV cao hoặc AQI xấu) -->
+                <div class="header__weather-toast" id="header-weather-toast" role="status" aria-live="polite" hidden>
+                    <button type="button" class="header__weather-toast-body" id="header-weather-toast-open">
+                        <span class="header__weather-toast-dot" aria-hidden="true"></span>
+                        <span class="header__weather-toast-text" id="header-weather-toast-text"></span>
+                    </button>
+                    <button type="button" class="header__weather-toast-close" id="header-weather-toast-close"
+                        aria-label="Đóng thông báo thời tiết">
+                        &#10005;
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <!-- 0. Nút Tìm kiếm nhanh (Ctrl + K) -->
+        <button type="button" class="header__search-btn" id="header-search-trigger"
+            aria-label="Mở tìm kiếm nhanh (Ctrl + K)" aria-haspopup="dialog" aria-expanded="false"
+            aria-controls="quick-search-modal" title="Tìm kiếm nhanh ngày, lễ Tết, tiết khí, tiện ích (Ctrl + K)">
+            <img src="./assets/icons/search.svg" alt="Tìm kiếm nhanh lễ tết, tiết khí và tiện ích..." aria-hidden="true"
+                class="header__search-icon icon" />
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <kbd class="header__search-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
 
         <!-- 1. Dropdown Ngôn ngữ -->
         <div class="header__lang-group">
@@ -510,6 +661,39 @@
                 <span>Xem chi tiết ngày này trên Lịch</span>
                 <span aria-hidden="true">&#8594;</span>
             </button>
+        </footer>
+    </div>
+</div>
+
+<!-- ==================== MODAL TÌM KIẾM NHANH (CTRL + K) ==================== -->
+<div class="quick-search" id="quick-search-modal" role="dialog" aria-modal="true" aria-labelledby="quick-search-label"
+    hidden>
+    <div class="quick-search__backdrop" id="quick-search-backdrop" aria-hidden="true"></div>
+
+    <div class="quick-search__dialog" role="document">
+        <div class="quick-search__bar">
+            <label for="quick-search-input" id="quick-search-label" class="clock-page__sr-only">
+                Tìm kiếm nhanh ngày, năm, tiết khí, lễ Tết và tiện ích
+            </label>
+            <img src="./assets/icons/search.svg" alt="" aria-hidden="true" class="quick-search__bar-icon" />
+            <input type="search" id="quick-search-input" class="quick-search__input"
+                placeholder="Gõ ngày (VD: 15/08/2026), năm (2027), tiết khí, Bát Tự, lễ Tết..." autocomplete="off"
+                spellcheck="false" />
+            <button type="button" class="quick-search__close" id="quick-search-close"
+                aria-label="Đóng hộp tìm kiếm nhanh" title="Đóng (Esc)">
+                Esc
+            </button>
+        </div>
+
+        <div class="quick-search__body">
+            <ul class="quick-search__list" id="quick-search-results" role="listbox" aria-label="Kết quả tìm kiếm nhanh">
+            </ul>
+        </div>
+
+        <footer class="quick-search__foot">
+            <span class="quick-search__hint"><kbd>&#8593;</kbd><kbd>&#8595;</kbd> Di chuyển</span>
+            <span class="quick-search__hint"><kbd>Enter</kbd> Mở nhanh</span>
+            <span class="quick-search__hint"><kbd>Esc</kbd> Đóng</span>
         </footer>
     </div>
 </div>

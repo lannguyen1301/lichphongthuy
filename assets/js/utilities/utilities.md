@@ -1,86 +1,121 @@
 <!-- assets/js/utilities -->
-# Folder utilities
 
-## util-calendar.js
+### Folder utilities (tổng 5.916 dòng)
+
+#### util-calendar.js (776 dòng)
 
 ```js
 // assets/js/utilities/util-calendar.js
-// Mục 2 (Đổi ngày Bento 6 thẻ), Mục 3 (24 Tiết khí lọc 4 mùa + 6 animation), Mục 7 (Tính khoảng cách & Cộng/Trừ ngày)
+// Mục 2 (Đổi ngày Âm-Dương dùng chung createBentoDatePicker Hướng A + Tháng Nhuận + 6 Modal riêng),
+// Mục 3 (24 Tiết khí nối SolarTermsShared + TermModal + Đếm ngược tiết kế tiếp),
+// Mục 7 (Đếm số ngày phân rã Năm/Tháng/Ngày + Đảo mốc + Cộng/Trừ ngày với chip mốc nhanh)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
 
-    const { pad, setText, setAttr, buildBentoTooltipHtml, openUtilModal, createBentoDatePicker } = Hub;
+    const {
+        pad,
+        escapeHtml,
+        setText,
+        setAttr,
+        toSlug,
+        getYearCanChi,
+        buildBentoTooltipHtml,
+        openUtilModal,
+        createBentoDatePicker,
+    } = Hub;
+
+    const getElementKey = (elementInfo) => {
+        if (!elementInfo) return "earth";
+        if (elementInfo.key) return elementInfo.key;
+        const iconName = String(elementInfo.icon || "").toLowerCase();
+        const match = iconName.match(/(metal|wood|water|fire|earth)/);
+        return match ? match[1] : "earth";
+    };
 
     // ==================== MỤC 2: ĐỔI NGÀY ÂM ⇄ DƯƠNG TẠI CHỖ ====================
-    let ucDay = 15;
-    let ucMonth = 11;
-    let ucYear = 2026;
-    let ucYearStart = 2020;
+    let ucDatePicker = null;
     let ucMode = "solar2lunar";
+    let ucIsLeap = false;
     let lastConvertedContext = null;
 
-    const renderUcPickers = () => {
-        const maxDays = ucMode === "solar2lunar" ? new Date(ucYear, ucMonth, 0).getDate() : 30;
-        if (ucDay > maxDays) ucDay = maxDays;
+    const syncUcModeControls = () => {
+        const segEl = document.getElementById("uc-mode-segmented");
+        const leapWrap = document.getElementById("uc-leap-wrap");
+        const leapToggle = document.getElementById("uc-leap-toggle");
+        const isLunarInput = ucMode === "lunar2solar";
 
-        setText("uc-day-text", `Ngày ${pad(ucDay)}`);
-        setText("uc-month-text", `Tháng ${pad(ucMonth)}`);
-        setText("uc-year-text", `Năm ${ucYear}`);
-        setText("uc-year-range-label", `${ucYearStart} - ${ucYearStart + 11}`);
-        setText("uc-mode-text", ucMode === "solar2lunar" ? "Dương lịch → Âm lịch" : "Âm lịch → Dương lịch");
-
-        const dayList = document.getElementById("uc-day-list");
-        if (dayList) {
-            let html = "";
-            for (let d = 1; d <= maxDays; d++) {
-                const isSel = d === ucDay;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-uc-day="${d}">${pad(d)}</button></li>`;
-            }
-            dayList.innerHTML = html;
+        if (segEl) {
+            segEl.style.setProperty("--seg-index", isLunarInput ? "1" : "0");
+            segEl.querySelectorAll("[data-uc-mode]").forEach((btn) => {
+                const isMatch = btn.dataset.ucMode === ucMode;
+                btn.classList.toggle("is-active", isMatch);
+                btn.setAttribute("aria-selected", String(isMatch));
+            });
         }
 
-        const monthList = document.getElementById("uc-month-list");
-        if (monthList) {
-            let html = "";
-            for (let m = 1; m <= 12; m++) {
-                const isSel = m === ucMonth;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-uc-month="${m}">Tháng ${pad(m)}</button></li>`;
-            }
-            monthList.innerHTML = html;
-        }
-
-        const yearList = document.getElementById("uc-year-list");
-        if (yearList) {
-            let html = "";
-            for (let y = ucYearStart; y < ucYearStart + 12; y++) {
-                const isSel = y === ucYear;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-uc-year="${y}">${y}</button></li>`;
-            }
-            yearList.innerHTML = html;
+        if (leapWrap) leapWrap.hidden = !isLunarInput;
+        if (leapToggle) {
+            leapToggle.classList.toggle("is-on", ucIsLeap);
+            leapToggle.setAttribute("aria-checked", String(ucIsLeap));
         }
     };
 
     const renderInlineConverter = () => {
         const grid = document.getElementById("uc-result-grid");
-        if (!grid || !window.LunarEngine) return;
+        const noteEl = document.getElementById("uc-leap-note");
+        if (!grid || !ucDatePicker || !window.LunarEngine) return;
 
+        const { day: ucDay, month: ucMonth, year: ucYear } = ucDatePicker.getState();
         let sDay = ucDay;
         let sMonth = ucMonth;
         let sYear = ucYear;
+        let warningMsg = "";
 
         if (ucMode === "lunar2solar") {
-            const conv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, 0);
-            if (conv && conv.sDay > 0) {
-                sDay = conv.sDay;
-                sMonth = conv.sMonth;
-                sYear = conv.sYear;
+            const conv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, ucIsLeap ? 1 : 0);
+            const isValid = conv && conv.sDay > 0 && conv.sMonth > 0 && conv.sYear > 0;
+
+            if (isValid) {
+                const verify = window.LunarEngine.getFullDayInfo(conv.sDay, conv.sMonth, conv.sYear);
+                if (ucIsLeap && (!verify.lunarLeap || verify.lunarMonth !== ucMonth)) {
+                    warningMsg = `Năm Âm lịch ${ucYear} không có tháng ${pad(ucMonth)} nhuận — đang hiển thị kết quả tháng ${pad(ucMonth)} thường.`;
+                    const normalConv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, 0);
+                    if (normalConv && normalConv.sDay > 0) {
+                        sDay = normalConv.sDay;
+                        sMonth = normalConv.sMonth;
+                        sYear = normalConv.sYear;
+                    }
+                } else {
+                    sDay = conv.sDay;
+                    sMonth = conv.sMonth;
+                    sYear = conv.sYear;
+                }
+            } else if (ucIsLeap) {
+                warningMsg = `Năm Âm lịch ${ucYear} không có tháng ${pad(ucMonth)} nhuận — đang hiển thị kết quả tháng ${pad(ucMonth)} thường.`;
+                const normalConv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, 0);
+                if (normalConv && normalConv.sDay > 0) {
+                    sDay = normalConv.sDay;
+                    sMonth = normalConv.sMonth;
+                    sYear = normalConv.sYear;
+                }
             }
         }
 
         const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
+        if (!warningMsg && ucMode === "lunar2solar" && ucDay === 30 && info.lunarDay !== 30) {
+            warningMsg = `Tháng ${pad(ucMonth)}/${ucYear} Âm lịch là tháng thiếu (29 ngày) — ngày 30 tự động chuyển sang ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)} Âm lịch.`;
+        }
+
+        if (noteEl) {
+            noteEl.textContent = warningMsg;
+            noteEl.hidden = !warningMsg;
+        }
+
         const isoDate = `${sYear}-${pad(sMonth)}-${pad(sDay)}`;
-        lastConvertedContext = { info, sDay, sMonth, sYear, isoDate };
+        const elemKey = getElementKey(info.elementInfo);
+        const lunarLeapTag = info.lunarLeap ? " (Nhuận)" : "";
+        lastConvertedContext = { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag };
 
         const cards = [
             {
@@ -88,17 +123,19 @@
                 badge: "Dương Lịch",
                 icon: "./assets/icons/calendar.svg",
                 filtered: false,
+                elementKey: "",
                 title: `${pad(sDay)}/${pad(sMonth)}/${sYear}`,
                 sub: info.bilingualWeekday,
                 desc: `Tiết khí: ${info.solarTerm} • Trực: ${info.trucObj.name} (${info.trucObj.short}).`,
-                foot: "Mở tờ lịch ngày này",
+                foot: "Xem chi tiết Dương lịch",
             },
             {
                 key: "lunar",
                 badge: `Âm Lịch • ${info.isFullMonth ? "Tháng Đủ" : "Tháng Thiếu"}`,
                 icon: `./assets/icons/zodiac/${info.yearZodiacFile}.svg`,
                 filtered: true,
-                title: `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}`,
+                elementKey: "",
+                title: `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${lunarLeapTag}`,
                 sub: `Năm ${info.yearCanChi} (${info.yearNapAm})`,
                 desc: `Tháng ${info.monthCanChi} • Ngày ${info.dayCanChi} • Giờ đầu ngày: ${info.ratHourCanChi}.`,
                 foot: "Xem giải nghĩa Âm lịch",
@@ -108,6 +145,7 @@
                 badge: info.fortuneStatus === "good" ? "Ngày Hoàng Đạo" : "Can Chi & Xung Hợp",
                 icon: `./assets/icons/zodiac/${info.zodiacFile}.svg`,
                 filtered: true,
+                elementKey: "",
                 title: `Ngày ${info.dayCanChi}`,
                 sub: `Tuổi hợp: ${info.ageHarmony.good}`,
                 desc: `Tuổi xung cần lưu ý: ${info.ageHarmony.bad}. ${info.trucObj.desc}`,
@@ -118,6 +156,7 @@
                 badge: info.elementInfo.label,
                 icon: `./assets/icons/${info.elementInfo.icon}`,
                 filtered: false,
+                elementKey: elemKey,
                 title: info.dayNapAm,
                 sub: `Nạp âm tháng: ${info.monthNapAm}`,
                 desc: `Năng lượng Ngũ Hành chủ đạo của ngày ${info.dayCanChi} thuộc ${info.elementInfo.label}.`,
@@ -128,6 +167,7 @@
                 badge: "Hướng Xuất Hành",
                 icon: "./assets/icons/fengshui/tai-than.svg",
                 filtered: true,
+                elementKey: "",
                 title: `Tài Thần: ${info.directions.tai}`,
                 sub: `Hỷ Thần: ${info.directions.hy}`,
                 desc: "Xuất hành theo hướng Tài Thần hoặc Hỷ Thần giúp công việc, giao thương và nhân duyên hanh thông.",
@@ -138,6 +178,7 @@
                 badge: "6 Giờ Hoàng Đạo",
                 icon: "./assets/icons/fengshui/hoang-dao.svg",
                 filtered: true,
+                elementKey: "",
                 title: "Khung Giờ Tốt",
                 sub: "Chọn giờ lành khởi sự",
                 desc: info.goodHoursStr,
@@ -148,324 +189,217 @@
         grid.innerHTML = `
             <div class="util-catalog-grid">
                 ${cards
-                    .map(
-                        (c, idx) => `
+                    .map((c, idx) => {
+                        const iconAttrs = c.elementKey
+                            ? `class="el-icon" data-element="${escapeHtml(c.elementKey)}"`
+                            : "";
+                        const watermarkAttrs = c.elementKey
+                            ? `class="util-bento-item__watermark el-icon" data-element="${escapeHtml(c.elementKey)}"`
+                            : `class="util-bento-item__watermark"`;
+
+                        return `
                             <article
                                 class="util-bento-item ${idx < 2 ? "is-current-highlight" : ""} has-bento-tooltip"
                                 data-conv-card="${c.key}"
                                 role="button"
                                 tabindex="0"
-                                aria-label="${c.badge}: ${c.title}, ${c.sub}"
+                                aria-label="${escapeHtml(c.badge)}: ${escapeHtml(c.title)}, ${escapeHtml(c.sub)}"
                             >
                                 <span class="util-bento-item__bg-wrap" aria-hidden="true">
-                                    <img src="${c.icon}" alt="" class="util-bento-item__watermark" />
+                                    <img src="${c.icon}" alt="" ${watermarkAttrs} />
                                 </span>
                                 <div class="util-bento-item__top">
                                     <span class="util-bento-item__icon-box ${c.filtered ? "util-bento-item__icon-box--filtered" : ""}">
-                                        <img src="${c.icon}" alt="" aria-hidden="true" />
+                                        <img src="${c.icon}" alt="" aria-hidden="true" ${iconAttrs} />
                                     </span>
-                                    <span class="util-bento-item__badge">${c.badge}</span>
+                                    <span class="util-bento-item__badge">${escapeHtml(c.badge)}</span>
                                 </div>
                                 <div class="util-bento-item__body">
-                                    <strong class="util-bento-item__title">${c.title}</strong>
-                                    <span class="util-bento-item__sub">${c.sub}</span>
+                                    <strong class="util-bento-item__title">${escapeHtml(c.title)}</strong>
+                                    <span class="util-bento-item__sub">${escapeHtml(c.sub)}</span>
                                 </div>
-                                <p class="util-bento-item__desc">${c.desc}</p>
+                                <p class="util-bento-item__desc">${escapeHtml(c.desc)}</p>
                                 <footer class="util-bento-item__foot">
-                                    <span>${c.foot}</span>
+                                    <span>${escapeHtml(c.foot)}</span>
                                     <span aria-hidden="true">&#8594;</span>
                                 </footer>
                                 ${buildBentoTooltipHtml(c.title, `${c.sub}. ${c.desc}`, `✦ Bấm để mở thẻ ${c.badge}`)}
                             </article>
-                        `,
-                    )
+                        `;
+                    })
                     .join("")}
             </div>
         `;
     };
 
-    // ==================== MỤC 3: TRA CỨU 24 TIẾT KHÍ ====================
-    let stViewingYear = 2026;
+    const openConverterCardModal = (cardKey) => {
+        if (!lastConvertedContext) return;
+        const { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag } = lastConvertedContext;
+        const solarStr = `${pad(sDay)}/${pad(sMonth)}/${sYear}`;
+        const lunarStr = `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${lunarLeapTag}`;
+
+        const modalMap = {
+            solar: {
+                category: "Đổi Ngày • Dương Lịch",
+                title: `Dương lịch ${solarStr} (${info.bilingualWeekday})`,
+                visualHtml: `<img src="./assets/icons/calendar.svg" alt="" /><strong>${solarStr}</strong>`,
+                isFilteredVisual: true,
+                pills: [info.bilingualWeekday, `Tiết ${info.solarTerm}`, `Trực ${info.trucObj.name}`],
+                box1Title: "Thông tin lịch Dương & Tiết khí",
+                desc: `Ngày ${solarStr} Dương lịch tương ứng ngày ${lunarStr} Âm lịch, nằm trong tiết khí ${info.solarTerm}. Trực ${info.trucObj.name} (${info.trucObj.short}): ${info.trucObj.desc}`,
+                box2Title: "Gợi ý hành sự trong ngày",
+                advice: `6 Giờ Hoàng Đạo thuận lợi: ${info.goodHoursStr}.`,
+                actionHref: `./day.html?date=${isoDate}`,
+                actionLabel: `Mở tờ lịch ngày ${solarStr}`,
+            },
+            lunar: {
+                category: "Đổi Ngày • Âm Lịch & Tứ Trụ",
+                title: `Âm lịch ${lunarStr} • Năm ${info.yearCanChi}`,
+                visualHtml: `<img src="./assets/icons/zodiac/${info.yearZodiacFile}.svg" alt="" /><strong>Năm ${info.yearCanChi}</strong>`,
+                isFilteredVisual: true,
+                pills: [
+                    info.isFullMonth ? "Tháng Đủ (30 ngày)" : "Tháng Thiếu (29 ngày)",
+                    `Năm ${info.yearCanChi}`,
+                    info.yearNapAm,
+                ],
+                box1Title: "Hệ thống Can Chi theo ngày quy đổi",
+                desc: `Năm ${info.yearCanChi} (${info.yearNapAm}) • Tháng ${info.monthCanChi} (${info.monthNapAm}) • Ngày ${info.dayCanChi} (${info.dayNapAm}) • Giờ đầu ngày: ${info.ratHourCanChi}.`,
+                box2Title: "Ứng dụng tra cứu âm lịch",
+                advice: `Bạn có thể mở thẳng trang Lịch Ngày để xem đủ Sao Nhị Thập Bát Tú, Lục Diệu và 12 canh giờ của ngày ${lunarStr} Âm lịch.`,
+                actionHref: `./day.html?date=${isoDate}`,
+                actionLabel: "Xem chi tiết Lịch Ngày",
+            },
+            canchi: {
+                category: "Can Chi & Xung Hợp 12 Con Giáp",
+                title: `Ngày ${info.dayCanChi} (${info.fortuneStatus === "good" ? "Hoàng Đạo" : "Hắc Đạo"})`,
+                visualHtml: `<img src="./assets/icons/zodiac/${info.zodiacFile}.svg" alt="" /><strong>Ngày ${info.dayCanChi}</strong>`,
+                isFilteredVisual: true,
+                pills: [`Trực ${info.trucObj.name}`, `Hợp: ${info.ageHarmony.good}`, `Xung: ${info.ageHarmony.bad}`],
+                box1Title: "Tuổi Hợp & Tuổi Xung trong ngày",
+                desc: `Ngày ${info.dayCanChi} hòa hợp với các tuổi ${info.ageHarmony.good}. Những người thuộc tuổi ${info.ageHarmony.bad} nên cân nhắc kỹ trước khi khởi sự việc trọng đại.`,
+                box2Title: "Luận giải Trực trong ngày",
+                advice: `Trực ${info.trucObj.name} (${info.trucObj.short}): ${info.trucObj.desc}`,
+                actionHref: "./bazi.html",
+                actionLabel: "Đối chiếu thêm trên Bàn Bát Tự",
+            },
+            napam: {
+                category: "Ngũ Hành Nạp Âm Ngày",
+                title: `${info.dayNapAm} • ${info.elementInfo.label}`,
+                visualHtml: `<img src="./assets/icons/${info.elementInfo.icon}" alt="" class="el-icon" data-element="${escapeHtml(elemKey)}" /><strong>${escapeHtml(info.elementInfo.label)}</strong>`,
+                isFilteredVisual: false,
+                pills: [info.elementInfo.label, `Ngày ${info.dayCanChi}`, `Tháng ${info.monthNapAm}`],
+                box1Title: "Bản chất Nạp Âm của ngày",
+                desc: `Ngày ${info.dayCanChi} mang nạp âm ${info.dayNapAm} (${info.elementInfo.label}), phối cùng tháng ${info.monthCanChi} (${info.monthNapAm}) và năm ${info.yearCanChi} (${info.yearNapAm}).`,
+                box2Title: "Gợi ý tra cứu Ngũ Hành",
+                advice: "Bạn có thể mở Từ điển Cổ học để tra chi tiết tương sinh, tương khắc, màu sắc và phương vị cát lợi của nạp âm này.",
+                actionHref: `./utilities.html?napam=${encodeURIComponent(toSlug(info.dayNapAm))}`,
+                actionLabel: "Tra Nạp Âm trong Từ điển",
+            },
+            direction: {
+                category: "Hướng Xuất Hành Cát Lợi",
+                title: `Tài Thần: ${info.directions.tai} • Hỷ Thần: ${info.directions.hy}`,
+                visualHtml: `<img src="./assets/icons/fengshui/tai-than.svg" alt="" /><strong>Tài Thần: ${escapeHtml(info.directions.tai)}</strong>`,
+                isFilteredVisual: true,
+                pills: [`Tài Thần: ${info.directions.tai}`, `Hỷ Thần: ${info.directions.hy}`, `Ngày ${info.dayCanChi}`],
+                box1Title: "Ý nghĩa 2 phương vị cát thần",
+                desc: `Hướng Tài Thần (${info.directions.tai}) chủ về cầu tài lộc, giao dịch, ký kết và công việc. Hướng Hỷ Thần (${info.directions.hy}) chủ về hỷ sự, gặp gỡ đối tác, nhân duyên và tin vui.`,
+                box2Title: "Cách kết hợp giờ đẹp xuất hành",
+                advice: `Nên xuất hành theo hướng tốt kết hợp trong 6 khung giờ Hoàng Đạo: ${info.goodHoursStr}.`,
+                actionHref: `./day.html?date=${isoDate}`,
+                actionLabel: "Xem hướng xuất hành đầy đủ",
+            },
+            hours: {
+                category: "12 Canh Giờ • Giờ Hoàng Đạo",
+                title: `6 Khung Giờ Tốt Ngày ${solarStr}`,
+                visualHtml: `<img src="./assets/icons/fengshui/hoang-dao.svg" alt="" /><strong>Giờ Hoàng Đạo</strong>`,
+                isFilteredVisual: true,
+                pills: [`Ngày ${info.dayCanChi}`, `Giờ đầu ngày: ${info.ratHourCanChi}`],
+                box1Title: "Danh sách 6 giờ Hoàng Đạo trong ngày",
+                desc: info.goodHoursStr,
+                box2Title: "Khuyên dùng theo canh giờ",
+                advice: "Ưu tiên bố trí các đầu việc quan trọng như khai trương, ký kết, xuất hành hoặc gặp gỡ trong các khung giờ Hoàng Đạo kể trên.",
+                actionHref: "./clock.html",
+                actionLabel: "Mở Đồng Hồ 12 Canh Giờ",
+            },
+        };
+
+        openUtilModal(modalMap[cardKey] || modalMap.solar);
+    };
+
+    // ==================== MỤC 3: TRA CỨU 24 TIẾT KHÍ (DÙNG CHUNG SolarTermsShared) ====================
+    let stViewingYear = new Date().getFullYear();
     let stSeasonFilter = "all";
 
-    const SOLAR_TERMS_DATA = [
-        [
-            "Tiểu Hàn",
-            "05/01",
-            "15:13",
-            "winter",
-            "sun",
-            "term-winter-minor-cold.svg",
-            "Chớm lạnh — Khí trời bắt đầu rét đậm, chuẩn bị bước vào giai đoạn lạnh nhất cuối năm.",
-            "Nên giữ ấm cơ thể, bồi bổ dinh dưỡng và hoàn tất các kế hoạch cuối năm.",
-        ],
-        [
-            "Đại Hàn",
-            "20/01",
-            "08:35",
-            "winter",
-            "sun",
-            "term-winter-major-cold.svg",
-            "Rét cực điểm — Tiết khí cuối năm âm lịch, hàn khí đạt đỉnh trước khi mầm xuân trỗi dậy.",
-            "Thích hợp tổng kết năm cũ, dọn dẹp nhà cửa đón Tết và giữ ấm vùng cổ, bàn chân.",
-        ],
-        [
-            "Lập Xuân",
-            "04/02",
-            "02:50",
-            "spring",
-            "sprout",
-            "term-spring.svg",
-            "Khởi đầu mùa xuân — Dương khí bừng dậy, cây cối đâm chồi nảy lộc, vạn vật sinh sôi.",
-            "Đại cát cho việc lập kế hoạch năm mới, xuất hành đầu xuân, trồng cây và mở rộng giao kết.",
-        ],
-        [
-            "Vũ Thủy",
-            "18/02",
-            "22:40",
-            "spring",
-            "rain",
-            "term-rain.svg",
-            "Mưa xuân — Hơi ẩm tăng dần, mưa phùn ấm áp tưới tắm cho mùa màng tươi tốt.",
-            "Thuận lợi cho việc gieo trồng, học tập, bồi đắp tri thức và chăm sóc sức khỏe gan mật.",
-        ],
-        [
-            "Kinh Trập",
-            "05/03",
-            "20:44",
-            "spring",
-            "thunder",
-            "term-thunder.svg",
-            "Sấm xuân thức tỉnh — Tiếng sấm đầu mùa vang lên đánh thức vạn vật sau kỳ ngủ đông.",
-            "Thời điểm rất tốt để bứt phá, triển khai dự án mới và hành động quyết đoán.",
-        ],
-        [
-            "Xuân Phân",
-            "20/03",
-            "21:32",
-            "spring",
-            "snow",
-            "term-spring-equinox.svg",
-            "Giữa xuân cân bằng — Ngày và đêm dài bằng nhau, âm dương điều hòa.",
-            "Rất tốt cho việc hòa giải, ký kết hợp tác đôi bên cùng có lợi và cân bằng nhịp sống.",
-        ],
-        [
-            "Thanh Minh",
-            "05/04",
-            "01:22",
-            "spring",
-            "sprout",
-            "term-spring-clear.svg",
-            "Trời trong sáng — Tiết trời quang đãng, gắn liền với truyền thống tảo mộ tri ân tổ tiên.",
-            "Hợp đi tảo mộ, tri ân tổ tiên, du xuân ngoài trời và khởi sự việc thiện lành.",
-        ],
-        [
-            "Cốc Vũ",
-            "20/04",
-            "08:24",
-            "spring",
-            "rain",
-            "term-grain-rain.svg",
-            "Mưa rào nuôi ngũ cốc — Lượng mưa dồi dào giúp lúa màu phát triển vượt bậc.",
-            "Thuận lợi cho việc tích lũy tài chính, đầu tư dài hạn và chăm sóc gia đình.",
-        ],
-        [
-            "Lập Hạ",
-            "05/05",
-            "18:30",
-            "summer",
-            "sun",
-            "term-summer-sun.svg",
-            "Bắt đầu mùa hạ — Nắng vàng rực rỡ, vạn vật bước vào kỳ trưởng thành mạnh mẽ.",
-            "Hợp đẩy mạnh kinh doanh, quảng bá thương hiệu và giữ tâm thái bình hòa dưới nắng nóng.",
-        ],
-        [
-            "Tiểu Mãn",
-            "21/05",
-            "07:23",
-            "summer",
-            "sprout",
-            "term-grain.svg",
-            "Lúa trổ đòng chắc hạt — Hạt ngũ cốc bắt đầu căng mẩy báo hiệu mùa màng bội thu.",
-            "Nên kiên trì hoàn thiện các công việc đang dang dở để chuẩn bị gặt hái thành quả.",
-        ],
-        [
-            "Mang Chủng",
-            "05/06",
-            "22:32",
-            "summer",
-            "sprout",
-            "term-grain-ear.svg",
-            "Lúa chín có râu — Thời điểm thu hoạch vụ chiêm và gieo cấy vụ mùa nhộn nhịp.",
-            "Rất tốt cho việc thu hồi công nợ, chốt doanh số và tái đầu tư xoay vòng vốn.",
-        ],
-        [
-            "Hạ Chí",
-            "21/06",
-            "15:10",
-            "summer",
-            "sun",
-            "term-summer-solstice.svg",
-            "Đỉnh điểm mùa hạ — Ngày dài nhất trong năm, dương khí đạt cực thịnh.",
-            "Nên uống nhiều nước mát, nghỉ trưa hợp lý và tránh làm việc quá sức ngoài trời nắng gắt.",
-        ],
-        [
-            "Tiểu Thử",
-            "07/07",
-            "08:45",
-            "summer",
-            "sun",
-            "term-summer-minor-heat.svg",
-            "Nóng nhẹ — Khí trời oi bức bắt đầu lan tỏa kèm mưa dông mùa hạ.",
-            "Hợp làm việc nơi thoáng mát, kiểm soát cảm xúc và giữ gìn sức khỏe tim mạch.",
-        ],
-        [
-            "Đại Thử",
-            "23/07",
-            "02:12",
-            "summer",
-            "sun",
-            "term-summer-major-heat.svg",
-            "Nóng oi ả cực độ — Giai đoạn nhiệt độ cao nhất trong năm, hành Hỏa vượng.",
-            "Thích hợp dưỡng tâm, ăn thực phẩm thanh nhiệt và cẩn trọng phòng chống cháy nổ.",
-        ],
-        [
-            "Lập Thu",
-            "07/08",
-            "18:28",
-            "autumn",
-            "wind",
-            "term-autumn-wind.svg",
-            "Khởi đầu mùa thu — Gió heo may chớm về, bầu trời cao trong và dịu mát dần.",
-            "Thời điểm lý tưởng để hoạch định mục tiêu nửa cuối năm, khai trương và thu hoạch.",
-        ],
-        [
-            "Xử Thử",
-            "23/08",
-            "09:05",
-            "autumn",
-            "wind",
-            "term-autumn-cool.svg",
-            "Dứt nắng nóng — Cái oi bức mùa hè chấm dứt, nhường chỗ cho tiết trời thu mát mẻ.",
-            "Rất tốt cho việc nghỉ ngơi phục hồi sức lực, gắn kết gia đình và sắp xếp lại công việc.",
-        ],
-        [
-            "Bạch Lộ",
-            "07/09",
-            "21:18",
-            "autumn",
-            "rain",
-            "term-dew.svg",
-            "Sương trắng — Đêm về se lạnh khiến hơi nước ngưng tụ thành giọt sương trên lá.",
-            "Nên giữ ấm khi sáng sớm, thuận lợi cho việc học hành, thi cử và sáng tạo.",
-        ],
-        [
-            "Thu Phân",
-            "23/09",
-            "06:49",
-            "autumn",
-            "snow",
-            "term-autumn-day-night.svg",
-            "Giữa thu cân bằng — Thời lượng ngày và đêm bằng nhau, tiết trời thu trong trẻo.",
-            "Đại lợi cho việc hội họp, đoàn viên, ký kết giao ước và thưởng ngoạn mùa thu.",
-        ],
-        [
-            "Hàn Lộ",
-            "08/10",
-            "13:02",
-            "autumn",
-            "rain",
-            "term-cold-dew.svg",
-            "Sương lạnh — Khí trời chuyển lạnh sâu hơn, sương đêm ngưng tụ dày.",
-            "Hợp thu vén tài sản, củng cố nội lực và chăm sóc hệ hô hấp khi giao mùa.",
-        ],
-        [
-            "Sương Giáng",
-            "23/10",
-            "16:15",
-            "autumn",
-            "rain",
-            "term-frost.svg",
-            "Sương mù & Giá lạnh — Tiết khí cuối cùng của mùa thu trước khi sang đông.",
-            "Nên hoàn tất các kế hoạch mùa thu, chuẩn bị tích trữ nguồn lực cho mùa đông.",
-        ],
-        [
-            "Lập Đông",
-            "07/11",
-            "16:20",
-            "winter",
-            "wind",
-            "term-winter-snow.svg",
-            "Bắt đầu mùa đông — Gió mùa đông bắc tràn về, vạn vật thu mình tích trữ năng lượng.",
-            "Rất tốt cho việc bồi bổ sức khỏe, cất trữ tài sản và sum họp gia đình ấm cúng.",
-        ],
-        [
-            "Tiểu Tuyết",
-            "22/11",
-            "13:45",
-            "winter",
-            "snow",
-            "term-winter-minor-snow.svg",
-            "Tuyết nhẹ / Rét đầu đông — Nhiệt độ giảm thấp, không khí khô lạnh rõ rệt.",
-            "Thích hợp nghiên cứu chuyên sâu, làm việc nội bộ và giữ ấm cơ thể.",
-        ],
-        [
-            "Đại Tuyết",
-            "07/12",
-            "09:08",
-            "winter",
-            "snow",
-            "term-winter-major-snow.svg",
-            "Tuyết dày / Rét đậm — Hàn khí bao phủ mạnh mẽ, đêm dài ngày ngắn.",
-            "Nên hạn chế đi xa mạo hiểm, ưu tiên củng cố tài chính và chăm sóc người thân.",
-        ],
-        [
-            "Đông Chí",
-            "22/12",
-            "03:02",
-            "winter",
-            "snow",
-            "term-winter-solstice.svg",
-            "Giữa đông — Đêm dài nhất trong năm; từ sau Đông Chí dương khí bắt đầu hồi sinh.",
-            "Thời điểm cát lành để cầu phúc, đoàn viên và chuẩn bị đón vận hội mới.",
-        ],
-    ];
+    const buildSolarTermCountdownNote = (termsList) => {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const todayStart = new Date(currentYear, now.getMonth(), now.getDate());
+        const yearCC = getYearCanChi(stViewingYear);
 
-    const SEASON_VN = {
-        spring: "Mùa Xuân • Hành Mộc",
-        summer: "Mùa Hạ • Hành Hỏa",
-        autumn: "Mùa Thu • Hành Kim",
-        winter: "Mùa Đông • Hành Thủy",
+        if (stViewingYear !== currentYear || !window.SolarTermsShared?.getTermRangeForDate) {
+            return yearCC
+                ? `Năm ${stViewingYear} (${yearCC}) • Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`
+                : `Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`;
+        }
+
+        const activeRange = window.SolarTermsShared.getTermRangeForDate(now.getDate(), now.getMonth() + 1, currentYear);
+
+        const upcoming = termsList
+            .map((t) => {
+                let startObj = new Date(currentYear, t.m1 - 1, t.d1);
+                if (startObj <= todayStart) {
+                    startObj = new Date(currentYear + 1, t.m1 - 1, t.d1);
+                }
+                const diffDays = Math.round((startObj - todayStart) / 86400000);
+                return { term: t, startObj, diffDays };
+            })
+            .sort((a, b) => a.diffDays - b.diffDays)[0];
+
+        if (activeRange && upcoming) {
+            const nextDateStr = `${pad(upcoming.startObj.getDate())}/${pad(upcoming.startObj.getMonth() + 1)}/${upcoming.startObj.getFullYear()}`;
+            return `Đang trong Tiết ${activeRange.name} (${activeRange.start} – ${activeRange.end}) • Còn ${upcoming.diffDays} ngày tới Tiết ${upcoming.term.name} (${nextDateStr})`;
+        }
+
+        return `Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`;
     };
 
     const renderSolarTermsPanel = () => {
+        const Shared = window.SolarTermsShared;
+        const grid = document.getElementById("st-cards-grid");
         setText("st-year-title", String(stViewingYear));
         setText("st-year-badge", `Năm ${stViewingYear}`);
-        const grid = document.getElementById("st-cards-grid");
-        if (!grid) return;
+        if (!grid || !Shared?.TERMS_24) return;
 
-        const curTerm = window.LunarEngine
-            ? window.LunarEngine.getFullDayInfo(new Date().getDate(), new Date().getMonth() + 1, stViewingYear)
-                  .solarTerm
-            : "Lập Đông";
+        const termsAll = Shared.TERMS_24;
+        setText("st-countdown-note", buildSolarTermCountdownNote(termsAll));
 
-        const filtered = SOLAR_TERMS_DATA.filter((item) => stSeasonFilter === "all" || item[3] === stSeasonFilter);
+        const now = new Date();
+        const activeTermObj =
+            stViewingYear === now.getFullYear() && Shared.getTermRangeForDate
+                ? Shared.getTermRangeForDate(now.getDate(), now.getMonth() + 1, stViewingYear)
+                : null;
+        const activeSlug = activeTermObj?.slug || "";
+
+        const filtered = termsAll.filter((t) => stSeasonFilter === "all" || t.seasonKey === stSeasonFilter);
 
         grid.innerHTML = filtered
-            .map(([name, ddmm, timeStr, seasonKey, animGroup, icon, desc, advice]) => {
-                const isCur = name === curTerm;
-                const iconPath = `./assets/icons/weather/${icon}`;
-                const seasonLabel = SEASON_VN[seasonKey];
-                const idx = SOLAR_TERMS_DATA.findIndex((x) => x[0] === name);
+            .map((t) => {
+                const isCur = Boolean(activeSlug && t.slug === activeSlug);
+                const iconPath = `./assets/icons/weather/${t.icon}`;
+                const startDateStr = `${pad(t.d1)}/${pad(t.m1)}/${stViewingYear}`;
+                const endYear = t.m2 < t.m1 ? stViewingYear + 1 : stViewingYear;
+                const endDateStr = `${pad(t.d2)}/${pad(t.m2)}/${endYear}`;
+                const idx = termsAll.findIndex((x) => x.slug === t.slug);
 
                 return `
                     <article
                         class="util-bento-item ${isCur ? "is-current-highlight" : ""} has-bento-tooltip"
-                        data-term-anim="${animGroup}"
+                        data-term-anim="${escapeHtml(t.animGroup || "wind")}"
                         data-st-idx="${idx}"
+                        data-st-slug="${escapeHtml(t.slug)}"
                         role="button"
                         tabindex="0"
-                        aria-label="Tiết ${name}, ${ddmm}/${stViewingYear}, ${seasonLabel}"
+                        aria-label="Tiết ${escapeHtml(t.name)}, ${startDateStr}, ${escapeHtml(t.season)}"
                     >
                         <span class="util-bento-item__bg-wrap" aria-hidden="true">
                             <img src="${iconPath}" alt="" class="util-bento-item__watermark" />
@@ -474,18 +408,22 @@
                             <span class="util-bento-item__icon-box util-bento-item__icon-box--filtered">
                                 <img src="${iconPath}" alt="" aria-hidden="true" />
                             </span>
-                            <span class="util-bento-item__badge">${ddmm}/${stViewingYear} • ${timeStr}</span>
+                            <span class="util-bento-item__badge">${pad(t.d1)}/${pad(t.m1)} – ${pad(t.d2)}/${pad(t.m2)}</span>
                         </div>
                         <div class="util-bento-item__body">
-                            <strong class="util-bento-item__title">Tiết ${name} ${isCur ? "• Hiện tại" : ""}</strong>
-                            <span class="util-bento-item__sub">${seasonLabel}</span>
+                            <strong class="util-bento-item__title">Tiết ${escapeHtml(t.name)}${isCur ? " • Hiện tại" : ""}</strong>
+                            <span class="util-bento-item__sub">${escapeHtml(t.season)}</span>
                         </div>
-                        <p class="util-bento-item__desc">${desc}</p>
+                        <p class="util-bento-item__desc">${escapeHtml(t.meaning)}</p>
                         <footer class="util-bento-item__foot">
                             <span>Xem dưỡng sinh &amp; hành sự</span>
                             <span aria-hidden="true">&#8594;</span>
                         </footer>
-                        ${buildBentoTooltipHtml(`Tiết ${name} (${ddmm}/${stViewingYear})`, `${desc} ${advice}`, `✦ Bấm để mở thẻ chi tiết Tiết ${name}`)}
+                        ${Shared.buildTooltipHtml(t, {
+                            title: `Tiết ${t.name} (${startDateStr} – ${endDateStr})`,
+                            desc: `${t.meaning} ${t.advice}`,
+                            tagLabel: `✦ Bấm để mở thẻ chi tiết Tiết ${t.name}`,
+                        })}
                     </article>
                 `;
             })
@@ -497,6 +435,35 @@
     let ddStartPicker = null;
     let ddEndPicker = null;
     let asBasePicker = null;
+
+    const calcCalendarBreakdown = (startDate, endDate) => {
+        let a = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+        let b = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+        let direction = 0;
+
+        if (b > a) {
+            direction = 1;
+        } else if (b < a) {
+            direction = -1;
+            [a, b] = [b, a];
+        }
+
+        let years = b.getFullYear() - a.getFullYear();
+        let months = b.getMonth() - a.getMonth();
+        if (b.getDate() < a.getDate()) months -= 1;
+        if (months < 0) {
+            years -= 1;
+            months += 12;
+        }
+
+        const anchorYear = a.getFullYear() + years;
+        const anchorMonth = a.getMonth() + months;
+        const anchorMaxDay = new Date(anchorYear, anchorMonth + 1, 0).getDate();
+        const anchorDate = new Date(anchorYear, anchorMonth, Math.min(a.getDate(), anchorMaxDay));
+        const days = Math.max(0, Math.round((b - anchorDate) / 86400000));
+
+        return { years, months, days, direction };
+    };
 
     const computeDateDiff = () => {
         if (!ddStartPicker || !ddEndPicker) return;
@@ -512,35 +479,73 @@
         const months = Math.floor(totalDays / 30.4375);
         const years = Math.floor(totalDays / 365.25);
 
+        const bd = calcCalendarBreakdown(d1, d2);
+        const parts = [];
+        if (bd.years > 0) parts.push(`${bd.years} năm`);
+        if (bd.months > 0) parts.push(`${bd.months} tháng`);
+        if (bd.days > 0 || !parts.length) parts.push(`${bd.days} ngày`);
+
+        const dirTag =
+            bd.direction > 0
+                ? "Mốc kết thúc sau mốc bắt đầu"
+                : bd.direction < 0
+                  ? "Mốc kết thúc trước mốc bắt đầu"
+                  : "Hai mốc trùng nhau";
+
+        setText("dd-breakdown-tag", dirTag);
+        setText("dd-breakdown-text", parts.join(" "));
         setText("dd-val-years", String(years));
         setText("dd-val-months", String(months));
-        setText("dd-val-weeks", String(weeks));
-        setText("dd-val-days", String(totalDays));
+        setText("dd-val-weeks", weeks.toLocaleString("vi-VN"));
+        setText("dd-val-days", totalDays.toLocaleString("vi-VN"));
         setText("dd-val-hours", totalHours.toLocaleString("vi-VN"));
         setText("dd-val-minutes", totalMins.toLocaleString("vi-VN"));
-        setText("dd-total-days-badge", `Tổng thời gian: ${totalDays} ngày`);
+        setText("dd-total-days-badge", `Tổng cộng: ${totalDays.toLocaleString("vi-VN")} ngày`);
 
         if (window.LunarEngine) {
             const l1 = window.LunarEngine.getFullDayInfo(s.day, s.month, s.year);
             const l2 = window.LunarEngine.getFullDayInfo(e.day, e.month, e.year);
             setText(
                 "dd-start-lunar-hint",
-                `Âm lịch: ${pad(l1.lunarDay)}/${pad(l1.lunarMonth)}/${l1.lunarYear} (Ngày ${l1.dayCanChi} • ${l1.dayNapAm})`,
+                `Âm lịch: ${pad(l1.lunarDay)}/${pad(l1.lunarMonth)}/${l1.lunarYear}${l1.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l1.dayCanChi} (${l1.dayNapAm})`,
             );
             setText(
                 "dd-end-lunar-hint",
-                `Âm lịch: ${pad(l2.lunarDay)}/${pad(l2.lunarMonth)}/${l2.lunarYear} (Ngày ${l2.dayCanChi} • ${l2.dayNapAm})`,
+                `Âm lịch: ${pad(l2.lunarDay)}/${pad(l2.lunarMonth)}/${l2.lunarYear}${l2.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l2.dayCanChi} (${l2.dayNapAm})`,
             );
         }
+    };
+
+    const sanitizeStepperInt = (id, maxVal) => {
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        const parsed = Math.floor(Number(el.value));
+        const safe = Number.isFinite(parsed) ? Math.min(maxVal, Math.max(0, parsed)) : 0;
+        if (String(safe) !== el.value && el.value !== "") el.value = String(safe);
+        return safe;
+    };
+
+    const syncAddSubPresetActive = (yOff, mOff, wOff, dOff) => {
+        document.querySelectorAll("#as-presets-bar [data-as-d]").forEach((btn) => {
+            const isMatch =
+                Number(btn.dataset.asY) === yOff &&
+                Number(btn.dataset.asM) === mOff &&
+                Number(btn.dataset.asW) === wOff &&
+                Number(btn.dataset.asD) === dOff;
+            btn.classList.toggle("is-active", isMatch);
+            btn.setAttribute("aria-pressed", String(isMatch));
+        });
     };
 
     const computeDateAddSub = () => {
         if (!asBasePicker) return;
         const b = asBasePicker.getState();
-        const yOff = Number(document.getElementById("as-years")?.value || 0);
-        const mOff = Number(document.getElementById("as-months")?.value || 0);
-        const wOff = Number(document.getElementById("as-weeks")?.value || 0);
-        const dOff = Number(document.getElementById("as-days")?.value || 0);
+        const yOff = sanitizeStepperInt("as-years", 100);
+        const mOff = sanitizeStepperInt("as-months", 120);
+        const wOff = sanitizeStepperInt("as-weeks", 500);
+        const dOff = sanitizeStepperInt("as-days", 10000);
+
+        syncAddSubPresetActive(yOff, mOff, wOff, dOff);
 
         const dir = dateCalcMode === "sub" ? -1 : 1;
         const target = new Date(b.year + dir * yOff, b.month - 1 + dir * mOff, b.day + dir * (wOff * 7 + dOff));
@@ -563,15 +568,21 @@
         setAttr("as-res-link", "href", `./day.html?date=${ty}-${pad(tm)}-${pad(td)}`);
 
         if (window.LunarEngine) {
+            const baseInfo = window.LunarEngine.getFullDayInfo(b.day, b.month, b.year);
+            setText(
+                "as-base-lunar-hint",
+                `Âm lịch mốc bắt đầu: ${pad(baseInfo.lunarDay)}/${pad(baseInfo.lunarMonth)}/${baseInfo.lunarYear}${baseInfo.lunarLeap ? " (Nhuận)" : ""} • Ngày ${baseInfo.dayCanChi}`,
+            );
+
             const info = window.LunarEngine.getFullDayInfo(td, tm, ty);
+            const fortuneText = info.fortuneStatus === "good" ? "Ngày Hoàng Đạo" : "Ngày Hắc Đạo";
             setText(
                 "as-res-lunar",
-                `Nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear} Âm lịch • Năm ${info.yearCanChi} • Ngày ${info.dayCanChi} (${info.dayNapAm})`,
+                `Nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${info.lunarLeap ? " (Nhuận)" : ""} Âm lịch • Năm ${info.yearCanChi} • Ngày ${info.dayCanChi} (${info.dayNapAm}) • ${fortuneText}`,
             );
         }
     };
 
-    // Đồng bộ subpanel Cộng/Trừ ngày khi đổi Route
     Hub.onRouteChange(({ cat, sub }) => {
         if (cat !== "datediff") return;
         const panel = document.querySelector('.util-panel[data-panel-cat="datediff"]');
@@ -597,137 +608,107 @@
         computeDateAddSub();
     });
 
-    // Ủy quyền Modal cho Mục 2 & Mục 3
     Hub.registerModalHandler((e) => {
         const convCard = e.target.closest("[data-conv-card]");
-        if (convCard && lastConvertedContext) {
-            const { info, sDay, sMonth, sYear, isoDate } = lastConvertedContext;
-            openUtilModal({
-                category: "Đổi Ngày Âm ⇄ Dương",
-                title: `Ngày ${pad(sDay)}/${pad(sMonth)}/${sYear} DL (${pad(info.lunarDay)}/${pad(info.lunarMonth)} ÂL)`,
-                visualHtml: `<img src="./assets/icons/zodiac/${info.zodiacFile}.svg" alt="" /><strong>Ngày ${info.dayCanChi}</strong>`,
-                isFilteredVisual: true,
-                pills: [info.yearCanChi, info.dayNapAm, `Tiết ${info.solarTerm}`],
-                desc: `Ngày ${pad(sDay)}/${pad(sMonth)}/${sYear} Dương lịch nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear} Âm lịch (Năm ${info.yearCanChi}, Tháng ${info.monthCanChi}, Ngày ${info.dayCanChi}).`,
-                advice: `Trực ${info.trucObj.name}: ${info.trucObj.desc} • 6 Giờ Hoàng Đạo: ${info.goodHoursStr}.`,
-                actionHref: `./day.html?date=${isoDate}`,
-                actionLabel: "Mở trang Chi tiết Ngày này",
-            });
+        if (convCard) {
+            openConverterCardModal(convCard.dataset.convCard);
             return true;
         }
 
-        const stCard = e.target.closest("[data-st-idx]");
-        if (stCard) {
-            const item = SOLAR_TERMS_DATA[Number(stCard.dataset.stIdx)];
-            if (!item) return true;
-            const [name, ddmm, timeStr, seasonKey, , icon, desc, advice] = item;
-            openUtilModal({
-                category: "Nhị Thập Tứ Tiết Khí",
-                title: `Tiết ${name} (${ddmm}/${stViewingYear})`,
-                visualHtml: `<img src="./assets/icons/weather/${icon}" alt="" /><strong>${SEASON_VN[seasonKey]}</strong>`,
-                isFilteredVisual: true,
-                pills: [`Khởi tiết: ${timeStr}`, SEASON_VN[seasonKey], `Năm ${stViewingYear}`],
-                desc,
-                advice,
-                actionHref: `./day.html?date=${stViewingYear}-${ddmm.split("/")[1]}-${ddmm.split("/")[0]}`,
-                actionLabel: `Xem lịch ngày ${ddmm}/${stViewingYear}`,
-            });
+        const stCard = e.target.closest("[data-st-slug], [data-st-idx]");
+        if (stCard && window.SolarTermsShared) {
+            const Shared = window.SolarTermsShared;
+            const term = stCard.dataset.stSlug
+                ? Shared.getTerm(stCard.dataset.stSlug)
+                : Shared.TERMS_24[Number(stCard.dataset.stIdx)];
+            if (!term) return true;
+
+            const startDate = `${pad(term.d1)}/${pad(term.m1)}/${stViewingYear}`;
+            const endYear = term.m2 < term.m1 ? stViewingYear + 1 : stViewingYear;
+            const endDate = `${pad(term.d2)}/${pad(term.m2)}/${endYear}`;
+
+            if (window.TermModal) {
+                Shared.openTermModal(term, {
+                    year: stViewingYear,
+                    startDate,
+                    endDate,
+                    yearCanChi: getYearCanChi(stViewingYear),
+                });
+            } else {
+                openUtilModal({
+                    category: `Nhị Thập Tứ Tiết Khí • Năm ${stViewingYear}`,
+                    title: `Tiết ${term.name} (${startDate})`,
+                    visualHtml: `<img src="./assets/icons/weather/${term.icon}" alt="" /><strong>${escapeHtml(term.season)}</strong>`,
+                    isFilteredVisual: true,
+                    pills: [term.season, `Bắt đầu: ${startDate}`, `Kết thúc: ${endDate}`],
+                    desc: term.meaning,
+                    advice: term.advice,
+                    actionHref: `./day.html?date=${stViewingYear}-${pad(term.m1)}-${pad(term.d1)}`,
+                    actionLabel: `Xem lịch ngày ${startDate}`,
+                });
+            }
             return true;
         }
+
         return false;
     });
 
     Hub.registerModule(() => {
         const now = new Date();
-        ucDay = now.getDate();
-        ucMonth = now.getMonth() + 1;
-        ucYear = now.getFullYear();
-        ucYearStart = Math.floor(ucYear / 12) * 12 - 4;
+        const todayObj = { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() };
+        stViewingYear = now.getFullYear();
 
-        ddStartPicker = createBentoDatePicker(
-            "dd-start-pickers",
-            { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() },
-            computeDateDiff,
-        );
-        ddEndPicker = createBentoDatePicker("dd-end-pickers", { day: 17, month: 2, year: 2027 }, computeDateDiff);
-        asBasePicker = createBentoDatePicker(
-            "as-base-pickers",
-            { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() },
-            computeDateAddSub,
+        // Tab 2 dùng chung createBentoDatePicker (chuẩn .bento-picker Hướng A + có label)
+        ucDatePicker = createBentoDatePicker(
+            "uc-date-pickers",
+            { ...todayObj, mode: "solar", isLeap: false },
+            renderInlineConverter,
+            { showLabels: true, alignYearRight: true },
         );
 
-        renderUcPickers();
+        // Tab 7 dùng chung createBentoDatePicker (chuẩn .bento-picker Hướng A)
+        ddStartPicker = createBentoDatePicker("dd-start-pickers", todayObj, computeDateDiff, { alignYearRight: false });
+        ddEndPicker = createBentoDatePicker("dd-end-pickers", { day: 17, month: 2, year: 2027 }, computeDateDiff, {
+            alignYearRight: true,
+        });
+        asBasePicker = createBentoDatePicker("as-base-pickers", todayObj, computeDateAddSub, { alignYearRight: false });
+
+        syncUcModeControls();
         renderInlineConverter();
         renderSolarTermsPanel();
         computeDateDiff();
         computeDateAddSub();
 
         // Sự kiện Mục 2: Đổi ngày
-        document.getElementById("uc-day-dropdown")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-uc-day]");
-            if (!btn) return;
-            e.stopPropagation();
-            ucDay = Number(btn.dataset.ucDay);
-            document.getElementById("uc-day-dropdown")?.removeAttribute("open");
-            renderUcPickers();
-            renderInlineConverter();
-        });
-
-        document.getElementById("uc-month-dropdown")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-uc-month]");
-            if (!btn) return;
-            e.stopPropagation();
-            ucMonth = Number(btn.dataset.ucMonth);
-            document.getElementById("uc-month-dropdown")?.removeAttribute("open");
-            renderUcPickers();
-            renderInlineConverter();
-        });
-
-        document.getElementById("uc-year-dropdown")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-uc-year]");
-            if (!btn) return;
-            e.stopPropagation();
-            ucYear = Number(btn.dataset.ucYear);
-            document.getElementById("uc-year-dropdown")?.removeAttribute("open");
-            renderUcPickers();
-            renderInlineConverter();
-        });
-
-        document.getElementById("uc-year-prev-range")?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            ucYearStart -= 12;
-            renderUcPickers();
-        });
-
-        document.getElementById("uc-year-next-range")?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            ucYearStart += 12;
-            renderUcPickers();
-        });
-
-        document.getElementById("uc-mode-dropdown")?.addEventListener("click", (e) => {
+        document.getElementById("uc-mode-segmented")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-uc-mode]");
             if (!btn) return;
-            e.stopPropagation();
-            ucMode = btn.dataset.ucMode;
-            document.querySelectorAll("[data-uc-mode]").forEach((b) => {
-                const isSel = b === btn;
-                b.classList.toggle("is-selected", isSel);
-                b.setAttribute("aria-selected", String(isSel));
-            });
-            document.getElementById("uc-mode-dropdown")?.removeAttribute("open");
-            renderUcPickers();
+            ucMode = btn.dataset.ucMode || "solar2lunar";
+            if (ucMode === "solar2lunar") ucIsLeap = false;
+            syncUcModeControls();
+            ucDatePicker?.setState({ mode: ucMode === "lunar2solar" ? "lunar" : "solar", isLeap: ucIsLeap });
+            renderInlineConverter();
+        });
+
+        document.getElementById("uc-leap-toggle")?.addEventListener("click", () => {
+            ucIsLeap = !ucIsLeap;
+            syncUcModeControls();
+            ucDatePicker?.setState({ isLeap: ucIsLeap });
             renderInlineConverter();
         });
 
         document.getElementById("uc-today-btn")?.addEventListener("click", () => {
             const t = new Date();
-            ucDay = t.getDate();
-            ucMonth = t.getMonth() + 1;
-            ucYear = t.getFullYear();
-            ucYearStart = Math.floor(ucYear / 12) * 12 - 4;
             ucMode = "solar2lunar";
-            renderUcPickers();
+            ucIsLeap = false;
+            syncUcModeControls();
+            ucDatePicker?.setState({
+                day: t.getDate(),
+                month: t.getMonth() + 1,
+                year: t.getFullYear(),
+                mode: "solar",
+                isLeap: false,
+            });
             renderInlineConverter();
         });
 
@@ -747,15 +728,48 @@
         document.getElementById("st-season-filters")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-st-season]");
             if (!btn) return;
-            stSeasonFilter = btn.dataset.stSeason;
-            document.querySelectorAll("[data-st-season]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            stSeasonFilter = btn.dataset.stSeason || "all";
+            document.querySelectorAll("#st-season-filters [data-st-season]").forEach((b) => {
+                const isMatch = b === btn;
+                b.classList.toggle("is-active", isMatch);
+                b.setAttribute("aria-pressed", String(isMatch));
+            });
             renderSolarTermsPanel();
         });
 
-        // Sự kiện Mục 7: Cộng / Trừ ngày
-        ["as-years", "as-months", "as-weeks", "as-days"].forEach((id) => {
-            document.getElementById(id)?.addEventListener("input", computeDateAddSub);
+        // Sự kiện Mục 7: Đếm số ngày & Cộng / Trừ ngày
+        document.getElementById("dd-swap-btn")?.addEventListener("click", () => {
+            if (!ddStartPicker || !ddEndPicker) return;
+            const sState = ddStartPicker.getState();
+            const eState = ddEndPicker.getState();
+            ddStartPicker.setState(eState);
+            ddEndPicker.setState(sState);
+            computeDateDiff();
         });
+
+        ["as-years", "as-months", "as-weeks", "as-days"].forEach((id) => {
+            const el = document.getElementById(id);
+            el?.addEventListener("input", computeDateAddSub);
+            el?.addEventListener("blur", () => {
+                if (el.value === "") el.value = "0";
+                computeDateAddSub();
+            });
+        });
+
+        document.getElementById("as-presets-bar")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-as-d]");
+            if (!btn) return;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = String(val);
+            };
+            setVal("as-years", Number(btn.dataset.asY || 0));
+            setVal("as-months", Number(btn.dataset.asM || 0));
+            setVal("as-weeks", Number(btn.dataset.asW || 0));
+            setVal("as-days", Number(btn.dataset.asD || 0));
+            computeDateAddSub();
+        });
+
         document.getElementById("as-today-btn")?.addEventListener("click", () => {
             const t = new Date();
             asBasePicker?.setState({ day: t.getDate(), month: t.getMonth() + 1, year: t.getFullYear() });
@@ -763,25 +777,25 @@
         });
     });
 })();
-
 ```
 
-
-## util-clock.js
+#### util-clock.js (1097 dòng)
 
 ```js
 // assets/js/utilities/util-clock.js
 // Mục 1 Bento (Lazy-loaded qua templates/utilities/clock.html):
-// Lưu báo thức & lịch sử đếm ngược vào localStorage, vòng SVG r=116 thoáng chữ, Bento Deck báo thức khóa tròn 12 cột
+// Stopwatch (Space/L) • Countdown (Title tab, cảnh báo 10s cuối, chuông rung) • Alarm (gạt mượt, lặp 1 chạm, sửa nhanh)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
 
-    const { pad, escapeHtml, setText, playSoundEffect, stopCurrentAudio } = Hub;
+    const { pad, escapeHtml, setText, playSoundEffect, stopCurrentAudio, isAudioPlaying } = Hub;
 
     const ALARMS_STORAGE_KEY = "feng_shui_util_alarms_v1";
     const CD_HISTORY_STORAGE_KEY = "feng_shui_util_cd_history_v1";
     const RING_CIRCUMFERENCE = 2 * Math.PI * 116; // viewBox 260, r = 116 -> ~728.85
+
+    const ALARM_REPEAT_MODES = ["Hằng ngày", "Thứ 2 – Thứ 6", "Cuối tuần (T7, CN)", "Chỉ một lần"];
 
     const DEFAULT_ALARMS = [
         {
@@ -793,6 +807,9 @@
             enabled: true,
         },
     ];
+
+    const ICON_REPEAT_IMG = `<img src="./assets/icons/repeat.svg" alt="" aria-hidden="true" class="util-alarm-item__meta-icon" />`;
+    const BASE_DOC_TITLE = document.title;
 
     const loadStoredList = (key, fallback) => {
         try {
@@ -829,15 +846,13 @@
     let cdHistory = loadStoredList(CD_HISTORY_STORAGE_KEY, []);
 
     let alarmsList = loadStoredList(ALARMS_STORAGE_KEY, DEFAULT_ALARMS);
+    let editingAlarmId = null;
     let alarmClockInterval = null;
-
-    const safeEscape = (str) =>
-        typeof escapeHtml === "function"
-            ? escapeHtml(str)
-            : String(str || "")
-                  .replace(/&/g, "&amp;")
-                  .replace(/</g, "&lt;")
-                  .replace(/>/g, "&gt;");
+    let toggleSortTimer = null;
+    let repeatSpinTimer = null;
+    let testSoundResetTimer = null;
+    let isShortcutsBound = false;
+    const triggeredAlarmMinuteMap = new Map();
 
     // ==================== 1.1. HELPERS STOPWATCH ====================
     const formatStopwatch = (ms) => {
@@ -930,7 +945,21 @@
             .join("");
     };
 
-    // ==================== 1.2. HELPERS COUNTDOWN ====================
+    // ==================== 1.2. HELPERS COUNTDOWN (TITLE TAB + 10S CẢNH BÁO + CHUÔNG RUNG) ====================
+    const syncDocumentTitle = (sec, active = false) => {
+        if (!active) {
+            document.title = BASE_DOC_TITLE;
+            return;
+        }
+        const safeSec = Math.max(0, sec);
+        const h = Math.floor(safeSec / 3600);
+        const m = Math.floor((safeSec % 3600) / 60);
+        const s = safeSec % 60;
+        const clockStr = h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+        const title = document.getElementById("cd-input-title")?.value.trim() || "Đếm ngược";
+        document.title = `[${clockStr}] ${title}`;
+    };
+
     const syncCountdownVisual = (sec, total = cdTotalSec) => {
         const safeSec = Math.max(0, sec);
         const h = Math.floor(safeSec / 3600);
@@ -947,18 +976,35 @@
             ring.style.strokeDasharray = String(RING_CIRCUMFERENCE);
             ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ratio));
         }
+
+        const root = document.getElementById("cd-bento-root");
+        if (root) {
+            const isWarning = cdRunning && safeSec > 0 && safeSec <= 10;
+            root.dataset.clockWarning = String(isWarning);
+        }
+
+        syncDocumentTitle(safeSec, cdRunning);
     };
 
     const setCountdownState = (state) => {
         const root = document.getElementById("cd-bento-root");
         const badge = document.getElementById("cd-status-badge");
-        if (root) root.dataset.clockState = state;
+        const doneBell = document.getElementById("cd-done-bell");
+        if (root) {
+            root.dataset.clockState = state;
+            if (state !== "running") root.dataset.clockWarning = "false";
+        }
         if (badge) badge.dataset.clockState = state;
+        if (doneBell) doneBell.hidden = state !== "done";
+        if (state !== "running") syncDocumentTitle(0, false);
     };
 
     const renderCountdownHistory = () => {
         const histBody = document.getElementById("cd-history-body");
+        const clearBtn = document.getElementById("cd-clear-history-btn");
+        if (clearBtn) clearBtn.hidden = !cdHistory.length;
         if (!histBody) return;
+
         if (!cdHistory.length) {
             histBody.innerHTML = `<p class="util-data-table__empty">Chưa có dữ liệu hẹn giờ. Nhấn <strong>Bắt đầu hẹn giờ</strong> để lưu phiên đầu tiên.</p>`;
             return;
@@ -969,14 +1015,14 @@
                 (item) => `
                     <article class="util-cd-history-tile">
                         <div class="util-cd-history-tile__info">
-                            <strong>${safeEscape(item.title)}</strong>
+                            <strong>${escapeHtml(item.title)}</strong>
                             <small>${item.duration} • Lúc ${item.startedAt}</small>
                         </div>
                         <button
                             type="button"
                             class="util-cd-history-tile__replay"
                             data-cd-replay-sec="${item.seconds}"
-                            data-cd-replay-title="${safeEscape(item.title)}"
+                            data-cd-replay-title="${escapeHtml(item.title)}"
                             title="Nạp lại mốc ${item.duration}"
                         >
                             &#8635; Nạp lại
@@ -987,38 +1033,56 @@
             .join("");
     };
 
-    // ==================== 1.3. HELPERS ALARM & KHÓA HÀNG BENTO 12 CỘT ====================
+    // ==================== 1.3. HELPERS ALARM (LẶP 1 CHẠM + SỬA NHANH + GẠT MƯỢT) ====================
+    const isAlarmScheduledOnDay = (repeat, jsDayOfWeek) => {
+        if (repeat === "Thứ 2 – Thứ 6") return jsDayOfWeek >= 1 && jsDayOfWeek <= 5;
+        if (repeat === "Cuối tuần (T7, CN)") return jsDayOfWeek === 0 || jsDayOfWeek === 6;
+        return true;
+    };
+
+    const getNextRepeatMode = (current) => {
+        const idx = ALARM_REPEAT_MODES.indexOf(current);
+        return ALARM_REPEAT_MODES[(idx + 1) % ALARM_REPEAT_MODES.length];
+    };
+
     const getMinutesUntilAlarm = (alarm, now = new Date()) => {
         const nowMin = now.getHours() * 60 + now.getMinutes();
         const targetMin = alarm.hour * 60 + alarm.minute;
-        let diff = targetMin - nowMin;
-        if (diff <= 0) diff += 24 * 60;
-        return diff;
+
+        for (let dayOffset = 0; dayOffset <= 7; dayOffset++) {
+            const candidateDow = (now.getDay() + dayOffset) % 7;
+            if (!isAlarmScheduledOnDay(alarm.repeat, candidateDow)) continue;
+            const diff = dayOffset * 24 * 60 + (targetMin - nowMin);
+            if (diff > 0) return diff;
+        }
+        return 24 * 60;
     };
 
     const formatRemainMinutes = (mins) => {
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
+        const days = Math.floor(mins / (24 * 60));
+        const remAfterDays = mins % (24 * 60);
+        const h = Math.floor(remAfterDays / 60);
+        const m = remAfterDays % 60;
+        if (days > 0) return `Còn ${days} ngày ${h} giờ`;
         if (h === 0) return `Còn ${m} phút`;
         if (m === 0) return `Còn ${h} giờ`;
         return `Còn ${h} giờ ${m} phút`;
     };
 
     const getAlarmPeriodMeta = (hour) => {
-        if (hour >= 5 && hour < 11) return { key: "morning", label: "🌅 Buổi sáng" };
-        if (hour >= 11 && hour < 14) return { key: "afternoon", label: "☀️ Buổi trưa" };
-        if (hour >= 14 && hour < 18) return { key: "afternoon", label: "🌤️ Buổi chiều" };
-        if (hour >= 18 && hour < 22) return { key: "evening", label: "🌇 Buổi tối" };
-        return { key: "night", label: "🌙 Đêm khuya" };
+        if (hour >= 5 && hour < 11) return { key: "morning", label: "Buổi sáng" };
+        if (hour >= 11 && hour < 14) return { key: "noon", label: "Buổi trưa" };
+        if (hour >= 14 && hour < 18) return { key: "afternoon", label: "Buổi chiều" };
+        if (hour >= 18 && hour < 22) return { key: "evening", label: "Buổi tối" };
+        return { key: "night", label: "Đêm khuya" };
     };
 
-    // Tính toán mảng span cho từng thẻ báo thức sao cho MỌI HÀNG luôn cộng tròn đúng 12 cột (0 khoảng trống)
     const computeAlarmBentoSpans = (count) => {
         if (count <= 0) return [];
         if (count === 1) return [12];
         if (count === 2) return [7, 5];
 
-        const spans = [7, 5]; // Hàng 1 luôn là cặp Bento 7 + 5 tôn báo thức gần nhất
+        const spans = [7, 5];
         const rem = count - 2;
 
         if (rem === 1) {
@@ -1037,18 +1101,78 @@
         return spans;
     };
 
-    const syncAlarmComposerPreview = () => {
-        const h = Math.min(23, Math.max(0, Number(document.getElementById("al-input-hour")?.value || 0)));
-        const m = Math.min(59, Math.max(0, Number(document.getElementById("al-input-minute")?.value || 0)));
+    const setAlarmRepeatDropdownValue = (repeatVal) => {
+        const safeVal = ALARM_REPEAT_MODES.includes(repeatVal) ? repeatVal : "Hằng ngày";
+        const textEl = document.getElementById("al-repeat-text");
+        if (textEl) {
+            textEl.textContent = safeVal;
+            textEl.dataset.repeatVal = safeVal;
+        }
+        document.querySelectorAll("[data-al-repeat]").forEach((b) => {
+            const isSel = b.dataset.alRepeat === safeVal;
+            b.classList.toggle("is-selected", isSel);
+            b.setAttribute("aria-selected", String(isSel));
+        });
+    };
+
+    const syncAlarmComposerPreview = ({ padInputs = false } = {}) => {
+        const hEl = document.getElementById("al-input-hour");
+        const mEl = document.getElementById("al-input-minute");
+        const h = Math.min(23, Math.max(0, Number(hEl?.value || 0)));
+        const m = Math.min(59, Math.max(0, Number(mEl?.value || 0)));
+        if (padInputs) {
+            if (hEl) hEl.value = pad(h);
+            if (mEl) mEl.value = pad(m);
+        }
         setText("al-preview-time", `${pad(h)}:${pad(m)}`);
     };
 
-    const renderAlarmsList = () => {
-        const container = document.getElementById("al-list-container");
-        const heroEl = document.getElementById("al-next-hero");
-        if (!container) return;
+    const exitAlarmEditMode = () => {
+        editingAlarmId = null;
+        const composer = document.getElementById("al-composer-box");
+        const cancelBtn = document.getElementById("al-cancel-edit-btn");
+        const addBtn = document.getElementById("al-add-btn");
+        if (composer) composer.dataset.editing = "false";
+        if (cancelBtn) cancelBtn.hidden = true;
+        if (addBtn) addBtn.innerHTML = "<span>+ Lưu báo thức</span>";
+        setText("al-composer-mode-label", "Thiết lập giờ báo thức");
+        document.querySelectorAll(".util-alarm-item[data-editing='true']").forEach((el) => {
+            el.dataset.editing = "false";
+        });
+    };
 
-        const now = new Date();
+    const enterAlarmEditMode = (alarm) => {
+        if (!alarm) return;
+        editingAlarmId = alarm.id;
+
+        const hEl = document.getElementById("al-input-hour");
+        const mEl = document.getElementById("al-input-minute");
+        const titleEl = document.getElementById("al-input-title");
+        const composer = document.getElementById("al-composer-box");
+        const cancelBtn = document.getElementById("al-cancel-edit-btn");
+        const addBtn = document.getElementById("al-add-btn");
+
+        if (hEl) hEl.value = pad(alarm.hour);
+        if (mEl) mEl.value = pad(alarm.minute);
+        if (titleEl) titleEl.value = alarm.title || "";
+        setAlarmRepeatDropdownValue(alarm.repeat || "Hằng ngày");
+        syncAlarmComposerPreview({ padInputs: true });
+
+        if (composer) {
+            composer.dataset.editing = "true";
+            composer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        if (cancelBtn) cancelBtn.hidden = false;
+        if (addBtn) addBtn.innerHTML = "<span>Cập nhật báo thức</span>";
+        setText("al-composer-mode-label", `Đang sửa báo thức ${pad(alarm.hour)}:${pad(alarm.minute)}`);
+
+        document.querySelectorAll(".util-alarm-item").forEach((el) => {
+            el.dataset.editing = String(Number(el.dataset.alarmId) === editingAlarmId);
+        });
+    };
+
+    const updateAlarmHeroSummary = (now = new Date()) => {
+        const heroEl = document.getElementById("al-next-hero");
         const activeAlarms = alarmsList
             .filter((a) => a.enabled)
             .map((a) => ({ ...a, remainMin: getMinutesUntilAlarm(a, now) }))
@@ -1060,7 +1184,7 @@
         setText(
             "al-total-hint",
             alarmsList.length
-                ? `${alarmsList.length} báo thức (đã lưu trên máy) • Sắp xếp gần nhất`
+                ? `${alarmsList.length} báo thức • Bấm giờ để sửa nhanh • Bấm chế độ lặp để đổi 1 chạm`
                 : "Chưa có báo thức",
         );
 
@@ -1068,12 +1192,22 @@
         if (nextAlarm) {
             setText("al-next-time", `${pad(nextAlarm.hour)}:${pad(nextAlarm.minute)}`);
             setText("al-next-title", nextAlarm.title);
-            setText("al-next-countdown", `⏰ ${formatRemainMinutes(nextAlarm.remainMin)} nữa đổ chuông`);
+            setText("al-next-countdown", `${formatRemainMinutes(nextAlarm.remainMin)} nữa đổ chuông`);
         } else {
             setText("al-next-time", "--:--");
             setText("al-next-title", "Chưa có báo thức nào đang bật");
             setText("al-next-countdown", "Bật hoặc thêm báo thức ở bên phải");
         }
+
+        return nextAlarm;
+    };
+
+    const renderAlarmsList = () => {
+        const container = document.getElementById("al-list-container");
+        if (!container) return;
+
+        const now = new Date();
+        const nextAlarm = updateAlarmHeroSummary(now);
 
         if (!alarmsList.length) {
             container.innerHTML = `<p class="util-data-table__empty">Chưa có báo thức nào. Thiết lập giờ và nhấn <strong>+ Lưu báo thức</strong> ở trên.</p>`;
@@ -1090,16 +1224,19 @@
         container.innerHTML = sortedAlarms
             .map((a, idx) => {
                 const isNext = Boolean(nextAlarm && a.id === nextAlarm.id);
+                const isEditing = editingAlarmId === a.id;
                 const remainMin = getMinutesUntilAlarm(a, now);
                 const period = getAlarmPeriodMeta(a.hour);
                 const timeStr = `${pad(a.hour)}:${pad(a.minute)}`;
                 const colSpan = bentoSpans[idx] || 4;
+                const repeatLabel = a.repeat || "Hằng ngày";
 
                 return `
                     <article
                         class="util-alarm-item ${a.enabled ? "" : "is-disabled"}"
                         data-alarm-id="${a.id}"
                         data-is-next="${isNext}"
+                        data-editing="${isEditing}"
                         data-bento-span="${colSpan}"
                         data-alarm-period="${period.key}"
                     >
@@ -1109,15 +1246,32 @@
                         </div>
 
                         <div class="util-alarm-item__main">
-                            <strong class="util-alarm-item__time">${timeStr}</strong>
-                            <span class="util-alarm-item__title">${safeEscape(a.title)}</span>
+                            <button
+                                type="button"
+                                class="util-alarm-item__edit-trigger"
+                                data-edit-alarm="${a.id}"
+                                aria-label="Chỉnh sửa báo thức ${timeStr} - ${escapeHtml(a.title)}"
+                                title="Bấm để nạp lên khung phía trên chỉnh sửa"
+                            >
+                                <strong class="util-alarm-item__time">${timeStr}</strong>
+                                <span class="util-alarm-item__title">${escapeHtml(a.title)}</span>
+                            </button>
                             <span class="util-alarm-item__remain">
                                 ${a.enabled ? formatRemainMinutes(remainMin) : "Đang tạm tắt"}
                             </span>
                         </div>
 
                         <footer class="util-alarm-item__foot">
-                            <small class="util-alarm-item__meta">🔁 ${safeEscape(a.repeat || "Hằng ngày")}</small>
+                            <button
+                                type="button"
+                                class="util-alarm-item__meta"
+                                data-cycle-repeat="${a.id}"
+                                aria-label="Chế độ lặp: ${escapeHtml(repeatLabel)}. Bấm để đổi sang chế độ tiếp theo"
+                                title="Bấm để đổi nhanh chế độ lặp lại"
+                            >
+                                ${ICON_REPEAT_IMG}
+                                <span>${escapeHtml(repeatLabel)}</span>
+                            </button>
                             <div class="util-alarm-item__right">
                                 <button
                                     type="button"
@@ -1135,12 +1289,12 @@
                                     aria-label="Xóa báo thức ${timeStr}"
                                     title="Xóa báo thức"
                                 >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <polyline points="3 6 5 6 21 6"></polyline>
-                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                                        <line x1="10" y1="11" x2="10" y2="17"></line>
-                                        <line x1="14" y1="11" x2="14" y2="17"></line>
-                                    </svg>
+                                    <img
+                                        src="./assets/icons/trash.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                        class="util-alarm-item__del-icon"
+                                    />
                                 </button>
                             </div>
                         </footer>
@@ -1150,13 +1304,89 @@
             .join("");
     };
 
-    // ==================== ĐĂNG KÝ MODULE THEO KHÓA "clock" (CHẠY SAU KHI NẠP clock.html) ====================
+    const toggleTestSound = (btnEl, customUrl, soundIconId) => {
+        if (!btnEl) return;
+
+        const setBtnLabel = (btn, text) => {
+            const span = btn.querySelector("span");
+            if (span) span.textContent = text;
+        };
+
+        const resetAllTestState = () => {
+            clearTimeout(testSoundResetTimer);
+            document.querySelectorAll("#cd-test-sound-btn, #al-test-sound-btn").forEach((b) => {
+                b.dataset.testing = "false";
+                setBtnLabel(b, "Nghe thử");
+            });
+            document.querySelectorAll("#cd-sound-icon, #al-sound-icon").forEach((icon) => {
+                icon.classList.remove("is-ringing");
+            });
+        };
+
+        if (btnEl.dataset.testing === "true" && isAudioPlaying()) {
+            stopCurrentAudio();
+            resetAllTestState();
+            return;
+        }
+
+        resetAllTestState();
+        btnEl.dataset.testing = "true";
+        document.getElementById(soundIconId)?.classList.add("is-ringing");
+
+        if (customUrl) {
+            setBtnLabel(btnEl, "Dừng nhạc");
+            playSoundEffect(customUrl, { onEnded: resetAllTestState });
+        } else {
+            playSoundEffect("");
+            testSoundResetTimer = setTimeout(resetAllTestState, 1000);
+        }
+    };
+
+    // ==================== 1.4. PHÍM TẮT NHANH (SPACE / L) ====================
+    const bindKeyboardShortcuts = () => {
+        if (isShortcutsBound) return;
+        isShortcutsBound = true;
+
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const mainEl = document.getElementById("main");
+            if (!mainEl || mainEl.dataset.activeCat !== "clock") return;
+
+            const modal = document.getElementById("util-detail-modal");
+            const searchModal = document.getElementById("quick-search-modal");
+            if ((modal && !modal.hidden) || (searchModal && !searchModal.hidden)) return;
+
+            const tag = e.target?.tagName?.toLowerCase();
+            if (tag === "input" || tag === "textarea" || tag === "select" || e.target?.isContentEditable) return;
+
+            const activeSub = mainEl.dataset.activeSub;
+            if (e.code === "Space") {
+                if (activeSub === "stopwatch") {
+                    e.preventDefault();
+                    document.getElementById("sw-start-btn")?.click();
+                } else if (activeSub === "timer") {
+                    e.preventDefault();
+                    document.getElementById("cd-start-btn")?.click();
+                }
+            } else if (e.key.toLowerCase() === "l" && activeSub === "stopwatch") {
+                const lapBtn = document.getElementById("sw-lap-btn");
+                if (lapBtn && !lapBtn.disabled) {
+                    e.preventDefault();
+                    lapBtn.click();
+                }
+            }
+        });
+    };
+
+    // ==================== ĐĂNG KÝ MODULE THEO KHÓA "clock" ====================
     Hub.registerModule("clock", () => {
         renderStopwatchLaps();
         syncCountdownVisual(cdRemainingSec, cdTotalSec);
         renderCountdownHistory();
-        syncAlarmComposerPreview();
+        syncAlarmComposerPreview({ padInputs: true });
         renderAlarmsList();
+        bindKeyboardShortcuts();
 
         // ---------- 1.1. ĐỒNG HỒ BẤM GIỜ ----------
         const swStartBtn = document.getElementById("sw-start-btn");
@@ -1226,8 +1456,11 @@
         }
 
         // ---------- 1.2. ĐỒNG HỒ ĐẾM NGƯỢC ----------
+        const cdStartBtn = document.getElementById("cd-start-btn");
+
         const applyCountdownInputs = (totalSec, customTitle = "") => {
             const safeTotal = Math.max(0, Number(totalSec) || 0);
+            cdTimer = null;
             cdTotalSec = Math.max(1, safeTotal);
             cdRemainingSec = safeTotal;
             const hEl = document.getElementById("cd-input-hours");
@@ -1238,17 +1471,21 @@
             if (mEl) mEl.value = String(Math.floor((safeTotal % 3600) / 60));
             if (sEl) sEl.value = String(safeTotal % 60);
             if (customTitle && titleEl) titleEl.value = customTitle;
+            if (cdStartBtn) cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
             syncCountdownVisual(cdRemainingSec, cdTotalSec);
         };
 
         ["cd-input-hours", "cd-input-minutes", "cd-input-seconds"].forEach((id) => {
             document.getElementById(id)?.addEventListener("input", () => {
                 if (cdRunning) return;
+                cdTimer = null;
                 const h = Number(document.getElementById("cd-input-hours")?.value || 0);
                 const m = Number(document.getElementById("cd-input-minutes")?.value || 0);
                 const s = Number(document.getElementById("cd-input-seconds")?.value || 0);
                 cdRemainingSec = Math.max(0, h * 3600 + m * 60 + s);
                 cdTotalSec = Math.max(1, cdRemainingSec);
+                if (cdStartBtn) cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
+                setCountdownState("idle");
                 syncCountdownVisual(cdRemainingSec, cdTotalSec);
                 document.querySelectorAll("[data-cd-preset]").forEach((c) => {
                     const isMatch = Number(c.dataset.cdPreset) === cdRemainingSec;
@@ -1268,6 +1505,7 @@
                 });
                 applyCountdownInputs(Number(tile.dataset.cdPreset || 300));
                 setCountdownState("idle");
+                setText("cd-status-badge", "Đang chờ");
                 setText("cd-end-at-label", "Sẵn sàng đếm ngược");
             };
         });
@@ -1277,24 +1515,34 @@
             if (!replayBtn || cdRunning) return;
             applyCountdownInputs(Number(replayBtn.dataset.cdReplaySec || 300), replayBtn.dataset.cdReplayTitle || "");
             setCountdownState("idle");
+            setText("cd-status-badge", "Đang chờ");
             setText("cd-end-at-label", "Đã nạp lại mốc thời gian");
         });
 
+        document.getElementById("cd-clear-history-btn")?.addEventListener("click", () => {
+            cdHistory = [];
+            saveStoredList(CD_HISTORY_STORAGE_KEY, cdHistory);
+            renderCountdownHistory();
+        });
+
         const cdAudioInput = document.getElementById("cd-audio-file");
+        const cdTestBtn = document.getElementById("cd-test-sound-btn");
         document.getElementById("cd-upload-sound-btn")?.addEventListener("click", () => cdAudioInput?.click());
         cdAudioInput?.addEventListener("change", (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
+            if (customCountdownAudioUrl) URL.revokeObjectURL(customCountdownAudioUrl);
             customCountdownAudioUrl = URL.createObjectURL(file);
-            setText("cd-sound-file-label", `🎵 ${file.name}`);
-            playSoundEffect(customCountdownAudioUrl);
+            setText("cd-sound-file-label", `Nhạc riêng: ${file.name}`);
+            const cdSoundIcon = document.getElementById("cd-sound-icon");
+            if (cdSoundIcon) cdSoundIcon.src = "./assets/icons/music.svg";
+            toggleTestSound(cdTestBtn, customCountdownAudioUrl, "cd-sound-icon");
         });
 
-        document.getElementById("cd-test-sound-btn")?.addEventListener("click", () => {
-            playSoundEffect(customCountdownAudioUrl);
-        });
+        cdTestBtn?.addEventListener("click", () =>
+            toggleTestSound(cdTestBtn, customCountdownAudioUrl, "cd-sound-icon"),
+        );
 
-        const cdStartBtn = document.getElementById("cd-start-btn");
         if (cdStartBtn) {
             cdStartBtn.onclick = () => {
                 stopCurrentAudio();
@@ -1342,7 +1590,7 @@
                             cdRunning = false;
                             setCountdownState("done");
                             cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
-                            setText("cd-status-badge", "🔔 Đã hết giờ!");
+                            setText("cd-status-badge", "Đã hết giờ!");
                             setText("cd-end-at-label", "Đã hoàn tất hẹn giờ!");
                             playSoundEffect(customCountdownAudioUrl);
                         }
@@ -1375,9 +1623,11 @@
             setText("cd-end-at-label", "Nhấn Bắt đầu để đếm ngược");
         });
 
-        // ---------- 1.3. ĐỒNG HỒ BÁO THỨC (LƯU LOCALSTORAGE) ----------
+        // ---------- 1.3. ĐỒNG HỒ BÁO THỨC ----------
         ["al-input-hour", "al-input-minute"].forEach((id) => {
-            document.getElementById(id)?.addEventListener("input", syncAlarmComposerPreview);
+            const el = document.getElementById(id);
+            el?.addEventListener("input", () => syncAlarmComposerPreview({ padInputs: false }));
+            el?.addEventListener("blur", () => syncAlarmComposerPreview({ padInputs: true }));
         });
 
         document.querySelectorAll("[data-al-quick]").forEach((chip) => {
@@ -1387,41 +1637,33 @@
                     .map(Number);
                 const hEl = document.getElementById("al-input-hour");
                 const mEl = document.getElementById("al-input-minute");
-                if (hEl) hEl.value = String(qh);
-                if (mEl) mEl.value = String(qm);
-                syncAlarmComposerPreview();
+                if (hEl) hEl.value = pad(qh);
+                if (mEl) mEl.value = pad(qm);
+                syncAlarmComposerPreview({ padInputs: true });
             };
         });
 
         const alAudioInput = document.getElementById("al-audio-file");
+        const alTestBtn = document.getElementById("al-test-sound-btn");
         document.getElementById("al-upload-sound-btn")?.addEventListener("click", () => alAudioInput?.click());
         alAudioInput?.addEventListener("change", (e) => {
             const file = e.target.files?.[0];
             if (!file) return;
+            if (customAlarmAudioUrl) URL.revokeObjectURL(customAlarmAudioUrl);
             customAlarmAudioUrl = URL.createObjectURL(file);
-            setText("al-sound-file-label", `🎵 ${file.name}`);
-            playSoundEffect(customAlarmAudioUrl);
+            setText("al-sound-file-label", `Nhạc riêng: ${file.name}`);
+            const alSoundIcon = document.getElementById("al-sound-icon");
+            if (alSoundIcon) alSoundIcon.src = "./assets/icons/music.svg";
+            toggleTestSound(alTestBtn, customAlarmAudioUrl, "al-sound-icon");
         });
 
-        document.getElementById("al-test-sound-btn")?.addEventListener("click", () => {
-            playSoundEffect(customAlarmAudioUrl);
-        });
+        alTestBtn?.addEventListener("click", () => toggleTestSound(alTestBtn, customAlarmAudioUrl, "al-sound-icon"));
 
         document.getElementById("al-repeat-dropdown")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-al-repeat]");
             if (!btn) return;
             e.stopPropagation();
-            const val = btn.dataset.alRepeat;
-            const textEl = document.getElementById("al-repeat-text");
-            if (textEl) {
-                textEl.textContent = val;
-                textEl.dataset.repeatVal = val;
-            }
-            document.querySelectorAll("[data-al-repeat]").forEach((b) => {
-                const isSel = b === btn;
-                b.classList.toggle("is-selected", isSel);
-                b.setAttribute("aria-selected", String(isSel));
-            });
+            setAlarmRepeatDropdownValue(btn.dataset.alRepeat);
             document.getElementById("al-repeat-dropdown")?.removeAttribute("open");
         });
 
@@ -1437,11 +1679,32 @@
             }, 3000);
         };
 
+        document.getElementById("al-cancel-edit-btn")?.addEventListener("click", () => {
+            exitAlarmEditMode();
+            showAlarmHint("Đã hủy chỉnh sửa báo thức.");
+        });
+
         document.getElementById("al-add-btn")?.addEventListener("click", () => {
             const hour = Math.min(23, Math.max(0, Number(document.getElementById("al-input-hour")?.value || 6)));
             const minute = Math.min(59, Math.max(0, Number(document.getElementById("al-input-minute")?.value || 30)));
             const title = document.getElementById("al-input-title")?.value.trim() || "Nhắc nhở báo thức";
             const repeat = document.getElementById("al-repeat-text")?.dataset.repeatVal || "Hằng ngày";
+
+            // Nếu đang ở chế độ sửa nhanh -> cập nhật đè đúng báo thức đó
+            if (editingAlarmId !== null) {
+                const targetId = editingAlarmId;
+                alarmsList = alarmsList.map((a) =>
+                    a.id === targetId ? { ...a, hour, minute, title, repeat, enabled: true } : a,
+                );
+                triggeredAlarmMinuteMap.delete(targetId);
+                saveStoredList(ALARMS_STORAGE_KEY, alarmsList);
+                exitAlarmEditMode();
+                renderAlarmsList();
+                showAlarmHint(
+                    `Đã cập nhật báo thức ${pad(hour)}:${pad(minute)} (${formatRemainMinutes(getMinutesUntilAlarm({ hour, minute, repeat }))}).`,
+                );
+                return;
+            }
 
             const duplicate = alarmsList.find(
                 (a) => a.hour === hour && a.minute === minute && a.repeat === repeat && a.title === title,
@@ -1454,27 +1717,94 @@
                 return;
             }
 
-            alarmsList.push({ id: Date.now(), hour, minute, title, repeat, enabled: true });
+            const newAlarm = { id: Date.now(), hour, minute, title, repeat, enabled: true };
+            alarmsList.push(newAlarm);
             saveStoredList(ALARMS_STORAGE_KEY, alarmsList);
             renderAlarmsList();
             showAlarmHint(
-                `✓ Đã lưu báo thức ${pad(hour)}:${pad(minute)} (${formatRemainMinutes(getMinutesUntilAlarm({ hour, minute }))}).`,
+                `Đã lưu báo thức ${pad(hour)}:${pad(minute)} (${formatRemainMinutes(getMinutesUntilAlarm(newAlarm))}).`,
             );
         });
 
         document.getElementById("al-list-container")?.addEventListener("click", (e) => {
+            // Bấm vào khung giờ/tên để nạp ngược lên form sửa nhanh
+            const editBtn = e.target.closest("[data-edit-alarm]");
+            if (editBtn) {
+                const id = Number(editBtn.dataset.editAlarm);
+                const target = alarmsList.find((a) => a.id === id);
+                if (target) enterAlarmEditMode(target);
+                return;
+            }
+
+            // Bấm 1 chạm đổi chế độ lặp + xoay icon repeat.svg trước khi sắp xếp lại
+            const cycleRepeatBtn = e.target.closest("[data-cycle-repeat]");
+            if (cycleRepeatBtn) {
+                const id = Number(cycleRepeatBtn.dataset.cycleRepeat);
+                let updatedAlarm = null;
+                alarmsList = alarmsList.map((a) => {
+                    if (a.id !== id) return a;
+                    updatedAlarm = { ...a, repeat: getNextRepeatMode(a.repeat || "Hằng ngày") };
+                    return updatedAlarm;
+                });
+                if (!updatedAlarm) return;
+
+                saveStoredList(ALARMS_STORAGE_KEY, alarmsList);
+                const labelSpan = cycleRepeatBtn.querySelector("span");
+                if (labelSpan) labelSpan.textContent = updatedAlarm.repeat;
+                cycleRepeatBtn.classList.remove("is-spinning");
+                void cycleRepeatBtn.offsetWidth;
+                cycleRepeatBtn.classList.add("is-spinning");
+
+                const cardEl = cycleRepeatBtn.closest(".util-alarm-item");
+                const remainEl = cardEl?.querySelector(".util-alarm-item__remain");
+                if (remainEl && updatedAlarm.enabled) {
+                    remainEl.textContent = formatRemainMinutes(getMinutesUntilAlarm(updatedAlarm));
+                }
+                updateAlarmHeroSummary();
+                showAlarmHint(`Đã chuyển chế độ lặp sang: ${updatedAlarm.repeat}`);
+
+                clearTimeout(repeatSpinTimer);
+                repeatSpinTimer = setTimeout(() => renderAlarmsList(), 360);
+                return;
+            }
+
+            // Bật/tắt mượt: cho viên bi trượt xong (~280ms) rồi mới sắp xếp lại danh sách
             const toggleBtn = e.target.closest("[data-toggle-alarm]");
             if (toggleBtn) {
                 const id = Number(toggleBtn.dataset.toggleAlarm);
-                alarmsList = alarmsList.map((a) => (a.id === id ? { ...a, enabled: !a.enabled } : a));
+                let toggledAlarm = null;
+                alarmsList = alarmsList.map((a) => {
+                    if (a.id !== id) return a;
+                    toggledAlarm = { ...a, enabled: !a.enabled };
+                    return toggledAlarm;
+                });
+                if (!toggledAlarm) return;
+
                 saveStoredList(ALARMS_STORAGE_KEY, alarmsList);
-                renderAlarmsList();
+                toggleBtn.classList.toggle("is-on", toggledAlarm.enabled);
+                toggleBtn.setAttribute("aria-checked", String(toggledAlarm.enabled));
+
+                const cardEl = toggleBtn.closest(".util-alarm-item");
+                cardEl?.classList.toggle("is-disabled", !toggledAlarm.enabled);
+                const remainEl = cardEl?.querySelector(".util-alarm-item__remain");
+                if (remainEl) {
+                    remainEl.textContent = toggledAlarm.enabled
+                        ? formatRemainMinutes(getMinutesUntilAlarm(toggledAlarm))
+                        : "Đang tạm tắt";
+                }
+                updateAlarmHeroSummary();
+
+                clearTimeout(toggleSortTimer);
+                toggleSortTimer = setTimeout(() => renderAlarmsList(), 300);
                 return;
             }
+
             const delBtn = e.target.closest("[data-del-alarm]");
             if (delBtn) {
                 const id = Number(delBtn.dataset.delAlarm);
                 alarmsList = alarmsList.filter((a) => a.id !== id);
+                triggeredAlarmMinuteMap.delete(id);
+                if (editingAlarmId === id) exitAlarmEditMode();
                 saveStoredList(ALARMS_STORAGE_KEY, alarmsList);
                 renderAlarmsList();
             }
@@ -1517,34 +1847,50 @@
                 renderAlarmsList();
             }
 
-            if (cur.getSeconds() === 0) {
-                alarmsList.forEach((a) => {
-                    if (a.enabled && a.hour === cur.getHours() && a.minute === cur.getMinutes()) {
-                        const banner = document.getElementById("al-ringing-banner");
-                        if (banner) banner.hidden = false;
-                        setText("al-ringing-title", `${pad(a.hour)}:${pad(a.minute)} — ${a.title}`);
-                        playSoundEffect(customAlarmAudioUrl);
-                    }
-                });
+            const minuteKey = `${cur.getFullYear()}-${cur.getMonth()}-${cur.getDate()}-${cur.getHours()}-${cur.getMinutes()}`;
+            let shouldSaveAfterOneTime = false;
+
+            alarmsList.forEach((a) => {
+                if (!a.enabled) return;
+                if (a.hour !== cur.getHours() || a.minute !== cur.getMinutes()) return;
+                if (!isAlarmScheduledOnDay(a.repeat, cur.getDay())) return;
+                if (triggeredAlarmMinuteMap.get(a.id) === minuteKey) return;
+
+                triggeredAlarmMinuteMap.set(a.id, minuteKey);
+                const banner = document.getElementById("al-ringing-banner");
+                if (banner) banner.hidden = false;
+                setText("al-ringing-title", `${pad(a.hour)}:${pad(a.minute)} — ${a.title}`);
+                playSoundEffect(customAlarmAudioUrl);
+
+                if (a.repeat === "Chỉ một lần") {
+                    a.enabled = false;
+                    shouldSaveAfterOneTime = true;
+                }
+            });
+
+            if (shouldSaveAfterOneTime) {
+                saveStoredList(ALARMS_STORAGE_KEY, alarmsList);
+                renderAlarmsList();
             }
         }, 1000);
     });
 })();
-
 ```
 
-## util-core.js
+#### util-core.js (1123 dòng)
 
 ```js
 // assets/js/utilities/util-core.js
-// Lõi Utilities: Lazy-load template theo Tab/Subtab, URL mặc định sạch, cấu hình ảnh 800x1200,
-// Singleton Modal, Bento Date Picker chuẩn a11y & Registry cô lập lỗi
+// Lõi Utilities: Kế thừa window.AppUtils, Lazy-load template, Segmented Sub-navbar,
+// Shared Lightbox (800x1200 + chiều ngược), Singleton Modal, AudioContext tái sử dụng
+// & createBentoDatePicker chuẩn .bento-picker (Hướng A: tìm năm nhanh + Can Chi năm)
 (() => {
+    const App = window.AppUtils || {};
+
     const DEFAULT_COVER_IMG = "./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg";
     const DEFAULT_CAT = "clock";
     const DEFAULT_SUB = "stopwatch";
 
-    // Cấu hình tập trung cho 3 bộ thẻ bài 800x1200 (Sau này chuyển WebP chỉ đổi "png" -> "webp")
     const CARD_IMG_EXT = "webp";
     const CARD_IMG_WIDTH = 800;
     const CARD_IMG_HEIGHT = 1200;
@@ -1554,6 +1900,9 @@
     const NUMEROLOGY_IMG_DIR = "./assets/images/numerology";
     const ICHING_ICON_DIR = "./assets/icons/iching";
     const HOROSCOPE_ICON_DIR = "./assets/icons/horoscope";
+
+    const CAN_FALLBACK = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+    const CHI_FALLBACK = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
 
     const SUB_NAV_MAP = {
         clock: [
@@ -1581,26 +1930,30 @@
         biorhythm: [],
         fengshui: [
             { id: "fs-all", label: "Tất cả Từ điển" },
-            { id: "fs-napam", label: "30 Nạp Âm" },
-            { id: "fs-lucdieu", label: "Lục Diệu & Xuất Hành" },
-            { id: "fs-bagua", label: "12 Trực & Bát Quái" },
+            { id: "fs-napam", label: "Nạp Âm Ngũ Hành" },
+            { id: "fs-lucdieu", label: "Khổng Minh Lục Diệu" },
+            { id: "fs-bagua", label: "Bát Quái Hậu Thiên" },
         ],
     };
 
-    const pad = (n) => String(n).padStart(2, "0");
+    const pad = App.pad || ((n, len = 2) => String(n ?? 0).padStart(len, "0"));
 
-    const escapeHtml = (str) =>
-        String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
+    const escapeHtml =
+        App.escapeHtml ||
+        ((str) =>
+            String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;"));
 
-    const setText = (id, text) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = text;
-    };
+    const setText =
+        App.setText ||
+        ((target, text) => {
+            const el = typeof target === "string" ? document.getElementById(target) : target;
+            if (el) el.textContent = text ?? "";
+        });
 
     const setHtml = (id, html) => {
         const el = document.getElementById(id);
@@ -1622,7 +1975,14 @@
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "");
 
+    const getYearCanChi = (year) => {
+        const can = window.LunarEngine?.THIEN_CAN || CAN_FALLBACK;
+        const chi = window.LunarEngine?.DIA_CHI || CHI_FALLBACK;
+        return `${can[(((year + 6) % 10) + 10) % 10]} ${chi[(((year + 8) % 12) + 12) % 12]}`;
+    };
+
     const resolveCardImageUrl = (basePath, ext = CARD_IMG_EXT) => {
+        if (typeof App.resolveAssetUrl === "function") return App.resolveAssetUrl(basePath, ext);
         if (!basePath) return "";
         const normalized = String(basePath).trim().startsWith("/")
             ? `.${String(basePath).trim()}`
@@ -1631,7 +1991,6 @@
         return `${normalized.replace(/\.(png|webp|jpe?g)$/i, "")}.${ext}`;
     };
 
-    // Tự trích mảng dữ liệu kể cả khi JSON bọc trong { cards: [...] }, { hexagrams: [...] }, { data: [...] }
     const extractArrayFromJson = (data) => {
         if (Array.isArray(data)) return data;
         if (data && typeof data === "object") {
@@ -1677,10 +2036,16 @@
         }
     };
 
-    // ==================== 1. HỆ THỐNG ÂM THANH ====================
+    // ==================== 1. HỆ THỐNG ÂM THANH (TÁI SỬ DỤNG AUDIOCONTEXT) ====================
     let activeAudioPlayer = null;
+    let sharedAudioCtx = null;
+    let bellPlayingUntil = 0;
+
+    const isAudioPlaying = () =>
+        Boolean(activeAudioPlayer && !activeAudioPlayer.paused) || Date.now() < bellPlayingUntil;
 
     const stopCurrentAudio = () => {
+        bellPlayingUntil = 0;
         if (activeAudioPlayer) {
             activeAudioPlayer.pause();
             activeAudioPlayer.currentTime = 0;
@@ -1692,30 +2057,46 @@
         try {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return;
-            const ctx = new AudioCtx();
+            if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+                sharedAudioCtx = new AudioCtx();
+            }
+            if (sharedAudioCtx.state === "suspended") {
+                sharedAudioCtx.resume().catch(() => {});
+            }
+
+            const now = sharedAudioCtx.currentTime;
+            bellPlayingUntil = Date.now() + 950;
             [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
+                const osc = sharedAudioCtx.createOscillator();
+                const gain = sharedAudioCtx.createGain();
                 osc.type = "sine";
-                osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
-                gain.gain.setValueAtTime(0.2, ctx.currentTime + idx * 0.14);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.48);
+                osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+                gain.gain.setValueAtTime(0.2, now + idx * 0.14);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.48);
                 osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(ctx.currentTime + idx * 0.14);
-                osc.stop(ctx.currentTime + idx * 0.14 + 0.48);
+                gain.connect(sharedAudioCtx.destination);
+                osc.start(now + idx * 0.14);
+                osc.stop(now + idx * 0.14 + 0.48);
             });
         } catch (e) {
             // Trình duyệt chặn autoplay
         }
     };
 
-    const playSoundEffect = (customUrl = "") => {
+    const playSoundEffect = (customUrl = "", { onEnded } = {}) => {
         stopCurrentAudio();
         if (customUrl) {
             try {
-                activeAudioPlayer = new Audio(customUrl);
-                activeAudioPlayer.play().catch(() => playSynthesizedBell());
+                const player = new Audio(customUrl);
+                activeAudioPlayer = player;
+                player.addEventListener("ended", () => {
+                    if (activeAudioPlayer === player) activeAudioPlayer = null;
+                    if (typeof onEnded === "function") onEnded();
+                });
+                player.play().catch(() => {
+                    if (activeAudioPlayer === player) activeAudioPlayer = null;
+                    playSynthesizedBell();
+                });
                 return;
             } catch (e) {
                 playSynthesizedBell();
@@ -1725,14 +2106,73 @@
         playSynthesizedBell();
     };
 
-    // ==================== 2. SINGLETON MODAL (#util-detail-modal) ====================
+    // ==================== 2. SHARED CARD LIGHTBOX (KINH DỊCH, TAROT, THẦN SỐ HỌC) ====================
+    let lastFocusedBeforeLightbox = null;
+
+    const closeCardLightbox = () => {
+        const lightbox = document.getElementById("util-card-lightbox");
+        if (!lightbox || !lightbox.classList.contains("is-open")) return;
+        lightbox.classList.remove("is-open");
+        lightbox.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === "function") {
+            lastFocusedBeforeLightbox.focus();
+            lastFocusedBeforeLightbox = null;
+        }
+    };
+
+    const openCardLightbox = (imgSrc, captionText = "", { reversed = false, alt = "" } = {}) => {
+        if (!imgSrc) return;
+        let lightbox = document.getElementById("util-card-lightbox");
+        if (!lightbox) {
+            lightbox = document.createElement("div");
+            lightbox.id = "util-card-lightbox";
+            lightbox.className = "util-card-lightbox";
+            lightbox.setAttribute("role", "dialog");
+            lightbox.setAttribute("aria-modal", "true");
+            lightbox.setAttribute("aria-hidden", "true");
+            lightbox.innerHTML = `
+                <div class="util-card-lightbox__backdrop" data-lightbox-close></div>
+                <div class="util-card-lightbox__stage">
+                    <button type="button" class="util-card-lightbox__close" data-lightbox-close aria-label="Đóng ảnh phóng to">&times;</button>
+                    <img class="util-card-lightbox__img" alt="" width="${CARD_IMG_WIDTH}" height="${CARD_IMG_HEIGHT}" />
+                    <p class="util-card-lightbox__caption"></p>
+                </div>
+            `;
+            document.body.appendChild(lightbox);
+
+            lightbox.addEventListener("click", (e) => {
+                if (e.target.closest("[data-lightbox-close]")) closeCardLightbox();
+            });
+        }
+
+        lastFocusedBeforeLightbox = document.activeElement;
+        const img = lightbox.querySelector(".util-card-lightbox__img");
+        const cap = lightbox.querySelector(".util-card-lightbox__caption");
+        if (img) {
+            img.src = imgSrc;
+            img.alt = alt || captionText || "Ảnh phóng to lá bài";
+            img.classList.toggle("is-reversed", Boolean(reversed));
+        }
+        if (cap) {
+            cap.textContent = captionText;
+            cap.hidden = !captionText;
+        }
+
+        lightbox.classList.add("is-open");
+        lightbox.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        lightbox.querySelector(".util-card-lightbox__close")?.focus();
+    };
+
+    // ==================== 3. SINGLETON MODAL (#util-detail-modal) ====================
     let modalSlideUrls = [];
     let modalSlideIdx = 0;
     let lastFocusedBeforeModal = null;
 
     const closeUtilModal = () => {
         const modal = document.getElementById("util-detail-modal");
-        if (!modal) return;
+        if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = "";
         const mediaStage = document.getElementById("util-modal-media-stage");
@@ -1844,10 +2284,10 @@
         document.getElementById("util-modal-close")?.focus();
     };
 
-    // ==================== 3. ĐỒNG BỘ ARIA-EXPANDED & BENTO DATE PICKER ====================
+    // ==================== 4. ĐỒNG BỘ ARIA-EXPANDED & BENTO DATE PICKER (CHUẨN HƯỚNG A) ====================
     const syncDetailsAriaExpanded = (scopeEl) => {
         if (!scopeEl) return;
-        scopeEl.querySelectorAll("details.bazi-picker").forEach((dd) => {
+        scopeEl.querySelectorAll("details.bento-picker, details.bazi-picker").forEach((dd) => {
             if (dd.dataset.ariaSynced === "true") return;
             dd.dataset.ariaSynced = "true";
 
@@ -1857,115 +2297,217 @@
             dd.addEventListener("toggle", () => {
                 summary?.setAttribute("aria-expanded", String(dd.open));
                 if (dd.open) {
-                    document.querySelectorAll("details.bazi-picker[open]").forEach((other) => {
-                        if (other !== dd) other.removeAttribute("open");
-                    });
+                    document
+                        .querySelectorAll("details.bento-picker[open], details.bazi-picker[open]")
+                        .forEach((other) => {
+                            if (other !== dd) other.removeAttribute("open");
+                        });
                 }
             });
         });
     };
 
-    const createBentoDatePicker = (containerId, initialDate, onChangeCallback) => {
+    const createBentoDatePicker = (containerId, initialDate, onChangeCallback, options = {}) => {
         const container = document.getElementById(containerId);
         if (!container) return null;
 
+        const { showLabels = false, minYear = 1900, maxYear = 2100, alignYearRight = true, size = "" } = options;
+
         const state = {
-            day: initialDate.day || 15,
-            month: initialDate.month || 11,
-            year: initialDate.year || 2026,
-            yearStart: Math.floor((initialDate.year || 2026) / 12) * 12 - 4,
+            day: Number(initialDate?.day) || 15,
+            month: Number(initialDate?.month) || 11,
+            year: Number(initialDate?.year) || new Date().getFullYear(),
+            mode: initialDate?.mode === "lunar" ? "lunar" : "solar",
+            isLeap: Boolean(initialDate?.isLeap),
+            yearStart: Math.floor((Number(initialDate?.year) || new Date().getFullYear()) / 12) * 12,
         };
 
         const dayListId = `${containerId}-day-list`;
         const monthListId = `${containerId}-month-list`;
         const yearListId = `${containerId}-year-list`;
+        const sizeClass = size === "sm" ? " bento-picker--sm" : "";
+
+        const buildYearOptionsHtml = (searchRaw = "") => {
+            const q = String(searchRaw || "").trim();
+            const qSlug = toSlug(q);
+            let years = [];
+
+            if (q) {
+                for (let y = minYear; y <= maxYear; y++) {
+                    const cc = getYearCanChi(y);
+                    if (String(y).includes(q) || (qSlug && toSlug(cc).includes(qSlug))) {
+                        years.push(y);
+                        if (years.length >= 12) break;
+                    }
+                }
+                if (!years.length) {
+                    return `<li class="bento-picker__full-row"><button type="button" class="bento-picker__option bento-picker__option--dashed" disabled>Không tìm thấy năm "${escapeHtml(q)}"</button></li>`;
+                }
+            } else {
+                const start = Math.max(minYear, Math.min(maxYear - 11, state.yearStart));
+                state.yearStart = start;
+                for (let y = start; y < start + 12 && y <= maxYear; y++) {
+                    years.push(y);
+                }
+            }
+
+            return years
+                .map((y) => {
+                    const isSel = y === state.year;
+                    const cc = getYearCanChi(y);
+                    return `
+                        <li>
+                            <button
+                                type="button"
+                                role="option"
+                                aria-selected="${isSel}"
+                                class="bento-picker__option bento-picker__option--stack ${isSel ? "is-selected" : ""}"
+                                data-bp-year="${y}"
+                            >
+                                <span>${y}</span>
+                                <small>${escapeHtml(cc)}</small>
+                            </button>
+                        </li>
+                    `;
+                })
+                .join("");
+        };
 
         const render = () => {
-            const maxDays = new Date(state.year, state.month, 0).getDate();
+            const maxDays = state.mode === "lunar" ? 30 : new Date(state.year, state.month, 0).getDate();
             if (state.day > maxDays) state.day = maxDays;
 
             let daysHtml = "";
             for (let d = 1; d <= maxDays; d++) {
                 const isSel = d === state.day;
-                daysHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-bp-day="${d}">${pad(d)}</button></li>`;
+                daysHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-bp-day="${d}">${pad(d)}</button></li>`;
             }
 
             let monthsHtml = "";
             for (let m = 1; m <= 12; m++) {
                 const isSel = m === state.month;
-                monthsHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-bp-month="${m}">Tháng ${pad(m)}</button></li>`;
+                monthsHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-bp-month="${m}">Tháng ${pad(m)}</button></li>`;
             }
 
-            let yearsHtml = "";
-            for (let y = state.yearStart; y < state.yearStart + 12; y++) {
-                const isSel = y === state.year;
-                yearsHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-bp-year="${y}">${y}</button></li>`;
-            }
+            const monthLabelText = `Tháng ${pad(state.month)}${state.mode === "lunar" && state.isLeap ? " (Nhuận)" : ""}`;
+            const yearsHtml = buildYearOptionsHtml("");
+            const yearRangeText = `${state.yearStart} – ${Math.min(maxYear, state.yearStart + 11)}`;
 
-            container.innerHTML = `
-                <details class="bazi-picker js-cal-dropdown">
-                    <summary class="bazi-picker__summary" aria-label="Chọn ngày, hiện tại Ngày ${pad(state.day)}" aria-expanded="false" aria-controls="${dayListId}">
-                        <span class="bazi-picker__summary-text">Ngày ${pad(state.day)}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bazi-picker__arrow icon" />
+            const dayDetails = `
+                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="day">
+                    <summary class="bento-picker__summary" aria-label="Chọn ngày, hiện tại Ngày ${pad(state.day)}" aria-expanded="false" aria-controls="${dayListId}">
+                        <span class="bento-picker__summary-text">Ngày ${pad(state.day)}</span>
+                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
                     </summary>
-                    <div class="bazi-picker__popover bazi-picker__popover--days">
-                        <div class="bazi-picker__popover-head">Chọn Ngày</div>
-                        <ul class="bazi-picker__grid bazi-picker__grid--days" id="${dayListId}" role="listbox" aria-label="Danh sách ngày">${daysHtml}</ul>
-                    </div>
-                </details>
-
-                <details class="bazi-picker js-cal-dropdown">
-                    <summary class="bazi-picker__summary" aria-label="Chọn tháng, hiện tại Tháng ${pad(state.month)}" aria-expanded="false" aria-controls="${monthListId}">
-                        <span class="bazi-picker__summary-text">Tháng ${pad(state.month)}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bazi-picker__arrow icon" />
-                    </summary>
-                    <div class="bazi-picker__popover bazi-picker__popover--months">
-                        <div class="bazi-picker__popover-head">Chọn Tháng</div>
-                        <ul class="bazi-picker__grid bazi-picker__grid--months" id="${monthListId}" role="listbox" aria-label="Danh sách tháng">${monthsHtml}</ul>
-                    </div>
-                </details>
-
-                <details class="bazi-picker js-cal-dropdown">
-                    <summary class="bazi-picker__summary" aria-label="Chọn năm, hiện tại Năm ${state.year}" aria-expanded="false" aria-controls="${yearListId}">
-                        <span class="bazi-picker__summary-text">Năm ${state.year}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bazi-picker__arrow icon" />
-                    </summary>
-                    <div class="bazi-picker__popover bazi-picker__popover--years">
-                        <div class="bazi-picker__year-nav">
-                            <button type="button" class="bazi-picker__year-step" data-bp-yrange="-12" aria-label="Lùi 12 năm">&#10094;</button>
-                            <span class="bazi-picker__year-range">${state.yearStart} - ${state.yearStart + 11}</span>
-                            <button type="button" class="bazi-picker__year-step" data-bp-yrange="12" aria-label="Tiến 12 năm">&#10095;</button>
-                        </div>
-                        <ul class="bazi-picker__grid bazi-picker__grid--years" id="${yearListId}" role="listbox" aria-label="Danh sách năm">${yearsHtml}</ul>
+                    <div class="bento-picker__popover bento-picker__popover--days">
+                        <div class="bento-picker__head">Chọn ngày trong tháng</div>
+                        <ul class="bento-picker__grid bento-picker__grid--days" id="${dayListId}" role="listbox" aria-label="Danh sách ngày">${daysHtml}</ul>
                     </div>
                 </details>
             `;
 
+            const monthDetails = `
+                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="month">
+                    <summary class="bento-picker__summary" aria-label="Chọn tháng, hiện tại ${monthLabelText}" aria-expanded="false" aria-controls="${monthListId}">
+                        <span class="bento-picker__summary-text">${monthLabelText}</span>
+                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
+                    </summary>
+                    <div class="bento-picker__popover bento-picker__popover--months">
+                        <div class="bento-picker__head">Chọn tháng (1 – 12)</div>
+                        <ul class="bento-picker__grid bento-picker__grid--months" id="${monthListId}" role="listbox" aria-label="Danh sách tháng">${monthsHtml}</ul>
+                    </div>
+                </details>
+            `;
+
+            const yearDetails = `
+                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="year">
+                    <summary class="bento-picker__summary" aria-label="Chọn năm, hiện tại Năm ${state.year}" aria-expanded="false" aria-controls="${yearListId}">
+                        <span class="bento-picker__summary-text">Năm ${state.year}</span>
+                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
+                    </summary>
+                    <div class="bento-picker__popover bento-picker__popover--years${alignYearRight ? " bento-picker__popover--align-right" : ""}">
+                        <div class="bento-picker__search-wrap">
+                            <input
+                                type="search"
+                                class="bento-picker__search"
+                                data-bp-year-search
+                                placeholder="Gõ năm hoặc Can Chi (vd: 1987, Bính Ngọ)..."
+                                aria-label="Tìm nhanh năm theo số hoặc Can Chi"
+                            />
+                        </div>
+                        <div class="bento-picker__nav" data-bp-year-nav>
+                            <button type="button" class="bento-picker__step" data-bp-yrange="-12" aria-label="Lùi 12 năm">&#10094;</button>
+                            <span class="bento-picker__range" data-bp-year-range>${yearRangeText}</span>
+                            <button type="button" class="bento-picker__step" data-bp-yrange="12" aria-label="Tiến 12 năm">&#10095;</button>
+                        </div>
+                        <ul class="bento-picker__grid bento-picker__grid--years" id="${yearListId}" data-bp-year-grid role="listbox" aria-label="Danh sách năm">${yearsHtml}</ul>
+                    </div>
+                </details>
+            `;
+
+            container.innerHTML = showLabels
+                ? `
+                    <div class="util-field"><span class="util-field__label">Chọn Ngày</span>${dayDetails}</div>
+                    <div class="util-field"><span class="util-field__label">Chọn Tháng</span>${monthDetails}</div>
+                    <div class="util-field"><span class="util-field__label">Chọn Năm</span>${yearDetails}</div>
+                `
+                : `${dayDetails}${monthDetails}${yearDetails}`;
+
             syncDetailsAriaExpanded(container);
         };
 
-        container.addEventListener("click", (e) => {
-            const dBtn = e.target.closest("[data-bp-day]");
-            const mBtn = e.target.closest("[data-bp-month]");
-            const yBtn = e.target.closest("[data-bp-year]");
-            const rBtn = e.target.closest("[data-bp-yrange]");
+        const updateYearGridInPlace = (searchVal = "") => {
+            const gridEl = container.querySelector("[data-bp-year-grid]");
+            const rangeEl = container.querySelector("[data-bp-year-range]");
+            const navEl = container.querySelector("[data-bp-year-nav]");
+            if (gridEl) gridEl.innerHTML = buildYearOptionsHtml(searchVal);
+            if (rangeEl) rangeEl.textContent = `${state.yearStart} – ${Math.min(maxYear, state.yearStart + 11)}`;
+            if (navEl) navEl.hidden = Boolean(String(searchVal || "").trim());
+        };
 
-            if (rBtn) {
+        container.addEventListener("input", (e) => {
+            const searchInput = e.target.closest("[data-bp-year-search]");
+            if (!searchInput) return;
+            updateYearGridInPlace(searchInput.value);
+        });
+
+        container.addEventListener("keydown", (e) => {
+            const searchInput = e.target.closest("[data-bp-year-search]");
+            if (!searchInput || e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = container.querySelector("[data-bp-year-grid] [data-bp-year]");
+            if (firstMatch) firstMatch.click();
+        });
+
+        container.addEventListener("click", (e) => {
+            if (e.target.closest("[data-bp-year-search]")) {
                 e.stopPropagation();
-                state.yearStart += Number(rBtn.dataset.bpYrange);
-                render();
-                const yearPicker = container.querySelectorAll(".bazi-picker")[2];
-                if (yearPicker) {
-                    yearPicker.setAttribute("open", "");
-                    yearPicker.querySelector("summary")?.setAttribute("aria-expanded", "true");
-                }
                 return;
             }
 
+            const rBtn = e.target.closest("[data-bp-yrange]");
+            if (rBtn) {
+                e.stopPropagation();
+                state.yearStart = Math.max(
+                    minYear,
+                    Math.min(maxYear - 11, state.yearStart + Number(rBtn.dataset.bpYrange)),
+                );
+                updateYearGridInPlace("");
+                return;
+            }
+
+            const dBtn = e.target.closest("[data-bp-day]");
+            const mBtn = e.target.closest("[data-bp-month]");
+            const yBtn = e.target.closest("[data-bp-year]");
+
             if (dBtn) state.day = Number(dBtn.dataset.bpDay);
             else if (mBtn) state.month = Number(mBtn.dataset.bpMonth);
-            else if (yBtn) state.year = Number(yBtn.dataset.bpYear);
-            else return;
+            else if (yBtn) {
+                state.year = Number(yBtn.dataset.bpYear);
+                state.yearStart = Math.floor(state.year / 12) * 12;
+            } else {
+                return;
+            }
 
             e.stopPropagation();
             render();
@@ -1975,26 +2517,28 @@
         render();
         return {
             getState: () => ({ ...state }),
-            setState: (next) => {
-                if (next.day) state.day = next.day;
-                if (next.month) state.month = next.month;
-                if (next.year) {
-                    state.year = next.year;
-                    state.yearStart = Math.floor(next.year / 12) * 12 - 4;
+            setState: (next = {}) => {
+                if (next.day !== undefined) state.day = Number(next.day);
+                if (next.month !== undefined) state.month = Number(next.month);
+                if (next.year !== undefined) {
+                    state.year = Number(next.year);
+                    state.yearStart = Math.floor(state.year / 12) * 12;
                 }
+                if (next.mode !== undefined) state.mode = next.mode === "lunar" ? "lunar" : "solar";
+                if (next.isLeap !== undefined) state.isLeap = Boolean(next.isLeap);
                 render();
             },
         };
     };
 
-    // ==================== 4. LAZY-LOAD TEMPLATE THEO TAB / SUBTAB & DUAL-NAVBAR ====================
+    // ==================== 5. LAZY-LOAD TEMPLATE & DUAL-NAVBAR ====================
     let isCoreBooted = false;
     let activeCat = DEFAULT_CAT;
     let activeSub = DEFAULT_SUB;
     let currentRouteState = { cat: DEFAULT_CAT, sub: DEFAULT_SUB, highlight: "" };
 
     const legacyModuleCallbacks = [];
-    const keyedModules = new Map(); // key ("clock" | "iching" | "tarot" ...) -> [{ fn, initialized }]
+    const keyedModules = new Map();
     const pendingTemplateFetches = new Map();
     const routeChangeListeners = [];
     const modalClickHandlers = [];
@@ -2012,7 +2556,7 @@
     const loadTemplateIntoElement = async (el) => {
         if (!el) return false;
         const tplUrl = el.dataset.template;
-        if (!tplUrl) return true; // Đã có HTML tĩnh sẵn bên trong (tương thích ngược)
+        if (!tplUrl) return true;
         if (el.dataset.loaded === "true") return true;
 
         if (pendingTemplateFetches.has(tplUrl)) {
@@ -2048,13 +2592,11 @@
         const panel = document.querySelector(`.util-panel[data-panel-cat="${catKey}"]`);
         if (!panel) return;
 
-        // 1. Nếu panel cấp 1 dùng data-template (vd: templates/utilities/clock.html)
         const panelReady = await loadTemplateIntoElement(panel);
         if (panelReady) {
             runKeyedModuleIfReady(catKey, panel);
         }
 
-        // 2. Nếu subpanel cấp 2 dùng data-template riêng (vd: iching.html / tarot.html)
         if (subKey) {
             const subPanel = panel.querySelector(`.util-subpanel[data-subpanel="${subKey}"]`);
             if (subPanel) {
@@ -2136,6 +2678,55 @@
         nextBtn?.addEventListener("click", () => slider.scrollBy({ left: 260, behavior: "smooth" }));
     };
 
+    const renderSubNavbar = (catKey, subItems, currentSub) => {
+        const subBar = document.getElementById("util-subnav-bar");
+        const subList = document.getElementById("util-subnav-list");
+        if (!subBar || !subList) return;
+
+        if (!subItems.length) {
+            subBar.hidden = true;
+            return;
+        }
+
+        subBar.hidden = false;
+        const activeIndex = Math.max(
+            0,
+            subItems.findIndex((item) => item.id === currentSub),
+        );
+
+        if (subList.dataset.renderedCat === catKey) {
+            subList.style.setProperty("--seg-index", String(activeIndex));
+            subList.querySelectorAll("[data-util-sub]").forEach((el) => {
+                const isMatch = el.dataset.utilSub === currentSub;
+                el.classList.toggle("is-active", isMatch);
+                if (isMatch) el.setAttribute("aria-current", "page");
+                else el.removeAttribute("aria-current");
+            });
+            return;
+        }
+
+        subList.dataset.renderedCat = catKey;
+        subList.style.setProperty("--seg-count", String(subItems.length));
+        subList.style.setProperty("--seg-index", String(activeIndex));
+        subList.innerHTML = subItems
+            .map((item) => {
+                const isMatch = item.id === currentSub;
+                const href =
+                    catKey === DEFAULT_CAT && item.id === DEFAULT_SUB ? "./utilities.html" : `#${catKey}/${item.id}`;
+                return `
+                    <a
+                        href="${href}"
+                        class="segmented-control__item util-sub-nav__link ${isMatch ? "is-active" : ""}"
+                        ${isMatch ? 'aria-current="page"' : ""}
+                        data-util-sub="${item.id}"
+                    >
+                        <span>${item.label}</span>
+                    </a>
+                `;
+            })
+            .join("");
+    };
+
     const switchCategoryAndSub = async (
         catKey,
         subKey = "",
@@ -2153,7 +2744,6 @@
             mainEl.dataset.activeSub = activeSub;
         }
 
-        // URL sạch cho trang mặc định (utilities.html), chỉ gắn #hash khi người dùng mở tab/subtab khác
         if (syncUrl) {
             const isDefaultRoute = activeCat === DEFAULT_CAT && activeSub === DEFAULT_SUB && !highlight;
             const nextHash = isDefaultRoute ? "" : activeSub ? `#${activeCat}/${activeSub}` : `#${activeCat}`;
@@ -2167,41 +2757,20 @@
         document.querySelectorAll("[data-util-cat]").forEach((link) => {
             const isMatch = link.dataset.utilCat === activeCat;
             link.classList.toggle("is-active", isMatch);
-            if (isMatch) link.setAttribute("aria-current", "page");
-            else link.removeAttribute("aria-current");
+            if (isMatch) {
+                link.setAttribute("aria-current", "page");
+                link.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
+            } else {
+                link.removeAttribute("aria-current");
+            }
         });
 
-        const subBar = document.getElementById("util-subnav-bar");
-        const subList = document.getElementById("util-subnav-list");
-        if (subBar && subList) {
-            if (!subItems.length) {
-                subBar.hidden = true;
-            } else {
-                subBar.hidden = false;
-                subList.innerHTML = subItems
-                    .map(
-                        (item) => `
-                            <li class="util-sub-nav__item">
-                                <a
-                                    href="${activeCat === DEFAULT_CAT && item.id === DEFAULT_SUB ? "./utilities.html" : `#${activeCat}/${item.id}`}"
-                                    class="util-sub-nav__link ${item.id === activeSub ? "is-active" : ""}"
-                                    ${item.id === activeSub ? 'aria-current="page"' : ""}
-                                    data-util-sub="${item.id}"
-                                >
-                                    ${item.label}
-                                </a>
-                            </li>
-                        `,
-                    )
-                    .join("");
-            }
-        }
+        renderSubNavbar(activeCat, subItems, activeSub);
 
         document.querySelectorAll(".util-panel").forEach((panel) => {
             panel.hidden = panel.dataset.panelCat !== activeCat;
         });
 
-        // Nạp lười template (nếu panel/subpanel có data-template) trước khi bật subpanel và bắn route listener
         await ensureActiveViewLoaded(activeCat, activeSub);
 
         const currentPanel = document.querySelector(`.util-panel[data-panel-cat="${activeCat}"]`);
@@ -2256,7 +2825,7 @@
         return { cat: DEFAULT_CAT, sub: DEFAULT_SUB, highlight: "", hasExplicitUrl: false };
     };
 
-    // ==================== 5. BOOTSTRAP TOÀN TRANG UTILITIES ====================
+    // ==================== 6. BOOTSTRAP TOÀN TRANG UTILITIES ====================
     const initUtilitiesCore = () => {
         const mainEl = document.getElementById("main");
         if (!mainEl || mainEl.dataset.utilBound === "true") return;
@@ -2266,10 +2835,23 @@
         bindDragToScrollNav();
         syncDetailsAriaExpanded(mainEl);
 
-        // Khởi chạy các module cũ chưa tách template (tương thích ngược)
+        // Bấm ra ngoài bất kỳ vùng .bento-picker nào thì tự đóng popover
+        document.addEventListener("click", (e) => {
+            if (e.target.closest("details.bento-picker, details.bazi-picker")) return;
+            document.querySelectorAll("details.bento-picker[open], details.bazi-picker[open]").forEach((dd) => {
+                dd.removeAttribute("open");
+            });
+        });
+
+        const stickyHeader = document.getElementById("util-sticky-header");
+        if (stickyHeader) {
+            const onScroll = () => stickyHeader.classList.toggle("util-header--scrolled", window.scrollY > 24);
+            onScroll();
+            window.addEventListener("scroll", onScroll, { passive: true });
+        }
+
         legacyModuleCallbacks.forEach((initFn, idx) => runSafe(`legacyModule#${idx}`, initFn, mainEl));
 
-        // Áp dụng Route ban đầu (giữ URL sạch utilities.html nếu mở mặc định)
         const initialRoute = resolveRouteFromUrl();
         switchCategoryAndSub(initialRoute.cat, initialRoute.sub, {
             syncUrl: initialRoute.hasExplicitUrl,
@@ -2329,7 +2911,7 @@
         mainEl.addEventListener("keydown", (e) => {
             if (e.key !== "Enter" && e.key !== " ") return;
             const interactiveCard = e.target.closest(
-                "#ic-catalog-grid [data-hex-num], [data-ic-modal='current'], [data-sign-key], [data-tarot-modal], [data-conv-card], [data-st-idx], [data-hi-idx], [data-num-modal], [data-bio-key], [data-fs-idx]",
+                "#ic-catalog-grid [data-hex-num], [data-ic-modal='current'], [data-sign-key], [data-tarot-modal], [data-tarot-zoom], [data-conv-card], [data-st-idx], [data-st-slug], [data-hi-idx], [data-num-modal], [data-num-card-id], [data-bio-key], [data-fs-idx]",
             );
             if (!interactiveCard) return;
             e.preventDefault();
@@ -2340,8 +2922,14 @@
         document.getElementById("util-modal-cancel")?.addEventListener("click", closeUtilModal);
         document.getElementById("util-modal-backdrop")?.addEventListener("click", closeUtilModal);
         document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            const lightbox = document.getElementById("util-card-lightbox");
+            if (lightbox && lightbox.classList.contains("is-open")) {
+                closeCardLightbox();
+                return;
+            }
             const modal = document.getElementById("util-detail-modal");
-            if (e.key === "Escape" && modal && !modal.hidden) closeUtilModal();
+            if (modal && !modal.hidden) closeUtilModal();
         });
     };
 
@@ -2362,16 +2950,19 @@
         setHtml,
         setAttr,
         toSlug,
+        getYearCanChi,
         resolveCardImageUrl,
         buildBentoTooltipHtml,
         fetchJsonSafe,
         playSoundEffect,
         stopCurrentAudio,
+        isAudioPlaying,
+        openCardLightbox,
+        closeCardLightbox,
         openUtilModal,
         closeUtilModal,
         createBentoDatePicker,
         switchCategoryAndSub,
-        // Hỗ trợ cả 2 kiểu: registerModule("clock", initFn) cho template nạp lười & registerModule(initFn) cho module cũ
         registerModule: (keyOrFn, maybeFn) => {
             if (typeof keyOrFn === "string" && typeof maybeFn === "function") {
                 if (!keyedModules.has(keyOrFn)) keyedModules.set(keyOrFn, []);
@@ -2408,10 +2999,9 @@
         initUtilitiesCore();
     }
 })();
-
 ```
 
-## util-divination.js
+#### util-divination.js (265 dòng)
 
 ```js
 // assets/js/utilities/util-divination.js
@@ -2676,10 +3266,9 @@
         });
     });
 })();
-
 ```
 
-## util-explore.js
+#### util-explore.js (1042 dòng)
 
 ```js
 // assets/js/utilities/util-explore.js
@@ -3721,10 +4310,9 @@
         });
     });
 })();
-
 ```
 
-## util-iching.js
+#### util-iching.js (637 dòng)
 
 ```js
 // assets/js/utilities/util-iching.js
@@ -4361,10 +4949,9 @@
         });
     });
 })();
-
 ```
 
-## util-numerology.js
+#### util-numerology.js (429 dòng)
 
 ```js
 // assets/js/utilities/util-numerology.js
@@ -4792,10 +5379,9 @@
         });
     });
 })();
-
 ```
 
-## util-tarot.js
+#### util-tarot.js (512 dòng)
 
 ```js
 // assets/js/utilities/util-tarot.js
@@ -5326,5 +5912,4 @@
         });
     });
 })();
-
 ```

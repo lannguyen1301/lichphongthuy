@@ -1,6 +1,6 @@
 ## layout folder
 
-### index.scss
+### \_index.scss
 
 ```scss
 @forward "./header";
@@ -8,7 +8,7 @@
 @forward "./sidebar";
 ```
 
-### header.scss
+### \_header.scss
 
 ```scss
 // scss/layout/_header.scss
@@ -30,6 +30,8 @@
 
     &__container {
         @extend %flexBetween;
+        position: relative;
+        isolation: isolate;
         height: 100%;
         padding-left: 2.4rem;
         padding-right: 2.4rem;
@@ -81,7 +83,9 @@
     }
 
     &__lang-details,
-    &__theme-details {
+    &__theme-details,
+    &__notif-details,
+    &__profile-details {
         position: relative;
     }
 
@@ -160,16 +164,26 @@
         font-weight: 700;
     }
 
+    // Popover nổi dùng chung cho Chuông thông báo & Profile Dropdown
+    &__notif-popover,
+    &__profile-popover {
+        @extend %bentoCardElevated;
+        @extend %flexColumn;
+        @extend %animDropdownFadeIn;
+        position: absolute;
+        top: calc(100% + 1rem);
+        right: 0;
+        max-width: calc(100vw - 2.4rem);
+        border-radius: 2rem;
+        box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
+    }
+
     // ==========================================================================
     // CHUÔNG THÔNG BÁO THỜI VẬN & NHẮC TRƯỚC (T-1 / T-0)
     // ==========================================================================
     &__notif-group {
         position: relative;
         @extend %flexItemCenter;
-    }
-
-    &__notif-details {
-        position: relative;
     }
 
     &__notif-summary {
@@ -231,27 +245,13 @@
         font-weight: 800;
         line-height: 1;
         font-variant-numeric: tabular-nums;
-
-        &[hidden] {
-            display: none !important;
-        }
     }
 
     &__notif-popover {
-        position: absolute;
-        top: calc(100% + 1rem);
-        right: 0;
         z-index: 75;
         width: 36rem;
-        max-width: calc(100vw - 2.4rem);
         padding: 1.4rem;
-        background-color: var(--body-bg);
-        border: 1.5px solid var(--primary-color);
-        border-radius: 2rem;
-        box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
-        @extend %flexColumn;
         gap: 1.2rem;
-        @extend %animDropdownFadeIn;
 
         @include abs.screen(sm) {
             position: fixed;
@@ -288,15 +288,13 @@
     }
 
     &__notif-settings {
+        @extend %pillBadge;
         @extend %flexItemFixed;
         padding: 0.4rem 1rem;
-        border-radius: 99.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
         font-weight: 700;
         color: var(--primary-color);
-        @extend %transTheme;
 
         &:hover {
             background-color: var(--primary-color);
@@ -314,13 +312,11 @@
     }
 
     &__notif-item {
+        @extend %bentoSubCard;
         @extend %flexColumn;
         gap: 0.4rem;
         padding: 1.1rem 1.25rem;
         border-radius: 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        @extend %transTheme;
 
         &[data-scope="tomorrow"] {
             border-color: var(--primary-color);
@@ -338,14 +334,12 @@
     }
 
     &__notif-tag {
+        @extend %pillBadge;
         padding: 0.2rem 0.75rem;
-        border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.05rem;
-        font-weight: 800;
         color: var(--primary-color);
-        @extend %textNoWrap;
 
         &--tomorrow {
             background-color: var(--primary-color);
@@ -389,10 +383,6 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.8rem;
-
-        &[hidden] {
-            display: none !important;
-        }
     }
 
     &__notif-action-btn {
@@ -440,7 +430,7 @@
     }
 
     // ==========================================================================
-    // HEADER AUTH (HƯỚNG 1) & TOGGLE PROFILE DROPDOWN
+    // HEADER AUTH & TOGGLE PROFILE DROPDOWN
     // ==========================================================================
     &__auth {
         @extend %flexItemCenter;
@@ -449,10 +439,6 @@
     &__auth-guest {
         @extend %flexItemCenter;
         gap: 0.8rem;
-
-        &[hidden] {
-            display: none !important;
-        }
     }
 
     &__auth-register {
@@ -468,7 +454,7 @@
             transform: translateY(-1px);
         }
 
-        // Trên trang bình thường ẩn nút Đăng ký dưới 1200px cho gọn; riêng trang sign-in.html sẽ hiện lại ở rule dưới
+        // Trên trang bình thường ẩn nút Đăng ký dưới 1200px cho gọn; riêng sign-in.html hiện lại ở rule dưới
         @include abs.screen(xl) {
             display: none;
         }
@@ -477,24 +463,6 @@
             height: 3.8rem;
             padding: 0 1.2rem;
             font-size: 1.3rem;
-        }
-
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__auth-btn {
-        &[hidden] {
-            display: none !important;
-        }
-    }
-
-    &__profile-details {
-        position: relative;
-
-        &[hidden] {
-            display: none !important;
         }
     }
 
@@ -579,20 +547,10 @@
     }
 
     &__profile-popover {
-        position: absolute;
-        top: calc(100% + 1rem);
-        right: 0;
         z-index: 70;
         width: 29rem;
-        max-width: calc(100vw - 2.4rem);
         padding: 1.2rem;
-        background-color: var(--body-bg);
-        border: 1.5px solid var(--primary-color);
-        border-radius: 2rem;
-        box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
-        @extend %flexColumn;
         gap: 1rem;
-        @extend %animDropdownFadeIn;
     }
 
     &__profile-card {
@@ -635,15 +593,13 @@
         }
 
         &-badge {
-            display: inline-block;
+            @extend %pillBadge;
             width: fit-content;
             margin-top: 0.25rem;
             padding: 0.2rem 0.8rem;
-            border-radius: 99.9rem;
             background-color: var(--body-bg);
             border: 1px solid var(--primary-color);
             font-size: 1.1rem;
-            font-weight: 800;
             color: var(--primary-color);
         }
     }
@@ -741,8 +697,7 @@
     }
 }
 
-// HƯỚNG 1 (Chống nhấp nháy FOUC trước khi JS gắn thuộc tính hidden):
-// - Đang ở trang Đăng nhập: Ẩn nút Đăng nhập, luôn hiển thị nút Đăng ký nổi bật theo màu Theme trên mọi màn hình
+// Chống nhấp nháy FOUC trước khi JS gắn thuộc tính hidden:
 body[data-page="signin"] {
     .header__auth-btn[data-auth-link="signin"] {
         display: none;
@@ -762,171 +717,53 @@ body[data-page="signin"] {
     }
 }
 
-// - Đang ở trang Đăng ký: Ẩn nút Đăng ký, giữ nút Đăng nhập
 body[data-page="signup"] {
     .header__auth-register[data-auth-link="signup"] {
         display: none;
     }
 }
-```
 
-### sidebar.scss
-
-```scss
-@use "../abstracts" as abs;
-
-#sidebar-root {
-    display: contents;
-}
-
-.sidebar {
-    position: fixed;
-    left: 2rem;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 40;
-    padding: 1rem 0.8rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 2rem;
-    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    @extend %transSidebarDrawer;
-
-    &__list {
-        @extend %flexColumn;
-        gap: 0.8rem;
+// ==========================================================================
+// ĐỒNG BỘ MÀU SẮC & MICRO-ANIMATION ICON HEADER
+// ==========================================================================
+.header {
+    // Nút Đổi Âm/Dương: icon sparkle đồng bộ màu bản mệnh & lấp lánh khi hover
+    &__widget-icon {
+        filter: var(--zodiac-filter);
+        transition:
+            transform 0.25s ease,
+            filter 0.25s ease;
     }
 
-    &__link {
-        position: relative;
-        @extend %flexCenter;
-        width: 4.6rem;
-        height: 4.6rem;
-        border-radius: 1.2rem;
-        color: var(--text-muted);
-        @extend %transTheme;
-
-        &:hover,
-        &:focus-visible {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-        }
-
-        &--active {
-            background-color: var(--bg-surface);
-            color: var(--primary-color);
-            box-shadow: inset 0 0 0 0.2rem var(--primary-color);
-        }
+    &__widget-btn:hover &__widget-icon,
+    &__widget-btn:focus-visible &__widget-icon {
+        animation: detailIconTwinkle 0.85s ease-in-out;
     }
 
-    &__tooltip {
-        @extend %absCenterY;
-        left: calc(100% + 1.4rem);
-        transform: translate(-0.8rem, -50%);
-        padding: 0.6rem 1.2rem;
-        background-color: var(--tooltip-bg, var(--bg-surface));
-        color: var(--tooltip-text, var(--text-color));
-        border: 1.5px solid var(--tooltip-border, var(--primary-color));
-        font-size: 1.3rem;
-        font-weight: 700;
-        border-radius: 1rem;
-        @extend %textNoWrap;
-        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        @extend %transTooltip;
-
-        &::before {
-            @extend %absPseudo;
-            right: 100%;
-            top: 50%;
-            transform: translateY(-50%);
-            border-width: 0.55rem;
-            border-style: solid;
-            border-color: transparent var(--tooltip-border, var(--primary-color)) transparent transparent;
-        }
+    // Các nút tiện ích trung tính: giữ màu chữ thường, chỉ lên màu bản mệnh khi hover / mở dropdown
+    &__lang-summary:hover &__lang-icon,
+    &__lang-details[open] &__lang-icon,
+    &__theme-summary:hover &__theme-icon,
+    &__theme-details[open] &__theme-icon {
+        filter: var(--zodiac-filter);
     }
 
-    &__link:hover &__tooltip,
-    &__link:focus-visible &__tooltip {
-        opacity: 1;
-        visibility: visible;
-        transform: translate(0, -50%);
-    }
-
-    @include abs.screen(md) {
-        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1.5rem);
-        left: 1.6rem;
-        bottom: 1.6rem;
-        width: 26rem;
-        transform: translateX(calc(-100% - 3rem));
-        border-radius: 2rem;
-        padding: 1.6rem;
-        z-index: 55;
-        overflow-y: auto;
-
-        &.is-open {
-            transform: translateX(0);
-        }
-
-        &__link {
-            justify-content: flex-start;
-            width: 100%;
-            height: 4.8rem;
-            padding: 0 1.6rem;
-            gap: 1.4rem;
-        }
-
-        &__tooltip {
-            position: static;
-            transform: none;
-            opacity: 1;
-            visibility: visible;
-            background-color: transparent;
-            border: none;
-            color: inherit;
-            padding: 0;
-            font-size: 1.5rem;
-            box-shadow: none;
-            pointer-events: auto;
-
-            &::before {
-                display: none;
-            }
-        }
-    }
-}
-
-.sidebar-backdrop {
-    @extend %fixedCover;
-    @extend %transBackdrop;
-    display: none;
-    background-color: var(--overlay-bg);
-    backdrop-filter: blur(2px);
-    z-index: 45;
-    opacity: 0;
-    visibility: hidden;
-
-    @include abs.screen(md) {
-        display: block;
-
-        &.is-active {
-            opacity: 1;
-            visibility: visible;
-        }
+    // Chuông thông báo rung nhẹ đồng bộ khi rê chuột
+    &__notif-summary:hover &__notif-icon,
+    &__notif-summary:focus-visible &__notif-icon {
+        @extend %animFestivalBell;
     }
 }
 ```
 
-### footer.scss
+### \_footer.scss
 
 ```scss
 // scss/layout/_footer.scss
 @use "../abstracts" as abs;
 
 .footer {
-    margin-top: abs.$gap-section-default;
+    margin-top: 0;
     padding-bottom: 4rem;
     color: var(--text-color);
 
@@ -946,15 +783,11 @@ body[data-page="signup"] {
     }
 
     &__top-box {
+        @extend %bentoCard;
         @extend %flexColumn;
         justify-content: space-between;
         gap: 1.4rem;
         padding: 2.4rem 2.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
 
         @include abs.screen(md) {
             padding: 2rem;
@@ -1020,6 +853,18 @@ body[data-page="signup"] {
         width: 2.2rem;
         height: 2.2rem;
         object-fit: contain;
+        transition:
+            filter 0.2s ease,
+            transform 0.3s ease;
+        @extend %flexItemFixed;
+    }
+
+    &__element-icon {
+        width: 2.2rem;
+        height: 2.2rem;
+        object-fit: contain;
+        filter: var(--icon-filter);
+        transition: filter 0.2s ease;
         @extend %flexItemFixed;
     }
 
@@ -1032,15 +877,11 @@ body[data-page="signup"] {
     }
 
     &__card {
+        @extend %bentoCard;
         @extend %flexColumn;
         justify-content: space-between;
         height: 100%;
         padding: 2.8rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 2.4rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
 
         @include abs.screen(md) {
             padding: 2rem;
@@ -1068,11 +909,7 @@ body[data-page="signup"] {
         }
     }
 
-    &__brand-top {
-        @extend %flexColumn;
-        gap: 1.4rem;
-    }
-
+    &__brand-top,
     &__brand-bottom {
         @extend %flexColumn;
         gap: 1.4rem;
@@ -1302,10 +1139,6 @@ body[data-page="signup"] {
         font-size: 1.3rem;
         font-weight: 700;
 
-        &[hidden] {
-            display: none !important;
-        }
-
         &--success {
             color: var(--color-success);
         }
@@ -1319,16 +1152,13 @@ body[data-page="signup"] {
     // THANH BENTO BAR DƯỚI CÙNG
     // ==========================================================================
     &__bottom-bar {
+        @extend %bentoCard;
         @extend %flexBetween;
         flex-wrap: wrap;
         gap: 1.6rem;
         margin-top: 2.4rem;
         padding: 1.6rem 2.4rem;
-        background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
         border-radius: 2rem;
-        box-shadow: 0 0.4rem 1.6rem var(--shadow-color);
-        @extend %transTheme;
 
         @include abs.screen(sm) {
             padding: 1.4rem 1.6rem;
@@ -1364,3 +1194,151 @@ body[data-page="signup"] {
 }
 ```
 
+### \_sidebar.scss
+
+```scss
+// scss/layout/_sidebar.scss
+@use "../abstracts" as abs;
+
+#sidebar-root {
+    display: contents;
+}
+
+.sidebar {
+    position: fixed;
+    left: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    padding: 1rem 0.8rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2rem;
+    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+    @extend %transSidebarDrawer;
+
+    &__list {
+        @extend %flexColumn;
+        gap: 0.8rem;
+    }
+
+    &__link {
+        position: relative;
+        @extend %flexCenter;
+        width: 4.6rem;
+        height: 4.6rem;
+        border-radius: 1.2rem;
+        color: var(--text-muted);
+        @extend %transTheme;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--bg-surface);
+            color: var(--primary-color);
+        }
+
+        &--active {
+            background-color: var(--bg-surface);
+            color: var(--primary-color);
+            box-shadow: inset 0 0 0 0.2rem var(--primary-color);
+        }
+    }
+
+    &__tooltip {
+        @extend %absCenterY;
+        left: calc(100% + 1.4rem);
+        transform: translate(-0.8rem, -50%);
+        padding: 0.6rem 1.2rem;
+        background-color: var(--tooltip-bg, var(--bg-surface));
+        color: var(--tooltip-text, var(--text-color));
+        border: 1.5px solid var(--tooltip-border, var(--primary-color));
+        font-size: 1.3rem;
+        font-weight: 700;
+        border-radius: 1rem;
+        @extend %textNoWrap;
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        @extend %transTooltip;
+
+        &::before {
+            @extend %absPseudo;
+            right: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            border-width: 0.55rem;
+            border-style: solid;
+            border-color: transparent var(--tooltip-border, var(--primary-color)) transparent transparent;
+        }
+    }
+
+    &__link:hover &__tooltip,
+    &__link:focus-visible &__tooltip {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(0, -50%);
+    }
+
+    @include abs.screen(md) {
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1.5rem);
+        left: 1.6rem;
+        bottom: 1.6rem;
+        width: 26rem;
+        transform: translateX(calc(-100% - 3rem));
+        padding: 1.6rem;
+        z-index: 55;
+        overflow-y: auto;
+
+        &.is-open {
+            transform: translateX(0);
+        }
+
+        &__link {
+            justify-content: flex-start;
+            width: 100%;
+            height: 4.8rem;
+            padding: 0 1.6rem;
+            gap: 1.4rem;
+        }
+
+        &__tooltip {
+            position: static;
+            transform: none;
+            opacity: 1;
+            visibility: visible;
+            background-color: transparent;
+            border: none;
+            color: inherit;
+            padding: 0;
+            font-size: 1.5rem;
+            box-shadow: none;
+            pointer-events: auto;
+
+            &::before {
+                display: none;
+            }
+        }
+    }
+}
+
+.sidebar-backdrop {
+    @extend %fixedCover;
+    @extend %transBackdrop;
+    display: none;
+    background-color: var(--overlay-bg);
+    backdrop-filter: blur(2px);
+    z-index: 45;
+    opacity: 0;
+    visibility: hidden;
+
+    @include abs.screen(md) {
+        display: block;
+
+        &.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+```

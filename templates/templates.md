@@ -1,8 +1,8 @@
-# templates folder
+# templates folder : tổng 6.175 dòng
 
-## utilities folder
+## folder Utilities : tổng 1655 dòng
 
-### clock.html
+### clock.html (730 dòng)
 
 ```html
 <!-- templates/utilities/clock.html -->
@@ -28,7 +28,9 @@
                         <span class="util-live-dot" aria-hidden="true"></span>
                         <span id="sw-status-text">Sẵn sàng bấm giờ</span>
                     </span>
-                    <span class="util-sw-hero__hint">Độ phân giải 10ms</span>
+                    <span class="util-sw-hero__hint">
+                        Phím tắt: <kbd>Space</kbd> Chạy/Dừng • <kbd>L</kbd> Ngắt vòng
+                    </span>
                 </div>
 
                 <div class="util-sw-hero__stage">
@@ -104,13 +106,13 @@
             <div>
                 <h2 class="util-card__title">Đặt Đồng Hồ Hẹn Giờ (Đếm Ngược Bento)</h2>
                 <p class="util-card__sub">
-                    Vòng tiến độ rộng thoáng theo thời gian thực, chọn nhanh mốc Bento và lưu lịch sử hẹn giờ tự động
+                    Vòng tiến độ rộng thoáng theo thời gian thực, hiển thị đếm ngược trên tiêu đề tab và tự lưu lịch sử
                 </p>
             </div>
             <span class="util-card__tag" id="cd-status-badge" data-clock-state="idle">Đang chờ</span>
         </header>
 
-        <div class="util-cd-bento" id="cd-bento-root" data-clock-state="idle">
+        <div class="util-cd-bento" id="cd-bento-root" data-clock-state="idle" data-clock-warning="false">
             <!-- Đảo 1 (7 cột): Vòng Tròn Tiến Độ Rộng + Tag % Nổi Bật -->
             <div class="util-cd-hero">
                 <div class="util-cd-hero__top">
@@ -127,6 +129,9 @@
                     </svg>
 
                     <div class="util-cd-ring-stage__inner">
+                        <span class="util-cd-hero__bell-wrap" id="cd-done-bell" aria-hidden="true" hidden>
+                            <img src="./assets/icons/bell.svg" alt="" class="util-cd-hero__bell-icon" />
+                        </span>
                         <div class="util-cd-hero__digits" id="cd-display-digits" role="timer" aria-live="off">
                             00:05:00
                         </div>
@@ -148,7 +153,7 @@
             <div class="util-cd-presets-card">
                 <div class="util-cd-presets-card__head">
                     <h3 class="util-cd-presets-card__title">Mốc chọn nhanh</h3>
-                    <span class="util-cd-presets-card__hint">1 chạm đặt giờ</span>
+                    <span class="util-cd-presets-card__hint">1 chạm đặt giờ • <kbd>Space</kbd> Chạy/Dừng</span>
                 </div>
 
                 <div class="util-cd-presets-bento" role="group" aria-label="Mốc thời gian đếm ngược nhanh">
@@ -355,9 +360,18 @@
                 <div class="util-sound-bento__row">
                     <div class="util-sound-bento__info">
                         <span class="util-field__label">Âm báo chuông</span>
-                        <strong class="util-sound-bento__name" id="cd-sound-file-label">
-                            Chuông mặc định (Hợp âm Ngũ Hành)
-                        </strong>
+                        <span class="util-sound-bento__label-wrap">
+                            <img
+                                src="./assets/icons/bell.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="util-sound-bento__icon"
+                                id="cd-sound-icon"
+                            />
+                            <strong class="util-sound-bento__name" id="cd-sound-file-label">
+                                Chuông mặc định (Ngũ Hành)
+                            </strong>
+                        </span>
                     </div>
 
                     <div class="util-sound-bento__actions">
@@ -368,13 +382,20 @@
                             id="cd-upload-sound-btn"
                             title="Chọn file nhạc MP3/WAV/M4A từ thiết bị"
                         >
-                            <span>📁 Chọn nhạc</span>
+                            <img
+                                src="./assets/icons/folder-music.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="util-btn__icon"
+                            />
+                            <span>Chọn nhạc</span>
                         </button>
                         <button
                             type="button"
-                            class="btn util-btn util-btn--secondary util-btn--sm"
+                            class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
                             id="cd-test-sound-btn"
                         >
+                            <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-btn__icon" />
                             <span>Nghe thử</span>
                         </button>
                     </div>
@@ -385,7 +406,12 @@
             <div class="util-cd-history-card">
                 <div class="util-cd-presets-card__head">
                     <h3 class="util-cd-presets-card__title">Lịch sử hẹn giờ gần đây</h3>
-                    <span class="util-cd-presets-card__hint">Tự lưu trên trình duyệt • Bấm để nạp lại</span>
+                    <div class="util-cd-history-card__actions">
+                        <span class="util-cd-presets-card__hint">Tự lưu trên trình duyệt • Bấm để nạp lại</span>
+                        <button type="button" class="util-cd-history-card__clear" id="cd-clear-history-btn" hidden>
+                            Xóa lịch sử
+                        </button>
+                    </div>
                 </div>
                 <div class="util-cd-history-grid" id="cd-history-body" aria-live="polite"></div>
             </div>
@@ -400,17 +426,22 @@
             <div>
                 <h2 class="util-card__title">Đặt Thời Gian Báo Thức Thông Minh</h2>
                 <p class="util-card__sub">
-                    Tự động lưu trên thiết bị không cần đăng nhập, tính giờ còn lại tới báo thức gần nhất và hỗ trợ Báo
-                    lại 5 phút (Snooze)
+                    Tự động lưu trên thiết bị, bấm vào giờ trên thẻ để sửa nhanh, bấm chế độ lặp để đổi 1 chạm và hỗ trợ
+                    Báo lại 5 phút (Snooze)
                 </p>
             </div>
             <span class="util-card__tag" id="al-live-clock-pill">Giờ hiện tại: --:--:--</span>
         </header>
 
         <div class="util-alarm-ring-banner" id="al-ringing-banner" role="alert" aria-live="assertive" hidden>
-            <div class="util-alarm-ring-banner__info">
-                <span class="util-alarm-ring-banner__tag">Đang đổ chuông báo thức</span>
-                <strong id="al-ringing-title">Đến giờ báo thức!</strong>
+            <div class="util-alarm-ring-banner__left">
+                <span class="util-alarm-ring-banner__bell" aria-hidden="true">
+                    <img src="./assets/icons/bell.svg" alt="" class="util-alarm-ring-banner__bell-icon" />
+                </span>
+                <div class="util-alarm-ring-banner__info">
+                    <span class="util-alarm-ring-banner__tag">Đang đổ chuông báo thức</span>
+                    <strong id="al-ringing-title">Đến giờ báo thức!</strong>
+                </div>
             </div>
             <div class="util-alarm-ring-banner__btns">
                 <button type="button" class="btn util-btn util-btn--secondary" id="al-snooze-btn">
@@ -437,16 +468,24 @@
                 </div>
 
                 <footer class="util-al-hero__foot">
-                    <span class="util-al-hero__countdown" id="al-next-countdown">Đang tính thời gian còn lại...</span>
+                    <span class="util-al-hero__countdown">
+                        <img
+                            src="./assets/icons/clock.svg"
+                            alt=""
+                            aria-hidden="true"
+                            class="util-al-hero__countdown-icon"
+                        />
+                        <span id="al-next-countdown">Đang tính thời gian còn lại...</span>
+                    </span>
                 </footer>
 
                 <img src="./assets/icons/clock.svg" alt="" aria-hidden="true" class="util-al-hero__watermark" />
             </aside>
 
-            <div class="util-al-composer">
+            <div class="util-al-composer" id="al-composer-box">
                 <div class="util-al-composer__top">
                     <div>
-                        <span class="util-field__label">Thiết lập giờ báo thức</span>
+                        <span class="util-field__label" id="al-composer-mode-label">Thiết lập giờ báo thức</span>
                         <strong class="util-al-composer__preview" id="al-preview-time">06:30</strong>
                     </div>
 
@@ -479,7 +518,7 @@
                                 class="util-stepper-box__input"
                                 min="0"
                                 max="23"
-                                value="6"
+                                value="06"
                             />
                             <button
                                 type="button"
@@ -543,26 +582,31 @@
 
                     <div class="util-field">
                         <span class="util-field__label" id="al-repeat-label">Chế độ lặp lại</span>
-                        <details class="bazi-picker js-cal-dropdown" id="al-repeat-dropdown">
+                        <details class="bento-picker js-cal-dropdown" id="al-repeat-dropdown">
                             <summary
-                                class="bazi-picker__summary"
+                                class="bento-picker__summary"
                                 aria-labelledby="al-repeat-label al-repeat-text"
                                 aria-expanded="false"
                                 aria-controls="al-repeat-list"
                             >
-                                <span class="bazi-picker__summary-text" id="al-repeat-text" data-repeat-val="Hằng ngày">
+                                <span
+                                    class="bento-picker__summary-text"
+                                    id="al-repeat-text"
+                                    data-repeat-val="Hằng ngày"
+                                >
                                     Hằng ngày
                                 </span>
                                 <img
                                     src="./assets/icons/arrow-down.svg"
                                     alt=""
                                     aria-hidden="true"
-                                    class="bazi-picker__arrow icon"
+                                    class="bento-picker__arrow"
                                 />
                             </summary>
-                            <div class="bazi-picker__popover">
+                            <div class="bento-picker__popover bento-picker__popover--align-right">
+                                <div class="bento-picker__head">Chọn chế độ lặp lại</div>
                                 <ul
-                                    class="bazi-picker__list"
+                                    class="bento-picker__list"
                                     id="al-repeat-list"
                                     role="listbox"
                                     aria-label="Chọn chế độ lặp lại báo thức"
@@ -572,10 +616,11 @@
                                             type="button"
                                             role="option"
                                             aria-selected="true"
-                                            class="bazi-picker__option is-selected"
+                                            class="bento-picker__option bento-picker__option--row is-selected"
                                             data-al-repeat="Hằng ngày"
                                         >
-                                            Hằng ngày
+                                            <span>Hằng ngày</span>
+                                            <small>T2 – CN</small>
                                         </button>
                                     </li>
                                     <li>
@@ -583,10 +628,11 @@
                                             type="button"
                                             role="option"
                                             aria-selected="false"
-                                            class="bazi-picker__option"
+                                            class="bento-picker__option bento-picker__option--row"
                                             data-al-repeat="Thứ 2 – Thứ 6"
                                         >
-                                            Thứ 2 – Thứ 6
+                                            <span>Thứ 2 – Thứ 6</span>
+                                            <small>Ngày làm việc</small>
                                         </button>
                                     </li>
                                     <li>
@@ -594,10 +640,11 @@
                                             type="button"
                                             role="option"
                                             aria-selected="false"
-                                            class="bazi-picker__option"
+                                            class="bento-picker__option bento-picker__option--row"
                                             data-al-repeat="Cuối tuần (T7, CN)"
                                         >
-                                            Cuối tuần (T7, CN)
+                                            <span>Cuối tuần (T7, CN)</span>
+                                            <small>Nghỉ cuối tuần</small>
                                         </button>
                                     </li>
                                     <li>
@@ -605,10 +652,11 @@
                                             type="button"
                                             role="option"
                                             aria-selected="false"
-                                            class="bazi-picker__option"
+                                            class="bento-picker__option bento-picker__option--row"
                                             data-al-repeat="Chỉ một lần"
                                         >
-                                            Chỉ một lần
+                                            <span>Chỉ một lần</span>
+                                            <small>Kêu xong tự tắt</small>
                                         </button>
                                     </li>
                                 </ul>
@@ -620,30 +668,51 @@
                 <div class="util-al-composer__footer">
                     <div class="util-al-composer__sound">
                         <input type="file" id="al-audio-file" accept="audio/*" hidden />
-                        <strong class="util-sound-bento__name" id="al-sound-file-label">
-                            🔔 Chuông mặc định (Hợp âm Ngũ Hành)
-                        </strong>
+                        <span class="util-sound-bento__label-wrap">
+                            <img
+                                src="./assets/icons/bell.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="util-sound-bento__icon"
+                                id="al-sound-icon"
+                            />
+                            <strong class="util-sound-bento__name" id="al-sound-file-label">
+                                Chuông mặc định (Ngũ Hành)
+                            </strong>
+                        </span>
                         <div class="util-sound-bento__actions">
                             <button
                                 type="button"
                                 class="btn util-btn util-btn--outline util-btn--sm"
                                 id="al-upload-sound-btn"
                             >
-                                <span>📁 Chọn nhạc</span>
+                                <img
+                                    src="./assets/icons/folder-music.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="util-btn__icon"
+                                />
+                                <span>Chọn nhạc</span>
                             </button>
                             <button
                                 type="button"
-                                class="btn util-btn util-btn--secondary util-btn--sm"
+                                class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
                                 id="al-test-sound-btn"
                             >
+                                <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-btn__icon" />
                                 <span>Nghe thử</span>
                             </button>
                         </div>
                     </div>
 
-                    <button type="button" class="btn util-btn util-btn--primary" id="al-add-btn">
-                        <span>+ Lưu báo thức</span>
-                    </button>
+                    <div class="util-al-composer__submit-group">
+                        <button type="button" class="btn util-btn util-btn--outline" id="al-cancel-edit-btn" hidden>
+                            <span>Hủy sửa</span>
+                        </button>
+                        <button type="button" class="btn util-btn util-btn--primary" id="al-add-btn">
+                            <span>+ Lưu báo thức</span>
+                        </button>
+                    </div>
                 </div>
 
                 <p class="util-al-composer__hint" id="al-form-hint" aria-live="polite" hidden></p>
@@ -654,7 +723,9 @@
         <div class="util-al-deck">
             <div class="util-cd-presets-card__head">
                 <h3 class="util-cd-presets-card__title">Bộ sưu tập báo thức của bạn</h3>
-                <span class="util-cd-presets-card__hint" id="al-total-hint">Tự động sắp xếp theo giờ gần nhất</span>
+                <span class="util-cd-presets-card__hint" id="al-total-hint">
+                    Bấm vào giờ để sửa nhanh • Bấm chế độ lặp để đổi 1 chạm
+                </span>
             </div>
             <div class="util-alarms-bento" id="al-list-container"></div>
         </div>
@@ -662,7 +733,7 @@
 </div>
 ```
 
-### util-iching.html
+### util-iching.html (416 dòng)
 
 ```html
 <!-- templates/utilities/util-iching.html -->
@@ -1079,7 +1150,7 @@
 </div>
 ```
 
-### util-tarot.html
+### util-tarot.html (504 dòng)
 
 ```html
 <!-- templates/utilities/util-tarot.html -->
@@ -1585,7 +1656,7 @@
 </div>
 ```
 
-## clock-calendar.html
+## clock-calendar.html (762 dòng)
 
 ```html
 <!-- templates/clock-calendar.html -->
@@ -1597,33 +1668,58 @@
     data-active-city="hcm"
     data-timezone="Asia/Ho_Chi_Minh"
 >
-    <!-- Vùng thông báo ẩn dành riêng cho Screen Reader (Chỉ đọc khi đổi canh giờ hoặc đổi cài đặt) -->
+    <!-- Vùng thông báo ẩn dành riêng cho Screen Reader -->
     <div id="clock-sr-announcer" class="clock-page__sr-only" aria-live="polite" aria-atomic="true"></div>
 
-    <!-- ==================== TẦNG 1: HERO CLOCK BENTO & DẢI GIỜ QUỐC TẾ (TIMESPOT STYLE) ==================== -->
+    <!-- ==================== TẦNG 1: HERO CLOCK BENTO, BẢN ĐỒ THẾ GIỚI ĐỘNG & DẢI GIỜ QUỐC TẾ ==================== -->
     <section class="clock-hero" aria-label="Đồng hồ thời gian thực và Giờ quốc tế">
-        <!-- 1.1. Header: Trạng thái Giờ Âm lịch | Dropdown Khu Vực | Nút 12h/24h -->
+        <!-- 1.1. Header: Trạng thái Giờ Âm lịch (Hover gợi ý / Bấm mở Modal) + Đếm ngược | Dropdown Thành phố | 12h/24h -->
         <header class="clock-hero__header">
-            <div
-                class="clock-hero__status-pill"
-                id="clock-branch-pill"
-                data-fortune="good"
-                title="Trạng thái Canh giờ Âm lịch hiện tại"
-            >
-                <span class="clock-hero__status-dot" aria-hidden="true"></span>
-                <span id="clock-branch-status-text">Đang là Giờ Bính Tuất • Hắc Đạo</span>
+            <div class="clock-hero__status-group">
+                <button
+                    type="button"
+                    class="clock-hero__status-pill has-bento-tooltip"
+                    id="clock-branch-pill"
+                    data-fortune="good"
+                    aria-haspopup="dialog"
+                    title="Rê chuột xem gợi ý hành sự lúc này hoặc bấm để mở luận giải chi tiết"
+                >
+                    <img
+                        src="./assets/icons/fengshui/hoang-dao.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-hero__status-icon"
+                        id="clock-branch-status-icon"
+                    />
+                    <span id="clock-branch-status-text">Đang là Giờ Nhâm Thìn • Hoàng Đạo</span>
+                    <span class="bento-tooltip clock-advice-tooltip" id="clock-branch-tooltip" role="tooltip"></span>
+                </button>
+
+                <span
+                    class="clock-hero__next-pill"
+                    id="clock-next-branch-pill"
+                    title="Thời gian còn lại trước khi bước sang canh giờ kế tiếp"
+                >
+                    <img src="./assets/icons/clock.svg" alt="" aria-hidden="true" class="clock-hero__next-icon icon" />
+                    <span id="clock-next-branch-countdown">Còn --p --s sang giờ kế tiếp</span>
+                </span>
             </div>
 
-            <!-- Bộ chọn Khu vực / Tỉnh thành (Có aria-expanded, aria-controls & data-*) -->
+            <!-- Bộ chọn 24 Thành phố toàn cầu (Nạp từ ./api/world-cities.json + Tìm kiếm nhanh) -->
             <details class="clock-hero__loc-dropdown js-cal-dropdown" id="clock-loc-dropdown">
                 <summary
                     class="clock-hero__loc-summary"
                     aria-label="Chọn khu vực xem giờ và thời tiết"
                     aria-expanded="false"
-                    aria-controls="clock-loc-menu"
-                    title="Đổi tỉnh thành hoặc múi giờ quốc tế"
+                    aria-controls="clock-loc-popover"
+                    title="Đổi thành phố hoặc múi giờ quốc tế"
                 >
-                    <span aria-hidden="true">📍</span>
+                    <img
+                        src="./assets/icons/weather/location-pin.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-hero__loc-pin"
+                    />
                     <span class="clock-hero__loc-summary-text" id="clock-loc-label">TP. Hồ Chí Minh, Việt Nam</span>
                     <img
                         src="./assets/icons/arrow-down.svg"
@@ -1633,165 +1729,24 @@
                     />
                 </summary>
 
-                <ul
-                    class="clock-hero__loc-menu"
-                    id="clock-loc-menu"
-                    role="listbox"
-                    aria-label="Danh sách khu vực và múi giờ"
-                >
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="true"
-                            class="clock-hero__loc-option is-selected"
-                            data-city-id="hcm"
-                            data-city-name="TP. Hồ Chí Minh"
-                            data-country="Việt Nam"
-                            data-lat="10.8231"
-                            data-lon="106.6297"
-                            data-tz="Asia/Ho_Chi_Minh"
-                            data-utc="UTC+7"
-                            title="TP. Hồ Chí Minh, Việt Nam (UTC+7)"
-                        >
-                            <span>TP. Hồ Chí Minh, Việt Nam</span>
-                            <small>UTC+7</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="hn"
-                            data-city-name="Hà Nội"
-                            data-country="Việt Nam"
-                            data-lat="21.0285"
-                            data-lon="105.8542"
-                            data-tz="Asia/Ho_Chi_Minh"
-                            data-utc="UTC+7"
-                            title="Thủ đô Hà Nội, Việt Nam (UTC+7)"
-                        >
-                            <span>Hà Nội, Việt Nam</span>
-                            <small>UTC+7</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="dn"
-                            data-city-name="Đà Nẵng"
-                            data-country="Việt Nam"
-                            data-lat="16.0544"
-                            data-lon="108.2022"
-                            data-tz="Asia/Ho_Chi_Minh"
-                            data-utc="UTC+7"
-                            title="TP. Đà Nẵng, Việt Nam (UTC+7)"
-                        >
-                            <span>Đà Nẵng, Việt Nam</span>
-                            <small>UTC+7</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="tyo"
-                            data-city-name="Tokyo"
-                            data-country="Nhật Bản"
-                            data-lat="35.6762"
-                            data-lon="139.6503"
-                            data-tz="Asia/Tokyo"
-                            data-utc="UTC+9"
-                            title="Tokyo, Nhật Bản (UTC+9)"
-                        >
-                            <span>Tokyo, Nhật Bản</span>
-                            <small>UTC+9</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="sel"
-                            data-city-name="Seoul"
-                            data-country="Hàn Quốc"
-                            data-lat="37.5665"
-                            data-lon="126.9780"
-                            data-tz="Asia/Seoul"
-                            data-utc="UTC+9"
-                            title="Seoul, Hàn Quốc (UTC+9)"
-                        >
-                            <span>Seoul, Hàn Quốc</span>
-                            <small>UTC+9</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="lon"
-                            data-city-name="London"
-                            data-country="Vương quốc Anh"
-                            data-lat="51.5074"
-                            data-lon="-0.1278"
-                            data-tz="Europe/London"
-                            data-utc="UTC+0"
-                            title="London, Vương quốc Anh (UTC+0)"
-                        >
-                            <span>London, Vương quốc Anh</span>
-                            <small>UTC+0</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="par"
-                            data-city-name="Paris"
-                            data-country="Pháp"
-                            data-lat="48.8566"
-                            data-lon="2.3522"
-                            data-tz="Europe/Paris"
-                            data-utc="UTC+1"
-                            title="Paris, Pháp (UTC+1)"
-                        >
-                            <span>Paris, Pháp</span>
-                            <small>UTC+1</small>
-                        </button>
-                    </li>
-                    <li>
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            class="clock-hero__loc-option"
-                            data-city-id="nyc"
-                            data-city-name="New York"
-                            data-country="Hoa Kỳ"
-                            data-lat="40.7128"
-                            data-lon="-74.0060"
-                            data-tz="America/New_York"
-                            data-utc="UTC-5"
-                            title="New York, Hoa Kỳ (UTC-5)"
-                        >
-                            <span>New York, Hoa Kỳ</span>
-                            <small>UTC-5</small>
-                        </button>
-                    </li>
-                </ul>
+                <div class="clock-hero__loc-popover" id="clock-loc-popover">
+                    <div class="clock-hero__loc-search-wrap">
+                        <label for="clock-loc-search" class="clock-page__sr-only">Tìm thành phố hoặc quốc gia</label>
+                        <input
+                            type="search"
+                            id="clock-loc-search"
+                            class="clock-hero__loc-search"
+                            placeholder="Tìm thành phố, quốc gia (VD: Tokyo, Đức, Úc)..."
+                            autocomplete="off"
+                        />
+                    </div>
+                    <ul
+                        class="clock-hero__loc-menu"
+                        id="clock-loc-menu"
+                        role="listbox"
+                        aria-label="Danh sách thành phố và múi giờ quốc tế"
+                    ></ul>
+                </div>
             </details>
 
             <!-- Nút chuyển đổi 12h / 24h -->
@@ -1821,24 +1776,97 @@
             </div>
         </header>
 
-        <!-- 1.2. Màn hình Đồng hồ số khổng lồ (role="timer" + aria-live="off") -->
+        <!-- 1.2. Màn hình Đồng hồ Phương án C: Bản đồ thế giới SVG động + Lớp tách nền + Vòng cung Mặt trời/Mặt trăng -->
         <div class="clock-hero__stage">
-            <time
-                id="hero-clock-time"
-                class="clock-hero__digits"
-                datetime="19:41:00"
-                role="timer"
-                aria-live="off"
-                aria-atomic="true"
-                title="Giờ thực tế theo múi giờ khu vực đang chọn"
-            >
-                <span class="clock-hero__digit-group" data-clock-part="hours">19</span>
-                <span class="clock-hero__colon" aria-hidden="true">:</span>
-                <span class="clock-hero__digit-group" data-clock-part="minutes">41</span>
-                <span class="clock-hero__colon" aria-hidden="true">:</span>
-                <span class="clock-hero__digit-group clock-hero__digit-group--sec" data-clock-part="seconds">00</span>
-            </time>
-            <span class="clock-hero__ampm" id="hero-clock-ampm" hidden>PM</span>
+            <!-- Lớp 1: Bản đồ thế giới SVG chuyển động (pan/zoom) + tô sáng quốc gia + chấm đỏ radar -->
+            <div class="clock-hero__map-bg" id="clock-map-bg" aria-hidden="true">
+                <div class="clock-hero__world-canvas" id="clock-world-canvas"></div>
+            </div>
+
+            <!-- Lớp 2: Vùng tách nền mờ hình bầu dục sau lưng cụm số đồng hồ -->
+            <div class="clock-hero__vignette" aria-hidden="true"></div>
+
+            <!-- Lớp 3: Vòng cung quỹ đạo Mặt trời / Mặt trăng động -->
+            <div class="clock-hero__solar" id="clock-solar-wrap" aria-hidden="true">
+                <svg class="clock-hero__solar-svg" viewBox="0 0 1040 340" preserveAspectRatio="xMidYMid meet">
+                    <path class="clock-hero__solar-track" d="M 90 296 A 430 258 0 0 1 950 296" />
+                    <path class="clock-hero__solar-progress" id="clock-solar-progress" d="" />
+
+                    <circle class="clock-hero__solar-anchor" cx="90" cy="296" r="3.5" />
+                    <circle class="clock-hero__solar-anchor" cx="950" cy="296" r="3.5" />
+
+                    <text class="clock-hero__solar-time" id="clock-solar-start" x="90" y="328" text-anchor="middle">
+                        06:00
+                    </text>
+                    <text class="clock-hero__solar-time" id="clock-solar-end" x="950" y="328" text-anchor="middle">
+                        18:00
+                    </text>
+
+                    <g class="clock-hero__solar-orb" id="clock-solar-orb" transform="translate(520, 38)">
+                        <circle class="clock-hero__solar-halo" cx="0" cy="0" r="20" />
+                        <circle class="clock-hero__solar-orb-bg" cx="0" cy="0" r="14" />
+
+                        <g class="clock-hero__solar-sun">
+                            <circle cx="0" cy="0" r="5.8" />
+                            <line x1="0" y1="-10.5" x2="0" y2="-8.2" />
+                            <line x1="0" y1="8.2" x2="0" y2="10.5" />
+                            <line x1="-10.5" y1="0" x2="-8.2" y2="0" />
+                            <line x1="8.2" y1="0" x2="10.5" y2="0" />
+                            <line x1="-7.4" y1="-7.4" x2="-5.8" y2="-5.8" />
+                            <line x1="5.8" y1="5.8" x2="7.4" y2="7.4" />
+                            <line x1="7.4" y1="-7.4" x2="5.8" y2="-5.8" />
+                            <line x1="-5.8" y1="5.8" x2="-7.4" y2="7.4" />
+                        </g>
+
+                        <g class="clock-hero__solar-moon">
+                            <path d="M 3.5 -7.2 A 8 8 0 1 0 6.5 4.7 A 6.5 6.5 0 0 1 3.5 -7.2 Z" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Lớp 4: Cụm số đồng hồ lớn + Pill tọa độ Google Maps -->
+            <div class="clock-hero__stage-fg">
+                <div class="clock-hero__digits-row">
+                    <time
+                        id="hero-clock-time"
+                        class="clock-hero__digits"
+                        datetime="08:52:00"
+                        role="timer"
+                        aria-live="off"
+                        aria-atomic="true"
+                        title="Giờ thực tế theo múi giờ khu vực đang chọn"
+                    >
+                        <span class="clock-hero__digit-group" data-clock-part="hours">08</span>
+                        <span class="clock-hero__colon" aria-hidden="true">:</span>
+                        <span class="clock-hero__digit-group" data-clock-part="minutes">52</span>
+                        <span class="clock-hero__colon" aria-hidden="true">:</span>
+                        <span class="clock-hero__digit-group clock-hero__digit-group--sec" data-clock-part="seconds">
+                            00
+                        </span>
+                    </time>
+                    <span class="clock-hero__ampm" id="hero-clock-ampm" hidden>AM</span>
+                </div>
+
+                <a
+                    href="https://www.google.com/maps/search/?api=1&query=District+1,+Ho+Chi+Minh+City,+Vietnam"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="clock-hero__coord-badge"
+                    id="clock-coord-badge"
+                    title="Mở vị trí thành phố này trên Google Maps (Tab mới)"
+                >
+                    <img
+                        src="./assets/icons/weather/location-pin.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-hero__coord-icon"
+                        id="clock-coord-icon"
+                    />
+                    <span id="clock-coord-text">10.78°N, 106.70°E • TP. Hồ Chí Minh</span>
+                    <span class="clock-hero__coord-ext" aria-hidden="true">&#8599;</span>
+                </a>
+            </div>
         </div>
 
         <!-- 1.3. Thanh Meta 3 góc dưới chân đồng hồ -->
@@ -1849,8 +1877,9 @@
                     title="Giờ Phối hợp Quốc tế (Coordinated Universal Time)"
                     class="clock-hero__utc-badge"
                     id="clock-meta-utc"
-                    >UTC+7</abbr
                 >
+                    UTC+7
+                </abbr>
                 <a
                     href="https://open-meteo.com/"
                     target="_blank"
@@ -1860,234 +1889,116 @@
                     aria-label="Nhiệt độ thời tiết thực tế từ Open-Meteo (Mở trong tab mới)"
                     title="Nhiệt độ và trạng thái thời tiết thực tế tại khu vực (Mở trong tab mới)"
                 >
-                    <span aria-hidden="true" id="clock-weather-icon">🌙</span>
-                    <strong id="clock-weather-temp">28°C</strong>
+                    <img
+                        src="./assets/icons/fengshui/hoang-dao.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-hero__meta-icon"
+                        id="clock-weather-icon"
+                    />
+                    <strong id="clock-weather-temp">29°C</strong>
                 </a>
             </div>
 
             <div class="clock-hero__meta-col clock-hero__meta-col--center">
                 <p class="clock-hero__sun-line" title="Giờ Mặt trời mọc, Mặt trời lặn và tổng thời lượng ban ngày">
-                    <span>Mặt trời</span>
-                    <span aria-hidden="true">☀️</span> :
-                    <strong id="clock-sun-times">05:45 - 17:32 (11h 47m)</strong>
+                    <img
+                        src="./assets/icons/weather/sun-rise.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-hero__meta-icon"
+                    />
+                    <span>Mặt trời:</span>
+                    <strong id="clock-sun-times">05:57 - 17:29 (11h 32m)</strong>
                 </p>
                 <p class="clock-hero__date-line">
-                    <time datetime="2026-11-07" id="clock-meta-solar-date">Thứ Bảy, 07 tháng 11, 2026</time>
+                    <time datetime="2026-12-03" id="clock-meta-solar-date">Thứ Năm, 03/12/2026</time>
                 </p>
             </div>
 
             <div class="clock-hero__meta-col clock-hero__meta-col--right">
                 <span class="clock-hero__lunar-pill" id="clock-meta-lunar-date" title="Ngày Âm lịch tương ứng">
-                    Âm lịch: 29/09 Bính Ngọ
+                    Âm lịch: 25/10 Bính Ngọ
                 </span>
             </div>
         </div>
 
-        <!-- 1.4. DẢI 6 THẺ BENTO GIỜ QUỐC TẾ (PHƯƠNG ÁN 1 - TIMESPOT WORLD CLOCK STRIP) -->
+        <!-- 1.4. DẢI 6 THẺ BENTO GIỜ QUỐC TẾ -->
         <div
             class="clock-world-strip"
             id="clock-world-grid"
             role="group"
-            aria-label="Giờ quốc tế tại 6 thành phố lớn (Bấm để chuyển đồng hồ chính)"
-        >
-            <button
-                type="button"
-                class="clock-world-card is-active"
-                tabindex="0"
-                aria-pressed="true"
-                aria-controls="hero-clock-time"
-                data-city-id="hcm"
-                data-city-name="TP. Hồ Chí Minh"
-                data-country="Việt Nam"
-                data-lat="10.8231"
-                data-lon="106.6297"
-                data-tz="Asia/Ho_Chi_Minh"
-                data-utc="UTC+7"
-                title="TP. Hồ Chí Minh, Việt Nam (UTC+7) - Đang chọn"
-            >
-                <div class="clock-world-card__top">
-                    <span class="clock-world-card__city">TP. Hồ Chí Minh</span>
-                    <span class="clock-world-card__utc">UTC+7</span>
-                </div>
-                <div class="clock-world-card__bottom">
-                    <time class="clock-world-card__time" datetime="19:41" data-world-tz="Asia/Ho_Chi_Minh">19:41</time>
-                    <span class="clock-world-card__tag" data-world-period="Asia/Ho_Chi_Minh">🌙 Tối</span>
-                </div>
-            </button>
-
-            <button
-                type="button"
-                class="clock-world-card"
-                tabindex="-1"
-                aria-pressed="false"
-                aria-controls="hero-clock-time"
-                data-city-id="tyo"
-                data-city-name="Tokyo"
-                data-country="Nhật Bản"
-                data-lat="35.6762"
-                data-lon="139.6503"
-                data-tz="Asia/Tokyo"
-                data-utc="UTC+9"
-                title="Xem giờ Tokyo, Nhật Bản (UTC+9 • Nhanh hơn 2 giờ)"
-            >
-                <div class="clock-world-card__top">
-                    <span class="clock-world-card__city">Tokyo</span>
-                    <span class="clock-world-card__utc">+2h • UTC+9</span>
-                </div>
-                <div class="clock-world-card__bottom">
-                    <time class="clock-world-card__time" datetime="21:41" data-world-tz="Asia/Tokyo">21:41</time>
-                    <span class="clock-world-card__tag" data-world-period="Asia/Tokyo">🌙 Đêm</span>
-                </div>
-            </button>
-
-            <button
-                type="button"
-                class="clock-world-card"
-                tabindex="-1"
-                aria-pressed="false"
-                aria-controls="hero-clock-time"
-                data-city-id="sel"
-                data-city-name="Seoul"
-                data-country="Hàn Quốc"
-                data-lat="37.5665"
-                data-lon="126.9780"
-                data-tz="Asia/Seoul"
-                data-utc="UTC+9"
-                title="Xem giờ Seoul, Hàn Quốc (UTC+9 • Nhanh hơn 2 giờ)"
-            >
-                <div class="clock-world-card__top">
-                    <span class="clock-world-card__city">Seoul</span>
-                    <span class="clock-world-card__utc">+2h • UTC+9</span>
-                </div>
-                <div class="clock-world-card__bottom">
-                    <time class="clock-world-card__time" datetime="21:41" data-world-tz="Asia/Seoul">21:41</time>
-                    <span class="clock-world-card__tag" data-world-period="Asia/Seoul">🌙 Đêm</span>
-                </div>
-            </button>
-
-            <button
-                type="button"
-                class="clock-world-card"
-                tabindex="-1"
-                aria-pressed="false"
-                aria-controls="hero-clock-time"
-                data-city-id="lon"
-                data-city-name="London"
-                data-country="Vương quốc Anh"
-                data-lat="51.5074"
-                data-lon="-0.1278"
-                data-tz="Europe/London"
-                data-utc="UTC+0"
-                title="Xem giờ London, Vương quốc Anh (UTC+0 • Chậm hơn 7 giờ)"
-            >
-                <div class="clock-world-card__top">
-                    <span class="clock-world-card__city">London</span>
-                    <span class="clock-world-card__utc">-7h • UTC+0</span>
-                </div>
-                <div class="clock-world-card__bottom">
-                    <time class="clock-world-card__time" datetime="12:41" data-world-tz="Europe/London">12:41</time>
-                    <span class="clock-world-card__tag" data-world-period="Europe/London">☀️ Trưa</span>
-                </div>
-            </button>
-
-            <button
-                type="button"
-                class="clock-world-card"
-                tabindex="-1"
-                aria-pressed="false"
-                aria-controls="hero-clock-time"
-                data-city-id="par"
-                data-city-name="Paris"
-                data-country="Pháp"
-                data-lat="48.8566"
-                data-lon="2.3522"
-                data-tz="Europe/Paris"
-                data-utc="UTC+1"
-                title="Xem giờ Paris, Pháp (UTC+1 • Chậm hơn 6 giờ)"
-            >
-                <div class="clock-world-card__top">
-                    <span class="clock-world-card__city">Paris</span>
-                    <span class="clock-world-card__utc">-6h • UTC+1</span>
-                </div>
-                <div class="clock-world-card__bottom">
-                    <time class="clock-world-card__time" datetime="13:41" data-world-tz="Europe/Paris">13:41</time>
-                    <span class="clock-world-card__tag" data-world-period="Europe/Paris">☀️ Chiều</span>
-                </div>
-            </button>
-
-            <button
-                type="button"
-                class="clock-world-card"
-                tabindex="-1"
-                aria-pressed="false"
-                aria-controls="hero-clock-time"
-                data-city-id="nyc"
-                data-city-name="New York"
-                data-country="Hoa Kỳ"
-                data-lat="40.7128"
-                data-lon="-74.0060"
-                data-tz="America/New_York"
-                data-utc="UTC-5"
-                title="Xem giờ New York, Hoa Kỳ (UTC-5 • Chậm hơn 12 giờ)"
-            >
-                <div class="clock-world-card__top">
-                    <span class="clock-world-card__city">New York</span>
-                    <span class="clock-world-card__utc">-12h • UTC-5</span>
-                </div>
-                <div class="clock-world-card__bottom">
-                    <time class="clock-world-card__time" datetime="07:41" data-world-tz="America/New_York">07:41</time>
-                    <span class="clock-world-card__tag" data-world-period="America/New_York">☀️ Sáng</span>
-                </div>
-            </button>
-        </div>
+            aria-label="Giờ quốc tế tại các thành phố lớn (Bấm để chuyển đồng hồ chính)"
+        ></div>
     </section>
 
-    <!-- ==================== TẦNG 2: ĐỊA DANH + NĂNG LƯỢNG GIỜ (TRÁI) & BÁT TỰ TỨ TRỤ CÓ CON GIÁP (PHẢI) ==================== -->
+    <!-- ==================== TẦNG 2: ĐỊA DANH + NĂNG LƯỢNG + GỢI Ý HÀNH SỰ (TRÁI) & TỨ TRỤ TỨC THỜI (PHẢI) ==================== -->
     <div class="row clock-page__mid-row">
-        <!-- Cột Trái (5 cột): Địa danh + Khối Năng Lượng Canh Giờ (<meter>) + 4 ô thông số -->
+        <!-- Cột Trái (5 cột) -->
         <div class="col-5 col-lg-12">
             <article
                 class="clock-location-card"
-                aria-label="Thông tin địa danh, năng lượng và luận giải giờ đang chọn"
+                aria-label="Thông tin địa danh, năng lượng và gợi ý hành sự theo giờ"
                 itemscope
                 itemtype="https://schema.org/Place"
             >
                 <div itemprop="geo" itemscope itemtype="https://schema.org/GeoCoordinates" hidden>
-                    <meta itemprop="latitude" id="schema-lat" content="10.8231" />
-                    <meta itemprop="longitude" id="schema-lon" content="106.6297" />
+                    <meta itemprop="latitude" id="schema-lat" content="10.7769" />
+                    <meta itemprop="longitude" id="schema-lon" content="106.7009" />
                 </div>
 
                 <div class="clock-location-card__top">
-                    <span class="clock-location-card__eyebrow">Địa danh &amp; Thời vận hiện tại</span>
+                    <div class="clock-location-card__eyebrow-row">
+                        <span class="clock-location-card__eyebrow">Địa danh &amp; Thời vận hiện tại</span>
+                        <a
+                            href="https://www.google.com/maps/search/?api=1&query=District+1,+Ho+Chi+Minh+City,+Vietnam"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="clock-location-card__map-link"
+                            id="clock-city-map-link"
+                            title="Mở bản đồ khu vực trung tâm trên Google Maps (Tab mới)"
+                        >
+                            <img
+                                src="./assets/icons/weather/location-pin.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="clock-location-card__map-icon"
+                            />
+                            <span>Bản đồ</span>
+                            <span aria-hidden="true">&#8599;</span>
+                        </a>
+                    </div>
+
                     <h1 class="clock-location-card__city" itemprop="name" id="clock-city-heading">
                         TP. Hồ Chí Minh,<br />Việt Nam
                     </h1>
+
                     <p class="clock-location-card__quote" id="clock-city-advice">
                         "Thuận thiên hành sự, chọn đúng thời cơ. Mọi việc khởi đầu vào giờ lành đều hanh thông."
                     </p>
                 </div>
 
-                <!-- PHƯƠNG ÁN 2: KHỐI ĐO NĂNG LƯỢNG CỦA GIỜ (Dùng thẻ <meter> chuẩn HTML5 + Lục Diệu) -->
+                <!-- KHỐI ĐO NĂNG LƯỢNG CANH GIỜ -->
                 <div
                     class="clock-energy"
                     id="clock-energy-card"
-                    data-element="earth"
+                    data-element="water"
                     title="Chỉ số năng lượng Ngũ Hành và cung Khổng Minh Lục Diệu của canh giờ đang chọn"
                 >
                     <div class="clock-energy__head">
                         <div class="clock-energy__title-wrap">
                             <img
-                                src="./assets/icons/earth.svg"
+                                src="./assets/icons/water.svg"
                                 alt=""
                                 aria-hidden="true"
                                 class="clock-energy__icon"
                                 id="clock-energy-icon"
                             />
                             <label for="clock-energy-meter" class="clock-energy__label" id="clock-energy-label">
-                                Năng lượng Giờ Bính Tuất
+                                Năng lượng Giờ Nhâm Thìn
                             </label>
                         </div>
-                        <span class="clock-energy__badge" id="clock-energy-lucdieu">Tiểu Cát • 78%</span>
+                        <span class="clock-energy__badge" id="clock-energy-lucdieu">Lưu Niên • 70%</span>
                     </div>
 
                     <meter
@@ -2098,84 +2009,128 @@
                         low="45"
                         high="75"
                         optimum="90"
-                        value="78"
+                        value="70"
                     >
-                        78%
+                        70%
                     </meter>
 
                     <p class="clock-energy__desc" id="clock-energy-desc">
-                        Hành Ốc Thượng Thổ • Cung Tiểu Cát: Cát lành, hòa hợp, mưu sự suôn sẻ và dễ gặp quý nhân phù
-                        trợ.
+                        Hành Trường Lưu Thủy • Cung Lưu Niên: Mưu sự dễ chậm trễ, cầu lộc chưa thông, cần đề phòng khẩu
+                        thiệt.
                     </p>
+                </div>
+
+                <!-- KHỐI GỢI Ý HÀNH SỰ CÁ NHÂN HÓA (Tự thích ứng Khách vs Thành viên đã đăng nhập) -->
+                <div class="clock-advice-box" id="clock-advice-box" data-verdict="neutral">
+                    <div class="clock-advice-box__head">
+                        <span class="clock-advice-box__title" id="clock-advice-title">Gợi ý hành sự</span>
+                        <span class="clock-advice-box__verdict" id="clock-advice-verdict">Tổng quan canh giờ</span>
+                    </div>
+
+                    <p class="clock-advice-box__personal" id="clock-advice-personal"></p>
+
+                    <div class="clock-advice-box__rows">
+                        <p class="clock-advice-box__line clock-advice-box__line--do">
+                            <strong>Nên làm:</strong> <span id="clock-advice-do"></span>
+                        </p>
+                        <p class="clock-advice-box__line clock-advice-box__line--dont">
+                            <strong>Nên tránh:</strong> <span id="clock-advice-dont"></span>
+                        </p>
+                        <p class="clock-advice-box__line">
+                            <strong>Phương vị giờ:</strong> <span id="clock-advice-dir"></span>
+                        </p>
+                    </div>
+
+                    <div class="clock-advice-box__foot">
+                        <a href="./sign-in.html" class="clock-advice-box__cta" id="clock-advice-guest-cta">
+                            Đăng nhập để xem lời khuyên riêng theo tuổi &amp; mệnh &#8594;
+                        </a>
+                        <button
+                            type="button"
+                            class="clock-advice-box__detail-btn"
+                            id="clock-advice-modal-btn"
+                            aria-haspopup="dialog"
+                        >
+                            Luận giải đầy đủ &#8599;
+                        </button>
+                    </div>
                 </div>
 
                 <div class="clock-location-card__stats">
                     <div class="clock-location-card__stat-box" title="Canh giờ đang chọn xem chi tiết">
                         <span class="clock-location-card__stat-label">Canh giờ đang xem</span>
                         <strong class="clock-location-card__stat-val" id="detail-selected-hour-name">
-                            Giờ Bính Tuất (19:00 - 21:00)
+                            Giờ Nhâm Thìn (07:00 - 09:00)
                         </strong>
                     </div>
                     <div class="clock-location-card__stat-box" title="Nạp âm Ngũ hành của canh giờ">
                         <span class="clock-location-card__stat-label">Nạp âm giờ</span>
                         <strong class="clock-location-card__stat-val" id="detail-selected-hour-napam">
-                            Ốc Thượng Thổ
+                            Trường Lưu Thủy
                         </strong>
                     </div>
                     <div class="clock-location-card__stat-box" title="Hướng xuất hành tốt theo Thiên Can ngày">
                         <span class="clock-location-card__stat-label">Hướng Tài Thần / Hỷ Thần</span>
                         <strong class="clock-location-card__stat-val" id="detail-selected-directions">
-                            Đông Nam • Tây Bắc
+                            Tây Nam • Tây Nam
                         </strong>
                     </div>
                     <div class="clock-location-card__stat-box" title="Tiết khí và Trực trong ngày">
                         <span class="clock-location-card__stat-label">Tiết khí &amp; Trực</span>
                         <strong class="clock-location-card__stat-val" id="detail-selected-solarterm">
-                            Lập Đông • Trực Thu
+                            Tiểu Tuyết • Trực Kiến
                         </strong>
                     </div>
                 </div>
             </article>
         </div>
 
-        <!-- Cột Phải (7 cột): PHƯƠNG ÁN 3 — 4 Ô BENTO TỨ TRỤ CÓ HỘP ICON CON GIÁP & BÓNG CON GIÁP CHÌM -->
+        <!-- Cột Phải (7 cột): 4 Ô BENTO TỨ TRỤ TỨC THỜI -->
         <div class="col-7 col-lg-12">
-            <section class="clock-pillars" aria-label="Bát tự Tứ trụ thời gian thực">
+            <section class="clock-pillars" aria-label="Bát tự Tứ trụ thời gian thực (bấm từng trụ để xem giải thích)">
                 <div class="clock-pillars__grid">
-                    <!-- 1. Trụ Giờ (Nổi bật + Có Con Giáp Giờ) -->
+                    <!-- 1. Trụ Giờ -->
                     <article
                         class="clock-pillar-card clock-pillar-card--highlight"
                         data-pillar="hour"
-                        data-element="earth"
-                        title="Trụ Giờ trong Bát Tự (Thay đổi mỗi 2 tiếng)"
+                        data-pillar-modal="hour"
+                        role="button"
+                        tabindex="0"
+                        aria-haspopup="dialog"
+                        title="Bấm để xem giải thích Trụ Giờ tức thời & gợi ý hành sự"
                     >
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Giờ</span>
-                            <span class="clock-pillar-card__range" id="pillar-hour-range">19:00 - 21:00</span>
+                            <span class="clock-pillar-card__range" id="pillar-hour-range">07:00 - 09:00</span>
                         </header>
 
                         <div class="clock-pillar-card__body">
                             <div class="clock-pillar-card__icon-box" aria-hidden="true">
                                 <img
-                                    src="./assets/icons/zodiac/dog.svg"
+                                    src="./assets/icons/zodiac/dragon.svg"
                                     alt=""
                                     class="clock-pillar-card__zodiac"
                                     id="pillar-hour-icon"
                                 />
                             </div>
                             <div class="clock-pillar-card__title-group">
-                                <strong class="clock-pillar-card__canchi" id="pillar-hour-canchi">Bính Tuất</strong>
-                                <span class="clock-pillar-card__sub" id="pillar-hour-lucdieu">Cung: Tiểu Cát</span>
+                                <strong class="clock-pillar-card__canchi" id="pillar-hour-canchi">Nhâm Thìn</strong>
+                                <span class="clock-pillar-card__sub" id="pillar-hour-lucdieu">
+                                    Cung: Lưu Niên (70%)
+                                </span>
                             </div>
                         </div>
 
                         <footer class="clock-pillar-card__foot">
-                            <span class="clock-pillar-card__napam" id="pillar-hour-napam">Hành: Ốc Thượng Thổ</span>
-                            <span class="clock-pillar-card__badge" id="pillar-hour-fortune">Hắc Đạo</span>
+                            <span class="clock-pillar-card__napam" id="pillar-hour-napam">Hành: Trường Lưu Thủy</span>
+                            <div class="clock-pillar-card__foot-right">
+                                <span class="clock-pillar-card__badge" id="pillar-hour-fortune">Hoàng Đạo</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                            </div>
                         </footer>
 
                         <img
-                            src="./assets/icons/zodiac/dog.svg"
+                            src="./assets/icons/zodiac/dragon.svg"
                             alt=""
                             aria-hidden="true"
                             class="clock-pillar-card__bg-zodiac"
@@ -2183,42 +2138,48 @@
                         />
                     </article>
 
-                    <!-- 2. Trụ Ngày (Có Con Giáp Ngày) -->
+                    <!-- 2. Trụ Ngày -->
                     <article
                         class="clock-pillar-card"
                         data-pillar="day"
-                        data-element="water"
-                        title="Trụ Ngày trong Bát Tự (Nhật Chủ)"
+                        data-pillar-modal="day"
+                        role="button"
+                        tabindex="0"
+                        aria-haspopup="dialog"
+                        title="Bấm để xem giải thích Trụ Ngày tức thời trong Bát Tự"
                     >
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Ngày</span>
-                            <span class="clock-pillar-card__range" id="pillar-day-truc">Trực: Thu</span>
+                            <span class="clock-pillar-card__range" id="pillar-day-truc">Trực: Kiến</span>
                         </header>
 
                         <div class="clock-pillar-card__body">
                             <div class="clock-pillar-card__icon-box" aria-hidden="true">
                                 <img
-                                    src="./assets/icons/zodiac/rooster.svg"
+                                    src="./assets/icons/zodiac/pig.svg"
                                     alt=""
                                     class="clock-pillar-card__zodiac"
                                     id="pillar-day-icon"
                                 />
                             </div>
                             <div class="clock-pillar-card__title-group">
-                                <strong class="clock-pillar-card__canchi" id="pillar-day-canchi">Ất Dậu</strong>
+                                <strong class="clock-pillar-card__canchi" id="pillar-day-canchi">Tân Hợi</strong>
                                 <span class="clock-pillar-card__sub" id="pillar-day-element-sub">
-                                    Hành Thủy • Linh hoạt
+                                    Hành Kim • Kim khí
                                 </span>
                             </div>
                         </div>
 
                         <footer class="clock-pillar-card__foot">
-                            <span class="clock-pillar-card__napam" id="pillar-day-napam">Hành: Tuyền Trung Thủy</span>
-                            <span class="clock-pillar-card__badge" id="pillar-day-lunar">Ngày 29/09 ÂL</span>
+                            <span class="clock-pillar-card__napam" id="pillar-day-napam">Hành: Thoa Xuyến Kim</span>
+                            <div class="clock-pillar-card__foot-right">
+                                <span class="clock-pillar-card__badge" id="pillar-day-lunar">Ngày 25/10 ÂL</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                            </div>
                         </footer>
 
                         <img
-                            src="./assets/icons/zodiac/rooster.svg"
+                            src="./assets/icons/zodiac/pig.svg"
                             alt=""
                             aria-hidden="true"
                             class="clock-pillar-card__bg-zodiac"
@@ -2226,40 +2187,46 @@
                         />
                     </article>
 
-                    <!-- 3. Trụ Tháng (Có Con Giáp Tháng) -->
+                    <!-- 3. Trụ Tháng -->
                     <article
                         class="clock-pillar-card"
                         data-pillar="month"
-                        data-element="wood"
-                        title="Trụ Tháng trong Bát Tự"
+                        data-pillar-modal="month"
+                        role="button"
+                        tabindex="0"
+                        aria-haspopup="dialog"
+                        title="Bấm để xem giải thích Trụ Tháng tức thời trong Bát Tự"
                     >
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Tháng</span>
-                            <span class="clock-pillar-card__range" id="pillar-month-num">Tháng 9 ÂL (Đủ)</span>
+                            <span class="clock-pillar-card__range" id="pillar-month-num">Tháng 10 ÂL (Đủ)</span>
                         </header>
 
                         <div class="clock-pillar-card__body">
                             <div class="clock-pillar-card__icon-box" aria-hidden="true">
                                 <img
-                                    src="./assets/icons/zodiac/dog.svg"
+                                    src="./assets/icons/zodiac/pig.svg"
                                     alt=""
                                     class="clock-pillar-card__zodiac"
                                     id="pillar-month-icon"
                                 />
                             </div>
                             <div class="clock-pillar-card__title-group">
-                                <strong class="clock-pillar-card__canchi" id="pillar-month-canchi">Mậu Tuất</strong>
-                                <span class="clock-pillar-card__sub" id="pillar-month-term-sub">Tiết Lập Đông</span>
+                                <strong class="clock-pillar-card__canchi" id="pillar-month-canchi">Kỷ Hợi</strong>
+                                <span class="clock-pillar-card__sub" id="pillar-month-term-sub">Tiết Tiểu Tuyết</span>
                             </div>
                         </div>
 
                         <footer class="clock-pillar-card__foot">
                             <span class="clock-pillar-card__napam" id="pillar-month-napam">Hành: Bình Địa Mộc</span>
-                            <span class="clock-pillar-card__badge" id="pillar-month-season">Mùa Đông</span>
+                            <div class="clock-pillar-card__foot-right">
+                                <span class="clock-pillar-card__badge" id="pillar-month-season">Mùa Đông</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                            </div>
                         </footer>
 
                         <img
-                            src="./assets/icons/zodiac/dog.svg"
+                            src="./assets/icons/zodiac/pig.svg"
                             alt=""
                             aria-hidden="true"
                             class="clock-pillar-card__bg-zodiac"
@@ -2267,12 +2234,15 @@
                         />
                     </article>
 
-                    <!-- 4. Trụ Năm (Có Con Giáp Năm) -->
+                    <!-- 4. Trụ Năm -->
                     <article
                         class="clock-pillar-card"
                         data-pillar="year"
-                        data-element="water"
-                        title="Trụ Năm trong Bát Tự"
+                        data-pillar-modal="year"
+                        role="button"
+                        tabindex="0"
+                        aria-haspopup="dialog"
+                        title="Bấm để xem giải thích Trụ Năm tức thời trong Bát Tự"
                     >
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Năm</span>
@@ -2291,14 +2261,17 @@
                             <div class="clock-pillar-card__title-group">
                                 <strong class="clock-pillar-card__canchi" id="pillar-year-canchi">Bính Ngọ</strong>
                                 <span class="clock-pillar-card__sub" id="pillar-year-animal-sub">
-                                    Sinh tiêu: Ngựa
+                                    Sinh tiêu: Con Ngựa
                                 </span>
                             </div>
                         </div>
 
                         <footer class="clock-pillar-card__foot">
                             <span class="clock-pillar-card__napam" id="pillar-year-napam">Hành: Thiên Hà Thủy</span>
-                            <span class="clock-pillar-card__badge" id="pillar-year-badge">Con Ngựa</span>
+                            <div class="clock-pillar-card__foot-right">
+                                <span class="clock-pillar-card__badge" id="pillar-year-badge">Con Ngựa</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                            </div>
                         </footer>
 
                         <img
@@ -2314,18 +2287,17 @@
         </div>
     </div>
 
-    <!-- ==================== TẦNG 3: DẢI 12 THẺ BENTO CANH GIỜ ÂM LỊCH (TÝ -> HỢI, ĐỦ CON GIÁP & NĂNG LƯỢNG) ==================== -->
+    <!-- ==================== TẦNG 3: DẢI 12 THẺ BENTO CANH GIỜ ÂM LỊCH (TÝ -> HỢI) ==================== -->
     <section class="clock-zodiac-section" aria-label="Danh sách 12 Canh giờ Âm lịch trong ngày">
         <header class="clock-zodiac-section__header">
             <div>
                 <h2 class="clock-zodiac-section__title">12 Canh Giờ Trong Ngày (Tý &#8594; Hợi)</h2>
                 <p class="clock-zodiac-section__sub">
-                    Canh giờ hiện tại được tô đậm tự động. Bấm vào từng thẻ (hoặc dùng phím mũi tên) để xem Năng lượng
-                    &amp; Lục Diệu của giờ đó.
+                    Rê chuột vào từng canh giờ để xem nhanh việc nên/tránh &amp; hướng tốt; bấm để chọn soi chi tiết ở
+                    tầng trên.
                 </p>
             </div>
 
-            <!-- Bộ lọc nhanh Hoàng Đạo / Hắc Đạo dùng data-hour-filter và aria-pressed -->
             <div
                 class="clock-zodiac-section__filters"
                 role="group"
@@ -2339,7 +2311,7 @@
                     aria-controls="clock-zodiac-grid"
                     title="Hiển thị toàn bộ 12 canh giờ"
                 >
-                    Tất cả (12)
+                    <span>Tất cả (12)</span>
                 </button>
                 <button
                     type="button"
@@ -2349,8 +2321,14 @@
                     aria-controls="clock-zodiac-grid"
                     title="Chỉ làm sáng 6 giờ Hoàng Đạo (Tốt)"
                 >
-                    <span class="clock-zodiac-section__dot clock-zodiac-section__dot--good" aria-hidden="true"></span>
-                    Hoàng Đạo (6)
+                    <img
+                        src="./assets/icons/fengshui/hoang-dao.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-zodiac-section__dao-icon"
+                        data-dao-type="good"
+                    />
+                    <span>Hoàng Đạo (6)</span>
                 </button>
                 <button
                     type="button"
@@ -2360,35 +2338,106 @@
                     aria-controls="clock-zodiac-grid"
                     title="Chỉ làm sáng 6 giờ Hắc Đạo (Xấu)"
                 >
-                    <span class="clock-zodiac-section__dot clock-zodiac-section__dot--bad" aria-hidden="true"></span>
-                    Hắc Đạo (6)
+                    <img
+                        src="./assets/icons/fengshui/hac-dao.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="clock-zodiac-section__dao-icon"
+                        data-dao-type="bad"
+                    />
+                    <span>Hắc Đạo (6)</span>
                 </button>
             </div>
         </header>
 
-        <!-- Lưới 12 Canh Giờ (JS tự động render đủ 12 canh giờ từ LunarEngine.hours12) -->
         <div class="clock-zodiac-grid" id="clock-zodiac-grid" role="group" aria-label="Lưới 12 Canh Giờ Âm Lịch"></div>
     </section>
+
+    <!-- ==================== MODAL GIẢI THÍCH 4 TRỤ & HÀNH SỰ CANH GIỜ ==================== -->
+    <div
+        class="day-term-modal"
+        id="clock-pillar-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="clock-pillar-modal-title"
+        hidden
+    >
+        <div class="day-term-modal__backdrop" id="clock-pillar-modal-backdrop" aria-hidden="true"></div>
+
+        <div class="day-term-modal__dialog" role="document">
+            <header class="day-term-modal__header">
+                <div class="day-term-modal__title-group">
+                    <span class="day-term-modal__category" id="clock-pillar-modal-category">
+                        Bát Tự Tứ Trụ Tức Thời
+                    </span>
+                    <h3 class="day-term-modal__title" id="clock-pillar-modal-title">Trụ Giờ • Nhâm Thìn</h3>
+                </div>
+
+                <button
+                    type="button"
+                    class="day-term-modal__close"
+                    id="clock-pillar-modal-close"
+                    aria-label="Đóng hộp thoại giải thích"
+                    title="Đóng (Esc)"
+                >
+                    &#10005;
+                </button>
+            </header>
+
+            <div class="day-term-modal__body">
+                <div class="day-term-modal__visual is-zodiac-filtered" id="clock-pillar-modal-visual"></div>
+
+                <div class="day-term-modal__content">
+                    <div class="day-term-modal__meta-pills" id="clock-pillar-modal-pills"></div>
+
+                    <div class="day-term-modal__box">
+                        <h4 class="day-term-modal__box-title">Ý nghĩa &amp; Việc nên / không nên làm</h4>
+                        <p class="day-term-modal__desc" id="clock-pillar-modal-desc"></p>
+                    </div>
+
+                    <div class="day-term-modal__box day-term-modal__box--advice">
+                        <h4 class="day-term-modal__box-title" id="clock-pillar-modal-advice-title">
+                            Gợi ý ứng dụng &amp; Hướng xuất hành
+                        </h4>
+                        <p class="day-term-modal__advice" id="clock-pillar-modal-advice"></p>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="day-term-modal__footer">
+                <button type="button" class="btn day-term-modal__btn-close" id="clock-pillar-modal-cancel">
+                    Đóng lại
+                </button>
+
+                <a href="./bazi.html" class="btn day-term-modal__btn-seo" id="clock-pillar-modal-link">
+                    <span id="clock-pillar-modal-link-label">Lập lá số Bát Tự cho khoảnh khắc này</span>
+                    <span aria-hidden="true">&#8594;</span>
+                </a>
+            </footer>
+        </div>
+    </div>
 </section>
 ```
 
-## festival-calendar.html
+## festival-calendar.html (918 dòng)
 
 ```html
 <!-- templates/festival-calendar.html -->
 <section
     class="festival-cal"
     id="festival-cal-app"
-    aria-label="Không gian Sự kiện, Lễ Tết và Đồng hồ đếm ngược năm 2026"
+    aria-label="Không gian Sự kiện, Lễ Tết và Đồng hồ đếm ngược"
     data-active-year="2026"
     data-active-filter="all"
     data-active-month="all"
     data-active-quarter="all"
-    data-active-event="nha-giao-viet-nam"
+    data-active-event=""
     data-picker-tab="upcoming"
     data-expanded="false"
 >
-    <!-- ==================== ROW 1 (STICKY): ĐỒNG HỒ ĐẾM NGƯỢC LỚN + CUSTOM DROPDOWN KIỂU A ==================== -->
+    <div id="festival-sr-announcer" class="festival-picker__sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ==================== TẦNG 1 (STICKY): ĐỒNG HỒ ĐẾM NGƯỢC + NHẮC LỊCH + CHIA SẺ ==================== -->
     <section
         class="festival-countdown-bar"
         id="festival-countdown-bar"
@@ -2396,17 +2445,17 @@
         itemscope
         itemtype="https://schema.org/Event"
     >
-        <!-- Cột Trái: Custom Select Kiểu A + Row Title 1 dòng (%textEllipsis) + Row Subtitle tách 2 dòng riêng biệt -->
         <div class="festival-countdown-bar__info">
             <div class="festival-countdown-bar__top-row">
                 <span class="festival-countdown-bar__badge">
                     <span class="festival-countdown-bar__pulse-dot" aria-hidden="true"></span>
-                    <span id="festival-countdown-rollover-tag">Sắp diễn ra • Còn 10 ngày</span>
+                    <span id="festival-countdown-rollover-tag">Sắp diễn ra • Còn -- ngày</span>
                 </span>
 
                 <div class="festival-countdown-bar__selector">
                     <span class="festival-countdown-bar__select-label" id="festival-picker-label">
-                        <span aria-hidden="true">🎯</span> Sự kiện:
+                        <i class="festival-svg-icon festival-svg-icon--target" aria-hidden="true"></i>
+                        <span>Sự kiện:</span>
                     </span>
 
                     <details class="festival-picker js-cal-dropdown" id="festival-countdown-dropdown">
@@ -2415,14 +2464,11 @@
                             aria-labelledby="festival-picker-label"
                             aria-expanded="false"
                             aria-controls="festival-picker-popover"
-                            title="Bấm để mở danh sách chọn sự kiện đếm ngược"
                         >
-                            <span class="festival-picker__summary-name" id="festival-picker-current-name">
-                                Ngày Nhà Giáo Việt Nam
-                            </span>
-                            <span class="festival-picker__summary-date" id="festival-picker-current-date">
-                                20/11/2026
-                            </span>
+                            <span class="festival-picker__summary-name" id="festival-picker-current-name">---</span>
+                            <span class="festival-picker__summary-date" id="festival-picker-current-date"
+                                >--/--/----</span
+                            >
                             <img
                                 src="./assets/icons/arrow-down.svg"
                                 alt=""
@@ -2430,7 +2476,68 @@
                                 class="festival-picker__arrow icon"
                             />
                         </summary>
-                        <!-- Popover giữ nguyên -->
+
+                        <div class="festival-picker__popover" id="festival-picker-popover">
+                            <div class="festival-picker__search-box">
+                                <label for="festival-picker-search" class="festival-picker__sr-only"
+                                    >Tìm sự kiện đếm ngược</label
+                                >
+                                <input
+                                    type="search"
+                                    id="festival-picker-search"
+                                    class="festival-picker__search-input"
+                                    placeholder="Tìm sự kiện, ngày lễ (VD: Tết, 2/9)..."
+                                    autocomplete="off"
+                                />
+                            </div>
+
+                            <div
+                                class="festival-picker__tabs"
+                                role="tablist"
+                                aria-label="Lọc danh sách sự kiện đếm ngược"
+                            >
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected="true"
+                                    tabindex="0"
+                                    class="festival-picker__tab is-active"
+                                    data-picker-filter="upcoming"
+                                >
+                                    Sắp tới
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected="false"
+                                    tabindex="-1"
+                                    class="festival-picker__tab"
+                                    data-picker-filter="lunar"
+                                >
+                                    Âm lịch
+                                </button>
+                                <button
+                                    type="button"
+                                    role="tab"
+                                    aria-selected="false"
+                                    tabindex="-1"
+                                    class="festival-picker__tab"
+                                    data-picker-filter="solar"
+                                >
+                                    Dương lịch
+                                </button>
+                            </div>
+
+                            <ul
+                                class="festival-picker__list"
+                                id="festival-picker-list"
+                                role="listbox"
+                                aria-label="Danh sách sự kiện đếm ngược"
+                            ></ul>
+                            <p class="festival-picker__foot" id="festival-picker-foot">
+                                Chọn sự kiện để ghim lên Đồng hồ đếm ngược
+                            </p>
+                        </div>
                     </details>
                 </div>
             </div>
@@ -2440,54 +2547,75 @@
                 id="festival-countdown-heading"
                 aria-live="polite"
                 aria-atomic="true"
-                title="Thời gian còn lại đến Ngày Nhà Giáo Việt Nam"
             >
-                Thời gian còn lại đến
-                <strong itemprop="name" id="festival-countdown-event-name">Ngày Nhà Giáo Việt Nam</strong>
+                Thời gian còn lại đến <strong itemprop="name" id="festival-countdown-event-name">---</strong>
             </h2>
 
             <div class="festival-countdown-bar__subtitles" id="festival-countdown-date-detail">
-                <p
-                    class="festival-countdown-bar__sub-line"
-                    id="festival-countdown-full-solar"
-                    title="Thứ Sáu, ngày 20 tháng 11 năm 2026 Dương lịch"
-                >
-                    <span aria-hidden="true">📅</span> Thứ Sáu, ngày 20 tháng 11 năm 2026 Dương lịch
+                <p class="festival-countdown-bar__sub-line" id="festival-countdown-full-solar">
+                    <img
+                        src="./assets/icons/calendarRange.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="festival-countdown-bar__sub-icon icon"
+                    />
+                    <span id="festival-countdown-solar-text">---</span>
                 </p>
                 <p
                     class="festival-countdown-bar__sub-line festival-countdown-bar__sub-line--lunar"
                     id="festival-countdown-full-lunar"
-                    title="Nhằm ngày 12/10 Âm lịch (Năm Bính Ngọ • Ngày Mậu Tuất)"
                 >
-                    <span aria-hidden="true">🌙</span> Nhằm ngày 12/10 Âm lịch (Năm Bính Ngọ • Ngày Mậu Tuất)
+                    <img
+                        src="./assets/icons/fengshui/hac-dao.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="festival-countdown-bar__sub-icon festival-countdown-bar__sub-icon--zodiac"
+                    />
+                    <span id="festival-countdown-lunar-text">---</span>
                 </p>
             </div>
+
+            <div class="festival-countdown-bar__actions">
+                <button
+                    type="button"
+                    class="festival-countdown-bar__action-btn"
+                    id="festival-remind-btn"
+                    aria-pressed="false"
+                >
+                    <i class="festival-svg-icon festival-svg-icon--bell" aria-hidden="true"></i>
+                    <span id="festival-remind-label">Nhắc trước 3 ngày</span>
+                </button>
+
+                <button type="button" class="festival-countdown-bar__action-btn" id="festival-share-btn">
+                    <i class="festival-svg-icon festival-svg-icon--share" aria-hidden="true"></i>
+                    <span id="festival-share-label">Chia sẻ đếm ngược</span>
+                </button>
+            </div>
         </div>
-        <!-- nháp -->
+
         <div class="festival-countdown-bar__clock-wrap">
             <time
                 id="festival-master-timer"
                 class="festival-countdown-bar__timer"
                 itemprop="startDate"
-                datetime="2026-11-20T00:00:00+07:00"
+                datetime=""
                 role="timer"
                 aria-live="off"
                 aria-atomic="true"
-                data-target-iso="2026-11-20T00:00:00"
-                title="Bộ đếm ngược thời gian thực (Ngày, Giờ, Phút, Giây) tính đến 00:00 ngày diễn ra sự kiện"
+                data-target-iso=""
             >
                 <div class="festival-countdown-bar__unit">
-                    <strong class="festival-countdown-bar__num" data-timer-part="days">10</strong>
+                    <strong class="festival-countdown-bar__num" data-timer-part="days">--</strong>
                     <span class="festival-countdown-bar__unit-label">Ngày</span>
                 </div>
                 <span class="festival-countdown-bar__sep" aria-hidden="true">:</span>
                 <div class="festival-countdown-bar__unit">
-                    <strong class="festival-countdown-bar__num" data-timer-part="hours">12</strong>
+                    <strong class="festival-countdown-bar__num" data-timer-part="hours">--</strong>
                     <span class="festival-countdown-bar__unit-label">Giờ</span>
                 </div>
                 <span class="festival-countdown-bar__sep" aria-hidden="true">:</span>
                 <div class="festival-countdown-bar__unit">
-                    <strong class="festival-countdown-bar__num" data-timer-part="minutes">08</strong>
+                    <strong class="festival-countdown-bar__num" data-timer-part="minutes">--</strong>
                     <span class="festival-countdown-bar__unit-label">Phút</span>
                 </div>
                 <span class="festival-countdown-bar__sep" aria-hidden="true">:</span>
@@ -2495,19 +2623,31 @@
                     <strong
                         class="festival-countdown-bar__num festival-countdown-bar__num--sec"
                         data-timer-part="seconds"
+                        >--</strong
                     >
-                        00
-                    </strong>
                     <span class="festival-countdown-bar__unit-label">Giây</span>
                 </div>
             </time>
         </div>
     </section>
 
-    <!-- ==================== ROW 2: CỘT TRÁI (HERO STICKY) & CỘT PHẢI (BỘ LỌC ĐỨNG YÊN + LIST CARD CUỘN ĐỘC LẬP) ==================== -->
+    <!-- ==================== TẦNG 2: DẢI 3 SỰ KIỆN SẮP TỚI NHẤT ==================== -->
+    <section class="festival-upcoming-bar" aria-label="3 sự kiện sắp diễn ra gần nhất">
+        <div class="festival-upcoming-bar__label">
+            <img
+                src="./assets/icons/fengshui/hoang-dao.svg"
+                alt=""
+                aria-hidden="true"
+                class="festival-upcoming-bar__icon"
+            />
+            <span>Sắp diễn ra:</span>
+        </div>
+        <div class="festival-upcoming-bar__list" id="festival-upcoming-strip" role="group"></div>
+    </section>
+
+    <!-- ==================== TẦNG 3: HERO TIÊU ĐIỂM (TRÁI) & BỘ LỌC + LƯỚI SỰ KIỆN (PHẢI) ==================== -->
     <div class="festival-cal__workspace">
-        <!-- CỘT TRÁI: THẺ HERO TIÊU ĐIỂM KHÓA CHIỀU CAO CHỐNG LAYOUT SHIFT 100% -->
-        <aside class="festival-cal__sticky-left" aria-label="Khung thông tin tiêu điểm cố định">
+        <aside class="festival-cal__sticky-left" aria-label="Khung thông tin tiêu điểm sự kiện đang chọn">
             <article
                 class="festival-hero"
                 id="festival-hero-card"
@@ -2517,79 +2657,51 @@
             >
                 <div class="festival-hero__top">
                     <div class="festival-hero__badges">
-                        <span
-                            class="festival-hero__pill"
-                            id="festival-hero-countdown"
-                            title="Còn 10 ngày nữa là đến Ngày Nhà Giáo Việt Nam"
-                        >
-                            Còn 10 ngày nữa là đến Ngày Nhà Giáo Việt Nam
-                        </span>
-
-                        <span
-                            class="festival-hero__type-badge"
-                            id="festival-hero-type"
-                            data-calendar-type="solar"
-                            title="Phân loại sự kiện theo Âm lịch hoặc Dương lịch"
-                        >
+                        <span class="festival-hero__pill" id="festival-hero-countdown">---</span>
+                        <span class="festival-hero__type-badge" id="festival-hero-type" data-calendar-type="solar">
                             <i class="festival-cal__dot festival-cal__dot--solar" aria-hidden="true"></i>
                             <span id="festival-hero-type-text">Lễ Dương lịch</span>
                         </span>
                     </div>
 
                     <div class="festival-hero__date-row">
-                        <time datetime="2026-11-20" class="festival-hero__solar" id="festival-hero-solar">20/11</time>
+                        <time datetime="" class="festival-hero__solar" id="festival-hero-solar">--/--</time>
                         <div class="festival-hero__weekday-group">
-                            <strong class="festival-hero__weekday" id="festival-hero-weekday">Thứ Sáu</strong>
-                            <span class="festival-hero__year" id="festival-hero-year">Năm 2026 (Bính Ngọ)</span>
+                            <strong class="festival-hero__weekday" id="festival-hero-weekday">---</strong>
+                            <span class="festival-hero__year" id="festival-hero-year">Năm ----</span>
                         </div>
                     </div>
 
-                    <h2 class="festival-hero__title" id="festival-hero-title" title="Ngày Nhà Giáo Việt Nam">
-                        Ngày Nhà Giáo Việt Nam
-                    </h2>
-
-                    <p
-                        class="festival-hero__lunar"
-                        id="festival-hero-lunar"
-                        title="Nhằm ngày 12/10 Âm lịch (Ngày Mậu Thân • Đại Trạch Thổ)"
-                    >
-                        Nhằm ngày <strong>12/10 Âm lịch</strong> (Ngày Mậu Thân • Đại Trạch Thổ)
-                    </p>
+                    <h2 class="festival-hero__title" id="festival-hero-title">---</h2>
+                    <p class="festival-hero__lunar" id="festival-hero-lunar">---</p>
                 </div>
 
                 <div class="festival-hero__detail-box">
-                    <p
-                        class="festival-hero__desc"
-                        id="festival-hero-desc"
-                        title="Ngày tôn vinh các nhà giáo và truyền thống Tôn sư trọng đạo tốt đẹp của dân tộc Việt Nam."
-                    >
-                        Ngày tôn vinh các nhà giáo và truyền thống "Tôn sư trọng đạo" tốt đẹp của dân tộc Việt Nam.
-                    </p>
+                    <p class="festival-hero__desc" id="festival-hero-desc">---</p>
                     <div class="festival-hero__hours-line">
                         <span class="festival-hero__hours-label">Giờ Hoàng Đạo trong ngày:</span>
-                        <strong
-                            class="festival-hero__hours-val"
-                            id="festival-hero-hours"
-                            title="Tý (23-1), Sửu (1-3), Thìn (7-9), Tỵ (9-11), Mùi (13-15), Tuất (19-21)"
-                        >
-                            Tý (23-1), Sửu (1-3), Thìn (7-9), Tỵ (9-11), Mùi (13-15), Tuất (19-21)
-                        </strong>
+                        <strong class="festival-hero__hours-val" id="festival-hero-hours">---</strong>
                     </div>
                 </div>
 
                 <footer class="festival-hero__footer">
-                    <a
-                        href="./day.html?date=2026-11-20"
-                        class="festival-hero__link"
-                        id="festival-hero-link"
-                        title="Mở trang Chi tiết Ngày để tra cứu đầy đủ 12 canh giờ và Lục Diệu của ngày lễ này"
-                    >
-                        <span>Mở tờ lịch ngày này</span>
-                        <span aria-hidden="true">→</span>
-                    </a>
-
+                    <div class="festival-hero__actions">
+                        <button
+                            type="button"
+                            class="festival-hero__link festival-hero__link--primary"
+                            id="festival-hero-guide-btn"
+                            aria-haspopup="dialog"
+                        >
+                            <span>Phong tục &amp; Lời chúc</span>
+                            <span aria-hidden="true">&#8599;</span>
+                        </button>
+                        <a href="./day.html" class="festival-hero__link" id="festival-hero-link">
+                            <span>Mở tờ lịch ngày này</span>
+                            <span aria-hidden="true">&#8594;</span>
+                        </a>
+                    </div>
                     <img
-                        src="./assets/icons/zodiac/snake.svg"
+                        src="./assets/icons/zodiac/horse.svg"
                         alt=""
                         aria-hidden="true"
                         class="festival-hero__zodiac"
@@ -2597,12 +2709,53 @@
                     />
                 </footer>
             </article>
+            <!-- Thẻ Bento nhỏ gọn: Tổng quan năm & Mùng 1 / Rằm gần nhất -->
+            <section class="festival-summary-card" id="festival-summary-card" aria-label="Tổng quan lễ tết trong năm">
+                <header class="festival-summary-card__head">
+                    <h3 class="festival-summary-card__title">
+                        Tổng Quan Năm <span id="festival-summary-year">2026</span>
+                    </h3>
+                    <span class="festival-summary-card__canchi" id="festival-summary-canchi">Bính Ngọ</span>
+                </header>
+
+                <div class="festival-summary-card__stats">
+                    <div class="festival-summary-card__stat">
+                        <strong id="festival-stat-total">0</strong>
+                        <span>Tổng sự kiện</span>
+                    </div>
+                    <div class="festival-summary-card__stat">
+                        <strong id="festival-stat-dayoff">0</strong>
+                        <span>Ngày nghỉ lễ</span>
+                    </div>
+                    <div class="festival-summary-card__stat">
+                        <strong id="festival-stat-lunar">0</strong>
+                        <span>Lễ Âm lịch</span>
+                    </div>
+                    <div class="festival-summary-card__stat">
+                        <strong id="festival-stat-buddhism">0</strong>
+                        <span>Phật giáo</span>
+                    </div>
+                </div>
+
+                <div class="festival-summary-card__moon" id="festival-summary-moon">
+                    <a href="./day.html" class="festival-summary-card__moon-link" id="festival-next-newmoon">
+                        <span class="festival-summary-card__moon-label" id="festival-next-newmoon-label"
+                            >Mùng 1 gần nhất</span
+                        >
+                        <strong id="festival-next-newmoon-date">--/--</strong>
+                    </a>
+                    <a href="./day.html" class="festival-summary-card__moon-link" id="festival-next-fullmoon">
+                        <span class="festival-summary-card__moon-label" id="festival-next-fullmoon-label"
+                            >Ngày Rằm gần nhất</span
+                        >
+                        <strong id="festival-next-fullmoon-date">--/--</strong>
+                    </a>
+                </div>
+            </section>
         </aside>
 
-        <!-- CỘT PHẢI: BỘ LỌC NĂM/QUÝ ĐỨNG YÊN (KHÔNG BỊ KẸT GIỮA COUNTDOWN) + VÙNG CUỘN CARD ĐỘC LẬP -->
         <div class="festival-cal__main-right">
-            <!-- 1. BỘ ĐIỀU KHIỂN NĂM (KHÓA TRONG 2025 - 2027), BỘ LỌC LOẠI LỄ & BENTO 4 QUÝ -->
-            <header class="festival-controls" aria-label="Bộ điều khiển và lọc sự kiện lễ tết theo 4 quý">
+            <header class="festival-controls" aria-label="Bộ điều khiển, tìm kiếm và lọc sự kiện lễ tết">
                 <div class="festival-controls__head">
                     <div class="festival-controls__intro">
                         <div class="festival-controls__eyebrow-row">
@@ -2613,7 +2766,7 @@
                                 aria-live="polite"
                                 aria-atomic="true"
                             >
-                                Đang hiển thị 15 / 38 sự kiện
+                                Đang hiển thị -- sự kiện
                             </span>
                         </div>
                         <h1 class="festival-controls__heading" id="festival-main-heading">
@@ -2624,26 +2777,27 @@
                     <div
                         class="festival-controls__year-toolbar"
                         role="group"
-                        aria-label="Chọn năm tra cứu (Giới hạn 2025 - 2027)"
+                        aria-label="Chọn năm tra cứu từ 1900 đến 2100"
                     >
                         <button
                             type="button"
                             class="month-cal__nav-btn"
                             id="festival-prev-year"
                             data-year-step="-1"
-                            aria-label="Xem lễ tết năm trước (2025)"
-                            title="Chuyển sang năm 2025"
+                            aria-label="Xem lễ tết năm trước"
                         >
-                            <span aria-hidden="true">‹</span>
+                            <span aria-hidden="true">&#10094;</span>
                         </button>
 
-                        <details class="month-cal__dropdown js-cal-dropdown" id="festival-year-dropdown">
+                        <details
+                            class="month-cal__dropdown js-cal-dropdown festival-controls__year-dropdown"
+                            id="festival-year-dropdown"
+                        >
                             <summary
                                 class="month-cal__summary"
-                                aria-label="Chọn năm tra cứu, hiện tại là Năm 2026"
+                                aria-label="Chọn năm tra cứu từ 1900 đến 2100"
                                 aria-expanded="false"
-                                aria-controls="festival-year-list"
-                                title="Mở danh sách chọn năm (2025 - 2027)"
+                                aria-controls="festival-year-popover"
                             >
                                 <span class="month-cal__summary-text" id="festival-year-label">Năm 2026</span>
                                 <img
@@ -2653,49 +2807,28 @@
                                     class="month-cal__arrow icon"
                                 />
                             </summary>
-                            <ul
-                                class="month-cal__dropdown-menu month-cal__dropdown-menu--year"
-                                id="festival-year-list"
-                                role="listbox"
-                                aria-label="Danh sách năm"
-                            >
-                                <li>
-                                    <button
-                                        type="button"
-                                        role="option"
-                                        aria-selected="false"
-                                        data-year="2025"
-                                        class="month-cal__option"
-                                        title="Xem lễ tết năm 2025"
+
+                            <div class="festival-controls__year-popover" id="festival-year-popover">
+                                <div class="festival-controls__year-search-wrap">
+                                    <label for="festival-year-search" class="festival-picker__sr-only"
+                                        >Gõ năm cần tra cứu (1900 - 2100)</label
                                     >
-                                        Năm 2025
-                                    </button>
-                                </li>
-                                <li>
-                                    <button
-                                        type="button"
-                                        role="option"
-                                        aria-selected="true"
-                                        data-year="2026"
-                                        class="month-cal__option is-selected"
-                                        title="Xem lễ tết năm 2026"
-                                    >
-                                        Năm 2026
-                                    </button>
-                                </li>
-                                <li>
-                                    <button
-                                        type="button"
-                                        role="option"
-                                        aria-selected="false"
-                                        data-year="2027"
-                                        class="month-cal__option"
-                                        title="Xem lễ tết năm 2027"
-                                    >
-                                        Năm 2027
-                                    </button>
-                                </li>
-                            </ul>
+                                    <input
+                                        type="search"
+                                        id="festival-year-search"
+                                        class="festival-controls__year-search"
+                                        inputmode="numeric"
+                                        placeholder="Gõ năm (VD: 1987, 2027)..."
+                                        autocomplete="off"
+                                    />
+                                </div>
+                                <ul
+                                    class="festival-controls__year-list"
+                                    id="festival-year-list"
+                                    role="listbox"
+                                    aria-label="Danh sách năm từ 1900 đến 2100"
+                                ></ul>
+                            </div>
                         </details>
 
                         <button
@@ -2703,10 +2836,9 @@
                             class="month-cal__nav-btn"
                             id="festival-next-year"
                             data-year-step="1"
-                            aria-label="Xem lễ tết năm sau (2027)"
-                            title="Chuyển sang năm 2027"
+                            aria-label="Xem lễ tết năm sau"
                         >
-                            <span aria-hidden="true">›</span>
+                            <span aria-hidden="true">&#10095;</span>
                         </button>
                     </div>
                 </div>
@@ -2719,10 +2851,21 @@
                             data-festival-filter="all"
                             aria-pressed="true"
                             aria-controls="festival-bento-grid"
-                            title="Hiển thị cả sự kiện Âm lịch và Dương lịch"
                         >
-                            <span>Tất cả sự kiện</span>
-                            <small id="count-filter-all">38</small>
+                            <span>Tất cả</span>
+                            <small id="count-filter-all">0</small>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="festival-controls__filter-btn"
+                            data-festival-filter="dayoff"
+                            aria-pressed="false"
+                            aria-controls="festival-bento-grid"
+                        >
+                            <i class="festival-cal__dot festival-cal__dot--dayoff" aria-hidden="true"></i>
+                            <span>Nghỉ lễ</span>
+                            <small id="count-filter-dayoff">0</small>
                         </button>
 
                         <button
@@ -2731,11 +2874,10 @@
                             data-festival-filter="lunar"
                             aria-pressed="false"
                             aria-controls="festival-bento-grid"
-                            title="Chỉ hiển thị các ngày Lễ Tết truyền thống tính theo Âm lịch"
                         >
                             <i class="festival-cal__dot festival-cal__dot--lunar" aria-hidden="true"></i>
                             <span>Lễ Âm lịch</span>
-                            <small id="count-filter-lunar">15</small>
+                            <small id="count-filter-lunar">0</small>
                         </button>
 
                         <button
@@ -2744,11 +2886,22 @@
                             data-festival-filter="solar"
                             aria-pressed="false"
                             aria-controls="festival-bento-grid"
-                            title="Chỉ hiển thị các ngày Lễ kỷ niệm tính theo Dương lịch"
                         >
                             <i class="festival-cal__dot festival-cal__dot--solar" aria-hidden="true"></i>
                             <span>Lễ Dương lịch</span>
-                            <small id="count-filter-solar">23</small>
+                            <small id="count-filter-solar">0</small>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="festival-controls__filter-btn"
+                            data-festival-filter="buddhism"
+                            aria-pressed="false"
+                            aria-controls="festival-bento-grid"
+                        >
+                            <i class="festival-cal__dot festival-cal__dot--buddhism" aria-hidden="true"></i>
+                            <span>Phật giáo</span>
+                            <small id="count-filter-buddhism">0</small>
                         </button>
 
                         <button
@@ -2757,34 +2910,55 @@
                             data-festival-filter="upcoming"
                             aria-pressed="false"
                             aria-controls="festival-bento-grid"
-                            title="Chỉ hiển thị các sự kiện sắp diễn ra tính từ hôm nay"
                         >
-                            <span aria-hidden="true">✨</span>
+                            <img
+                                src="./assets/icons/fengshui/hoang-dao.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="festival-controls__filter-icon"
+                            />
                             <span>Sắp diễn ra</span>
-                            <small id="count-filter-upcoming">6</small>
+                            <small id="count-filter-upcoming">0</small>
                         </button>
                     </div>
 
-                    <button
-                        type="button"
-                        class="festival-controls__reset-btn"
-                        id="festival-reset-btn"
-                        data-action="reset-filters"
-                        aria-controls="festival-bento-grid"
-                        title="Quay về chế độ xem Tất cả sự kiện Cả năm"
-                        hidden
-                    >
-                        <span aria-hidden="true">↺</span>
-                        <span>Xem cả năm</span>
-                    </button>
+                    <div class="festival-controls__search-group">
+                        <div class="festival-controls__search-wrap">
+                            <i
+                                class="festival-controls__search-icon festival-svg-icon festival-svg-icon--search"
+                                aria-hidden="true"
+                            ></i>
+                            <label for="festival-search-input" class="festival-picker__sr-only"
+                                >Tìm kiếm tên ngày lễ</label
+                            >
+                            <input
+                                type="search"
+                                id="festival-search-input"
+                                class="festival-controls__search-input"
+                                placeholder="Tìm nhanh (VD: Thần Tài, Vu Lan)..."
+                                autocomplete="off"
+                            />
+                        </div>
+
+                        <button
+                            type="button"
+                            class="festival-controls__reset-btn"
+                            id="festival-reset-btn"
+                            data-action="reset-filters"
+                            aria-controls="festival-bento-grid"
+                            hidden
+                        >
+                            <i class="festival-svg-icon festival-svg-icon--reset" aria-hidden="true"></i>
+                            <span>Xem cả năm</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Bento 4 Quý (Xuân - Hạ - Thu - Đông) + Ô Master "Cả năm" -->
                 <div
                     class="festival-seasons-bento"
                     id="festival-jump-grid"
                     role="tablist"
-                    aria-label="Lọc sự kiện theo 4 quý Xuân Hạ Thu Đông (Dùng phím mũi tên trái/phải để di chuyển)"
+                    aria-label="Lọc sự kiện theo 4 quý Xuân Hạ Thu Đông"
                 >
                     <button
                         type="button"
@@ -2795,7 +2969,6 @@
                         tabindex="0"
                         data-month-filter="all"
                         data-quarter="all"
-                        title="Hiển thị toàn bộ sự kiện tiêu biểu trong cả 4 quý của năm"
                     >
                         <img
                             src="./assets/icons/calendarRange.svg"
@@ -2811,7 +2984,6 @@
                         role="group"
                         aria-labelledby="festival-q1-label"
                         data-quarter="1"
-                        data-season="spring"
                     >
                         <span class="festival-seasons-bento__q-label" id="festival-q1-label">Quý I • Mùa Xuân</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
@@ -2824,7 +2996,6 @@
                                 tabindex="-1"
                                 data-month-filter="1"
                                 data-quarter="1"
-                                title="Tháng 1 (Mùa Xuân): Tết Dương lịch, Ngày Học sinh - Sinh viên VN"
                             >
                                 T1
                             </button>
@@ -2837,8 +3008,6 @@
                                 tabindex="-1"
                                 data-month-filter="2"
                                 data-quarter="1"
-                                data-has-major="true"
-                                title="Tháng 2 (Mùa Xuân): Có Đại lễ Tết Nguyên Đán Bính Ngọ"
                             >
                                 T2
                             </button>
@@ -2851,7 +3020,6 @@
                                 tabindex="-1"
                                 data-month-filter="3"
                                 data-quarter="1"
-                                title="Tháng 3 (Mùa Xuân): Tết Nguyên Tiêu, Quốc tế Phụ nữ 8/3"
                             >
                                 T3
                             </button>
@@ -2863,7 +3031,6 @@
                         role="group"
                         aria-labelledby="festival-q2-label"
                         data-quarter="2"
-                        data-season="summer"
                     >
                         <span class="festival-seasons-bento__q-label" id="festival-q2-label">Quý II • Mùa Hạ</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
@@ -2876,8 +3043,6 @@
                                 tabindex="-1"
                                 data-month-filter="4"
                                 data-quarter="2"
-                                data-has-major="true"
-                                title="Tháng 4 (Mùa Hạ): Có Đại lễ Giỗ Tổ Hùng Vương & 30/4"
                             >
                                 T4
                             </button>
@@ -2890,8 +3055,6 @@
                                 tabindex="-1"
                                 data-month-filter="5"
                                 data-quarter="2"
-                                data-has-major="true"
-                                title="Tháng 5 (Mùa Hạ): Quốc tế Lao động 1/5 & Đại lễ Phật Đản"
                             >
                                 T5
                             </button>
@@ -2904,7 +3067,6 @@
                                 tabindex="-1"
                                 data-month-filter="6"
                                 data-quarter="2"
-                                title="Tháng 6 (Mùa Hạ): Quốc tế Thiếu nhi 1/6, Tết Đoan Ngọ"
                             >
                                 T6
                             </button>
@@ -2916,7 +3078,6 @@
                         role="group"
                         aria-labelledby="festival-q3-label"
                         data-quarter="3"
-                        data-season="autumn"
                     >
                         <span class="festival-seasons-bento__q-label" id="festival-q3-label">Quý III • Mùa Thu</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
@@ -2929,7 +3090,6 @@
                                 tabindex="-1"
                                 data-month-filter="7"
                                 data-quarter="3"
-                                title="Tháng 7 (Mùa Thu): Ngày Thương binh - Liệt sĩ 27/7"
                             >
                                 T7
                             </button>
@@ -2942,7 +3102,6 @@
                                 tabindex="-1"
                                 data-month-filter="8"
                                 data-quarter="3"
-                                title="Tháng 8 (Mùa Thu): Cách mạng Tháng Tám, Lễ Vu Lan"
                             >
                                 T8
                             </button>
@@ -2955,8 +3114,6 @@
                                 tabindex="-1"
                                 data-month-filter="9"
                                 data-quarter="3"
-                                data-has-major="true"
-                                title="Tháng 9 (Mùa Thu): Có Đại lễ Quốc khánh 2/9 & Tết Trung Thu"
                             >
                                 T9
                             </button>
@@ -2968,7 +3125,6 @@
                         role="group"
                         aria-labelledby="festival-q4-label"
                         data-quarter="4"
-                        data-season="winter"
                     >
                         <span class="festival-seasons-bento__q-label" id="festival-q4-label">Quý IV • Mùa Đông</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
@@ -2981,7 +3137,6 @@
                                 tabindex="-1"
                                 data-month-filter="10"
                                 data-quarter="4"
-                                title="Tháng 10 (Mùa Đông): Giải phóng Thủ đô, Phụ nữ VN 20/10"
                             >
                                 T10
                             </button>
@@ -2994,7 +3149,6 @@
                                 tabindex="-1"
                                 data-month-filter="11"
                                 data-quarter="4"
-                                title="Tháng 11 (Mùa Đông): Ngày Nhà giáo Việt Nam 20/11"
                             >
                                 T11
                             </button>
@@ -3007,8 +3161,6 @@
                                 tabindex="-1"
                                 data-month-filter="12"
                                 data-quarter="4"
-                                data-has-major="true"
-                                title="Tháng 12 (Mùa Đông): Ngày QĐND Việt Nam & Lễ Giáng Sinh"
                             >
                                 T12
                             </button>
@@ -3017,7 +3169,6 @@
                 </div>
             </header>
 
-            <!-- 2. KHUNG LƯỚI BENTO SỰ KIỆN CÓ SCROLL ĐỘC LẬP -->
             <div
                 class="festival-bento-box"
                 role="region"
@@ -3027,1553 +3178,168 @@
             >
                 <div class="festival-bento-box__bar">
                     <span class="festival-bento-box__hint">
-                        💡 Rê chuột vào card để xem nhanh trên Hero trái • Bấm chọn card để ghim lên Đồng hồ đếm ngược
+                        <i class="festival-svg-icon festival-svg-icon--info" aria-hidden="true"></i>
+                        <span
+                            >Bấm vào bất kỳ thẻ lễ nào để đồng bộ xem chi tiết bên trái và ghim lên Đồng hồ đếm
+                            ngược.</span
+                        >
                     </span>
                 </div>
 
+                <div class="festival-bento-grid" id="festival-bento-grid"></div>
+
                 <div
-                    class="festival-bento-box__scroll-viewport"
-                    id="festival-scroll-viewport"
-                    tabindex="0"
-                    role="region"
-                    aria-label="Vùng cuộn danh sách thẻ sự kiện lễ tết"
+                    class="festival-bento-box__empty"
+                    id="festival-empty-state"
+                    role="status"
+                    aria-live="polite"
+                    hidden
                 >
-                    <div class="festival-bento-grid" id="festival-bento-grid">
-                        <!-- [ĐẠI LỄ 2x2 #1] GIỖ TỔ HÙNG VƯƠNG -->
-                        <button
-                            type="button"
-                            class="festival-tile festival-tile--major"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="gio-to-hung-vuong"
-                            data-major="true"
-                            data-extra="false"
-                            data-date="2026-04-26"
-                            data-solar="26/04"
-                            data-lunar="10/03"
-                            data-lunar-day="10"
-                            data-lunar-month="3"
-                            data-weekday="Chủ Nhật"
-                            data-month="4"
-                            data-calendar-type="lunar"
-                            data-zodiac="dragon"
-                            title="Bấm để ghim đếm ngược: Đại lễ Giỗ Tổ Hùng Vương (10/3 Âm lịch - 26/04/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-04-26" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__major-tag">Đại Lễ Quốc Gia</span>
-                                <span class="festival-tile__type-pill">10/3 Âm Lịch</span>
-                            </div>
-                            <div class="festival-tile__main">
-                                <h3 class="festival-tile__title" itemprop="name">Giỗ Tổ Hùng Vương</h3>
-                                <p class="festival-tile__desc" itemprop="description">
-                                    "Dù ai đi ngược về xuôi, nhớ ngày Giỗ Tổ mùng Mười tháng Ba" — Ngày Quốc giỗ tưởng
-                                    nhớ công đức dựng nước của các Vua Hùng.
-                                </p>
-                            </div>
-                            <div class="festival-tile__foot">
-                                <div class="festival-tile__big-date">
-                                    <time itemprop="startDate" datetime="2026-04-26" class="festival-tile__big-num"
-                                        >26/04</time
-                                    >
-                                    <span class="festival-tile__big-sub">Chủ Nhật • Tháng 4 Dương lịch</span>
-                                </div>
-                                <span class="festival-tile__cta" aria-hidden="true">🎯</span>
-                            </div>
-                            <img
-                                src="./assets/icons/zodiac/dragon.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="festival-tile__zodiac"
-                            />
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #1] TẾT DƯƠNG LỊCH -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tet-duong-lich"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-01-01"
-                            data-solar="01/01"
-                            data-lunar="13/11"
-                            data-weekday="Thứ Năm"
-                            data-month="1"
-                            data-calendar-type="solar"
-                            data-zodiac="horse"
-                            data-desc="Ngày đầu tiên của năm mới theo lịch Gregorius, khởi đầu chu kỳ công việc và kế hoạch mới."
-                            title="Bấm để xem đếm ngược: Tết Dương lịch (01/01/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-01-01" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">01/01</span>
-                                <span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Tết Dương Lịch Năm Mới</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-01-01">Thứ Năm</time> • 13/11
-                                    <abbr title="Âm lịch">ÂL</abbr>
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #2] TẾT ÔNG CÔNG ÔNG TÁO -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="ong-cong-ong-tao"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-02-10"
-                            data-solar="10/02"
-                            data-lunar="23/12"
-                            data-lunar-day="23"
-                            data-lunar-month="12"
-                            data-weekday="Thứ Ba"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="dog"
-                            data-desc="Lễ tiễn Ông Công Ông Táo chầu trời ngày 23 tháng Chạp, dọn dẹp bếp lửa và chuẩn bị đón Tết."
-                            title="Bấm để xem đếm ngược: Tết Ông Công Ông Táo (23 tháng Chạp - 10/02/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-10" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">10/02</span>
-                                <span class="festival-tile__badge festival-tile__badge--lunar">23/12 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Tết Ông Công Ông Táo</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-02-10">Thứ Ba</time> • 23 tháng Chạp
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #3] VALENTINE -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="valentine"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-02-14"
-                            data-solar="14/02"
-                            data-lunar="27/12"
-                            data-weekday="Thứ Bảy"
-                            data-month="2"
-                            data-calendar-type="solar"
-                            data-zodiac="tiger"
-                            data-desc="Ngày Lễ Tình Nhân 14/2 tôn vinh tình yêu đôi lứa và sự gắn kết yêu thương."
-                            title="Bấm để xem đếm ngược: Lễ Tình nhân Valentine (14/02/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-14" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">14/02</span>
-                                <span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Lễ Tình Nhân (Valentine)</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-02-14">Thứ Bảy</time> • 27/12 ÂL
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [ĐẠI LỄ 2x2 #2] TẾT NGUYÊN ĐÁN BÍNH NGỌ -->
-                        <button
-                            type="button"
-                            class="festival-tile festival-tile--major"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tet-nguyen-dan"
-                            data-major="true"
-                            data-extra="false"
-                            data-date="2026-02-17"
-                            data-solar="17/02"
-                            data-lunar="01/01"
-                            data-lunar-day="1"
-                            data-lunar-month="1"
-                            data-weekday="Thứ Ba"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="horse"
-                            title="Bấm để ghim đếm ngược: Đại lễ Mùng 1 Tết Nguyên Đán Bính Ngọ (17/02/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-17" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__major-tag">Đại Lễ Cổ Truyền</span>
-                                <span class="festival-tile__type-pill">Mùng 1/1 Âm Lịch</span>
-                            </div>
-                            <div class="festival-tile__main">
-                                <h3 class="festival-tile__title" itemprop="name">Tết Nguyên Đán Bính Ngọ</h3>
-                                <p class="festival-tile__desc" itemprop="description">
-                                    Khởi đầu năm mới Bính Ngọ (Thiên Hà Thủy) • Ngày Quý Tỵ • Giờ Hoàng Đạo xuất hành
-                                    đầu năm: Sửu, Thìn, Ngọ.
-                                </p>
-                            </div>
-                            <div class="festival-tile__foot">
-                                <div class="festival-tile__big-date">
-                                    <time itemprop="startDate" datetime="2026-02-17" class="festival-tile__big-num"
-                                        >17/02</time
-                                    >
-                                    <span class="festival-tile__big-sub">Thứ Ba • Mùng 1 Tết Âm lịch</span>
-                                </div>
-                                <span class="festival-tile__cta" aria-hidden="true">🎯</span>
-                            </div>
-                            <img
-                                src="./assets/icons/zodiac/horse.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="festival-tile__zodiac"
-                            />
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #4] NGÀY VÍA THẦN TÀI -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="via-than-tai"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-02-26"
-                            data-solar="26/02"
-                            data-lunar="10/01"
-                            data-lunar-day="10"
-                            data-lunar-month="1"
-                            data-weekday="Thứ Năm"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="tiger"
-                            data-desc="Mùng 10 tháng Giêng vía Thần Tài, ngày cầu tài lộc, mua vàng lấy may và khai trương đầu xuân."
-                            title="Bấm để xem đếm ngược: Ngày vía Thần Tài (26/02/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-26" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">26/02</span>
-                                <span class="festival-tile__badge festival-tile__badge--lunar">10/01 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Vía Thần Tài</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-02-26">Thứ Năm</time> • Cầu tài khai lộc
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #5] TẾT NGUYÊN TIÊU -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tet-nguyen-tieu"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-03-03"
-                            data-solar="03/03"
-                            data-lunar="15/01"
-                            data-lunar-day="15"
-                            data-lunar-month="1"
-                            data-weekday="Thứ Ba"
-                            data-month="3"
-                            data-calendar-type="lunar"
-                            data-zodiac="goat"
-                            data-desc="Rằm tháng Giêng (Tết Thượng Nguyên) — Lễ cầu bình an đầu năm tại các chùa và gia đình."
-                            title="Bấm để xem đếm ngược: Tết Nguyên Tiêu - Rằm tháng Giêng (03/03/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-03-03" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">03/03</span>
-                                <span class="festival-tile__badge festival-tile__badge--lunar">15/01 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name"
-                                    >Tết Nguyên Tiêu (Rằm Tháng Giêng)</strong
-                                >
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-03-03">Thứ Ba</time> • Thượng Nguyên
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #6] QUỐC TẾ PHỤ NỮ -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="quoc-te-phu-nu"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-03-08"
-                            data-solar="08/03"
-                            data-lunar="20/01"
-                            data-weekday="Chủ Nhật"
-                            data-month="3"
-                            data-calendar-type="solar"
-                            data-zodiac="mouse"
-                            data-desc="Ngày Quốc tế Phụ nữ 8/3 tôn vinh vẻ đẹp, sự cống hiến của một nửa thế giới."
-                            title="Bấm để xem đếm ngược: Ngày Quốc tế Phụ nữ 8/3 (08/03/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-03-08" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">08/03</span>
-                                <span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Quốc Tế Phụ Nữ</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-03-08">Chủ Nhật</time> • 20/01 ÂL
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #7] GIẢI PHÓNG MIỀN NAM -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="giai-phong-mien-nam"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-04-30"
-                            data-solar="30/04"
-                            data-lunar="14/03"
-                            data-weekday="Thứ Năm"
-                            data-month="4"
-                            data-calendar-type="solar"
-                            data-zodiac="snake"
-                            data-desc="Ngày Giải phóng miền Nam, thống nhất đất nước 30/04 — Mốc son chói lọi của lịch sử dân tộc."
-                            title="Bấm để xem đếm ngược: Ngày Giải phóng miền Nam (30/04/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-04-30" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">30/04</span>
-                                <span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name"
-                                    >Giải Phóng Miền Nam, Thống Nhất</strong
-                                >
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-04-30">Thứ Năm</time> • 14/03 ÂL
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #8] QUỐC TẾ LAO ĐỘNG -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="quoc-te-lao-dong"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-05-01"
-                            data-solar="01/05"
-                            data-lunar="15/03"
-                            data-weekday="Thứ Sáu"
-                            data-month="5"
-                            data-calendar-type="solar"
-                            data-zodiac="horse"
-                            data-desc="Ngày Quốc tế Lao động 1/5 tôn vinh giai cấp lao động và tinh thần đoàn kết."
-                            title="Bấm để xem đếm ngược: Ngày Quốc tế Lao động 1/5 (01/05/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-05-01" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">01/05</span>
-                                <span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Quốc Tế Lao Động</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-05-01">Thứ Sáu</time> • 15/03 ÂL
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [ĐẠI LỄ 2x2 #3] QUỐC KHÁNH VIỆT NAM -->
-                        <button
-                            type="button"
-                            class="festival-tile festival-tile--major"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="quoc-khanh-2-9"
-                            data-major="true"
-                            data-extra="false"
-                            data-date="2026-09-02"
-                            data-solar="02/09"
-                            data-lunar="21/07"
-                            data-weekday="Thứ Tư"
-                            data-month="9"
-                            data-calendar-type="solar"
-                            data-zodiac="dog"
-                            title="Bấm để ghim đếm ngược: Ngày Quốc khánh Việt Nam (02/09/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-09-02" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__major-tag">Đại Lễ Quốc Khánh</span>
-                                <span class="festival-tile__type-pill">Dương Lịch</span>
-                            </div>
-                            <div class="festival-tile__main">
-                                <h3 class="festival-tile__title" itemprop="name">Quốc Khánh Việt Nam 2/9</h3>
-                                <p class="festival-tile__desc" itemprop="description">
-                                    Kỷ niệm ngày Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba
-                                    Đình, khai sinh nước Việt Nam Dân chủ Cộng hòa.
-                                </p>
-                            </div>
-                            <div class="festival-tile__foot">
-                                <div class="festival-tile__big-date">
-                                    <time itemprop="startDate" datetime="2026-09-02" class="festival-tile__big-num"
-                                        >02/09</time
-                                    >
-                                    <span class="festival-tile__big-sub">Thứ Tư • 21/07 Âm lịch</span>
-                                </div>
-                                <span class="festival-tile__cta" aria-hidden="true">🎯</span>
-                            </div>
-                            <img
-                                src="./assets/icons/zodiac/dog.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="festival-tile__zodiac"
-                            />
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #9] TẾT ĐOAN NGỌ -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tet-doan-ngo"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-06-19"
-                            data-solar="19/06"
-                            data-lunar="05/05"
-                            data-lunar-day="5"
-                            data-lunar-month="5"
-                            data-weekday="Thứ Sáu"
-                            data-month="6"
-                            data-calendar-type="lunar"
-                            data-zodiac="goat"
-                            data-desc="Tết Đoan Ngọ mùng 5 tháng 5 Âm lịch — Phong tục diệt sâu bọ, thưởng thức rượu nếp và hoa quả đầu mùa."
-                            title="Bấm để xem đếm ngược: Tết Đoan Ngọ (19/06/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-06-19" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">19/06</span>
-                                <span class="festival-tile__badge festival-tile__badge--lunar">05/05 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Tết Đoan Ngọ (Mùng 5/5)</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-06-19">Thứ Sáu</time> • Tết giữa năm
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #10] LỄ VU LAN -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="le-vu-lan"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-08-27"
-                            data-solar="27/08"
-                            data-lunar="15/07"
-                            data-lunar-day="15"
-                            data-lunar-month="7"
-                            data-weekday="Thứ Năm"
-                            data-month="8"
-                            data-calendar-type="lunar"
-                            data-zodiac="dragon"
-                            data-desc="Đại lễ Vu Lan Báo Hiếu (Rằm tháng Bảy Âm lịch) — Dịp tưởng nhớ công ơn sinh thành dưỡng dục của cha mẹ."
-                            title="Bấm để xem đếm ngược: Lễ Vu Lan Báo Hiếu (27/08/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-08-27" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">27/08</span>
-                                <span class="festival-tile__badge festival-tile__badge--lunar">15/07 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Đại Lễ Vu Lan Báo Hiếu</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-08-27">Thứ Năm</time> • Rằm tháng Bảy
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #11] TẾT TRUNG THU -->
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tet-trung-thu"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-09-25"
-                            data-solar="25/09"
-                            data-lunar="15/08"
-                            data-lunar-day="15"
-                            data-lunar-month="8"
-                            data-weekday="Thứ Sáu"
-                            data-month="9"
-                            data-calendar-type="lunar"
-                            data-zodiac="rooster"
-                            data-desc="Tết Trung Thu Rằm tháng Tám — Đêm hội trăng rằm đoàn viên, phá cỗ trông trăng và rước đèn."
-                            title="Bấm để xem đếm ngược: Tết Trung Thu (25/09/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-09-25" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">25/09</span>
-                                <span class="festival-tile__badge festival-tile__badge--lunar">15/08 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Tết Trung Thu Đoàn Viên</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-09-25">Thứ Sáu</time> • Rằm tháng Tám
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- [LỄ THƯỜNG 1x1 #12] NGÀY NHÀ GIÁO VIỆT NAM -->
-                        <button
-                            type="button"
-                            class="festival-tile is-active"
-                            tabindex="0"
-                            aria-pressed="true"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="nha-giao-viet-nam"
-                            data-major="false"
-                            data-extra="false"
-                            data-date="2026-11-20"
-                            data-solar="20/11"
-                            data-lunar="12/10"
-                            data-weekday="Thứ Sáu"
-                            data-month="11"
-                            data-calendar-type="solar"
-                            data-zodiac="snake"
-                            data-desc="Ngày tôn vinh các nhà giáo và truyền thống 'Tôn sư trọng đạo' tốt đẹp của dân tộc Việt Nam."
-                            title="Đang chọn đếm ngược: Ngày Nhà giáo Việt Nam 20/11 (20/11/2026)"
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-11-20" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">20/11</span>
-                                <span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Nhà Giáo Việt Nam</strong>
-                                <span class="festival-tile__meta">
-                                    <time itemprop="startDate" datetime="2026-11-20">Thứ Sáu</time> • 12/10 ÂL
-                                </span>
-                            </div>
-                        </button>
-
-                        <!-- ==================== NHÓM MỞ RỘNG (data-extra="true" + hidden) ==================== -->
-                        <button
-                            type="button"
-                            class="festival-tile festival-tile--major"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="giao-thua-tet"
-                            data-major="true"
-                            data-extra="true"
-                            data-date="2026-02-16"
-                            data-solar="16/02"
-                            data-lunar="29/12"
-                            data-lunar-day="29"
-                            data-lunar-month="12"
-                            data-weekday="Thứ Hai"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="dragon"
-                            title="Bấm để ghim đếm ngược: Đêm Giao Thừa Tết Nguyên Đán Bính Ngọ (16/02/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-16" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__major-tag">Thời Khắc Thiêng Liêng</span>
-                                <span class="festival-tile__type-pill">29 Tháng Chạp</span>
-                            </div>
-                            <div class="festival-tile__main">
-                                <h3 class="festival-tile__title" itemprop="name">Đêm Giao Thừa Bính Ngọ</h3>
-                                <p class="festival-tile__desc" itemprop="description">
-                                    Lễ Trừ Tịch tiễn năm cũ Ất Tỵ, đón tân niên Bính Ngọ và thực hành nghi lễ cúng Giao
-                                    Thừa ngoài trời, trong nhà.
-                                </p>
-                            </div>
-                            <div class="festival-tile__foot">
-                                <div class="festival-tile__big-date">
-                                    <time itemprop="startDate" datetime="2026-02-16" class="festival-tile__big-num"
-                                        >16/02</time
-                                    >
-                                    <span class="festival-tile__big-sub">Thứ Hai • Tất niên tháng Chạp</span>
-                                </div>
-                                <span class="festival-tile__cta" aria-hidden="true">🎯</span>
-                            </div>
-                            <img
-                                src="./assets/icons/zodiac/dragon.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="festival-tile__zodiac"
-                            />
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="hoc-sinh-sinh-vien"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-01-09"
-                            data-solar="09/01"
-                            data-lunar="21/11"
-                            data-weekday="Thứ Sáu"
-                            data-month="1"
-                            data-calendar-type="solar"
-                            data-zodiac="tiger"
-                            title="Ngày Học sinh - Sinh viên Việt Nam (09/01/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-01-09" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">09/01</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Học Sinh - Sinh Viên VN</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-01-09">Thứ Sáu</time> • 21/11 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="thanh-lap-dang"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-02-03"
-                            data-solar="03/02"
-                            data-lunar="16/12"
-                            data-weekday="Thứ Ba"
-                            data-month="2"
-                            data-calendar-type="solar"
-                            data-zodiac="cat"
-                            title="Ngày thành lập Đảng Cộng sản Việt Nam (03/02/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-03" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">03/02</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Thành Lập Đảng CSVN</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-02-03">Thứ Ba</time> • 16/12 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="mung-2-tet"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-02-18"
-                            data-solar="18/02"
-                            data-lunar="02/01"
-                            data-lunar-day="2"
-                            data-lunar-month="1"
-                            data-weekday="Thứ Tư"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="horse"
-                            title="Mùng 2 Tết Nguyên Đán (18/02/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-18" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">18/02</span
-                                ><span class="festival-tile__badge festival-tile__badge--lunar">02/01 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Mùng 2 Tết Nguyên Đán</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-02-18">Thứ Tư</time> • Tết bên
-                                    ngoại</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="mung-3-tet"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-02-19"
-                            data-solar="19/02"
-                            data-lunar="03/01"
-                            data-lunar-day="3"
-                            data-lunar-month="1"
-                            data-weekday="Thứ Năm"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="goat"
-                            title="Mùng 3 Tết Nguyên Đán (19/02/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-19" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">19/02</span
-                                ><span class="festival-tile__badge festival-tile__badge--lunar">03/01 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Mùng 3 Tết Nguyên Đán</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-02-19">Thứ Năm</time> • Tết thầy cô</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="via-ngoc-hoang"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-02-25"
-                            data-solar="25/02"
-                            data-lunar="09/01"
-                            data-lunar-day="9"
-                            data-lunar-month="1"
-                            data-weekday="Thứ Tư"
-                            data-month="2"
-                            data-calendar-type="lunar"
-                            data-zodiac="buffalo"
-                            title="Ngày vía Ngọc Hoàng (25/02/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-25" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">25/02</span
-                                ><span class="festival-tile__badge festival-tile__badge--lunar">09/01 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Vía Ngọc Hoàng</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-02-25">Thứ Tư</time> • Mùng 9 tháng
-                                    Giêng</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="thay-thuoc-vn"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-02-27"
-                            data-solar="27/02"
-                            data-lunar="11/01"
-                            data-weekday="Thứ Sáu"
-                            data-month="2"
-                            data-calendar-type="solar"
-                            data-zodiac="cat"
-                            title="Ngày Thầy thuốc Việt Nam (27/02/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-02-27" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">27/02</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Thầy Thuốc Việt Nam</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-02-27">Thứ Sáu</time> • 11/01 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="quoc-te-hanh-phuc"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-03-20"
-                            data-solar="20/03"
-                            data-lunar="02/02"
-                            data-weekday="Thứ Sáu"
-                            data-month="3"
-                            data-calendar-type="solar"
-                            data-zodiac="mouse"
-                            title="Ngày Quốc tế Hạnh phúc (20/03/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-03-20" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">20/03</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Quốc Tế Hạnh Phúc</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-03-20">Thứ Sáu</time> • 02/02 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="thanh-lap-doan"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-03-26"
-                            data-solar="26/03"
-                            data-lunar="08/02"
-                            data-weekday="Thứ Năm"
-                            data-month="3"
-                            data-calendar-type="solar"
-                            data-zodiac="horse"
-                            title="Ngày thành lập Đoàn TNCS Hồ Chí Minh (26/03/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-03-26" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">26/03</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Thành Lập Đoàn TNCS HCM</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-03-26">Thứ Năm</time> • 08/02 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile festival-tile--major"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="dai-le-phat-dan"
-                            data-major="true"
-                            data-extra="true"
-                            data-date="2026-05-31"
-                            data-solar="31/05"
-                            data-lunar="15/04"
-                            data-lunar-day="15"
-                            data-lunar-month="4"
-                            data-weekday="Chủ Nhật"
-                            data-month="5"
-                            data-calendar-type="lunar"
-                            data-zodiac="mouse"
-                            title="Đại lễ Phật Đản - Rằm tháng Tư Âm lịch (31/05/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-05-31" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__major-tag">Đại Lễ Phật Giáo</span>
-                                <span class="festival-tile__type-pill">15/4 Âm Lịch</span>
-                            </div>
-                            <div class="festival-tile__main">
-                                <h3 class="festival-tile__title" itemprop="name">Đại Lễ Phật Đản (Vesak)</h3>
-                                <p class="festival-tile__desc" itemprop="description">
-                                    Kỷ niệm ngày Đức Phật Thích Ca Mâu Ni đản sinh (Rằm tháng Tư Âm lịch) — Ngày cầu an,
-                                    hướng thiện và thực hành từ bi.
-                                </p>
-                            </div>
-                            <div class="festival-tile__foot">
-                                <div class="festival-tile__big-date">
-                                    <time itemprop="startDate" datetime="2026-05-31" class="festival-tile__big-num"
-                                        >31/05</time
-                                    >
-                                    <span class="festival-tile__big-sub">Chủ Nhật • Rằm tháng Tư ÂL</span>
-                                </div>
-                                <span class="festival-tile__cta" aria-hidden="true">🎯</span>
-                            </div>
-                            <img
-                                src="./assets/icons/zodiac/mouse.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="festival-tile__zodiac"
-                            />
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tiet-thanh-minh"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-04-05"
-                            data-solar="05/04"
-                            data-lunar="18/02"
-                            data-lunar-day="18"
-                            data-lunar-month="2"
-                            data-weekday="Chủ Nhật"
-                            data-month="4"
-                            data-calendar-type="lunar"
-                            data-zodiac="dragon"
-                            title="Tết Thanh Minh - Lễ Tảo mộ (05/04/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-04-05" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">05/04</span
-                                ><span class="festival-tile__badge festival-tile__badge--lunar">18/02 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Tết Thanh Minh (Tảo Mộ)</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-04-05">Chủ Nhật</time> • Tiết Thanh
-                                    Minh</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="tet-han-thuc"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-04-19"
-                            data-solar="19/04"
-                            data-lunar="03/03"
-                            data-lunar-day="3"
-                            data-lunar-month="3"
-                            data-weekday="Chủ Nhật"
-                            data-month="4"
-                            data-calendar-type="lunar"
-                            data-zodiac="horse"
-                            title="Tết Hàn Thực (19/04/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-04-19" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">19/04</span
-                                ><span class="festival-tile__badge festival-tile__badge--lunar">03/03 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Tết Hàn Thực (Mùng 3/3)</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-04-19">Chủ Nhật</time> • Bánh trôi bánh
-                                    chay</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="ngay-sach-vn"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-04-21"
-                            data-solar="21/04"
-                            data-lunar="05/03"
-                            data-weekday="Thứ Ba"
-                            data-month="4"
-                            data-calendar-type="solar"
-                            data-zodiac="monkey"
-                            title="Ngày Sách Việt Nam (21/04/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-04-21" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">21/04</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Sách Việt Nam</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-04-21">Thứ Ba</time> • 05/03 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="dien-bien-phu"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-05-07"
-                            data-solar="07/05"
-                            data-lunar="21/03"
-                            data-weekday="Thứ Năm"
-                            data-month="5"
-                            data-calendar-type="solar"
-                            data-zodiac="mouse"
-                            title="Chiến thắng Điện Biên Phủ (07/05/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-05-07" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">07/05</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Chiến Thắng Điện Biên Phủ</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-05-07">Thứ Năm</time> • 21/03 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="quoc-te-thieu-nhi"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-06-01"
-                            data-solar="01/06"
-                            data-lunar="16/04"
-                            data-weekday="Thứ Hai"
-                            data-month="6"
-                            data-calendar-type="solar"
-                            data-zodiac="buffalo"
-                            title="Ngày Quốc tế Thiếu nhi (01/06/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-06-01" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">01/06</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Quốc Tế Thiếu Nhi</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-06-01">Thứ Hai</time> • 16/04 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="bao-chi-vn"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-06-21"
-                            data-solar="21/06"
-                            data-lunar="07/05"
-                            data-weekday="Chủ Nhật"
-                            data-month="6"
-                            data-calendar-type="solar"
-                            data-zodiac="rooster"
-                            title="Ngày Báo chí Cách mạng Việt Nam (21/06/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-06-21" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">21/06</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Báo Chí Cách Mạng VN</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-06-21">Chủ Nhật</time> • 07/05 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="gia-dinh-vn"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-06-28"
-                            data-solar="28/06"
-                            data-lunar="14/05"
-                            data-weekday="Chủ Nhật"
-                            data-month="6"
-                            data-calendar-type="solar"
-                            data-zodiac="dragon"
-                            title="Ngày Gia đình Việt Nam (28/06/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-06-28" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">28/06</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Gia Đình Việt Nam</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-06-28">Chủ Nhật</time> • 14/05 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="thuong-binh-liet-si"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-07-27"
-                            data-solar="27/07"
-                            data-lunar="14/06"
-                            data-weekday="Thứ Hai"
-                            data-month="7"
-                            data-calendar-type="solar"
-                            data-zodiac="rooster"
-                            title="Ngày Thương binh - Liệt sĩ (27/07/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-07-27" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">27/07</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Thương Binh - Liệt Sĩ</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-07-27">Thứ Hai</time> • 14/06 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile festival-tile--major"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="giang-sinh-noel"
-                            data-major="true"
-                            data-extra="true"
-                            data-date="2026-12-25"
-                            data-solar="25/12"
-                            data-lunar="17/11"
-                            data-weekday="Thứ Sáu"
-                            data-month="12"
-                            data-calendar-type="solar"
-                            data-zodiac="dragon"
-                            title="Lễ Giáng Sinh Noel (25/12/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-12-25" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__major-tag">Lễ Hội Cuối Năm</span>
-                                <span class="festival-tile__type-pill">Dương Lịch</span>
-                            </div>
-                            <div class="festival-tile__main">
-                                <h3 class="festival-tile__title" itemprop="name">Lễ Giáng Sinh (Noel)</h3>
-                                <p class="festival-tile__desc" itemprop="description">
-                                    Mùa lễ hội an lành khép lại năm Dương lịch 2026, sum họp gia đình và đón chào mùa
-                                    Đông Chí ấm áp.
-                                </p>
-                            </div>
-                            <div class="festival-tile__foot">
-                                <div class="festival-tile__big-date">
-                                    <time itemprop="startDate" datetime="2026-12-25" class="festival-tile__big-num"
-                                        >25/12</time
-                                    >
-                                    <span class="festival-tile__big-sub">Thứ Sáu • 17/11 Âm lịch</span>
-                                </div>
-                                <span class="festival-tile__cta" aria-hidden="true">🎯</span>
-                            </div>
-                            <img
-                                src="./assets/icons/zodiac/dragon.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="festival-tile__zodiac"
-                            />
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="le-that-tich"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-08-19"
-                            data-solar="19/08"
-                            data-lunar="07/07"
-                            data-lunar-day="7"
-                            data-lunar-month="7"
-                            data-weekday="Thứ Tư"
-                            data-month="8"
-                            data-calendar-type="lunar"
-                            data-zodiac="monkey"
-                            title="Lễ Thất Tịch (19/08/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-08-19" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge festival-tile__day-badge--lunar">19/08</span
-                                ><span class="festival-tile__badge festival-tile__badge--lunar">07/07 ÂL</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Lễ Thất Tịch (Mùng 7/7)</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-08-19">Thứ Tư</time> • Cách mạng Tháng
-                                    Tám</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="giai-phong-thu-do"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-10-10"
-                            data-solar="10/10"
-                            data-lunar="01/09"
-                            data-weekday="Thứ Bảy"
-                            data-month="10"
-                            data-calendar-type="solar"
-                            data-zodiac="mouse"
-                            title="Ngày Giải phóng Thủ đô (10/10/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-10-10" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">10/10</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Giải Phóng Thủ Đô</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-10-10">Thứ Bảy</time> • 01/09 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="phu-nu-viet-nam"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-10-20"
-                            data-solar="20/10"
-                            data-lunar="11/09"
-                            data-weekday="Thứ Ba"
-                            data-month="10"
-                            data-calendar-type="solar"
-                            data-zodiac="dog"
-                            title="Ngày Phụ nữ Việt Nam 20/10 (20/10/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-10-20" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">20/10</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Ngày Phụ Nữ Việt Nam</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-10-20">Thứ Ba</time> • 11/09 ÂL</span
-                                >
-                            </div>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="festival-tile"
-                            tabindex="-1"
-                            aria-pressed="false"
-                            aria-controls="festival-hero-card festival-countdown-bar"
-                            itemprop="itemListElement"
-                            itemscope
-                            itemtype="https://schema.org/Event"
-                            data-event-id="quan-doi-nhan-dan"
-                            data-major="false"
-                            data-extra="true"
-                            data-date="2026-12-22"
-                            data-solar="22/12"
-                            data-lunar="14/11"
-                            data-weekday="Thứ Ba"
-                            data-month="12"
-                            data-calendar-type="solar"
-                            data-zodiac="buffalo"
-                            title="Ngày thành lập Quân đội Nhân dân Việt Nam (22/12/2026)"
-                            hidden
-                        >
-                            <link itemprop="url" href="./day.html?date=2026-12-22" />
-                            <div class="festival-tile__head">
-                                <span class="festival-tile__day-badge">22/12</span
-                                ><span class="festival-tile__badge festival-tile__badge--solar">Dương lịch</span>
-                            </div>
-                            <div class="festival-tile__body">
-                                <strong class="festival-tile__name" itemprop="name">Quân Đội Nhân Dân VN</strong
-                                ><span class="festival-tile__meta"
-                                    ><time itemprop="startDate" datetime="2026-12-22">Thứ Ba</time> • 14/11 ÂL</span
-                                >
-                            </div>
-                        </button>
-                    </div>
-
-                    <div
-                        class="festival-bento-box__empty"
-                        id="festival-empty-state"
-                        role="status"
-                        aria-live="polite"
-                        hidden
-                    >
-                        <p class="festival-bento-box__empty-text">
-                            Không có sự kiện nào khớp với bộ lọc hiện tại trong tháng này.
-                        </p>
-                    </div>
+                    <p class="festival-bento-box__empty-text">
+                        Không có sự kiện nào khớp với từ khóa hoặc bộ lọc hiện tại.
+                    </p>
                 </div>
 
                 <footer class="festival-bento-box__footer">
-                    <button
-                        type="button"
-                        class="festival-bento-box__more-btn"
-                        id="festival-more-btn"
-                        aria-expanded="false"
-                        aria-controls="festival-bento-grid"
-                        data-extra-count="23"
-                        title="Bấm để mở rộng toàn bộ sự kiện và ngày lễ trong khung cuộn"
-                    >
-                        <span id="festival-more-label">+ Xem thêm 23 sự kiện khác trong năm</span>
-                        <img
-                            src="./assets/icons/arrow-down.svg"
-                            alt=""
-                            aria-hidden="true"
-                            class="festival-bento-box__more-arrow icon"
-                        />
-                    </button>
+                    <div class="festival-bento-box__footer-actions">
+                        <button
+                            type="button"
+                            class="festival-bento-box__more-btn"
+                            id="festival-more-btn"
+                            aria-expanded="false"
+                            aria-controls="festival-bento-grid"
+                        >
+                            <span id="festival-more-label">+ Xem thêm 24 sự kiện</span>
+                            <img
+                                src="./assets/icons/arrow-down.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="festival-bento-box__more-arrow icon"
+                            />
+                        </button>
+
+                        <button
+                            type="button"
+                            class="festival-bento-box__collapse-btn"
+                            id="festival-collapse-btn"
+                            aria-controls="festival-bento-grid"
+                            hidden
+                        >
+                            <span>Thu gọn</span>
+                        </button>
+                    </div>
 
                     <div class="festival-bento-box__subnote">
-                        <span>* Dữ liệu quy đổi Âm – Dương tự động theo từng năm.</span>
+                        <span
+                            >* Dữ liệu đồng bộ từ API Lễ Tết &amp; quy đổi Âm – Dương tự động theo từng năm (1900 –
+                            2100).</span
+                        >
                         <a
                             href="https://vi.wikipedia.org/wiki/Danh_s%C3%A1ch_ng%C3%A0y_l%E1%BB%85_%E1%BB%9F_Vi%E1%BB%87t_Nam"
                             target="_blank"
                             rel="noopener noreferrer"
                             class="festival-bento-box__ext-link"
-                            title="Tra cứu tư liệu danh sách ngày lễ ở Việt Nam trên Wikipedia (Mở trong tab mới)"
                         >
                             <span>Tư liệu Lễ Tết Việt Nam</span>
-                            <span aria-hidden="true">↗</span>
+                            <span aria-hidden="true">&#8599;</span>
                         </a>
                     </div>
                 </footer>
             </div>
         </div>
     </div>
+
+    <!-- ==================== TẦNG 4: LỊCH NGHỈ LỄ & MẸO GHÉP PHÉP (HOLIDAY PLANNER) ==================== -->
+    <section
+        class="festival-planner"
+        id="festival-planner"
+        aria-label="Lịch nghỉ lễ chính thức và gợi ý ghép phép trong năm"
+    >
+        <header class="festival-planner__head">
+            <div>
+                <span class="festival-planner__eyebrow">Kế hoạch nghỉ dưỡng &amp; du lịch</span>
+                <h2 class="festival-planner__title">
+                    Lịch Nghỉ Lễ &amp; Mẹo Ghép Phép Năm <span id="festival-planner-year">2026</span>
+                </h2>
+                <p class="festival-planner__sub">
+                    Tự động tính số ngày nghỉ liên tiếp theo luật lao động Việt Nam (gồm cuối tuần &amp; ngày nghỉ bù)
+                    và gợi ý tối ưu ngày phép năm.
+                </p>
+            </div>
+            <div class="festival-planner__stat-pill">
+                <span>Tổng nghỉ lễ tiêu chuẩn</span>
+                <strong id="festival-planner-total-days">11+ ngày</strong>
+            </div>
+        </header>
+
+        <div class="festival-planner__grid" id="festival-planner-grid"></div>
+    </section>
+
+    <!-- ==================== MODAL CẨM NANG LỄ TẾT & KHO LỜI CHÚC ==================== -->
+    <div
+        class="day-term-modal"
+        id="festival-guide-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="festival-guide-title"
+        hidden
+    >
+        <div class="day-term-modal__backdrop" id="festival-guide-backdrop" aria-hidden="true"></div>
+
+        <div class="day-term-modal__dialog" role="document">
+            <header class="day-term-modal__header">
+                <div class="day-term-modal__title-group">
+                    <span class="day-term-modal__category" id="festival-guide-category">Cẩm Nang Lễ Tết Việt Nam</span>
+                    <h3 class="day-term-modal__title" id="festival-guide-title">---</h3>
+                </div>
+                <button
+                    type="button"
+                    class="day-term-modal__close"
+                    id="festival-guide-close"
+                    aria-label="Đóng hộp thoại cẩm nang lễ tết"
+                    title="Đóng (Esc)"
+                >
+                    &#10005;
+                </button>
+            </header>
+
+            <div class="day-term-modal__body">
+                <div class="day-term-modal__visual is-zodiac-filtered" id="festival-guide-visual"></div>
+
+                <div class="day-term-modal__content">
+                    <div class="day-term-modal__meta-pills" id="festival-guide-pills"></div>
+
+                    <div class="day-term-modal__box">
+                        <h4 class="day-term-modal__box-title">Nguồn gốc &amp; Ý nghĩa</h4>
+                        <p class="day-term-modal__desc" id="festival-guide-origin"></p>
+                    </div>
+
+                    <div class="day-term-modal__box day-term-modal__box--advice">
+                        <h4 class="day-term-modal__box-title">Phong tục &amp; Việc nên làm ngày lễ</h4>
+                        <p class="day-term-modal__advice" id="festival-guide-customs"></p>
+                    </div>
+
+                    <div class="day-term-modal__box festival-wishes-box">
+                        <h4 class="day-term-modal__box-title">Mẫu lời chúc hay (Bấm sao chép gửi ngay)</h4>
+                        <ul class="festival-wishes-list" id="festival-guide-wishes"></ul>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="day-term-modal__footer">
+                <button type="button" class="btn day-term-modal__btn-close" id="festival-guide-cancel">Đóng lại</button>
+                <a href="./day.html" class="btn day-term-modal__btn-seo" id="festival-guide-day-link">
+                    <span>Xem chi tiết ngày &amp; 12 canh giờ</span>
+                    <span aria-hidden="true">&#8594;</span>
+                </a>
+            </footer>
+        </div>
+    </div>
 </section>
+<!-- END festival-calendar.html -->
 ```
 
-## footer.html
+## footer.html (375 dòng)
 
 ```html
 <!-- Tệp templates/footer.html (Nạp vào <footer id="footer" class="footer">) -->
@@ -4632,52 +3398,87 @@
             <div class="footer__elements-list" role="group" aria-label="Đổi nhanh bản mệnh giao diện">
                 <button
                     type="button"
-                    class="footer__element-dot"
+                    class="footer__element-dot has-el-icon-hover"
                     data-quick-theme="metal"
                     aria-pressed="false"
                     title="Giao diện Mệnh Kim (Vàng kim)"
                 >
-                    <img src="./assets/icons/metal.svg" alt="" aria-hidden="true" class="footer__element-icon" />
+                    <img
+                        src="./assets/icons/metal.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="footer__element-icon el-icon"
+                        data-element="metal"
+                        data-element-anim="hover"
+                    />
                     <span>Kim</span>
                 </button>
                 <button
                     type="button"
-                    class="footer__element-dot"
+                    class="footer__element-dot has-el-icon-hover"
                     data-quick-theme="wood"
                     aria-pressed="false"
                     title="Giao diện Mệnh Mộc (Xanh lục bảo)"
                 >
-                    <img src="./assets/icons/wood.svg" alt="" aria-hidden="true" class="footer__element-icon" />
+                    <img
+                        src="./assets/icons/wood.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="footer__element-icon el-icon"
+                        data-element="wood"
+                        data-element-anim="hover"
+                    />
                     <span>Mộc</span>
                 </button>
                 <button
                     type="button"
-                    class="footer__element-dot"
+                    class="footer__element-dot has-el-icon-hover"
                     data-quick-theme="water"
                     aria-pressed="false"
                     title="Giao diện Mệnh Thủy (Xanh đại dương)"
                 >
-                    <img src="./assets/icons/water.svg" alt="" aria-hidden="true" class="footer__element-icon" />
+                    <img
+                        src="./assets/icons/water.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="footer__element-icon el-icon"
+                        data-element="water"
+                        data-element-anim="hover"
+                    />
                     <span>Thủy</span>
                 </button>
                 <button
                     type="button"
-                    class="footer__element-dot"
+                    class="footer__element-dot has-el-icon-hover"
                     data-quick-theme="fire"
                     aria-pressed="false"
                     title="Giao diện Mệnh Hỏa (Đỏ chu sa)"
                 >
-                    <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" class="footer__element-icon" />
+                    <img
+                        src="./assets/icons/fire.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="footer__element-icon el-icon"
+                        data-element="fire"
+                        data-element-anim="hover"
+                    />
                     <span>Hỏa</span>
                 </button>
                 <button
                     type="button"
-                    class="footer__element-dot is-active"
+                    class="footer__element-dot has-el-icon-hover is-active"
                     data-quick-theme="earth"
                     aria-pressed="true"
                     title="Giao diện Mệnh Thổ (Cam đất)"
                 >
-                    <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" class="footer__element-icon" />
+                    <img
+                        src="./assets/icons/earth.svg"
+                        alt=""
+                        aria-hidden="true"
+                        class="footer__element-icon el-icon"
+                        data-element="earth"
+                        data-element-anim="hover"
+                    />
                     <span>Thổ</span>
                 </button>
             </div>
@@ -4769,17 +3570,13 @@
                                     aria-label="Xem mã nguồn dự án trên GitHub (Mở trong tab mới)"
                                     title="GitHub (Mở trong tab mới)"
                                 >
-                                    <svg
-                                        width="18"
-                                        height="18"
-                                        viewBox="0 0 24 24"
-                                        fill="currentColor"
+                                    <img
+                                        src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z'/%3E%3C%2Fsvg%3E"
+                                        alt=""
                                         aria-hidden="true"
-                                    >
-                                        <path
-                                            d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"
-                                        />
-                                    </svg>
+                                        class="icon"
+                                        style="width: 1.8rem; height: 1.8rem"
+                                    />
                                 </a>
                             </li>
                             <li>
@@ -4791,21 +3588,13 @@
                                     aria-label="Tài liệu tham khảo Âm lịch trên Wikipedia (Mở trong tab mới)"
                                     title="Tài liệu Âm lịch Wikipedia (Mở trong tab mới)"
                                 >
-                                    <svg
-                                        width="18"
-                                        height="18"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
+                                    <img
+                                        src="./assets/icons/global.svg"
+                                        alt=""
                                         aria-hidden="true"
-                                    >
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <line x1="2" y1="12" x2="22" y2="12"></line>
-                                        <path
-                                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
-                                        ></path>
-                                    </svg>
+                                        class="icon"
+                                        style="width: 1.8rem; height: 1.8rem"
+                                    />
                                 </a>
                             </li>
                         </ul>
@@ -4857,7 +3646,7 @@
                             </a>
                         </li>
                         <li class="footer__item">
-                            <a href="./utilities.html#divination/tarot" class="footer__link"> Rút Bài Tarot (78 Lá) </a>
+                            <a href="./utilities.html#divination/tarot" class="footer__link">Rút Bài Tarot (78 Lá)</a>
                         </li>
                         <li class="footer__item">
                             <a href="./utilities.html#numerology" class="footer__link">Thần Số Học Pythagoras</a>
@@ -4884,9 +3673,9 @@
                             <a href="./utilities.html#clock" class="footer__link">Bấm Giờ, Hẹn Giờ &amp; Báo Thức</a>
                         </li>
                         <li class="footer__item">
-                            <a href="./utilities.html#datediff" class="footer__link"
-                                >Tính Khoảng Cách &amp; Cộng Ngày</a
-                            >
+                            <a href="./utilities.html#datediff" class="footer__link">
+                                Tính Khoảng Cách &amp; Cộng Ngày
+                            </a>
                         </li>
                         <li class="footer__item">
                             <a href="./utilities.html#biorhythm" class="footer__link">Biểu Đồ Nhịp Sinh Học</a>
@@ -4915,49 +3704,35 @@
             title="Lên đầu trang"
         >
             <span>Đầu trang</span>
-            <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.5"
+            <img
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'/%3E%3C%2Fsvg%3E"
+                alt=""
                 aria-hidden="true"
-            >
-                <polyline points="18 15 12 9 6 15"></polyline>
-            </svg>
+                class="icon"
+                style="width: 1.6rem; height: 1.6rem"
+            />
         </button>
     </div>
 </div>
 ```
 
-## header.html
+## header.html (704 dòng)
 
 ```html
+<!-- templates/header.html -->
 <div class="header__container container">
     <div class="header__left">
         <div class="header__logo logo">
-            <a
-                href="./index.html"
-                class="header__logo-link"
-                aria-label="Lịch Phong Thủy - Trang chủ"
-                title="Về trang chủ Lịch Phong Thủy"
-            >
+            <a href="./index.html" class="header__logo-link" aria-label="Lịch Phong Thủy - Trang chủ"
+                title="Về trang chủ Lịch Phong Thủy">
                 <img src="./assets/icons/logo.svg" alt="Lịch Phong Thủy - Trang chủ" class="header__logo-img" />
             </a>
         </div>
 
         <div class="header__widget">
-            <button
-                type="button"
-                class="header__widget-btn"
-                id="widget-trigger-btn"
-                aria-label="Mở tiện ích đổi ngày Âm Dương nhanh"
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                aria-controls="converter-modal"
-                title="Mở hộp thoại quy đổi ngày Âm ⇄ Dương"
-            >
+            <button type="button" class="header__widget-btn" id="widget-trigger-btn"
+                aria-label="Mở tiện ích đổi ngày Âm Dương nhanh" aria-haspopup="dialog" aria-expanded="false"
+                aria-controls="converter-modal" title="Mở hộp thoại quy đổi ngày Âm ⇄ Dương">
                 <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="header__widget-icon icon" />
                 <span class="header__widget-label">Đổi Âm/Dương</span>
             </button>
@@ -4965,7 +3740,8 @@
     </div>
 
     <div class="header__right">
-        <div class="header__datetime-wrapper d-lg-none" role="group" aria-label="Thời gian hiện tại">
+        <div class="header__datetime-wrapper" id="header-datetime-pill" role="group"
+            aria-label="Thời gian và thời tiết hiện tại">
             <div class="header__date-group">
                 <img src="./assets/icons/calendar.svg" alt="" aria-hidden="true" class="header__date-icon icon" />
                 <time datetime="2026-11-08" class="header__date-text" id="current-date">08/11/2026</time>
@@ -4974,61 +3750,180 @@
                 <img src="./assets/icons/clock.svg" alt="" aria-hidden="true" class="header__time-icon icon" />
                 <time datetime="14:00:00" class="header__time-text" id="current-time">14:00:00</time>
             </div>
+
+            <!-- Thời tiết & Cảnh báo UV / AQI / Mưa (Open-Meteo) -->
+            <div class="header__weather-group" id="header-weather-root" data-severity="ok">
+                <details class="header__weather-details js-header-dropdown" id="header-weather-dropdown">
+                    <summary class="header__weather-summary" id="header-weather-trigger"
+                        aria-label="Xem dự báo thời tiết, tia UV và chất lượng không khí" aria-expanded="false"
+                        aria-controls="header-weather-popover" title="Dự báo thời tiết, UV &amp; AQI hôm nay">
+                        <span class="header__weather-icon-wrap">
+                            <img src="./assets/icons/weather/wx-partly-cloudy.svg" alt="" aria-hidden="true"
+                                class="header__weather-icon" id="header-weather-icon" />
+                            <span class="header__weather-dot" id="header-weather-dot" aria-hidden="true" hidden></span>
+                        </span>
+                        <span class="header__weather-temp" id="header-weather-temp">--°</span>
+                    </summary>
+
+                    <div class="header__weather-popover" id="header-weather-popover" role="region"
+                        aria-label="Chi tiết thời tiết, tia UV và chất lượng không khí">
+                        <header class="header__weather-head">
+                            <div class="header__weather-place">
+                                <strong class="header__weather-city" id="header-weather-city">TP. Hồ Chí Minh</strong>
+                                <span class="header__weather-desc" id="header-weather-desc">Đang cập nhật thời
+                                    tiết...</span>
+                            </div>
+                            <button type="button" class="header__weather-gps-btn" id="header-weather-gps-btn"
+                                title="Định vị thời tiết tại vị trí hiện tại">
+                                <span>Vị trí tôi</span>
+                            </button>
+                        </header>
+
+                        <div class="header__weather-hero">
+                            <div class="header__weather-hero-main">
+                                <img src="./assets/icons/weather/wx-partly-cloudy.svg" alt="" aria-hidden="true"
+                                    class="header__weather-hero-icon" id="header-weather-hero-icon" />
+                                <div>
+                                    <strong class="header__weather-hero-temp"
+                                        id="header-weather-hero-temp">--°C</strong>
+                                    <span class="header__weather-feels" id="header-weather-feels">Cảm nhận: --°C</span>
+                                </div>
+                            </div>
+                            <span class="header__weather-status-pill" id="header-weather-status-pill">Đang tải</span>
+                        </div>
+
+                        <div class="header__weather-metrics">
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-rain.svg" data-fallback="term-rain.svg"
+                                        alt="" aria-hidden="true" class="header__weather-metric-icon" />
+                                    <span>Khả năng mưa</span>
+                                </span>
+                                <strong id="header-weather-rain">--%</strong>
+                            </div>
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-uv.svg"
+                                        data-fallback="term-summer-sun.svg" alt="" aria-hidden="true"
+                                        class="header__weather-metric-icon" />
+                                    <span>Chỉ số UV</span>
+                                </span>
+                                <strong id="header-weather-uv">--</strong>
+                            </div>
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-aqi.svg"
+                                        data-fallback="term-autumn-cool.svg" alt="" aria-hidden="true"
+                                        class="header__weather-metric-icon" />
+                                    <span>AQI / PM2.5</span>
+                                </span>
+                                <strong id="header-weather-aqi">--</strong>
+                            </div>
+                            <div class="header__weather-metric">
+                                <span class="header__weather-metric-head">
+                                    <img src="./assets/icons/weather/wx-metric-wind.svg"
+                                        data-fallback="term-autumn-wind.svg" alt="" aria-hidden="true"
+                                        class="header__weather-metric-icon" />
+                                    <span>Độ ẩm / Gió</span>
+                                </span>
+                                <strong id="header-weather-wind">--</strong>
+                            </div>
+                        </div>
+
+                        <p class="header__weather-advice" id="header-weather-advice">
+                            Đang lấy dữ liệu khí tượng và chất lượng không khí...
+                        </p>
+
+                        <div class="header__weather-picker">
+                            <div class="header__weather-search">
+                                <img src="./assets/icons/search.svg" alt="" aria-hidden="true"
+                                    class="header__weather-search-icon" />
+                                <label for="header-weather-search-input" class="clock-page__sr-only">
+                                    Tìm kiếm thành phố trên toàn thế giới
+                                </label>
+                                <input type="search" id="header-weather-search-input"
+                                    class="header__weather-search-input"
+                                    placeholder="Tìm thành phố bất kỳ (VD: Huế, Tokyo, Paris)..." autocomplete="off"
+                                    spellcheck="false" />
+                                <ul class="header__weather-search-results" id="header-weather-search-results"
+                                    role="listbox" aria-label="Gợi ý thành phố" hidden></ul>
+                            </div>
+
+                            <div class="segmented-control segmented-control--sm segmented-control--pill header__weather-region-tabs"
+                                id="header-weather-region-tabs" role="tablist" aria-label="Chọn khu vực thành phố"
+                                style="--seg-count: 2; --seg-index: 0">
+                                <button type="button" role="tab" class="segmented-control__item is-active"
+                                    data-wx-region="vn" aria-selected="true">
+                                    <span>Việt Nam</span>
+                                </button>
+                                <button type="button" role="tab" class="segmented-control__item" data-wx-region="intl"
+                                    aria-selected="false">
+                                    <span>Quốc tế</span>
+                                </button>
+                            </div>
+
+                            <div class="header__weather-cities" id="header-weather-cities" role="group"
+                                aria-label="Chọn nhanh thành phố"></div>
+                        </div>
+
+                        <footer class="header__weather-foot">
+                            <span id="header-weather-updated">Nguồn: Open-Meteo (CC BY 4.0)</span>
+                            <button type="button" class="header__weather-refresh" id="header-weather-refresh-btn"
+                                title="Làm mới dữ liệu thời tiết">
+                                Làm mới &#8635;
+                            </button>
+                        </footer>
+                    </div>
+                </details>
+
+                <!-- Tầng 3: Micro-toast cảnh báo chủ động (chỉ hiện 1 lần/phiên khi gặp mưa to, UV cao hoặc AQI xấu) -->
+                <div class="header__weather-toast" id="header-weather-toast" role="status" aria-live="polite" hidden>
+                    <button type="button" class="header__weather-toast-body" id="header-weather-toast-open">
+                        <span class="header__weather-toast-dot" aria-hidden="true"></span>
+                        <span class="header__weather-toast-text" id="header-weather-toast-text"></span>
+                    </button>
+                    <button type="button" class="header__weather-toast-close" id="header-weather-toast-close"
+                        aria-label="Đóng thông báo thời tiết">
+                        &#10005;
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <!-- 0. Nút Tìm kiếm nhanh (Ctrl + K) -->
+        <button type="button" class="header__search-btn" id="header-search-trigger"
+            aria-label="Mở tìm kiếm nhanh (Ctrl + K)" aria-haspopup="dialog" aria-expanded="false"
+            aria-controls="quick-search-modal" title="Tìm kiếm nhanh ngày, lễ Tết, tiết khí, tiện ích (Ctrl + K)">
+            <img src="./assets/icons/search.svg" alt="Tìm kiếm nhanh lễ tết, tiết khí và tiện ích..." aria-hidden="true"
+                class="header__search-icon icon" />
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <kbd class="header__search-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
 
         <!-- 1. Dropdown Ngôn ngữ -->
         <div class="header__lang-group">
             <details class="header__lang-details js-header-dropdown" id="header-lang-dropdown">
-                <summary
-                    class="header__lang-summary"
-                    aria-label="Chọn ngôn ngữ, hiện tại là Tiếng Việt"
-                    aria-expanded="false"
-                    aria-controls="header-lang-list"
-                    title="Chuyển đổi ngôn ngữ hiển thị"
-                >
+                <summary class="header__lang-summary" aria-label="Chọn ngôn ngữ, hiện tại là Tiếng Việt"
+                    aria-expanded="false" aria-controls="header-lang-list" title="Chuyển đổi ngôn ngữ hiển thị">
                     <img src="./assets/icons/global.svg" alt="" aria-hidden="true" class="header__lang-icon icon" />
                     <span class="header__lang-current" id="header-lang-current">VN</span>
-                    <img
-                        src="./assets/icons/arrow-down.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="header__lang-arrow icon"
-                    />
+                    <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
+                        class="header__lang-arrow icon" />
                 </summary>
                 <ul class="header__lang-list" id="header-lang-list" role="menu">
                     <li class="header__lang-item" role="none">
-                        <a
-                            href="#!"
-                            role="menuitem"
-                            lang="vi"
-                            data-lang="vi"
-                            aria-current="true"
-                            class="header__lang-link header__lang-link--active"
-                            title="Hiển thị Tiếng Việt"
-                            >VN</a
-                        >
+                        <a href="#!" role="menuitem" lang="vi" data-lang="vi" aria-current="true"
+                            class="header__lang-link header__lang-link--active" title="Hiển thị Tiếng Việt">VN</a>
                     </li>
                     <li class="header__lang-item" role="none">
-                        <a
-                            href="#!"
-                            role="menuitem"
-                            lang="en"
-                            data-lang="en"
-                            class="header__lang-link"
-                            title="Switch to English"
-                            >EN</a
-                        >
+                        <a href="#!" role="menuitem" lang="en" data-lang="en" class="header__lang-link"
+                            title="Switch to English">EN</a>
                     </li>
                     <li class="header__lang-item" role="none">
-                        <a
-                            href="#!"
-                            role="menuitem"
-                            lang="ja"
-                            data-lang="ja"
-                            class="header__lang-link"
-                            title="日本語に切り替え"
-                            >JP</a
-                        >
+                        <a href="#!" role="menuitem" lang="ja" data-lang="ja" class="header__lang-link"
+                            title="日本語に切り替え">JP</a>
                     </li>
                 </ul>
             </details>
@@ -5037,98 +3932,48 @@
         <!-- 2. Dropdown Theme Ngũ Hành -->
         <div class="header__theme-group">
             <details class="header__theme-details js-header-dropdown" id="header-theme-dropdown">
-                <summary
-                    class="header__theme-summary"
-                    aria-label="Chọn giao diện Ngũ hành"
-                    aria-expanded="false"
-                    aria-controls="header-theme-list"
-                    title="Đổi giao diện theo 5 bản mệnh Ngũ Hành"
-                >
+                <summary class="header__theme-summary" aria-label="Chọn giao diện Ngũ hành" aria-expanded="false"
+                    aria-controls="header-theme-list" title="Đổi giao diện theo 5 bản mệnh Ngũ Hành">
                     <img src="./assets/icons/theme.svg" alt="" aria-hidden="true" class="header__theme-icon icon" />
                 </summary>
                 <ul class="header__theme-list" id="header-theme-list">
                     <li class="header__theme-item">
-                        <button
-                            type="button"
-                            data-theme="earth"
-                            aria-pressed="true"
-                            class="btn header__theme-btn is-active"
-                            title="Giao diện Mệnh Thổ"
-                        >
-                            <img
-                                src="./assets/icons/earth.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="header__theme-icon icon"
-                            />
+                        <button type="button" data-theme="earth" aria-pressed="true"
+                            class="btn header__theme-btn has-el-icon-hover is-active" title="Giao diện Mệnh Thổ">
+                            <img src="./assets/icons/earth.svg" alt="" aria-hidden="true"
+                                class="header__theme-icon el-icon" data-element="earth" data-element-anim="hover" />
                             <span>Thổ</span>
                         </button>
                     </li>
                     <li class="header__theme-item">
-                        <button
-                            type="button"
-                            data-theme="fire"
-                            aria-pressed="false"
-                            class="btn header__theme-btn"
-                            title="Giao diện Mệnh Hỏa"
-                        >
-                            <img
-                                src="./assets/icons/fire.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="header__theme-icon icon"
-                            />
+                        <button type="button" data-theme="fire" aria-pressed="false"
+                            class="btn header__theme-btn has-el-icon-hover" title="Giao diện Mệnh Hỏa">
+                            <img src="./assets/icons/fire.svg" alt="" aria-hidden="true"
+                                class="header__theme-icon el-icon" data-element="fire" data-element-anim="hover" />
                             <span>Hoả</span>
                         </button>
                     </li>
                     <li class="header__theme-item">
-                        <button
-                            type="button"
-                            data-theme="metal"
-                            aria-pressed="false"
-                            class="btn header__theme-btn"
-                            title="Giao diện Mệnh Kim"
-                        >
-                            <img
-                                src="./assets/icons/metal.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="header__theme-icon icon"
-                            />
+                        <button type="button" data-theme="metal" aria-pressed="false"
+                            class="btn header__theme-btn has-el-icon-hover" title="Giao diện Mệnh Kim">
+                            <img src="./assets/icons/metal.svg" alt="" aria-hidden="true"
+                                class="header__theme-icon el-icon" data-element="metal" data-element-anim="hover" />
                             <span>Kim</span>
                         </button>
                     </li>
                     <li class="header__theme-item">
-                        <button
-                            type="button"
-                            data-theme="water"
-                            aria-pressed="false"
-                            class="btn header__theme-btn"
-                            title="Giao diện Mệnh Thủy"
-                        >
-                            <img
-                                src="./assets/icons/water.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="header__theme-icon icon"
-                            />
+                        <button type="button" data-theme="water" aria-pressed="false"
+                            class="btn header__theme-btn has-el-icon-hover" title="Giao diện Mệnh Thủy">
+                            <img src="./assets/icons/water.svg" alt="" aria-hidden="true"
+                                class="header__theme-icon el-icon" data-element="water" data-element-anim="hover" />
                             <span>Thuỷ</span>
                         </button>
                     </li>
                     <li class="header__theme-item">
-                        <button
-                            type="button"
-                            data-theme="wood"
-                            aria-pressed="false"
-                            class="btn header__theme-btn"
-                            title="Giao diện Mệnh Mộc"
-                        >
-                            <img
-                                src="./assets/icons/wood.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="header__theme-icon icon"
-                            />
+                        <button type="button" data-theme="wood" aria-pressed="false"
+                            class="btn header__theme-btn has-el-icon-hover" title="Giao diện Mệnh Mộc">
+                            <img src="./assets/icons/wood.svg" alt="" aria-hidden="true"
+                                class="header__theme-icon el-icon" data-element="wood" data-element-anim="hover" />
                             <span>Mộc</span>
                         </button>
                     </li>
@@ -5139,37 +3984,20 @@
         <!-- 3. Chuông Thông Báo Thời Vận, Ăn Chay & Nhắc Trước (T-1 / T-0) -->
         <div class="header__notif-group" id="header-notif-root" data-has-unread="false">
             <details class="header__notif-details js-header-dropdown" id="header-notif-dropdown">
-                <summary
-                    class="header__notif-summary"
-                    id="header-notif-trigger"
-                    aria-label="Thông báo thời vận và lịch ăn chay"
-                    aria-controls="header-notif-popover"
-                    title="Nhắc nhở Bản mệnh, Giờ tốt xấu &amp; Lịch ăn chay"
-                >
-                    <svg
-                        class="header__notif-icon"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                    >
+                <summary class="header__notif-summary" id="header-notif-trigger"
+                    aria-label="Thông báo thời vận và lịch ăn chay" aria-controls="header-notif-popover"
+                    title="Nhắc nhở Bản mệnh, Giờ tốt xấu &amp; Lịch ăn chay">
+                    <svg class="header__notif-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        aria-hidden="true">
                         <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                         <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                     </svg>
                     <span class="header__notif-badge" id="header-notif-badge" hidden>0</span>
                 </summary>
 
-                <div
-                    class="header__notif-popover"
-                    id="header-notif-popover"
-                    role="region"
-                    aria-label="Danh sách nhắc nhở bản mệnh và ăn chay"
-                >
+                <div class="header__notif-popover" id="header-notif-popover" role="region"
+                    aria-label="Danh sách nhắc nhở bản mệnh và ăn chay">
                     <header class="header__notif-head">
                         <div class="header__notif-title-wrap">
                             <strong class="header__notif-title">Trợ lý Bản mệnh</strong>
@@ -5177,11 +4005,8 @@
                                 Hôm nay &amp; Nhắc trước ngày mai
                             </span>
                         </div>
-                        <a
-                            href="./profile.html#vegan"
-                            class="header__notif-settings"
-                            title="Tùy chỉnh lịch ăn chay và mốc giờ nhắc"
-                        >
+                        <a href="./profile.html#vegan" class="header__notif-settings"
+                            title="Tùy chỉnh lịch ăn chay và mốc giờ nhắc">
                             Cài đặt
                         </a>
                     </header>
@@ -5192,20 +4017,12 @@
 
                     <footer class="header__notif-foot" id="header-notif-foot">
                         <div class="header__notif-actions">
-                            <button
-                                type="button"
-                                class="header__notif-action-btn"
-                                data-notif-action="snooze-30"
-                                title="Hoãn thông báo 30 phút"
-                            >
+                            <button type="button" class="header__notif-action-btn" data-notif-action="snooze-30"
+                                title="Hoãn thông báo 30 phút">
                                 Hoãn 30p
                             </button>
-                            <button
-                                type="button"
-                                class="header__notif-action-btn header__notif-action-btn--primary"
-                                data-notif-action="mark-done"
-                                title="Đánh dấu đã ghi nhớ hôm nay"
-                            >
+                            <button type="button" class="header__notif-action-btn header__notif-action-btn--primary"
+                                data-notif-action="mark-done" title="Đánh dấu đã ghi nhớ hôm nay">
                                 Đã ghi nhớ &#10003;
                             </button>
                         </div>
@@ -5223,61 +4040,34 @@
         <div class="header__auth" id="header-auth-root" data-auth-state="guest">
             <!-- 3A. Trạng thái CHƯA đăng nhập -->
             <div class="header__auth-guest" id="header-auth-guest">
-                <a
-                    href="./sign-up.html"
-                    class="btn header__auth-register"
-                    data-auth-link="signup"
-                    title="Tạo tài khoản mới miễn phí"
-                >
+                <a href="./sign-up.html" class="btn header__auth-register" data-auth-link="signup"
+                    title="Tạo tài khoản mới miễn phí">
                     Đăng ký
                 </a>
-                <a
-                    href="./sign-in.html"
-                    class="btn btn--login header__auth-btn"
-                    data-auth-link="signin"
-                    title="Đăng nhập vào tài khoản Lịch Phong Thủy"
-                >
+                <a href="./sign-in.html" class="btn btn--login header__auth-btn" data-auth-link="signin"
+                    title="Đăng nhập vào tài khoản Lịch Phong Thủy">
                     Đăng nhập
                 </a>
             </div>
 
             <!-- 3B. Trạng thái ĐÃ đăng nhập + Toggle Profile Dropdown (ẩn bằng hidden khi ở chế độ khách) -->
-            <details
-                class="header__profile-details js-header-dropdown"
-                id="header-auth-profile"
-                itemscope
-                itemtype="https://schema.org/Person"
-                hidden
-            >
-                <summary
-                    class="header__profile-summary"
-                    id="header-profile-trigger"
-                    aria-label="Mở menu tài khoản cá nhân"
-                    aria-expanded="false"
-                    aria-controls="header-profile-popover"
-                    title="Tài khoản cá nhân &amp; Cài đặt bản mệnh"
-                >
+            <details class="header__profile-details js-header-dropdown" id="header-auth-profile" itemscope
+                itemtype="https://schema.org/Person" hidden>
+                <summary class="header__profile-summary" id="header-profile-trigger"
+                    aria-label="Mở menu tài khoản cá nhân" aria-expanded="false" aria-controls="header-profile-popover"
+                    title="Tài khoản cá nhân &amp; Cài đặt bản mệnh">
                     <span class="header__profile-avatar" id="header-profile-avatar" aria-hidden="true">TV</span>
                     <span class="header__profile-meta d-md-none">
-                        <strong class="header__profile-name" id="header-profile-name" itemprop="name"
-                            >Thành viên</strong
-                        >
+                        <strong class="header__profile-name" id="header-profile-name" itemprop="name">Thành
+                            viên</strong>
                         <small class="header__profile-element" id="header-profile-element">Hành Thổ</small>
                     </span>
-                    <img
-                        src="./assets/icons/arrow-down.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="header__profile-arrow icon"
-                    />
+                    <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
+                        class="header__profile-arrow icon" />
                 </summary>
 
-                <div
-                    class="header__profile-popover"
-                    id="header-profile-popover"
-                    role="region"
-                    aria-label="Bảng điều khiển tài khoản cá nhân"
-                >
+                <div class="header__profile-popover" id="header-profile-popover" role="region"
+                    aria-label="Bảng điều khiển tài khoản cá nhân">
                     <div class="header__profile-card">
                         <div class="header__profile-card-avatar" id="header-popover-avatar" aria-hidden="true">TV</div>
                         <div class="header__profile-card-info">
@@ -5293,23 +4083,10 @@
 
                     <ul class="header__profile-menu" role="menu">
                         <li role="none">
-                            <a
-                                href="./profile.html"
-                                role="menuitem"
-                                class="header__profile-link"
-                                title="Quản lý thông tin tài khoản, người thân và mật khẩu"
-                            >
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true"
-                                >
+                            <a href="./profile.html" role="menuitem" class="header__profile-link"
+                                title="Quản lý thông tin tài khoản, người thân và mật khẩu">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="12" cy="7" r="4"></circle>
                                 </svg>
@@ -5317,23 +4094,10 @@
                             </a>
                         </li>
                         <li role="none">
-                            <a
-                                href="./profile.html#family"
-                                role="menuitem"
-                                class="header__profile-link"
-                                title="Quản lý danh sách ngày sinh người thân"
-                            >
-                                <svg
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    aria-hidden="true"
-                                >
+                            <a href="./profile.html#family" role="menuitem" class="header__profile-link"
+                                title="Quản lý danh sách ngày sinh người thân">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                     <circle cx="9" cy="7" r="4"></circle>
                                     <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
@@ -5343,26 +4107,16 @@
                             </a>
                         </li>
                         <li role="none">
-                            <a
-                                href="./bazi.html"
-                                role="menuitem"
-                                class="header__profile-link"
-                                id="header-profile-bazi-link"
-                                title="Mở nhanh Lá số Bát Tự theo ngày sinh đã lưu"
-                            >
+                            <a href="./bazi.html" role="menuitem" class="header__profile-link"
+                                id="header-profile-bazi-link" title="Mở nhanh Lá số Bát Tự theo ngày sinh đã lưu">
                                 <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true" class="icon" />
                                 <span>Lá số Bát Tự của tôi</span>
                             </a>
                         </li>
                         <li role="none">
-                            <button
-                                type="button"
-                                role="menuitem"
-                                class="header__profile-link"
-                                data-auth-action="open-converter"
-                                aria-controls="converter-modal"
-                                title="Mở nhanh hộp thoại Đổi ngày Âm Dương"
-                            >
+                            <button type="button" role="menuitem" class="header__profile-link"
+                                data-auth-action="open-converter" aria-controls="converter-modal"
+                                title="Mở nhanh hộp thoại Đổi ngày Âm Dương">
                                 <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
                                 <span>Đổi Ngày Âm &#8644; Dương</span>
                             </button>
@@ -5370,23 +4124,10 @@
                     </ul>
 
                     <div class="header__profile-foot">
-                        <button
-                            type="button"
-                            class="header__profile-logout"
-                            data-auth-action="logout"
-                            title="Đăng xuất khỏi phiên làm việc hiện tại"
-                        >
-                            <svg
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2.2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                            >
+                        <button type="button" class="header__profile-logout" data-auth-action="logout"
+                            title="Đăng xuất khỏi phiên làm việc hiện tại">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
                                 <polyline points="16 17 21 12 16 7"></polyline>
                                 <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -5399,15 +4140,8 @@
         </div>
 
         <!-- 5. Nút Hamburger Mobile -->
-        <button
-            type="button"
-            class="header__burger"
-            id="burger-btn"
-            aria-label="Mở danh mục Xem Ngày Tốt"
-            aria-expanded="false"
-            aria-controls="calendar-sidebar"
-            title="Mở menu điều hướng"
-        >
+        <button type="button" class="header__burger" id="burger-btn" aria-label="Mở danh mục Xem Ngày Tốt"
+            aria-expanded="false" aria-controls="calendar-sidebar" title="Mở menu điều hướng">
             <span class="header__burger-bar" aria-hidden="true"></span>
             <span class="header__burger-bar" aria-hidden="true"></span>
             <span class="header__burger-bar" aria-hidden="true"></span>
@@ -5416,61 +4150,34 @@
 </div>
 
 <!-- ==================== MODAL BENTO ĐỔI NGÀY ÂM - DƯƠNG (GIỮ NGUYÊN ĐẦY ĐỦ + ĐÃ VÁ A11Y) ==================== -->
-<div
-    class="converter-modal"
-    id="converter-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="converter-modal-title"
-    hidden
->
+<div class="converter-modal" id="converter-modal" role="dialog" aria-modal="true"
+    aria-labelledby="converter-modal-title" hidden>
     <div class="converter-modal__backdrop" id="converter-modal-backdrop" aria-hidden="true"></div>
 
     <div class="converter-modal__dialog" role="document">
         <header class="converter-modal__header">
             <div class="converter-modal__title-wrap">
                 <span class="converter-modal__badge">
-                    <img
-                        src="./assets/icons/sparkle.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="converter-modal__badge-icon"
-                    />
+                    <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                        class="converter-modal__badge-icon" />
                     <span>Tiện ích Vạn Niên</span>
                 </span>
                 <h2 class="converter-modal__title" id="converter-modal-title">Đổi Ngày Âm &#8644; Dương</h2>
             </div>
 
             <div class="converter-modal__tabs" role="tablist" aria-label="Chọn chiều quy đổi lịch">
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected="true"
-                    class="converter-modal__tab is-active"
-                    data-convert-mode="solar2lunar"
-                    id="tab-solar2lunar"
-                >
+                <button type="button" role="tab" aria-selected="true" class="converter-modal__tab is-active"
+                    data-convert-mode="solar2lunar" id="tab-solar2lunar">
                     Dương lịch &#8594; Âm lịch
                 </button>
-                <button
-                    type="button"
-                    role="tab"
-                    aria-selected="false"
-                    class="converter-modal__tab"
-                    data-convert-mode="lunar2solar"
-                    id="tab-lunar2solar"
-                >
+                <button type="button" role="tab" aria-selected="false" class="converter-modal__tab"
+                    data-convert-mode="lunar2solar" id="tab-lunar2solar">
                     Âm lịch &#8594; Dương lịch
                 </button>
             </div>
 
-            <button
-                type="button"
-                class="converter-modal__close-btn"
-                id="converter-modal-close"
-                aria-label="Đóng hộp thoại đổi ngày"
-                title="Đóng (Esc)"
-            >
+            <button type="button" class="converter-modal__close-btn" id="converter-modal-close"
+                aria-label="Đóng hộp thoại đổi ngày" title="Đóng (Esc)">
                 &#10005;
             </button>
         </header>
@@ -5480,35 +4187,20 @@
                 <div class="converter-modal__field">
                     <span class="converter-modal__label" id="conv-day-label">Ngày Dương</span>
                     <details class="converter-modal__dropdown js-cal-dropdown" id="conv-day-dropdown">
-                        <summary
-                            class="converter-modal__summary"
-                            aria-label="Chọn ngày"
-                            aria-expanded="false"
-                            aria-controls="conv-day-list"
-                        >
+                        <summary class="converter-modal__summary" aria-label="Chọn ngày" aria-expanded="false"
+                            aria-controls="conv-day-list">
                             <span class="converter-modal__summary-main">
-                                <img
-                                    src="./assets/icons/calendar.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="converter-modal__summary-icon icon"
-                                />
+                                <img src="./assets/icons/calendar.svg" alt="" aria-hidden="true"
+                                    class="converter-modal__summary-icon icon" />
                                 <span id="conv-day-text">Ngày 07</span>
                             </span>
-                            <img
-                                src="./assets/icons/arrow-down.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="converter-modal__arrow icon"
-                            />
+                            <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
+                                class="converter-modal__arrow icon" />
                         </summary>
                         <div class="converter-modal__popover converter-modal__popover--day">
                             <div class="converter-modal__popover-head">Chọn ngày trong tháng</div>
-                            <ul
-                                class="converter-modal__grid-options converter-modal__grid-options--days"
-                                id="conv-day-list"
-                                role="listbox"
-                            ></ul>
+                            <ul class="converter-modal__grid-options converter-modal__grid-options--days"
+                                id="conv-day-list" role="listbox"></ul>
                         </div>
                     </details>
                 </div>
@@ -5516,35 +4208,20 @@
                 <div class="converter-modal__field">
                     <span class="converter-modal__label" id="conv-month-label">Tháng Dương</span>
                     <details class="converter-modal__dropdown js-cal-dropdown" id="conv-month-dropdown">
-                        <summary
-                            class="converter-modal__summary"
-                            aria-label="Chọn tháng"
-                            aria-expanded="false"
-                            aria-controls="conv-month-list"
-                        >
+                        <summary class="converter-modal__summary" aria-label="Chọn tháng" aria-expanded="false"
+                            aria-controls="conv-month-list">
                             <span class="converter-modal__summary-main">
-                                <img
-                                    src="./assets/icons/calendarCheck.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="converter-modal__summary-icon icon"
-                                />
+                                <img src="./assets/icons/calendarCheck.svg" alt="" aria-hidden="true"
+                                    class="converter-modal__summary-icon icon" />
                                 <span id="conv-month-text">Tháng 11</span>
                             </span>
-                            <img
-                                src="./assets/icons/arrow-down.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="converter-modal__arrow icon"
-                            />
+                            <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
+                                class="converter-modal__arrow icon" />
                         </summary>
                         <div class="converter-modal__popover converter-modal__popover--month">
                             <div class="converter-modal__popover-head">Chọn tháng (1 - 12)</div>
-                            <ul
-                                class="converter-modal__grid-options converter-modal__grid-options--months"
-                                id="conv-month-list"
-                                role="listbox"
-                            ></ul>
+                            <ul class="converter-modal__grid-options converter-modal__grid-options--months"
+                                id="conv-month-list" role="listbox"></ul>
                         </div>
                     </details>
                 </div>
@@ -5552,80 +4229,43 @@
                 <div class="converter-modal__field">
                     <span class="converter-modal__label" id="conv-year-label">Năm tra cứu</span>
                     <details class="converter-modal__dropdown js-cal-dropdown" id="conv-year-dropdown">
-                        <summary
-                            class="converter-modal__summary"
-                            aria-label="Chọn năm"
-                            aria-expanded="false"
-                            aria-controls="conv-year-list"
-                        >
+                        <summary class="converter-modal__summary" aria-label="Chọn năm" aria-expanded="false"
+                            aria-controls="conv-year-list">
                             <span class="converter-modal__summary-main">
-                                <img
-                                    src="./assets/icons/clock.svg"
-                                    alt=""
-                                    aria-hidden="true"
-                                    class="converter-modal__summary-icon icon"
-                                />
+                                <img src="./assets/icons/clock.svg" alt="" aria-hidden="true"
+                                    class="converter-modal__summary-icon icon" />
                                 <span id="conv-year-text">Năm 2026</span>
                             </span>
-                            <img
-                                src="./assets/icons/arrow-down.svg"
-                                alt=""
-                                aria-hidden="true"
-                                class="converter-modal__arrow icon"
-                            />
+                            <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
+                                class="converter-modal__arrow icon" />
                         </summary>
                         <div class="converter-modal__popover converter-modal__popover--year">
                             <div class="converter-modal__year-nav">
-                                <button
-                                    type="button"
-                                    class="converter-modal__year-step"
-                                    id="conv-year-prev-range"
-                                    aria-label="Lùi 12 năm"
-                                    title="Lùi 12 năm"
-                                >
+                                <button type="button" class="converter-modal__year-step" id="conv-year-prev-range"
+                                    aria-label="Lùi 12 năm" title="Lùi 12 năm">
                                     &#10094;
                                 </button>
-                                <span class="converter-modal__year-range-label" id="conv-year-range-label"
-                                    >2020 - 2031</span
-                                >
-                                <button
-                                    type="button"
-                                    class="converter-modal__year-step"
-                                    id="conv-year-next-range"
-                                    aria-label="Tiến 12 năm"
-                                    title="Tiến 12 năm"
-                                >
+                                <span class="converter-modal__year-range-label" id="conv-year-range-label">2020 -
+                                    2031</span>
+                                <button type="button" class="converter-modal__year-step" id="conv-year-next-range"
+                                    aria-label="Tiến 12 năm" title="Tiến 12 năm">
                                     &#10095;
                                 </button>
                             </div>
-                            <ul
-                                class="converter-modal__grid-options converter-modal__grid-options--years"
-                                id="conv-year-list"
-                                role="listbox"
-                            ></ul>
+                            <ul class="converter-modal__grid-options converter-modal__grid-options--years"
+                                id="conv-year-list" role="listbox"></ul>
                         </div>
                     </details>
                 </div>
 
                 <div class="converter-modal__field" id="conv-leap-field">
                     <span class="converter-modal__label" id="conv-leap-label">Chế độ tháng Âm</span>
-                    <button
-                        type="button"
-                        class="converter-modal__leap-toggle is-disabled"
-                        id="conv-leap-toggle-btn"
-                        aria-pressed="false"
-                        title="Chỉ dùng khi đổi từ Âm lịch sang Dương lịch"
-                    >
-                        <input
-                            type="checkbox"
-                            id="conv-leap-checkbox"
-                            class="converter-modal__checkbox"
-                            tabindex="-1"
-                            aria-hidden="true"
-                        />
-                        <span class="converter-modal__leap-text" id="conv-leap-status-text"
-                            >Tự động (Tháng thường)</span
-                        >
+                    <button type="button" class="converter-modal__leap-toggle is-disabled" id="conv-leap-toggle-btn"
+                        aria-pressed="false" title="Chỉ dùng khi đổi từ Âm lịch sang Dương lịch">
+                        <input type="checkbox" id="conv-leap-checkbox" class="converter-modal__checkbox" tabindex="-1"
+                            aria-hidden="true" />
+                        <span class="converter-modal__leap-text" id="conv-leap-status-text">Tự động (Tháng
+                            thường)</span>
                     </button>
                 </div>
             </div>
@@ -5639,106 +4279,63 @@
                         <span class="converter-modal__date-badge" id="conv-res-weekday">THỨ BẢY • SATURDAY</span>
                     </div>
                     <strong class="converter-modal__date-num" id="conv-res-solar">07/11/2026</strong>
-                    <span class="converter-modal__date-sub" id="conv-res-solar-full"
-                        >Tháng Mười Một (November) • Năm 2026</span
-                    >
-                    <img
-                        src="./assets/icons/calendar.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="converter-modal__date-watermark"
-                    />
+                    <span class="converter-modal__date-sub" id="conv-res-solar-full">Tháng Mười Một (November) • Năm
+                        2026</span>
+                    <img src="./assets/icons/calendar.svg" alt="" aria-hidden="true"
+                        class="converter-modal__date-watermark" />
                 </article>
 
-                <button
-                    type="button"
-                    class="converter-modal__swap-btn"
-                    id="conv-swap-direction-btn"
-                    title="Đảo chiều quy đổi Âm ⇄ Dương"
-                    aria-label="Đảo chiều quy đổi Âm Dương"
-                >
+                <button type="button" class="converter-modal__swap-btn" id="conv-swap-direction-btn"
+                    title="Đảo chiều quy đổi Âm ⇄ Dương" aria-label="Đảo chiều quy đổi Âm Dương">
                     &#8644;
                 </button>
 
                 <article class="converter-modal__date-card converter-modal__date-card--lunar">
                     <div class="converter-modal__date-top">
                         <span class="converter-modal__date-tag" id="conv-res-lunar-tag">Âm lịch • Tháng Đủ</span>
-                        <span
-                            class="converter-modal__date-badge converter-modal__date-badge--primary"
-                            id="conv-res-year-canchi"
-                            >Năm Bính Ngọ</span
-                        >
+                        <span class="converter-modal__date-badge converter-modal__date-badge--primary"
+                            id="conv-res-year-canchi">Năm Bính Ngọ</span>
                     </div>
                     <strong class="converter-modal__date-num" id="conv-res-lunar">29/09/2026</strong>
                     <span class="converter-modal__date-sub" id="conv-res-year-napam">Mệnh năm: Thiên Hà Thủy</span>
-                    <img
-                        src="./assets/icons/zodiac/horse.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="converter-modal__date-zodiac"
-                        id="conv-res-year-zodiac"
-                    />
+                    <img src="./assets/icons/zodiac/horse.svg" alt="" aria-hidden="true"
+                        class="converter-modal__date-zodiac" id="conv-res-year-zodiac" />
                 </article>
             </div>
 
             <div class="converter-modal__stats-grid">
                 <article class="converter-modal__stat-card">
                     <div class="converter-modal__stat-icon-box">
-                        <img
-                            src="./assets/icons/zodiac/rooster.svg"
-                            alt=""
-                            aria-hidden="true"
-                            class="converter-modal__stat-zodiac"
-                            id="conv-icon-day-zodiac"
-                        />
+                        <img src="./assets/icons/zodiac/rooster.svg" alt="" aria-hidden="true"
+                            class="converter-modal__stat-zodiac" id="conv-icon-day-zodiac" />
                     </div>
                     <div class="converter-modal__stat-content">
                         <span class="converter-modal__stat-label">Can chi ngày</span>
                         <strong class="converter-modal__stat-value" id="conv-res-day-canchi">Ất Dậu</strong>
                         <span class="converter-modal__stat-sub" id="conv-res-day-status-sub">Ngày Hoàng Đạo</span>
                     </div>
-                    <img
-                        src="./assets/icons/zodiac/rooster.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="converter-modal__stat-bg-zodiac"
-                        id="conv-bg-day-zodiac"
-                    />
+                    <img src="./assets/icons/zodiac/rooster.svg" alt="" aria-hidden="true"
+                        class="converter-modal__stat-bg-zodiac" id="conv-bg-day-zodiac" />
                 </article>
 
                 <article class="converter-modal__stat-card">
                     <div class="converter-modal__stat-icon-box">
-                        <img
-                            src="./assets/icons/zodiac/dog.svg"
-                            alt=""
-                            aria-hidden="true"
-                            class="converter-modal__stat-zodiac"
-                            id="conv-icon-month-zodiac"
-                        />
+                        <img src="./assets/icons/zodiac/dog.svg" alt="" aria-hidden="true"
+                            class="converter-modal__stat-zodiac" id="conv-icon-month-zodiac" />
                     </div>
                     <div class="converter-modal__stat-content">
                         <span class="converter-modal__stat-label">Can chi tháng</span>
                         <strong class="converter-modal__stat-value" id="conv-res-month-canchi">Mậu Tuất</strong>
                         <span class="converter-modal__stat-sub" id="conv-res-month-lunar-sub">Tháng Chín (Đủ)</span>
                     </div>
-                    <img
-                        src="./assets/icons/zodiac/dog.svg"
-                        alt=""
-                        aria-hidden="true"
-                        class="converter-modal__stat-bg-zodiac"
-                        id="conv-bg-month-zodiac"
-                    />
+                    <img src="./assets/icons/zodiac/dog.svg" alt="" aria-hidden="true"
+                        class="converter-modal__stat-bg-zodiac" id="conv-bg-month-zodiac" />
                 </article>
 
                 <article class="converter-modal__stat-card">
                     <div class="converter-modal__stat-icon-box converter-modal__stat-icon-box--element">
-                        <img
-                            src="./assets/icons/water.svg"
-                            alt=""
-                            aria-hidden="true"
-                            class="converter-modal__stat-element-icon"
-                            id="conv-icon-element"
-                        />
+                        <img src="./assets/icons/water.svg" alt="" aria-hidden="true"
+                            class="converter-modal__stat-element-icon" id="conv-icon-element" />
                     </div>
                     <div class="converter-modal__stat-content">
                         <span class="converter-modal__stat-label">Mệnh ngày (Nạp âm)</span>
@@ -5749,12 +4346,8 @@
 
                 <article class="converter-modal__stat-card">
                     <div class="converter-modal__stat-icon-box">
-                        <img
-                            src="./assets/icons/sparkle.svg"
-                            alt=""
-                            aria-hidden="true"
-                            class="converter-modal__stat-element-icon"
-                        />
+                        <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                            class="converter-modal__stat-element-icon" />
                     </div>
                     <div class="converter-modal__stat-content">
                         <span class="converter-modal__stat-label">Tiết khí &amp; Trực</span>
@@ -5793,11 +4386,45 @@
         </footer>
     </div>
 </div>
+
+<!-- ==================== MODAL TÌM KIẾM NHANH (CTRL + K) ==================== -->
+<div class="quick-search" id="quick-search-modal" role="dialog" aria-modal="true" aria-labelledby="quick-search-label"
+    hidden>
+    <div class="quick-search__backdrop" id="quick-search-backdrop" aria-hidden="true"></div>
+
+    <div class="quick-search__dialog" role="document">
+        <div class="quick-search__bar">
+            <label for="quick-search-input" id="quick-search-label" class="clock-page__sr-only">
+                Tìm kiếm nhanh ngày, năm, tiết khí, lễ Tết và tiện ích
+            </label>
+            <img src="./assets/icons/search.svg" alt="" aria-hidden="true" class="quick-search__bar-icon" />
+            <input type="search" id="quick-search-input" class="quick-search__input"
+                placeholder="Gõ ngày (VD: 15/08/2026), năm (2027), tiết khí, Bát Tự, lễ Tết..." autocomplete="off"
+                spellcheck="false" />
+            <button type="button" class="quick-search__close" id="quick-search-close"
+                aria-label="Đóng hộp tìm kiếm nhanh" title="Đóng (Esc)">
+                Esc
+            </button>
+        </div>
+
+        <div class="quick-search__body">
+            <ul class="quick-search__list" id="quick-search-results" role="listbox" aria-label="Kết quả tìm kiếm nhanh">
+            </ul>
+        </div>
+
+        <footer class="quick-search__foot">
+            <span class="quick-search__hint"><kbd>&#8593;</kbd><kbd>&#8595;</kbd> Di chuyển</span>
+            <span class="quick-search__hint"><kbd>Enter</kbd> Mở nhanh</span>
+            <span class="quick-search__hint"><kbd>Esc</kbd> Đóng</span>
+        </footer>
+    </div>
+</div>
 ```
 
-## sidebar.html
+## sidebar.html (86 dòng)
 
 ```html
+<!-- templates/sidebar.html -->
 <aside class="sidebar" id="calendar-sidebar" aria-label="Thanh công cụ tra cứu lịch">
     <nav class="sidebar__nav" aria-label="Xem Ngày Tốt">
         <ul class="sidebar__list">
@@ -5882,45 +4509,47 @@
 <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 ```
 
-## week-calendar.html
+## week-calendar.html (525 dòng)
 
 ```html
 <!-- templates/week-calendar.html -->
 <section
     class="week-cal"
     id="week-cal-app"
-    aria-label="Lịch tuần phong thủy từ ngày 02/11/2026 đến 08/11/2026"
-    data-week-number="45"
-    data-week-start="2026-11-02"
-    data-week-end="2026-11-08"
-    data-active-date="2026-11-06"
+    aria-label="Lịch tuần phong thủy"
+    data-week-number=""
+    data-week-start=""
+    data-week-end=""
+    data-active-date=""
 >
-    <!-- 1. HEADER & THANH ĐIỀU HƯỚNG TUẦN (Đã thu gọn khoảng cách quanh thanh điều hướng) -->
+    <!-- Vùng thông báo ẩn cho Screen Reader -->
+    <div id="week-sr-announcer" class="clock-page__sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ==================== 1. HEADER & THANH ĐIỀU HƯỚNG TUẦN ==================== -->
     <header class="week-cal__header">
         <div class="week-cal__intro">
             <div class="week-cal__title-row">
-                <span class="week-cal__week-badge" id="week-number-badge" title="Số thứ tự tuần trong năm 2026">
-                    Tuần thứ 45 của năm
+                <span class="week-cal__week-badge" id="week-number-badge" title="Số thứ tự tuần trong năm">
+                    Tuần thứ -- của năm
                 </span>
-                <span class="week-cal__lunar-badge" title="Tháng Âm lịch tương ứng">
-                    Tháng 9 <abbr title="Âm lịch">ÂL</abbr> • Năm Bính Ngọ
+                <span class="week-cal__lunar-badge" id="week-lunar-badge" title="Tháng Âm lịch tương ứng">
+                    Tháng -- <abbr title="Âm lịch">ÂL</abbr> • Năm --
                 </span>
             </div>
 
             <h1 class="week-cal__heading" id="week-main-heading">
-                Tuần từ <time datetime="2026-11-02" id="week-start-text">02/11/2026</time> đến
-                <time datetime="2026-11-08" id="week-end-text">08/11/2026</time>
+                Tuần từ <time datetime="" id="week-start-text">--/--/----</time> đến
+                <time datetime="" id="week-end-text">--/--/----</time>
             </h1>
         </div>
 
-        <!-- Thanh điều hướng gọn gàng -->
         <div class="week-cal__toolbar" role="group" aria-label="Điều hướng chuyển tuần">
             <button
                 type="button"
                 class="week-cal__nav-btn"
                 id="week-prev-btn"
                 data-week-step="-1"
-                aria-label="Xem tuần trước (26/10 - 01/11)"
+                aria-label="Xem tuần trước"
                 title="Chuyển về tuần trước"
             >
                 <span aria-hidden="true">&#10094;</span>
@@ -5929,14 +4558,13 @@
 
             <div class="week-cal__toolbar-center">
                 <strong class="week-cal__range-label" id="week-range-short" aria-live="polite">
-                    Thứ Hai, 02/11 – Chủ Nhật, 08/11
+                    Thứ Hai, --/-- – Chủ Nhật, --/--
                 </strong>
                 <button
                     type="button"
                     class="btn week-cal__today-btn"
                     id="week-today-btn"
-                    data-target-date="2026-11-06"
-                    title="Quay về ngày hôm nay (Thứ Sáu, 06/11/2026)"
+                    title="Quay về tuần hiện tại và chọn ngày hôm nay"
                 >
                     Hôm nay
                 </button>
@@ -5947,7 +4575,7 @@
                 class="week-cal__nav-btn"
                 id="week-next-btn"
                 data-week-step="1"
-                aria-label="Xem tuần sau (09/11 - 15/11)"
+                aria-label="Xem tuần sau"
                 title="Chuyển sang tuần tiếp theo"
             >
                 <span>Tuần sau</span>
@@ -5956,9 +4584,9 @@
         </div>
     </header>
 
-    <!-- 2. KHỐI BENTO CHÍNH: CỘT TRÁI (THẺ DETAIL FLAT UI) + CỘT PHẢI (LƯỚI 7 NGÀY) -->
+    <!-- ==================== TẦNG 1: THẺ TIÊU ĐIỂM (TRÁI) & LƯỚI 7 NGÀY (PHẢI) ==================== -->
     <div class="week-cal__body">
-        <!-- ==================== CỘT TRÁI: THẺ DETAIL (FLAT UI, FLEX SPACE-BETWEEN) ==================== -->
+        <!-- CỘT TRÁI: THẺ DETAIL FLAT UI (ĐỒNG BỘ GIỜ HOÀNG/HẮC ĐẠO + TOOLTIP + MODAL TIẾT KHÍ & TRỰC) -->
         <article
             class="week-cal__hero"
             id="week-hero-card"
@@ -5966,72 +4594,144 @@
             aria-live="polite"
             aria-atomic="true"
         >
-            <!-- Nhóm 1: Badges trạng thái + Số Ngày Lớn + Âm lịch + 2 Badge ngang Tiết khí & Trực -->
+            <!-- Lớp nền riêng khóa bo góc cho watermark con giáp (để thẻ ngoài overflow: visible không cắt Tooltip) -->
+            <span class="week-cal__hero-bg" aria-hidden="true">
+                <img src="./assets/icons/zodiac/dragon.svg" alt="" class="week-cal__hero-zodiac" id="hero-zodiac-img" />
+            </span>
+
+            <!-- Nhóm 1: Badges trạng thái + Số Ngày Lớn + Âm lịch + 2 Nút Modal Tiết khí & Trực -->
             <div class="week-cal__hero-top">
                 <div class="week-cal__hero-badges">
-                    <span class="week-cal__hero-pill" id="hero-day-tag">Hôm nay • Đang chọn</span>
+                    <span class="week-cal__hero-pill" id="hero-day-tag">Đang chọn</span>
                     <span
                         class="week-cal__hero-fortune"
                         id="hero-day-fortune"
                         data-fortune="normal"
                         title="Trạng thái cát hung của ngày"
                     >
-                        <i class="week-cal__badge-dot week-cal__badge-dot--today" aria-hidden="true"></i>
+                        <i class="week-cal__badge-dot week-cal__badge-dot--light" aria-hidden="true"></i>
                         <span id="hero-day-fortune-text">Ngày Bình Thường</span>
                     </span>
                 </div>
 
                 <div class="week-cal__hero-date">
-                    <time datetime="2026-11-06" class="week-cal__hero-solar" id="hero-solar-display">06/11</time>
-                    <strong class="week-cal__hero-weekday" id="hero-weekday-display">Thứ Sáu</strong>
+                    <time datetime="" class="week-cal__hero-solar" id="hero-solar-display">--/--</time>
+                    <strong class="week-cal__hero-weekday" id="hero-weekday-display">---</strong>
                 </div>
 
                 <p class="week-cal__hero-lunar" id="hero-lunar-display">
-                    Ngày 28/9 Âm lịch • <strong>Giáp Thân</strong> (Tuyền Trung Thủy)
+                    Ngày --/-- Âm lịch • <strong>--</strong> (--)
                 </p>
 
-                <!-- 2 Thẻ nhỏ nằm ngang cho Tiết khí & Trực (Đồng bộ style với badge Hoàng Đạo) -->
-                <div class="week-cal__hero-meta-pills" aria-label="Tiết khí và Trực trong ngày">
-                    <span
-                        class="week-cal__hero-meta-badge"
+                <!-- 2 Nút mở Modal giải nghĩa Tiết khí & Trực -->
+                <div class="week-cal__hero-meta-pills" aria-label="Tiết khí và Trực trong ngày (bấm để xem giải thích)">
+                    <button
+                        type="button"
+                        class="week-cal__hero-meta-badge week-cal__hero-meta-badge--btn"
                         id="hero-term-badge"
-                        title="Tiết khí hiện tại theo lịch thiên văn"
+                        data-week-modal="solarterm"
+                        aria-haspopup="dialog"
+                        title="Bấm xem giải nghĩa Tiết khí, thời gian bắt đầu – kết thúc và lời khuyên"
                     >
                         <i class="week-cal__badge-dot week-cal__badge-dot--light" aria-hidden="true"></i>
-                        <span>Tiết khí: <strong id="hero-term-val">Sương Giáng</strong></span>
-                    </span>
-                    <span
-                        class="week-cal__hero-meta-badge"
+                        <span>Tiết khí: <strong id="hero-term-val">--</strong></span>
+                        <span class="week-cal__meta-ext" aria-hidden="true">&#8599;</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="week-cal__hero-meta-badge week-cal__hero-meta-badge--btn"
                         id="hero-truc-badge"
-                        title="Thập Nhị Kiến Trừ (Trực của ngày)"
+                        data-week-modal="truc"
+                        aria-haspopup="dialog"
+                        title="Bấm xem giải nghĩa Thập Nhị Kiến Trừ (Trực của ngày)"
                     >
                         <i class="week-cal__badge-dot week-cal__badge-dot--light" aria-hidden="true"></i>
-                        <span>Trực: <strong id="hero-truc-val">Thành</strong></span>
-                    </span>
+                        <span>Trực: <strong id="hero-truc-val">--</strong></span>
+                        <span class="week-cal__meta-ext" aria-hidden="true">&#8599;</span>
+                    </button>
+                </div>
+
+                <p class="week-cal__hero-subline" id="hero-direction-line">Tài Thần: -- • Hỷ Thần: -- • Xung: --</p>
+            </div>
+
+            <!-- Nhóm 2: Giờ Hoàng Đạo (Tốt) & Giờ Hắc Đạo (Xấu) đồng bộ 100% Tooltip & Modal với trang day.html -->
+            <div class="week-cal__hero-hours" aria-label="Khung giờ Hoàng Đạo và Hắc Đạo trong ngày">
+                <div class="week-cal__dao-box week-cal__dao-box--good">
+                    <div class="week-cal__dao-head">
+                        <div class="week-cal__dao-title">
+                            <img
+                                src="./assets/icons/fengshui/hoang-dao.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="week-cal__dao-icon week-cal__dao-icon--sun"
+                            />
+                            <h2>Giờ Hoàng Đạo (Tốt)</h2>
+                        </div>
+                        <button
+                            type="button"
+                            class="week-cal__dao-help has-bento-tooltip"
+                            data-week-modal="dao-good"
+                            aria-haspopup="dialog"
+                            aria-label="Giải thích ý nghĩa 6 Giờ Hoàng Đạo"
+                        >
+                            <span>?</span>
+                            <span class="bento-tooltip" role="tooltip">
+                                <strong class="bento-tooltip__title">✦ Giờ Hoàng Đạo tốt cho ai?</strong>
+                                <span class="bento-tooltip__desc">
+                                    Đây là khung giờ cát lành chung theo Thiên thời trong ngày. Tuy nhiên, người có tuổi
+                                    Lục Xung với Địa Chi giờ đó vẫn nên thận trọng khi làm việc đại sự. Rê chuột vào
+                                    từng giờ bên dưới để xem tuổi hợp &amp; tuổi xung cụ thể.
+                                </span>
+                                <span class="bento-tooltip__tag">Bấm để mở giải thích chi tiết &#8594;</span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="week-cal__dao-grid" id="hero-good-hours-grid"></div>
+                </div>
+
+                <div class="week-cal__dao-box week-cal__dao-box--bad">
+                    <div class="week-cal__dao-head">
+                        <div class="week-cal__dao-title">
+                            <img
+                                src="./assets/icons/fengshui/hac-dao.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="week-cal__dao-icon week-cal__dao-icon--moon"
+                            />
+                            <h2>Giờ Hắc Đạo (Xấu)</h2>
+                        </div>
+                        <button
+                            type="button"
+                            class="week-cal__dao-help has-bento-tooltip"
+                            data-week-modal="dao-bad"
+                            aria-haspopup="dialog"
+                            aria-label="Giải thích ý nghĩa 6 Giờ Hắc Đạo"
+                        >
+                            <span>?</span>
+                            <span class="bento-tooltip" role="tooltip">
+                                <strong class="bento-tooltip__title">✦ Giờ Hắc Đạo cần lưu ý gì?</strong>
+                                <span class="bento-tooltip__desc">
+                                    Đây là 6 khung giờ có hung tinh trực chiếu theo Thiên thời, nên hạn chế khởi công
+                                    lớn hoặc ký kết gấp. Tuy nhiên, người có tuổi Tam Hợp / Lục Hợp với Địa Chi giờ vẫn
+                                    có thể xử lý công việc thường ngày nhẹ nhàng.
+                                </span>
+                                <span class="bento-tooltip__tag">Bấm để mở giải thích chi tiết &#8594;</span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="week-cal__dao-grid" id="hero-bad-hours-grid"></div>
                 </div>
             </div>
 
-            <!-- Nhóm 2: Giờ tốt (Có margin-bottom tách tiêu đề rõ ràng) -->
-            <div class="week-cal__hero-hours">
-                <h2 class="week-cal__hero-label">Giờ tốt (Hoàng Đạo)</h2>
-                <p class="week-cal__hero-hours-val" id="hero-good-hours">
-                    Tý (23-1), Sửu (1-3), Thìn (7-9), Tỵ (9-11), Mùi (13-15), Tuất (19-21)
-                </p>
-            </div>
-
-            <!-- Nhóm 3: Tái sử dụng cụm Việc nên làm / Không nên làm từ index.html theo phong cách Flat UI (Không nền) -->
+            <!-- Nhóm 3: Giữ nguyên cụm Việc nên làm / Không nên làm Flat UI -->
             <div class="fengshui-actions week-cal__hero-actions">
                 <div class="fengshui-actions__box fengshui-actions__box--do week-cal__flat-action">
                     <div class="fengshui-actions__header">
                         <h3 class="fengshui-actions__badge">Việc nên làm</h3>
                         <span class="fengshui-actions__icon" aria-hidden="true">&#10003;</span>
                     </div>
-                    <ul class="fengshui-actions__list" id="hero-do-list" aria-label="Danh sách việc nên làm">
-                        <li class="fengshui-actions__chip">Xuất hành</li>
-                        <li class="fengshui-actions__chip">Cầu tài</li>
-                        <li class="fengshui-actions__chip">Gặp gỡ</li>
-                        <li class="fengshui-actions__chip">Di chuyển</li>
-                    </ul>
+                    <ul class="fengshui-actions__list" id="hero-do-list" aria-label="Danh sách việc nên làm"></ul>
                 </div>
 
                 <div class="fengshui-actions__box fengshui-actions__box--dont week-cal__flat-action">
@@ -6039,420 +4739,46 @@
                         <h3 class="fengshui-actions__badge">Việc nên tránh</h3>
                         <span class="fengshui-actions__icon" aria-hidden="true">&#10005;</span>
                     </div>
-                    <ul class="fengshui-actions__list" id="hero-dont-list" aria-label="Danh sách việc nên tránh">
-                        <li class="fengshui-actions__chip">Động thổ</li>
-                        <li class="fengshui-actions__chip">An táng</li>
-                        <li class="fengshui-actions__chip">Sửa chữa</li>
-                    </ul>
+                    <ul class="fengshui-actions__list" id="hero-dont-list" aria-label="Danh sách việc nên tránh"></ul>
                 </div>
             </div>
 
-            <!-- Nhóm 4: Footer chứa Subtle Button (Nền tối nhẹ / trắng trong suốt 15%, chữ trắng, không viền) -->
+            <!-- Nhóm 4: Footer liên kết sang Lịch Bloc & Chi tiết ngày -->
             <footer class="week-cal__hero-footer">
-                <a
-                    href="./index.html?date=2026-11-06"
-                    class="week-cal__hero-link"
-                    id="hero-detail-link"
-                    title="Mở Tờ Lịch Bloc chi tiết của ngày này"
-                >
-                    <span>Xem trên Lịch Bloc</span>
-                    <span aria-hidden="true">&#8594;</span>
-                </a>
+                <div class="week-cal__hero-links">
+                    <a
+                        href="./index.html"
+                        class="week-cal__hero-link"
+                        id="hero-detail-link"
+                        title="Mở Tờ Lịch Bloc của ngày này"
+                    >
+                        <span>Xem trên Lịch Bloc</span>
+                        <span aria-hidden="true">&#8594;</span>
+                    </a>
 
-                <img
-                    src="./assets/icons/zodiac/monkey.svg"
-                    alt=""
-                    aria-hidden="true"
-                    class="week-cal__hero-zodiac"
-                    id="hero-zodiac-img"
-                />
+                    <a
+                        href="./day.html"
+                        class="week-cal__hero-link week-cal__hero-link--ghost"
+                        id="hero-day-page-link"
+                        title="Mở trang phân tích Chi Tiết Ngày đầy đủ 12 canh giờ"
+                    >
+                        <span>Chi tiết ngày</span>
+                        <span aria-hidden="true">&#8599;</span>
+                    </a>
+                </div>
             </footer>
         </article>
 
-        <!-- ==================== CỘT PHẢI: LƯỚI 2 CỘT 7 NGÀY TRONG TUẦN ==================== -->
+        <!-- CỘT PHẢI: LƯỚI 2 CỘT 7 NGÀY TRONG TUẦN (RENDER ĐỘNG 100%) -->
         <div
             class="week-cal__grid"
             id="week-days-grid"
             role="group"
             aria-label="Danh sách 7 ngày trong tuần (Dùng phím mũi tên để di chuyển)"
-        >
-            <!-- NGÀY 1: THỨ HAI, 2/11 (HOÀNG ĐẠO - CÓ CHẤM TRÒN ĐỒNG BỘ LEGEND) -->
-            <button
-                type="button"
-                class="week-cal__card day-card"
-                tabindex="-1"
-                aria-controls="week-hero-card"
-                data-date="2026-11-02"
-                data-solar="02/11"
-                data-weekday="Thứ Hai"
-                data-lunar="24/9"
-                data-canchi="Canh Thìn"
-                data-napam="Bạch Lạp Kim"
-                data-truc="Định"
-                data-term="Sương Giáng"
-                data-zodiac="dragon"
-                data-status="good"
-                data-fortune="good"
-                data-fortune-label="Hoàng Đạo"
-                data-good-hours="Tý (23-1), Thìn (7-9), Tỵ (9-11), Thân (15-17), Dậu (17-19), Hợi (21-23)"
-                data-do="Đính hôn, Ăn hỏi, Cưới gả, An sàng"
-                data-dont="Cầu phúc, Cầu tự, Mở kho, Xuất hành"
-                title="Thứ Hai, 02/11/2026 (24/9 ÂL - Canh Thìn) - Ngày Hoàng Đạo"
-            >
-                <div class="week-cal__card-head">
-                    <div class="week-cal__card-title-group">
-                        <strong class="week-cal__card-day">Thứ Hai, 2/11</strong>
-                        <span class="week-cal__card-sub">Ngày 24/9 âm • Canh Thìn</span>
-                    </div>
-                    <span class="week-cal__badge week-cal__badge--good">
-                        <i class="week-cal__badge-dot week-cal__badge-dot--good" aria-hidden="true"></i>
-                        <span>Hoàng Đạo</span>
-                    </span>
-                </div>
-
-                <div class="week-cal__card-section">
-                    <span class="week-cal__card-label">Giờ tốt</span>
-                    <p class="week-cal__card-hours">Tý (23-1), Thìn (7-9), Tỵ (9-11), Thân (15-17)...</p>
-                </div>
-
-                <div class="week-cal__card-meta">
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên làm</span>
-                        <p class="week-cal__card-do">Đính hôn, Ăn hỏi, Cưới gả, An sàng</p>
-                    </div>
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên tránh</span>
-                        <p class="week-cal__card-dont">Cầu phúc, Cầu tự, Mở kho, Xuất hành</p>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/dragon.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-
-            <!-- NGÀY 2: THỨ BA, 3/11 -->
-            <button
-                type="button"
-                class="week-cal__card day-card"
-                tabindex="-1"
-                aria-controls="week-hero-card"
-                data-date="2026-11-03"
-                data-solar="03/11"
-                data-weekday="Thứ Ba"
-                data-lunar="25/9"
-                data-canchi="Tân Tỵ"
-                data-napam="Bạch Lạp Kim"
-                data-truc="Chấp"
-                data-term="Sương Giáng"
-                data-zodiac="snake"
-                data-status="normal"
-                data-fortune="normal"
-                data-fortune-label="Ngày Bình Thường"
-                data-good-hours="Sửu (1-3), Mão (5-7), Tỵ (9-11), Thân (15-17), Tuất (19-21), Hợi (21-23)"
-                data-do="Cưới gả, Di chuyển, Nhập trạch, An táng"
-                data-dont="Động thổ, Sửa chữa, Khai trương"
-                title="Thứ Ba, 03/11/2026 (25/9 ÂL - Tân Tỵ)"
-            >
-                <div class="week-cal__card-head">
-                    <div class="week-cal__card-title-group">
-                        <strong class="week-cal__card-day">Thứ Ba, 3/11</strong>
-                        <span class="week-cal__card-sub">Ngày 25/9 âm • Tân Tỵ</span>
-                    </div>
-                    <span class="week-cal__badge" hidden>Bình Thường</span>
-                </div>
-
-                <div class="week-cal__card-section">
-                    <span class="week-cal__card-label">Giờ tốt</span>
-                    <p class="week-cal__card-hours">Sửu (1-3), Mão (5-7), Tỵ (9-11), Thân (15-17)...</p>
-                </div>
-
-                <div class="week-cal__card-meta">
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên làm</span>
-                        <p class="week-cal__card-do">Cưới gả, Di chuyển, Nhập trạch, An táng</p>
-                    </div>
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên tránh</span>
-                        <p class="week-cal__card-dont">Động thổ, Sửa chữa, Khai trương</p>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/snake.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-
-            <!-- NGÀY 3: THỨ TƯ, 4/11 -->
-            <button
-                type="button"
-                class="week-cal__card day-card"
-                tabindex="-1"
-                aria-controls="week-hero-card"
-                data-date="2026-11-04"
-                data-solar="04/11"
-                data-weekday="Thứ Tư"
-                data-lunar="26/9"
-                data-canchi="Nhâm Ngọ"
-                data-napam="Dương Liễu Mộc"
-                data-truc="Phá"
-                data-term="Sương Giáng"
-                data-zodiac="horse"
-                data-status="normal"
-                data-fortune="normal"
-                data-fortune-label="Ngày Bình Thường"
-                data-good-hours="Tý (23-1), Sửu (1-3), Mão (5-7), Ngọ (11-13), Thân (15-17), Dậu (17-19)"
-                data-do="Cầu tài, Giao dịch, Đàm phán, Ký kết"
-                data-dont="Động thổ, An táng, Sửa chữa"
-                title="Thứ Tư, 04/11/2026 (26/9 ÂL - Nhâm Ngọ)"
-            >
-                <div class="week-cal__card-head">
-                    <div class="week-cal__card-title-group">
-                        <strong class="week-cal__card-day">Thứ Tư, 4/11</strong>
-                        <span class="week-cal__card-sub">Ngày 26/9 âm • Nhâm Ngọ</span>
-                    </div>
-                    <span class="week-cal__badge" hidden>Bình Thường</span>
-                </div>
-
-                <div class="week-cal__card-section">
-                    <span class="week-cal__card-label">Giờ tốt</span>
-                    <p class="week-cal__card-hours">Tý (23-1), Sửu (1-3), Mão (5-7), Ngọ (11-13)...</p>
-                </div>
-
-                <div class="week-cal__card-meta">
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên làm</span>
-                        <p class="week-cal__card-do">Cầu tài, Giao dịch, Đàm phán, Ký kết</p>
-                    </div>
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên tránh</span>
-                        <p class="week-cal__card-dont">Động thổ, An táng, Sửa chữa</p>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/horse.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-
-            <!-- NGÀY 4: THỨ NĂM, 5/11 (HẮC ĐẠO - CÓ CHẤM TRÒN ĐỒNG BỘ LEGEND) -->
-            <button
-                type="button"
-                class="week-cal__card day-card"
-                tabindex="-1"
-                aria-controls="week-hero-card"
-                data-date="2026-11-05"
-                data-solar="05/11"
-                data-weekday="Thứ Năm"
-                data-lunar="27/9"
-                data-canchi="Quý Mùi"
-                data-napam="Dương Liễu Mộc"
-                data-truc="Nguy"
-                data-term="Sương Giáng"
-                data-zodiac="goat"
-                data-status="bad"
-                data-fortune="bad"
-                data-fortune-label="Hắc Đạo"
-                data-good-hours="Dần (3-5), Mão (5-7), Tỵ (9-11), Mùi (13-15), Tuất (19-21), Hợi (21-23)"
-                data-do="Cầu phúc, Tế tự, Đính hôn, Cưới gả"
-                data-dont="Khai trương, Xuất hành, Giao dịch"
-                title="Thứ Năm, 05/11/2026 (27/9 ÂL - Quý Mùi) - Ngày Hắc Đạo"
-            >
-                <div class="week-cal__card-head">
-                    <div class="week-cal__card-title-group">
-                        <strong class="week-cal__card-day">Thứ Năm, 5/11</strong>
-                        <span class="week-cal__card-sub">Ngày 27/9 âm • Quý Mùi</span>
-                    </div>
-                    <span class="week-cal__badge week-cal__badge--bad">
-                        <i class="week-cal__badge-dot week-cal__badge-dot--bad" aria-hidden="true"></i>
-                        <span>Hắc Đạo</span>
-                    </span>
-                </div>
-
-                <div class="week-cal__card-section">
-                    <span class="week-cal__card-label">Giờ tốt</span>
-                    <p class="week-cal__card-hours">Dần (3-5), Mão (5-7), Tỵ (9-11), Mùi (13-15)...</p>
-                </div>
-
-                <div class="week-cal__card-meta">
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên làm</span>
-                        <p class="week-cal__card-do">Cầu phúc, Tế tự, Đính hôn, Cưới gả</p>
-                    </div>
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên tránh</span>
-                        <p class="week-cal__card-dont">Khai trương, Xuất hành, Giao dịch</p>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/goat.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-
-            <!-- NGÀY 5: THỨ SÁU, 6/11 (ACTIVE - NỀN MÀU THEME MỜ 9%, VIỀN THEME) -->
-            <button
-                type="button"
-                class="week-cal__card day-card week-cal__card--today week-cal__card--active"
-                tabindex="0"
-                aria-current="date"
-                aria-controls="week-hero-card"
-                data-date="2026-11-06"
-                data-solar="06/11"
-                data-weekday="Thứ Sáu"
-                data-lunar="28/9"
-                data-canchi="Giáp Thân"
-                data-napam="Tuyền Trung Thủy"
-                data-truc="Thành"
-                data-term="Sương Giáng"
-                data-zodiac="monkey"
-                data-status="today"
-                data-fortune="normal"
-                data-fortune-label="Hôm Nay"
-                data-good-hours="Tý (23-1), Sửu (1-3), Thìn (7-9), Tỵ (9-11), Mùi (13-15), Tuất (19-21)"
-                data-do="Xuất hành, Cầu tài, Gặp gỡ, Di chuyển"
-                data-dont="Động thổ, An táng, Sửa chữa"
-                title="Hôm nay: Thứ Sáu, 06/11/2026 (28/9 ÂL - Giáp Thân)"
-            >
-                <div class="week-cal__card-head">
-                    <div class="week-cal__card-title-group">
-                        <strong class="week-cal__card-day">Thứ Sáu, 6/11</strong>
-                        <span class="week-cal__card-sub">Ngày 28/9 âm • Giáp Thân</span>
-                    </div>
-                    <span class="week-cal__badge week-cal__badge--today">
-                        <i class="week-cal__badge-dot week-cal__badge-dot--today" aria-hidden="true"></i>
-                        <span>Hôm Nay</span>
-                    </span>
-                </div>
-
-                <div class="week-cal__card-section">
-                    <span class="week-cal__card-label">Giờ tốt</span>
-                    <p class="week-cal__card-hours">Tý (23-1), Sửu (1-3), Thìn (7-9), Tỵ (9-11)...</p>
-                </div>
-
-                <div class="week-cal__card-meta">
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên làm</span>
-                        <p class="week-cal__card-do">Xuất hành, Cầu tài, Gặp gỡ, Di chuyển</p>
-                    </div>
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên tránh</span>
-                        <p class="week-cal__card-dont">Động thổ, An táng, Sửa chữa</p>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/monkey.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-
-            <!-- NGÀY 6: THỨ BẢY, 7/11 (HOÀNG ĐẠO) -->
-            <button
-                type="button"
-                class="week-cal__card day-card"
-                tabindex="-1"
-                aria-controls="week-hero-card"
-                data-date="2026-11-07"
-                data-solar="07/11"
-                data-weekday="Thứ Bảy"
-                data-lunar="29/9"
-                data-canchi="Ất Dậu"
-                data-napam="Tuyền Trung Thủy"
-                data-truc="Thu"
-                data-term="Lập Đông"
-                data-zodiac="rooster"
-                data-status="good"
-                data-fortune="good"
-                data-fortune-label="Hoàng Đạo"
-                data-good-hours="Dần (3-5), Mão (5-7), Ngọ (11-13), Mùi (13-15), Dậu (17-19), Tý (23-1)"
-                data-do="Cầu phúc, Cầu tự, Đính hôn, Khai trương"
-                data-dont="Xuất hành, Sửa chữa, Mở kho"
-                title="Thứ Bảy, 07/11/2026 (29/9 ÂL - Ất Dậu) - Hoàng Đạo • Tiết Lập Đông"
-            >
-                <div class="week-cal__card-head">
-                    <div class="week-cal__card-title-group">
-                        <strong class="week-cal__card-day">Thứ Bảy, 7/11</strong>
-                        <span class="week-cal__card-sub">Ngày 29/9 âm • Ất Dậu</span>
-                    </div>
-                    <span class="week-cal__badge week-cal__badge--good">
-                        <i class="week-cal__badge-dot week-cal__badge-dot--good" aria-hidden="true"></i>
-                        <span>Hoàng Đạo</span>
-                    </span>
-                </div>
-
-                <div class="week-cal__card-section">
-                    <span class="week-cal__card-label">Giờ tốt</span>
-                    <p class="week-cal__card-hours">Dần (3-5), Mão (5-7), Ngọ (11-13), Mùi (13-15)...</p>
-                </div>
-
-                <div class="week-cal__card-meta">
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên làm</span>
-                        <p class="week-cal__card-do">Cầu phúc, Cầu tự, Đính hôn, Khai trương</p>
-                    </div>
-                    <div class="week-cal__card-meta-group">
-                        <span class="week-cal__card-meta-title">Nên tránh</span>
-                        <p class="week-cal__card-dont">Xuất hành, Sửa chữa, Mở kho</p>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/rooster.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-
-            <!-- NGÀY 7: CHỦ NHẬT, 8/11 (.day-card--full-width CHIA 2 CỘT: TRÁI NGÀY/CAN CHI/GIỜ TỐT - PHẢI NÊN LÀM/NÊN TRÁNH) -->
-            <button
-                type="button"
-                class="week-cal__card day-card day-card--full-width"
-                tabindex="-1"
-                aria-controls="week-hero-card"
-                data-date="2026-11-08"
-                data-solar="08/11"
-                data-weekday="Chủ Nhật"
-                data-lunar="30/9"
-                data-canchi="Bính Tuất"
-                data-napam="Ốc Thượng Thổ"
-                data-truc="Khai"
-                data-term="Lập Đông"
-                data-zodiac="dog"
-                data-status="bad"
-                data-fortune="bad"
-                data-fortune-label="Hắc Đạo"
-                data-good-hours="Tý (23-1), Thìn (7-9), Tỵ (9-11), Thân (15-17), Dậu (17-19), Hợi (21-23)"
-                data-do="Đính hôn, Cưới gả, Giao dịch, Ký kết"
-                data-dont="Di chuyển, Xuất hành, Cầu phúc"
-                title="Chủ Nhật, 08/11/2026 (30/9 ÂL - Bính Tuất) - Ngày Hắc Đạo"
-            >
-                <!-- Cột Trái của thẻ Chủ Nhật: Thông tin Ngày / Can Chi / Giờ tốt -->
-                <div class="day-card__col-left">
-                    <div class="week-cal__card-head">
-                        <div class="week-cal__card-title-group">
-                            <strong class="week-cal__card-day week-cal__card-day--sun">Chủ Nhật, 8/11</strong>
-                            <span class="week-cal__card-sub">Ngày 30/9 âm • Bính Tuất (Ốc Thượng Thổ)</span>
-                        </div>
-                        <span class="week-cal__badge week-cal__badge--bad">
-                            <i class="week-cal__badge-dot week-cal__badge-dot--bad" aria-hidden="true"></i>
-                            <span>Hắc Đạo</span>
-                        </span>
-                    </div>
-
-                    <div class="week-cal__card-section">
-                        <span class="week-cal__card-label">Giờ tốt</span>
-                        <p class="week-cal__card-hours">
-                            Tý (23-1), Thìn (7-9), Tỵ (9-11), Thân (15-17), Dậu (17-19), Hợi (21-23)
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Cột Phải của thẻ Chủ Nhật: Nên làm / Nên tránh lấp đầy khoảng trắng -->
-                <div class="day-card__col-right">
-                    <div class="week-cal__card-meta">
-                        <div class="week-cal__card-meta-group">
-                            <span class="week-cal__card-meta-title">Nên làm</span>
-                            <p class="week-cal__card-do">Đính hôn, Cưới gả, Giao dịch, Ký kết</p>
-                        </div>
-                        <div class="week-cal__card-meta-group">
-                            <span class="week-cal__card-meta-title">Nên tránh</span>
-                            <p class="week-cal__card-dont">Di chuyển, Xuất hành, Cầu phúc</p>
-                        </div>
-                    </div>
-                </div>
-
-                <img src="./assets/icons/zodiac/dog.svg" alt="" aria-hidden="true" class="week-cal__card-zodiac" />
-            </button>
-        </div>
+        ></div>
     </div>
 
-    <!-- 3. THANH CHÚ THÍCH LEGEND ĐỒNG BỘ 100% HÌNH DÁNG & CHẤM TRÒN VỚI BADGE TRÊN THẺ -->
+    <!-- THANH LEGEND LỌC NHANH CƠ BẢN -->
     <footer class="week-cal__footer" aria-label="Bộ lọc nhanh và ghi chú lịch tuần">
         <div class="month-cal__legend week-cal__legend" role="group" aria-label="Lọc nhanh ngày trong tuần">
             <button
@@ -6491,14 +4817,240 @@
             * Bấm vào bất kỳ thẻ ngày nào bên phải (hoặc dùng phím mũi tên) để xem chi tiết trên thẻ Tiêu Điểm bên trái.
         </p>
     </footer>
+
+    <!-- ==================== TẦNG 2: BỘ LỌC CHỌN NGÀY VÀNG & TỔNG KẾT VẬN KHÍ TUẦN ==================== -->
+    <section class="week-tools" aria-label="Bộ lọc chọn ngày vàng theo việc và tổng kết vận khí tuần">
+        <div class="week-tools__filter-card">
+            <div class="week-tools__head">
+                <div>
+                    <h2 class="week-tools__title">Chọn Ngày Vàng Theo Việc Cần Làm</h2>
+                    <p class="week-tools__sub" id="week-task-filter-status">
+                        Bấm chọn một mục việc để tự động làm sáng các ngày phù hợp nhất trên lưới 7 ngày phía trên.
+                    </p>
+                </div>
+                <button type="button" class="week-tools__reset-btn" id="week-task-reset-btn" hidden>
+                    Bỏ lọc &#10005;
+                </button>
+            </div>
+
+            <div class="week-tools__chips" id="week-task-chips" role="group" aria-label="Lọc ngày tốt theo công việc">
+                <button type="button" class="week-tools__chip is-active" data-task-filter="all" aria-pressed="true">
+                    Tất cả (7)
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="good" aria-pressed="false">
+                    Hoàng Đạo
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="khai-truong" aria-pressed="false">
+                    Khai trương
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="ky-ket" aria-pressed="false">
+                    Ký kết • Giao dịch
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="xuat-hanh" aria-pressed="false">
+                    Xuất hành
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="cuoi-hoi" aria-pressed="false">
+                    Cưới hỏi
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="dong-tho" aria-pressed="false">
+                    Động thổ • Xây dựng
+                </button>
+                <button type="button" class="week-tools__chip" data-task-filter="cau-tai" aria-pressed="false">
+                    Cầu tài • Cầu an
+                </button>
+            </div>
+        </div>
+
+        <div class="week-tools__summary-grid">
+            <!-- Ô 1: Thống kê Cát / Hung tuần -->
+            <article class="week-summary-card">
+                <span class="week-summary-card__eyebrow">Cân bằng cát hung trong tuần</span>
+                <strong class="week-summary-card__headline" id="week-stat-ratio">-- Hoàng Đạo • -- Hắc Đạo</strong>
+                <div class="week-summary-card__bar" aria-hidden="true">
+                    <span class="week-summary-card__bar-seg week-summary-card__bar-seg--good" id="week-bar-good"></span>
+                    <span
+                        class="week-summary-card__bar-seg week-summary-card__bar-seg--normal"
+                        id="week-bar-normal"
+                    ></span>
+                    <span class="week-summary-card__bar-seg week-summary-card__bar-seg--bad" id="week-bar-bad"></span>
+                </div>
+                <p class="week-summary-card__desc" id="week-stat-breakdown">Đang tổng hợp dữ liệu 7 ngày...</p>
+            </article>
+
+            <!-- Ô 2: Ngày Vượng nhất tuần (Bấm nhảy thẳng tới ngày đó) -->
+            <button
+                type="button"
+                class="week-summary-card week-summary-card--best"
+                id="week-best-day-btn"
+                title="Bấm để chọn ngay Ngày Vượng Nhất Tuần trên lưới lịch"
+            >
+                <span class="week-summary-card__eyebrow" id="week-best-eyebrow">✦ Ngày vượng khí nhất tuần</span>
+                <strong class="week-summary-card__headline" id="week-best-day-title">---</strong>
+                <p class="week-summary-card__desc" id="week-best-day-reason">Đang chấm điểm cát khí...</p>
+                <span class="week-summary-card__cta">Chuyển tới ngày này &#8594;</span>
+            </button>
+
+            <!-- Ô 3: Lời khuyên tổng quan vận khí tuần -->
+            <article class="week-summary-card">
+                <span class="week-summary-card__eyebrow" id="week-advice-eyebrow">Nhịp khí &amp; Tiết lệnh tuần</span>
+                <strong class="week-summary-card__headline" id="week-advice-headline">---</strong>
+                <p class="week-summary-card__desc" id="week-advice-text">Đang phân tích tiết khí và hành sự tuần...</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ==================== TẦNG 3: BIỂU ĐỒ NHỊP CÁT KHÍ 7 NGÀY (WEEKLY PULSE CHART) ==================== -->
+    <section class="week-pulse" aria-label="Biểu đồ nhịp cát khí 7 ngày trong tuần">
+        <header class="week-pulse__header">
+            <div>
+                <h2 class="week-pulse__title">Nhịp Cát Khí &amp; Vận Trình 7 Ngày</h2>
+                <p class="week-pulse__sub" id="week-pulse-sub">
+                    Chấm điểm tổng hợp theo Hoàng/Hắc Đạo, Thập Nhị Kiến Trừ &amp; Nhị Thập Bát Tú. Bấm từng cột để xem
+                    chi tiết ngày.
+                </p>
+            </div>
+            <span class="week-pulse__mode-pill" id="week-pulse-mode-pill">Chế độ Tổng quan</span>
+        </header>
+
+        <div
+            class="week-pulse__chart"
+            id="week-pulse-chart"
+            role="group"
+            aria-label="Biểu đồ cột điểm cát khí 7 ngày"
+        ></div>
+    </section>
+
+    <!-- ==================== TẦNG 4: SỰ KIỆN ÂM-DƯƠNG LỊCH & NHẮC VIỆC TRONG TUẦN ==================== -->
+    <section class="week-agenda" aria-label="Sự kiện, ngày lễ và ghi chú nhắc việc trong tuần">
+        <!-- Cột trái: Sự kiện, ngày lễ, Mùng 1 / Rằm / Giao tiết khí -->
+        <article class="week-agenda__card">
+            <header class="week-agenda__head">
+                <div>
+                    <h2 class="week-agenda__title">Ngày Lễ &amp; Dấu Mốc Trong Tuần</h2>
+                    <p class="week-agenda__sub">Tự động nhận diện lễ Việt Nam, ngày Rằm, Mùng 1 và giao Tiết khí.</p>
+                </div>
+                <span class="week-agenda__count" id="week-events-count">0 mốc</span>
+            </header>
+
+            <div class="week-agenda__list" id="week-events-list"></div>
+        </article>
+
+        <!-- Cột phải: Nhắc việc & Ghi chú cá nhân trong tuần -->
+        <article class="week-agenda__card">
+            <header class="week-agenda__head">
+                <div>
+                    <h2 class="week-agenda__title">Lịch Hẹn &amp; Nhắc Việc Tuần Này</h2>
+                    <p class="week-agenda__sub">Ghi chú nhanh lịch hẹn gắn theo từng ngày trong tuần đang xem.</p>
+                </div>
+                <span class="week-agenda__count" id="week-tasks-count">0 việc</span>
+            </header>
+
+            <form class="week-agenda__form" id="week-task-form" autocomplete="off">
+                <label for="week-task-day-select" class="clock-page__sr-only">Chọn ngày trong tuần</label>
+                <select
+                    id="week-task-day-select"
+                    class="week-agenda__select"
+                    aria-label="Chọn ngày gắn nhắc việc"
+                ></select>
+
+                <label for="week-task-input" class="clock-page__sr-only">Nội dung nhắc việc</label>
+                <input
+                    type="text"
+                    id="week-task-input"
+                    class="week-agenda__input"
+                    maxlength="120"
+                    placeholder="VD: Ký hợp đồng giờ Thìn, cúng Rằm, họp đối tác..."
+                    required
+                />
+
+                <button type="submit" class="week-agenda__submit-btn">+ Thêm</button>
+            </form>
+
+            <ul class="week-agenda__tasks" id="week-tasks-list" aria-label="Danh sách nhắc việc trong tuần"></ul>
+        </article>
+    </section>
+
+    <!-- ==================== MODAL GIẢI NGHĨA TIẾT KHÍ / TRỰC / GIỜ HOÀNG-HẮC ĐẠO ==================== -->
+    <div
+        class="day-term-modal"
+        id="week-term-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="week-term-modal-title"
+        hidden
+    >
+        <div class="day-term-modal__backdrop" id="week-term-modal-backdrop" aria-hidden="true"></div>
+
+        <div class="day-term-modal__dialog" role="document">
+            <header class="day-term-modal__header">
+                <div class="day-term-modal__title-group">
+                    <span class="day-term-modal__category" id="week-term-modal-category">Giải Nghĩa Phong Thủy</span>
+                    <h3 class="day-term-modal__title" id="week-term-modal-title">---</h3>
+                </div>
+
+                <button
+                    type="button"
+                    class="day-term-modal__close"
+                    id="week-term-modal-close"
+                    aria-label="Đóng hộp thoại giải nghĩa"
+                    title="Đóng (Esc)"
+                >
+                    &#10005;
+                </button>
+            </header>
+
+            <div class="day-term-modal__body">
+                <div class="day-term-modal__visual" id="week-term-modal-visual"></div>
+
+                <div class="day-term-modal__content">
+                    <div class="day-term-modal__meta-pills" id="week-term-modal-pills"></div>
+
+                    <div class="day-term-modal__box">
+                        <h4 class="day-term-modal__box-title" id="week-term-modal-desc-title">
+                            Ý nghĩa &amp; Luận giải
+                        </h4>
+                        <p class="day-term-modal__desc" id="week-term-modal-desc"></p>
+                    </div>
+
+                    <div class="day-term-modal__box day-term-modal__box--advice">
+                        <h4 class="day-term-modal__box-title" id="week-term-modal-advice-title">
+                            Gợi ý ứng dụng thực tế
+                        </h4>
+                        <p class="day-term-modal__advice" id="week-term-modal-advice"></p>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="day-term-modal__footer">
+                <button type="button" class="btn day-term-modal__btn-close" id="week-term-modal-cancel">
+                    Đóng lại
+                </button>
+
+                <a href="./day.html" class="btn day-term-modal__btn-seo" id="week-term-modal-seo-link">
+                    <span id="week-term-modal-seo-label">Xem chi tiết đầy đủ</span>
+                    <span aria-hidden="true">&#8594;</span>
+                </a>
+            </footer>
+        </div>
+    </div>
 </section>
 ```
 
-## year-calendar.html
+## year-calendar.html (374 dòng)
 
 ```html
-<section class="year-cal-app" id="year-cal-app" aria-label="Lịch tổng hợp 12 tháng năm 2026" data-active-year="2026">
-    <!-- THANH ĐIỀU KHIỂN NĂM: Trái (< + Về Năm Nay) | Giữa (Năm 2026) | Phải (Chọn năm + >) -->
+<!-- templates/year-calendar.html -->
+<section
+    class="year-cal-app"
+    id="year-cal-app"
+    aria-label="Lịch tổng hợp 12 tháng"
+    data-active-year=""
+    data-layout="4col"
+>
+    <!-- Vùng thông báo ẩn cho Screen Reader -->
+    <div id="year-sr-announcer" class="clock-page__sr-only" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- ==================== THANH ĐIỀU KHIỂN NĂM (1900 - 2100) ==================== -->
     <header class="month-cal year-cal-app__toolbar-card">
         <div class="month-cal__toolbar year-cal-app__toolbar">
             <div class="year-cal-app__side year-cal-app__side--left">
@@ -6506,9 +5058,9 @@
                     type="button"
                     class="month-cal__nav-btn"
                     id="cal-prev-year"
-                    data-year-Step="-1"
-                    aria-label="Xem năm trước (2025)"
-                    title="Chuyển sang năm 2025"
+                    data-year-step="-1"
+                    aria-label="Xem năm trước"
+                    title="Chuyển sang năm trước"
                 >
                     &#10094;
                 </button>
@@ -6516,110 +5068,93 @@
                     type="button"
                     class="btn month-cal__today-btn"
                     id="cal-current-year-btn"
-                    data-target-year="2026"
-                    title="Quay về năm hiện tại (2026)"
+                    title="Quay về năm hiện tại"
                 >
                     Về Năm Nay
                 </button>
             </div>
 
-            <h1 class="year-cal-app__heading" id="year-main-heading" aria-live="polite">
-                Năm <time datetime="2026" id="year-main-number">2026</time>
-            </h1>
+            <div class="year-cal-app__heading-group">
+                <h1 class="year-cal-app__heading" id="year-main-heading" aria-live="polite">
+                    Năm <time datetime="" id="year-main-number">----</time>
+                </h1>
+                <span class="year-cal-app__sub-canchi" id="year-main-canchi">---</span>
+            </div>
 
             <div class="year-cal-app__side year-cal-app__side--right">
-                <details class="month-cal__dropdown js-cal-dropdown" id="cal-year-dropdown">
+                <details
+                    class="bento-picker bento-picker--sm js-cal-dropdown year-cal-app__dropdown"
+                    id="cal-year-dropdown"
+                >
                     <summary
-                        class="month-cal__summary"
-                        aria-label="Chọn năm tra cứu, hiện tại là năm 2026"
+                        class="bento-picker__summary"
+                        aria-label="Chọn năm tra cứu từ 1900 đến 2100"
                         aria-expanded="false"
-                        aria-controls="year-dropdown-list"
-                        title="Mở danh sách chọn năm"
+                        aria-controls="year-dropdown-popover"
+                        title="Mở bảng chọn năm (1900 – 2100)"
                     >
-                        <span class="month-cal__summary-text" id="cal-year-label">Năm 2026</span>
+                        <span class="bento-picker__summary-text" id="cal-year-label">Năm ----</span>
                         <img
                             src="./assets/icons/arrow-down.svg"
                             alt=""
                             aria-hidden="true"
-                            class="month-cal__arrow icon"
+                            class="bento-picker__arrow icon"
                         />
                     </summary>
-                    <ul
-                        class="month-cal__dropdown-menu month-cal__dropdown-menu--year"
-                        id="year-dropdown-list"
-                        role="listbox"
-                        aria-label="Danh sách năm"
+
+                    <div
+                        class="bento-picker__popover bento-picker__popover--years bento-picker__popover--align-right"
+                        id="year-dropdown-popover"
                     >
-                        <li>
+                        <div class="bento-picker__search-wrap">
+                            <label for="year-search-input" class="clock-page__sr-only">Nhập năm từ 1900 đến 2100</label>
+                            <input
+                                type="search"
+                                id="year-search-input"
+                                class="bento-picker__search"
+                                data-picker-search
+                                inputmode="numeric"
+                                placeholder="Gõ năm (VD: 1987, 2026)..."
+                                autocomplete="off"
+                            />
+                        </div>
+                        <div class="bento-picker__nav">
                             <button
                                 type="button"
-                                role="option"
-                                aria-selected="false"
-                                data-year="2024"
-                                class="month-cal__option"
-                                title="Xem lịch năm 2024"
+                                class="bento-picker__step"
+                                id="year-prev-range"
+                                aria-label="Lùi 12 năm"
+                                title="Lùi 12 năm"
                             >
-                                Năm 2024
+                                &#10094;
                             </button>
-                        </li>
-                        <li>
+                            <span class="bento-picker__range" id="year-range-label">2020 – 2031</span>
                             <button
                                 type="button"
-                                role="option"
-                                aria-selected="false"
-                                data-year="2025"
-                                class="month-cal__option"
-                                title="Xem lịch năm 2025"
+                                class="bento-picker__step"
+                                id="year-next-range"
+                                aria-label="Tiến 12 năm"
+                                title="Tiến 12 năm"
                             >
-                                Năm 2025
+                                &#10095;
                             </button>
-                        </li>
-                        <li>
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected="true"
-                                data-year="2026"
-                                class="month-cal__option is-selected"
-                                title="Xem lịch năm 2026"
-                            >
-                                Năm 2026
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected="false"
-                                data-year="2027"
-                                class="month-cal__option"
-                                title="Xem lịch năm 2027"
-                            >
-                                Năm 2027
-                            </button>
-                        </li>
-                        <li>
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected="false"
-                                data-year="2028"
-                                class="month-cal__option"
-                                title="Xem lịch năm 2028"
-                            >
-                                Năm 2028
-                            </button>
-                        </li>
-                    </ul>
+                        </div>
+                        <ul
+                            class="bento-picker__grid bento-picker__grid--years"
+                            id="year-dropdown-list"
+                            role="listbox"
+                            aria-label="Danh sách năm theo cụm 12 năm"
+                        ></ul>
+                    </div>
                 </details>
 
                 <button
                     type="button"
                     class="month-cal__nav-btn"
                     id="cal-next-year"
-                    data-year-Step="1"
-                    aria-label="Xem năm sau (2027)"
-                    title="Chuyển sang năm 2027"
+                    data-year-step="1"
+                    aria-label="Xem năm sau"
+                    title="Chuyển sang năm sau"
                 >
                     &#10095;
                 </button>
@@ -6627,6005 +5162,251 @@
         </div>
     </header>
 
-    <!-- LƯỚI BENTO 12 THÁNG (4 CỘT X 3 HÀNG TRÊN PC) -->
-    <div class="year-cal-app__grid" id="year-months-grid" role="group" aria-label="12 tháng trong năm 2026">
-        <!-- ==================== THÁNG 1 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="1" data-year="2026" aria-label="Tháng 1 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 1</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
+    <!-- ==================== TẦNG 1: HERO TỔNG QUAN VẬN NIÊN (YEAR BENTO) ==================== -->
+    <section class="year-hero" id="year-hero-section" aria-label="Tổng quan vận niên và thống kê năm">
+        <!-- Cột trái: Thẻ Niên Trụ Flat UI (Can Chi, Nạp Âm, Linh vật, Mùng 1 Tết) -->
+        <article class="year-hero__primary">
+            <span class="year-hero__bg" aria-hidden="true">
+                <img
+                    src="./assets/icons/zodiac/horse.svg"
+                    alt=""
+                    class="year-hero__watermark"
+                    id="year-hero-zodiac-bg"
+                />
+            </span>
+
+            <div class="year-hero__top">
+                <div class="year-hero__badges">
+                    <span class="year-hero__pill" id="year-hero-element-pill">---</span>
+                    <span class="year-hero__pill year-hero__pill--soft" id="year-hero-leap-pill">---</span>
+                </div>
+
+                <div class="year-hero__title-wrap">
+                    <div class="year-hero__zodiac-box" aria-hidden="true">
+                        <img src="./assets/icons/zodiac/horse.svg" alt="" id="year-hero-zodiac-icon" />
+                    </div>
+                    <div>
+                        <p class="year-hero__eyebrow">Niên Trụ &amp; Bản Mệnh Năm</p>
+                        <h2 class="year-hero__canchi" id="year-hero-canchi">Năm ----</h2>
+                        <p class="year-hero__napam" id="year-hero-napam">Nạp âm: ---</p>
+                    </div>
+                </div>
             </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 1">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2025-12-29"
-                    data-solar="29"
-                    title="29/12/2025"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2025-12-30"
-                    data-solar="30"
-                    title="30/12/2025"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2025-12-31"
-                    data-solar="31"
-                    title="31/12/2025"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-01"
-                    data-solar="1"
-                    data-status="holiday"
-                    title="01/01/2026 - Tết Dương Lịch"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-02"
-                    data-solar="2"
-                    data-status="good"
-                    title="02/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">2</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-03"
-                    data-solar="3"
-                    data-status="good"
-                    title="03/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">3</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-04"
-                    data-solar="4"
-                    title="04/01/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
 
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-05"
-                    data-solar="5"
-                    data-status="good"
-                    title="05/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">5</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-06"
-                    data-solar="6"
-                    title="06/01/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-07"
-                    data-solar="7"
-                    title="07/01/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-08"
-                    data-solar="8"
-                    data-status="good"
-                    title="08/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">8</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-09"
-                    data-solar="9"
-                    data-status="holiday"
-                    title="09/01/2026 - Ngày Học sinh Sinh viên VN"
-                >
-                    <span class="month-cal__solar">9</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-10"
-                    data-solar="10"
-                    data-status="good"
-                    title="10/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">10</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-11"
-                    data-solar="11"
-                    data-status="good"
-                    title="11/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">11</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-12"
-                    data-solar="12"
-                    title="12/01/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-13"
-                    data-solar="13"
-                    title="13/01/2026"
-                >
-                    <span class="month-cal__solar">13</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-14"
-                    data-solar="14"
-                    title="14/01/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-15"
-                    data-solar="15"
-                    data-status="good"
-                    title="15/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">15</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-16"
-                    data-solar="16"
-                    title="16/01/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-17"
-                    data-solar="17"
-                    data-status="good"
-                    title="17/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-18"
-                    data-solar="18"
-                    title="18/01/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-19"
-                    data-solar="19"
-                    title="19/01/2026"
-                >
-                    <span class="month-cal__solar">19</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-20"
-                    data-solar="20"
-                    title="20/01/2026"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-21"
-                    data-solar="21"
-                    title="21/01/2026"
-                >
-                    <span class="month-cal__solar">21</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-22"
-                    data-solar="22"
-                    data-status="good"
-                    title="22/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">22</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-23"
-                    data-solar="23"
-                    title="23/01/2026"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-24"
-                    data-solar="24"
-                    data-status="good"
-                    title="24/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-25"
-                    data-solar="25"
-                    title="25/01/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-26"
-                    data-solar="26"
-                    title="26/01/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-27"
-                    data-solar="27"
-                    title="27/01/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-28"
-                    data-solar="28"
-                    data-status="good"
-                    title="28/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">28</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-29"
-                    data-solar="29"
-                    data-status="good"
-                    title="29/01/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">29</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-30"
-                    data-solar="30"
-                    title="30/01/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-01-31"
-                    data-solar="31"
-                    title="31/01/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-01"
-                    data-solar="1"
-                    title="01/02/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-02"
-                    data-solar="2"
-                    title="02/02/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-03"
-                    data-solar="3"
-                    title="03/02/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-04"
-                    data-solar="4"
-                    title="04/02/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-05"
-                    data-solar="5"
-                    title="05/02/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-06"
-                    data-solar="6"
-                    title="06/02/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-07"
-                    data-solar="7"
-                    title="07/02/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-08"
-                    data-solar="8"
-                    title="08/02/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
+            <div class="year-hero__meta-strip">
+                <div class="year-hero__meta-item">
+                    <span>Mùng 1 Tết ÂL</span>
+                    <strong id="year-hero-tet">--/--/----</strong>
+                </div>
+                <div class="year-hero__meta-item">
+                    <span>Tổng số ngày</span>
+                    <strong id="year-hero-days">365 ngày</strong>
+                </div>
+                <div class="year-hero__meta-item">
+                    <span>Tháng nhuận ÂL</span>
+                    <strong id="year-hero-lunar-leap">Không nhuận</strong>
+                </div>
             </div>
         </article>
 
-        <!-- ==================== THÁNG 2 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="2" data-year="2026" aria-label="Tháng 2 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 2</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
+        <!-- Cột phải: Thống kê năm + Thẻ tương hợp cá nhân hóa theo Profile -->
+        <div class="year-hero__side">
+            <div class="year-hero__stats-row">
+                <article class="year-stat-card">
+                    <span class="year-stat-card__label">Ngày Hoàng Đạo</span>
+                    <strong class="year-stat-card__val year-stat-card__val--good" id="year-stat-good">--</strong>
+                    <span class="year-stat-card__sub" id="year-stat-good-sub">Ngày tốt toàn năm</span>
+                </article>
+
+                <article class="year-stat-card">
+                    <span class="year-stat-card__label">Lễ &amp; Dấu mốc</span>
+                    <strong class="year-stat-card__val" id="year-stat-holidays">--</strong>
+                    <span class="year-stat-card__sub" id="year-stat-holidays-sub">Lễ Dương &amp; Âm lịch</span>
+                </article>
+
+                <article class="year-stat-card">
+                    <span class="year-stat-card__label">Kỳ nghỉ dài</span>
+                    <strong class="year-stat-card__val" id="year-stat-longwknd">--</strong>
+                    <span class="year-stat-card__sub">Đợt nghỉ ≥ 3 ngày</span>
+                </article>
             </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 2">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-01-26"
-                    data-solar="26"
-                    title="26/01/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-01-27"
-                    data-solar="27"
-                    title="27/01/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-01-28"
-                    data-solar="28"
-                    title="28/01/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-01-29"
-                    data-solar="29"
-                    title="29/01/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-01-30"
-                    data-solar="30"
-                    title="30/01/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-01-31"
-                    data-solar="31"
-                    title="31/01/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-01"
-                    data-solar="1"
-                    title="01/02/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
 
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-02"
-                    data-solar="2"
-                    title="02/02/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-03"
-                    data-solar="3"
-                    data-status="holiday"
-                    title="03/02/2026 - Ngày thành lập Đảng CSVN"
-                >
-                    <span class="month-cal__solar">3</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-04"
-                    data-solar="4"
-                    title="04/02/2026 - Lập Xuân"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-05"
-                    data-solar="5"
-                    data-status="good"
-                    title="05/02/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">5</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-06"
-                    data-solar="6"
-                    title="06/02/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-07"
-                    data-solar="7"
-                    title="07/02/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-08"
-                    data-solar="8"
-                    title="08/02/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
+            <article class="year-personal-card" id="year-personal-card" data-verdict="neutral">
+                <div class="year-personal-card__head">
+                    <span class="year-personal-card__eyebrow" id="year-personal-eyebrow">
+                        ✦ Đánh giá vận niên theo tuổi &amp; mệnh
+                    </span>
+                    <span class="year-personal-card__badge" id="year-personal-badge">Tổng quan</span>
+                </div>
+                <p class="year-personal-card__desc" id="year-personal-desc">
+                    Đăng nhập và cập nhật ngày sinh tại Hồ sơ để hệ thống tự đối chiếu Ngũ hành năm, Thái Tuế và hạn Tam
+                    Tai dành riêng cho bạn.
+                </p>
+                <div class="year-personal-card__foot">
+                    <div class="year-personal-card__tags" id="year-personal-tags"></div>
+                    <a href="./sign-in.html" class="year-personal-card__cta" id="year-personal-cta">
+                        Cá nhân hóa ngay &#8594;
+                    </a>
+                </div>
+            </article>
+        </div>
+    </section>
 
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-09"
-                    data-solar="9"
-                    title="09/02/2026"
-                >
-                    <span class="month-cal__solar">9</span>
+    <!-- ==================== TẦNG 2: THANH LỌC SPOTLIGHT 12 THÁNG & ĐỔI BỐ CỤC ==================== -->
+    <section class="month-cal year-spotlight" aria-label="Bộ lọc nổi bật 12 tháng và chuyển bố cục hiển thị">
+        <div class="year-spotlight__left">
+            <div class="year-spotlight__filters" id="year-spotlight-filters" role="group" aria-label="Lọc ngày nổi bật">
+                <button type="button" class="year-spotlight__pill is-active" data-filter="all" aria-pressed="true">
+                    <span>Tất cả</span>
                 </button>
                 <button
                     type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-10"
-                    data-solar="10"
-                    data-status="good holiday"
-                    title="10/02/2026 - Ông Công Ông Táo (23 tháng Chạp)"
+                    class="year-spotlight__pill"
+                    data-filter="holiday"
+                    aria-pressed="false"
+                    title="Làm sáng tất cả Ngày Lễ, Tết Dương & Âm lịch"
                 >
-                    <span class="month-cal__solar">10</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
+                    <i class="year-dot year-dot--holiday" aria-hidden="true"></i>
+                    <span>Lễ &amp; Tết</span>
                 </button>
                 <button
                     type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-11"
-                    data-solar="11"
-                    title="11/02/2026"
+                    class="year-spotlight__pill"
+                    data-filter="lunar-key"
+                    aria-pressed="false"
+                    title="Làm sáng toàn bộ 24 ngày Mùng 1 và Rằm trong năm"
                 >
-                    <span class="month-cal__solar">11</span>
+                    <i class="year-dot year-dot--lunar" aria-hidden="true"></i>
+                    <span>Mùng 1 &amp; Rằm</span>
                 </button>
                 <button
                     type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-12"
-                    data-solar="12"
-                    data-status="good"
-                    title="12/02/2026 - Hoàng Đạo"
+                    class="year-spotlight__pill"
+                    data-filter="good"
+                    aria-pressed="false"
+                    title="Làm sáng tất cả ngày Hoàng Đạo trong 12 tháng"
                 >
-                    <span class="month-cal__solar">12</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
+                    <i class="year-dot year-dot--good" aria-hidden="true"></i>
+                    <span>Hoàng Đạo</span>
                 </button>
                 <button
                     type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-13"
-                    data-solar="13"
-                    title="13/02/2026"
+                    class="year-spotlight__pill"
+                    data-filter="bad"
+                    aria-pressed="false"
+                    title="Làm sáng tất cả ngày Hắc Đạo trong 12 tháng"
                 >
-                    <span class="month-cal__solar">13</span>
+                    <i class="year-dot year-dot--bad" aria-hidden="true"></i>
+                    <span>Hắc Đạo</span>
                 </button>
                 <button
                     type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-14"
-                    data-solar="14"
-                    data-status="holiday"
-                    title="14/02/2026 - Lễ Tình Nhân (Valentine)"
+                    class="year-spotlight__pill"
+                    data-filter="term"
+                    aria-pressed="false"
+                    title="Làm sáng đúng 24 ngày giao Tiết khí trong năm"
                 >
-                    <span class="month-cal__solar">14</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
+                    <i class="year-dot year-dot--term" aria-hidden="true"></i>
+                    <span>24 Tiết khí</span>
                 </button>
                 <button
                     type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-15"
-                    data-solar="15"
-                    title="15/02/2026"
+                    class="year-spotlight__pill"
+                    data-filter="long-weekend"
+                    aria-pressed="false"
+                    title="Làm sáng các ngày lễ quốc gia kết nối cuối tuần thành kỳ nghỉ dài"
                 >
-                    <span class="month-cal__solar">15</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-16"
-                    data-solar="16"
-                    title="16/02/2026 - Giao Thừa Bính Ngọ"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-17"
-                    data-solar="17"
-                    data-status="holiday"
-                    title="17/02/2026 - Mùng 1 Tết Nguyên Đán Bính Ngọ"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-18"
-                    data-solar="18"
-                    data-status="good holiday"
-                    title="18/02/2026 - Mùng 2 Tết Nguyên Đán"
-                >
-                    <span class="month-cal__solar">18</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-19"
-                    data-solar="19"
-                    data-status="good holiday"
-                    title="19/02/2026 - Mùng 3 Tết Nguyên Đán"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-20"
-                    data-solar="20"
-                    title="20/02/2026"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-21"
-                    data-solar="21"
-                    data-status="good"
-                    title="21/02/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">21</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-22"
-                    data-solar="22"
-                    title="22/02/2026"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-23"
-                    data-solar="23"
-                    title="23/02/2026"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-24"
-                    data-solar="24"
-                    data-status="good"
-                    title="24/02/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-25"
-                    data-solar="25"
-                    data-status="holiday"
-                    title="25/02/2026 - Mùng 9 Vía Ngọc Hoàng"
-                >
-                    <span class="month-cal__solar">25</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-26"
-                    data-solar="26"
-                    data-status="good holiday"
-                    title="26/02/2026 - Ngày vía Thần Tài (Mùng 10 tháng Giêng)"
-                >
-                    <span class="month-cal__solar">26</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-27"
-                    data-solar="27"
-                    data-status="holiday"
-                    title="27/02/2026 - Ngày Thầy thuốc Việt Nam"
-                >
-                    <span class="month-cal__solar">27</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-02-28"
-                    data-solar="28"
-                    title="28/02/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-01"
-                    data-solar="1"
-                    title="01/03/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-02"
-                    data-solar="2"
-                    title="02/03/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-03"
-                    data-solar="3"
-                    title="03/03/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-04"
-                    data-solar="4"
-                    title="04/03/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-05"
-                    data-solar="5"
-                    title="05/03/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-06"
-                    data-solar="6"
-                    title="06/03/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-07"
-                    data-solar="7"
-                    title="07/03/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-08"
-                    data-solar="8"
-                    title="08/03/2026"
-                >
-                    <span class="month-cal__solar">8</span>
+                    <i class="year-dot year-dot--weekend" aria-hidden="true"></i>
+                    <span>Nghỉ lễ dài</span>
                 </button>
             </div>
-        </article>
+            <p class="year-spotlight__hint" id="year-spotlight-status">
+                Rê chuột vào từng ô ngày để xem Âm lịch &amp; Can Chi; bấm vào ngày để mở trang Chi Tiết Ngày.
+            </p>
+        </div>
 
-        <!-- ==================== THÁNG 3 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="3" data-year="2026" aria-label="Tháng 3 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 3</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 3">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-23"
-                    data-solar="23"
-                    title="23/02/2026"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-24"
-                    data-solar="24"
-                    title="24/02/2026"
-                >
-                    <span class="month-cal__solar">24</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-25"
-                    data-solar="25"
-                    title="25/02/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-26"
-                    data-solar="26"
-                    title="26/02/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-27"
-                    data-solar="27"
-                    title="27/02/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-02-28"
-                    data-solar="28"
-                    title="28/02/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-01"
-                    data-solar="1"
-                    title="01/03/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-02"
-                    data-solar="2"
-                    title="02/03/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-03"
-                    data-solar="3"
-                    data-status="good holiday"
-                    title="03/03/2026 - Rằm tháng Giêng (Tết Nguyên Tiêu)"
-                >
-                    <span class="month-cal__solar">3</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-04"
-                    data-solar="4"
-                    data-status="good"
-                    title="04/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">4</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-05"
-                    data-solar="5"
-                    title="05/03/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-06"
-                    data-solar="6"
-                    title="06/03/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-07"
-                    data-solar="7"
-                    title="07/03/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-08"
-                    data-solar="8"
-                    data-status="holiday"
-                    title="08/03/2026 - Quốc tế Phụ nữ"
-                >
-                    <span class="month-cal__solar">8</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-09"
-                    data-solar="9"
-                    data-status="good"
-                    title="09/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">9</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-10"
-                    data-solar="10"
-                    data-status="good"
-                    title="10/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">10</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-11"
-                    data-solar="11"
-                    title="11/03/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-12"
-                    data-solar="12"
-                    title="12/03/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-13"
-                    data-solar="13"
-                    title="13/03/2026"
-                >
-                    <span class="month-cal__solar">13</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-14"
-                    data-solar="14"
-                    title="14/03/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-15"
-                    data-solar="15"
-                    data-status="good"
-                    title="15/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">15</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-16"
-                    data-solar="16"
-                    data-status="good"
-                    title="16/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">16</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-17"
-                    data-solar="17"
-                    data-status="good"
-                    title="17/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-18"
-                    data-solar="18"
-                    title="18/03/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-19"
-                    data-solar="19"
-                    data-status="holiday"
-                    title="19/03/2026 - Mùng 1 tháng 2 ÂL"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-20"
-                    data-solar="20"
-                    title="20/03/2026 - Xuân Phân"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-21"
-                    data-solar="21"
-                    data-status="good holiday"
-                    title="21/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">21</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-22"
-                    data-solar="22"
-                    data-status="good"
-                    title="22/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">22</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-23"
-                    data-solar="23"
-                    title="23/03/2026"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-24"
-                    data-solar="24"
-                    data-status="good"
-                    title="24/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-25"
-                    data-solar="25"
-                    title="25/03/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-26"
-                    data-solar="26"
-                    data-status="holiday"
-                    title="26/03/2026 - Ngày thành lập Đoàn TNCS Hồ Chí Minh"
-                >
-                    <span class="month-cal__solar">26</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-27"
-                    data-solar="27"
-                    data-status="good"
-                    title="27/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">27</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-28"
-                    data-solar="28"
-                    title="28/03/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-29"
-                    data-solar="29"
-                    data-status="good"
-                    title="29/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">29</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-30"
-                    data-solar="30"
-                    data-status="good"
-                    title="30/03/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">30</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-03-31"
-                    data-solar="31"
-                    title="31/03/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-01"
-                    data-solar="1"
-                    title="01/04/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-02"
-                    data-solar="2"
-                    title="02/04/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-03"
-                    data-solar="3"
-                    title="03/04/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-04"
-                    data-solar="4"
-                    title="04/04/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-05"
-                    data-solar="5"
-                    title="05/04/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 4 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="4" data-year="2026" aria-label="Tháng 4 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 4</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 4">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-30"
-                    data-solar="30"
-                    title="30/03/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-03-31"
-                    data-solar="31"
-                    title="31/03/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-01"
-                    data-solar="1"
-                    data-status="holiday"
-                    title="01/04/2026 - Cá Tháng Tư"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-02"
-                    data-solar="2"
-                    data-status="good"
-                    title="02/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">2</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-03"
-                    data-solar="3"
-                    data-status="good"
-                    title="03/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">3</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-04"
-                    data-solar="4"
-                    title="04/04/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-05"
-                    data-solar="5"
-                    data-status="good"
-                    title="05/04/2026 - Tiết Thanh Minh (Hoàng Đạo)"
-                >
-                    <span class="month-cal__solar">5</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-06"
-                    data-solar="6"
-                    data-status="holiday"
-                    title="06/04/2026"
-                >
-                    <span class="month-cal__solar">6</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-07"
-                    data-solar="7"
-                    title="07/04/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-08"
-                    data-solar="8"
-                    title="08/04/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-09"
-                    data-solar="9"
-                    title="09/04/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-10"
-                    data-solar="10"
-                    data-status="good"
-                    title="10/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">10</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-11"
-                    data-solar="11"
-                    title="11/04/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-12"
-                    data-solar="12"
-                    title="12/04/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-13"
-                    data-solar="13"
-                    title="13/04/2026"
-                >
-                    <span class="month-cal__solar">13</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-14"
-                    data-solar="14"
-                    data-status="good"
-                    title="14/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">14</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-15"
-                    data-solar="15"
-                    data-status="good"
-                    title="15/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">15</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-16"
-                    data-solar="16"
-                    title="16/04/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-17"
-                    data-solar="17"
-                    data-status="holiday"
-                    title="17/04/2026 - Mùng 1 tháng 3 ÂL"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-18"
-                    data-solar="18"
-                    title="18/04/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-19"
-                    data-solar="19"
-                    data-status="holiday"
-                    title="19/04/2026 - Tết Hàn Thực (3/3 ÂL)"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-20"
-                    data-solar="20"
-                    title="20/04/2026"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-21"
-                    data-solar="21"
-                    data-status="holiday"
-                    title="21/04/2026 - Ngày Sách Việt Nam"
-                >
-                    <span class="month-cal__solar">21</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-22"
-                    data-solar="22"
-                    title="22/04/2026"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-23"
-                    data-solar="23"
-                    data-status="good"
-                    title="23/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">23</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-24"
-                    data-solar="24"
-                    title="24/04/2026"
-                >
-                    <span class="month-cal__solar">24</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-25"
-                    data-solar="25"
-                    title="25/04/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-26"
-                    data-solar="26"
-                    data-status="holiday"
-                    title="26/04/2026 - Giỗ Tổ Hùng Vương (10/3 ÂL)"
-                >
-                    <span class="month-cal__solar">26</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-27"
-                    data-solar="27"
-                    title="27/04/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-28"
-                    data-solar="28"
-                    data-status="good"
-                    title="28/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">28</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-29"
-                    data-solar="29"
-                    data-status="good"
-                    title="29/04/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">29</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-04-30"
-                    data-solar="30"
-                    data-status="holiday"
-                    title="30/04/2026 - Ngày Giải phóng miền Nam"
-                >
-                    <span class="month-cal__solar">30</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-01"
-                    data-solar="1"
-                    title="01/05/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-02"
-                    data-solar="2"
-                    title="02/05/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-03"
-                    data-solar="3"
-                    title="03/05/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-04"
-                    data-solar="4"
-                    title="04/05/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-05"
-                    data-solar="5"
-                    title="05/05/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-06"
-                    data-solar="6"
-                    title="06/05/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-07"
-                    data-solar="7"
-                    title="07/05/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-08"
-                    data-solar="8"
-                    title="08/05/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-09"
-                    data-solar="9"
-                    title="09/05/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-05-10"
-                    data-solar="10"
-                    title="10/05/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 5 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="5" data-year="2026" aria-label="Tháng 5 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 5</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 5">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-27"
-                    data-solar="27"
-                    title="27/04/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-28"
-                    data-solar="28"
-                    title="28/04/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-29"
-                    data-solar="29"
-                    title="29/04/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-04-30"
-                    data-solar="30"
-                    title="30/04/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-01"
-                    data-solar="1"
-                    data-status="good holiday"
-                    title="01/05/2026 - Quốc tế Lao động"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-02"
-                    data-solar="2"
-                    title="02/05/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-03"
-                    data-solar="3"
-                    title="03/05/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-04"
-                    data-solar="4"
-                    title="04/05/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-05"
-                    data-solar="5"
-                    title="05/05/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-06"
-                    data-solar="6"
-                    data-status="good"
-                    title="06/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">6</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-07"
-                    data-solar="7"
-                    data-status="holiday"
-                    title="07/05/2026 - Chiến thắng Điện Biên Phủ"
-                >
-                    <span class="month-cal__solar">7</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-08"
-                    data-solar="8"
-                    title="08/05/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-09"
-                    data-solar="9"
-                    title="09/05/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-10"
-                    data-solar="10"
-                    title="10/05/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-11"
-                    data-solar="11"
-                    data-status="good"
-                    title="11/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">11</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-12"
-                    data-solar="12"
-                    title="12/05/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-13"
-                    data-solar="13"
-                    data-status="good"
-                    title="13/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">13</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-14"
-                    data-solar="14"
-                    title="14/05/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-15"
-                    data-solar="15"
-                    title="15/05/2026"
-                >
-                    <span class="month-cal__solar">15</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-16"
-                    data-solar="16"
-                    title="16/05/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-17"
-                    data-solar="17"
-                    data-status="holiday"
-                    title="17/05/2026 - Mùng 1 tháng 4 ÂL"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-18"
-                    data-solar="18"
-                    title="18/05/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-19"
-                    data-solar="19"
-                    data-status="holiday"
-                    title="19/05/2026 - Ngày sinh Chủ tịch Hồ Chí Minh"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-20"
-                    data-solar="20"
-                    data-status="good"
-                    title="20/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">20</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-21"
-                    data-solar="21"
-                    title="21/05/2026"
-                >
-                    <span class="month-cal__solar">21</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-22"
-                    data-solar="22"
-                    title="22/05/2026"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-23"
-                    data-solar="23"
-                    data-status="good"
-                    title="23/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">23</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-24"
-                    data-solar="24"
-                    title="24/05/2026"
-                >
-                    <span class="month-cal__solar">24</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-25"
-                    data-solar="25"
-                    data-status="good"
-                    title="25/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">25</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-26"
-                    data-solar="26"
-                    title="26/05/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-27"
-                    data-solar="27"
-                    data-status="good"
-                    title="27/05/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">27</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-28"
-                    data-solar="28"
-                    title="28/05/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-29"
-                    data-solar="29"
-                    title="29/05/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-30"
-                    data-solar="30"
-                    title="30/05/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-05-31"
-                    data-solar="31"
-                    data-status="holiday"
-                    title="31/05/2026 - Đại lễ Phật Đản (15/4 ÂL)"
-                >
-                    <span class="month-cal__solar">31</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-01"
-                    data-solar="1"
-                    title="01/06/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-02"
-                    data-solar="2"
-                    title="02/06/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-03"
-                    data-solar="3"
-                    title="03/06/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-04"
-                    data-solar="4"
-                    title="04/06/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-05"
-                    data-solar="5"
-                    title="05/06/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-06"
-                    data-solar="6"
-                    title="06/06/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-07"
-                    data-solar="7"
-                    title="07/06/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 6 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="6" data-year="2026" aria-label="Tháng 6 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 6</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 6">
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-01"
-                    data-solar="1"
-                    data-status="good holiday"
-                    title="01/06/2026 - Quốc tế Thiếu nhi"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-02"
-                    data-solar="2"
-                    title="02/06/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-03"
-                    data-solar="3"
-                    title="03/06/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-04"
-                    data-solar="4"
-                    data-status="good"
-                    title="04/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">4</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-05"
-                    data-solar="5"
-                    title="05/06/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-06"
-                    data-solar="6"
-                    title="06/06/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-07"
-                    data-solar="7"
-                    title="07/06/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-08"
-                    data-solar="8"
-                    data-status="good"
-                    title="08/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">8</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-09"
-                    data-solar="9"
-                    title="09/06/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-10"
-                    data-solar="10"
-                    title="10/06/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-11"
-                    data-solar="11"
-                    title="11/06/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-12"
-                    data-solar="12"
-                    title="12/06/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-13"
-                    data-solar="13"
-                    data-status="good"
-                    title="13/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">13</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-14"
-                    data-solar="14"
-                    title="14/06/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-15"
-                    data-solar="15"
-                    data-status="good holiday"
-                    title="15/06/2026 - Mùng 1 tháng 5 ÂL"
-                >
-                    <span class="month-cal__solar">15</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-16"
-                    data-solar="16"
-                    data-status="good"
-                    title="16/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">16</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-17"
-                    data-solar="17"
-                    title="17/06/2026"
-                >
-                    <span class="month-cal__solar">17</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-18"
-                    data-solar="18"
-                    title="18/06/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-19"
-                    data-solar="19"
-                    data-status="holiday"
-                    title="19/06/2026 - Tết Đoan Ngọ (5/5 ÂL)"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-20"
-                    data-solar="20"
-                    data-status="good"
-                    title="20/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">20</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-21"
-                    data-solar="21"
-                    data-status="holiday"
-                    title="21/06/2026 - Ngày Báo chí Cách mạng VN / Hạ Chí"
-                >
-                    <span class="month-cal__solar">21</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-22"
-                    data-solar="22"
-                    data-status="good"
-                    title="22/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">22</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-23"
-                    data-solar="23"
-                    title="23/06/2026"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-24"
-                    data-solar="24"
-                    title="24/06/2026"
-                >
-                    <span class="month-cal__solar">24</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-25"
-                    data-solar="25"
-                    title="25/06/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-26"
-                    data-solar="26"
-                    data-status="good"
-                    title="26/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">26</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-27"
-                    data-solar="27"
-                    data-status="good"
-                    title="27/06/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">27</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-28"
-                    data-solar="28"
-                    data-status="holiday"
-                    title="28/06/2026 - Ngày Gia đình Việt Nam"
-                >
-                    <span class="month-cal__solar">28</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-29"
-                    data-solar="29"
-                    data-status="holiday"
-                    title="29/06/2026 - Rằm tháng 5 ÂL"
-                >
-                    <span class="month-cal__solar">29</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-06-30"
-                    data-solar="30"
-                    title="30/06/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-01"
-                    data-solar="1"
-                    title="01/07/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-02"
-                    data-solar="2"
-                    title="02/07/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-03"
-                    data-solar="3"
-                    title="03/07/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-04"
-                    data-solar="4"
-                    title="04/07/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-05"
-                    data-solar="5"
-                    title="05/07/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-06"
-                    data-solar="6"
-                    title="06/07/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-07"
-                    data-solar="7"
-                    title="07/07/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-08"
-                    data-solar="8"
-                    title="08/07/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-09"
-                    data-solar="9"
-                    title="09/07/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-10"
-                    data-solar="10"
-                    title="10/07/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-11"
-                    data-solar="11"
-                    title="11/07/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-12"
-                    data-solar="12"
-                    title="12/07/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 7 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="7" data-year="2026" aria-label="Tháng 7 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 7</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 7">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-29"
-                    data-solar="29"
-                    title="29/06/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-06-30"
-                    data-solar="30"
-                    title="30/06/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-01"
-                    data-solar="1"
-                    title="01/07/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-02"
-                    data-solar="2"
-                    data-status="good"
-                    title="02/07/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">2</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-03"
-                    data-solar="3"
-                    title="03/07/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-04"
-                    data-solar="4"
-                    data-status="good"
-                    title="04/07/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">4</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-05"
-                    data-solar="5"
-                    title="05/07/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-06"
-                    data-solar="6"
-                    title="06/07/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-07"
-                    data-solar="7"
-                    title="07/07/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-08"
-                    data-solar="8"
-                    title="08/07/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-09"
-                    data-solar="9"
-                    data-status="good"
-                    title="09/07/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">9</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-10"
-                    data-solar="10"
-                    title="10/07/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-11"
-                    data-solar="11"
-                    data-status="good"
-                    title="11/07/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">11</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-12"
-                    data-solar="12"
-                    title="12/07/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-13"
-                    data-solar="13"
-                    title="13/07/2026"
-                >
-                    <span class="month-cal__solar">13</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-14"
-                    data-solar="14"
-                    data-status="holiday"
-                    title="14/07/2026 - Mùng 1 tháng 6 ÂL"
-                >
-                    <span class="month-cal__solar">14</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-15"
-                    data-solar="15"
-                    title="15/07/2026"
-                >
-                    <span class="month-cal__solar">15</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-16"
-                    data-solar="16"
-                    data-status="good"
-                    title="16/07/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">16</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-17"
-                    data-solar="17"
-                    title="17/07/2026"
-                >
-                    <span class="month-cal__solar">17</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-18"
-                    data-solar="18"
-                    title="18/07/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-19"
-                    data-solar="19"
-                    title="19/07/2026"
-                >
-                    <span class="month-cal__solar">19</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-20"
-                    data-solar="20"
-                    title="20/07/2026"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-21"
-                    data-solar="21"
-                    title="21/07/2026"
-                >
-                    <span class="month-cal__solar">21</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-22"
-                    data-solar="22"
-                    data-status="good"
-                    title="22/07/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">22</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-23"
-                    data-solar="23"
-                    title="23/07/2026 - Đại Thử"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-24"
-                    data-solar="24"
-                    title="24/07/2026"
-                >
-                    <span class="month-cal__solar">24</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-25"
-                    data-solar="25"
-                    title="25/07/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-26"
-                    data-solar="26"
-                    title="26/07/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-27"
-                    data-solar="27"
-                    data-status="holiday"
-                    title="27/07/2026 - Ngày Thương binh Liệt sĩ"
-                >
-                    <span class="month-cal__solar">27</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-28"
-                    data-solar="28"
-                    data-status="good holiday"
-                    title="28/07/2026 - Rằm tháng 6 ÂL / Ngày Công đoàn VN"
-                >
-                    <span class="month-cal__solar">28</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-29"
-                    data-solar="29"
-                    title="29/07/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-30"
-                    data-solar="30"
-                    title="30/07/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-07-31"
-                    data-solar="31"
-                    title="31/07/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-01"
-                    data-solar="1"
-                    title="01/08/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-02"
-                    data-solar="2"
-                    title="02/08/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-03"
-                    data-solar="3"
-                    title="03/08/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-04"
-                    data-solar="4"
-                    title="04/08/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-05"
-                    data-solar="5"
-                    title="05/08/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-06"
-                    data-solar="6"
-                    title="06/08/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-07"
-                    data-solar="7"
-                    title="07/08/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-08"
-                    data-solar="8"
-                    title="08/08/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-09"
-                    data-solar="9"
-                    title="09/08/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 8 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="8" data-year="2026" aria-label="Tháng 8 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 8</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 8">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-27"
-                    data-solar="27"
-                    title="27/07/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-28"
-                    data-solar="28"
-                    title="28/07/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-29"
-                    data-solar="29"
-                    title="29/07/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-30"
-                    data-solar="30"
-                    title="30/07/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-07-31"
-                    data-solar="31"
-                    title="31/07/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-01"
-                    data-solar="1"
-                    data-status="holiday"
-                    title="01/08/2026"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-02"
-                    data-solar="2"
-                    title="02/08/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-03"
-                    data-solar="3"
-                    title="03/08/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-04"
-                    data-solar="4"
-                    data-status="good"
-                    title="04/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">4</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-05"
-                    data-solar="5"
-                    title="05/08/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-06"
-                    data-solar="6"
-                    title="06/08/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-07"
-                    data-solar="7"
-                    title="07/08/2026 - Lập Thu"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-08"
-                    data-solar="8"
-                    title="08/08/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-09"
-                    data-solar="9"
-                    data-status="good"
-                    title="09/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">9</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-10"
-                    data-solar="10"
-                    title="10/08/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-11"
-                    data-solar="11"
-                    title="11/08/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-12"
-                    data-solar="12"
-                    title="12/08/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-13"
-                    data-solar="13"
-                    data-status="holiday"
-                    title="13/08/2026 - Mùng 1 tháng 7 ÂL"
-                >
-                    <span class="month-cal__solar">13</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-14"
-                    data-solar="14"
-                    title="14/08/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-15"
-                    data-solar="15"
-                    data-status="good"
-                    title="15/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">15</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-16"
-                    data-solar="16"
-                    title="16/08/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-17"
-                    data-solar="17"
-                    title="17/08/2026"
-                >
-                    <span class="month-cal__solar">17</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-18"
-                    data-solar="18"
-                    data-status="good"
-                    title="18/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">18</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-19"
-                    data-solar="19"
-                    data-status="holiday"
-                    title="19/08/2026 - Cách mạng tháng Tám thành công"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-20"
-                    data-solar="20"
-                    title="20/08/2026"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-21"
-                    data-solar="21"
-                    data-status="good"
-                    title="21/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">21</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-22"
-                    data-solar="22"
-                    title="22/08/2026"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-23"
-                    data-solar="23"
-                    title="23/08/2026 - Xử Thử"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-24"
-                    data-solar="24"
-                    data-status="good"
-                    title="24/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-25"
-                    data-solar="25"
-                    data-status="good"
-                    title="25/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">25</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-26"
-                    data-solar="26"
-                    title="26/08/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-27"
-                    data-solar="27"
-                    data-status="holiday"
-                    title="27/08/2026 - Lễ Vu Lan (Rằm tháng 7 ÂL)"
-                >
-                    <span class="month-cal__solar">27</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-28"
-                    data-solar="28"
-                    title="28/08/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-29"
-                    data-solar="29"
-                    title="29/08/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-30"
-                    data-solar="30"
-                    data-status="good"
-                    title="30/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">30</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-08-31"
-                    data-solar="31"
-                    data-status="good"
-                    title="31/08/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">31</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-01"
-                    data-solar="1"
-                    title="01/09/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-02"
-                    data-solar="2"
-                    title="02/09/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-03"
-                    data-solar="3"
-                    title="03/09/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-04"
-                    data-solar="4"
-                    title="04/09/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-05"
-                    data-solar="5"
-                    title="05/09/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-06"
-                    data-solar="6"
-                    title="06/09/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 9 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="9" data-year="2026" aria-label="Tháng 9 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 9</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 9">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-08-31"
-                    data-solar="31"
-                    title="31/08/2026"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-01"
-                    data-solar="1"
-                    title="01/09/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-02"
-                    data-solar="2"
-                    data-status="holiday"
-                    title="02/09/2026 - Quốc khánh nước CHXHCN Việt Nam"
-                >
-                    <span class="month-cal__solar">2</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-03"
-                    data-solar="3"
-                    title="03/09/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-04"
-                    data-solar="4"
-                    title="04/09/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-05"
-                    data-solar="5"
-                    data-status="good holiday"
-                    title="05/09/2026 - Ngày Khai giảng năm học mới"
-                >
-                    <span class="month-cal__solar">5</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-06"
-                    data-solar="6"
-                    data-status="good"
-                    title="06/09/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">6</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-07"
-                    data-solar="7"
-                    title="07/09/2026 - Bạch Lộ"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-08"
-                    data-solar="8"
-                    title="08/09/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-09"
-                    data-solar="9"
-                    title="09/09/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-10"
-                    data-solar="10"
-                    data-status="holiday"
-                    title="10/09/2026 - Ngày thành lập Mặt trận Tổ quốc VN"
-                >
-                    <span class="month-cal__solar">10</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-11"
-                    data-solar="11"
-                    data-status="holiday"
-                    title="11/09/2026 - Mùng 1 tháng 8 ÂL"
-                >
-                    <span class="month-cal__solar">11</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-12"
-                    data-solar="12"
-                    title="12/09/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-13"
-                    data-solar="13"
-                    data-status="good"
-                    title="13/09/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">13</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-14"
-                    data-solar="14"
-                    title="14/09/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-15"
-                    data-solar="15"
-                    title="15/09/2026"
-                >
-                    <span class="month-cal__solar">15</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-16"
-                    data-solar="16"
-                    title="16/09/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-17"
-                    data-solar="17"
-                    title="17/09/2026"
-                >
-                    <span class="month-cal__solar">17</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-18"
-                    data-solar="18"
-                    data-status="good"
-                    title="18/09/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">18</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-19"
-                    data-solar="19"
-                    title="19/09/2026"
-                >
-                    <span class="month-cal__solar">19</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-20"
-                    data-solar="20"
-                    data-status="good"
-                    title="20/09/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">20</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-21"
-                    data-solar="21"
-                    title="21/09/2026"
-                >
-                    <span class="month-cal__solar">21</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-22"
-                    data-solar="22"
-                    title="22/09/2026"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-23"
-                    data-solar="23"
-                    title="23/09/2026 - Thu Phân"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-24"
-                    data-solar="24"
-                    title="24/09/2026"
-                >
-                    <span class="month-cal__solar">24</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-25"
-                    data-solar="25"
-                    data-status="good holiday"
-                    title="25/09/2026 - Tết Trung Thu (Rằm tháng 8 ÂL)"
-                >
-                    <span class="month-cal__solar">25</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-26"
-                    data-solar="26"
-                    data-status="good"
-                    title="26/09/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">26</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-27"
-                    data-solar="27"
-                    title="27/09/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-28"
-                    data-solar="28"
-                    title="28/09/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-29"
-                    data-solar="29"
-                    title="29/09/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-09-30"
-                    data-solar="30"
-                    data-status="good"
-                    title="30/09/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">30</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-01"
-                    data-solar="1"
-                    title="01/10/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-02"
-                    data-solar="2"
-                    title="02/10/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-03"
-                    data-solar="3"
-                    title="03/10/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-04"
-                    data-solar="4"
-                    title="04/10/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-05"
-                    data-solar="5"
-                    title="05/10/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-06"
-                    data-solar="6"
-                    title="06/10/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-07"
-                    data-solar="7"
-                    title="07/10/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-08"
-                    data-solar="8"
-                    title="08/10/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-09"
-                    data-solar="9"
-                    title="09/10/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-10"
-                    data-solar="10"
-                    title="10/10/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-11"
-                    data-solar="11"
-                    title="11/10/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 10 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="10" data-year="2026" aria-label="Tháng 10 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 10</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 10">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-28"
-                    data-solar="28"
-                    title="28/09/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-29"
-                    data-solar="29"
-                    title="29/09/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-09-30"
-                    data-solar="30"
-                    title="30/09/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-01"
-                    data-solar="1"
-                    data-status="good holiday"
-                    title="01/10/2026 - Quốc tế Người cao tuổi"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-02"
-                    data-solar="2"
-                    data-status="good"
-                    title="02/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">2</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-03"
-                    data-solar="3"
-                    title="03/10/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-04"
-                    data-solar="4"
-                    title="04/10/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-05"
-                    data-solar="5"
-                    title="05/10/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-06"
-                    data-solar="6"
-                    title="06/10/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-07"
-                    data-solar="7"
-                    data-status="good"
-                    title="07/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">7</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-08"
-                    data-solar="8"
-                    title="08/10/2026 - Hàn Lộ"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-09"
-                    data-solar="9"
-                    title="09/10/2026"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-10"
-                    data-solar="10"
-                    data-status="holiday"
-                    title="10/10/2026 - Ngày Giải phóng Thủ đô / Mùng 1 tháng 9 ÂL"
-                >
-                    <span class="month-cal__solar">10</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-11"
-                    data-solar="11"
-                    title="11/10/2026"
-                >
-                    <span class="month-cal__solar">11</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-12"
-                    data-solar="12"
-                    data-status="good"
-                    title="12/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">12</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-13"
-                    data-solar="13"
-                    data-status="holiday"
-                    title="13/10/2026 - Ngày Doanh nhân Việt Nam"
-                >
-                    <span class="month-cal__solar">13</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-14"
-                    data-solar="14"
-                    data-status="good"
-                    title="14/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">14</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-15"
-                    data-solar="15"
-                    title="15/10/2026"
-                >
-                    <span class="month-cal__solar">15</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-16"
-                    data-solar="16"
-                    title="16/10/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-17"
-                    data-solar="17"
-                    title="17/10/2026"
-                >
-                    <span class="month-cal__solar">17</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-18"
-                    data-solar="18"
-                    data-status="holiday"
-                    title="18/10/2026 - Tết Trùng Cửu (9/9 ÂL)"
-                >
-                    <span class="month-cal__solar">18</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-19"
-                    data-solar="19"
-                    title="19/10/2026"
-                >
-                    <span class="month-cal__solar">19</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-20"
-                    data-solar="20"
-                    data-status="holiday"
-                    title="20/10/2026 - Ngày Phụ nữ Việt Nam"
-                >
-                    <span class="month-cal__solar">20</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-21"
-                    data-solar="21"
-                    data-status="good"
-                    title="21/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">21</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-22"
-                    data-solar="22"
-                    title="22/10/2026"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-23"
-                    data-solar="23"
-                    title="23/10/2026 - Sương Giáng"
-                >
-                    <span class="month-cal__solar">23</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-24"
-                    data-solar="24"
-                    data-status="holiday"
-                    title="24/10/2026 - Rằm tháng 9 ÂL"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-25"
-                    data-solar="25"
-                    title="25/10/2026"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-26"
-                    data-solar="26"
-                    data-status="good"
-                    title="26/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">26</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-27"
-                    data-solar="27"
-                    title="27/10/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-28"
-                    data-solar="28"
-                    data-status="good holiday"
-                    title="28/10/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">28</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-29"
-                    data-solar="29"
-                    title="29/10/2026"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-30"
-                    data-solar="30"
-                    title="30/10/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-10-31"
-                    data-solar="31"
-                    data-status="holiday"
-                    title="31/10/2026 - Lễ hội Halloween"
-                >
-                    <span class="month-cal__solar">31</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-01"
-                    data-solar="1"
-                    title="01/11/2026"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-02"
-                    data-solar="2"
-                    title="02/11/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-03"
-                    data-solar="3"
-                    title="03/11/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-04"
-                    data-solar="4"
-                    title="04/11/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted month-cal__cell--today"
-                    tabindex="-1"
-                    data-date="2026-11-05"
-                    data-solar="5"
-                    data-status="today"
-                    title="05/11/2026"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-06"
-                    data-solar="6"
-                    title="06/11/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-07"
-                    data-solar="7"
-                    title="07/11/2026"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-08"
-                    data-solar="8"
-                    title="08/11/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 11 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="11" data-year="2026" aria-label="Tháng 11 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 11</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 11">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-26"
-                    data-solar="26"
-                    data-status="good"
-                    title="26/10/2026 (17/9 ÂL)"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-27"
-                    data-solar="27"
-                    data-status="bad"
-                    title="27/10/2026 (18/9 ÂL)"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-28"
-                    data-solar="28"
-                    data-status="good holiday"
-                    title="28/10/2026 (19/9 ÂL)"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-29"
-                    data-solar="29"
-                    title="29/10/2026 (20/9 ÂL)"
-                >
-                    <span class="month-cal__solar">29</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-30"
-                    data-solar="30"
-                    data-status="bad"
-                    title="30/10/2026 (21/9 ÂL)"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-10-31"
-                    data-solar="31"
-                    title="31/10/2026 (22/9 ÂL)"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-01"
-                    data-solar="1"
-                    title="01/11/2026 (23/9 ÂL)"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-02"
-                    data-solar="2"
-                    data-status="good"
-                    title="02/11/2026 (24/9 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">2</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-03"
-                    data-solar="3"
-                    title="03/11/2026 (25/9 ÂL)"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-04"
-                    data-solar="4"
-                    data-status="good"
-                    title="04/11/2026 (26/9 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">4</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--today month-cal__cell--active"
-                    tabindex="0"
-                    aria-current="date"
-                    data-date="2026-11-05"
-                    data-solar="5"
-                    data-status="bad today"
-                    title="Hôm nay: 05/11/2026 (27/9 ÂL)"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-06"
-                    data-solar="6"
-                    title="06/11/2026 (28/9 ÂL)"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-07"
-                    data-solar="7"
-                    data-status="good"
-                    title="07/11/2026 (29/9 ÂL) - Lập Đông / Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">7</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-08"
-                    data-solar="8"
-                    data-status="bad"
-                    title="08/11/2026 (30/9 ÂL)"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-09"
-                    data-solar="9"
-                    data-status="holiday"
-                    title="09/11/2026 (Mùng 1/10 ÂL) - Ngày Pháp luật VN"
-                >
-                    <span class="month-cal__solar">9</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-10"
-                    data-solar="10"
-                    data-status="bad"
-                    title="10/11/2026 (2/10 ÂL)"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-11"
-                    data-solar="11"
-                    data-status="good"
-                    title="11/11/2026 (3/10 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">11</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-12"
-                    data-solar="12"
-                    title="12/11/2026 (4/10 ÂL)"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-13"
-                    data-solar="13"
-                    data-status="bad"
-                    title="13/11/2026 (5/10 ÂL)"
-                >
-                    <span class="month-cal__solar">13</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-14"
-                    data-solar="14"
-                    title="14/11/2026 (6/10 ÂL)"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-15"
-                    data-solar="15"
-                    title="15/11/2026 (7/10 ÂL)"
-                >
-                    <span class="month-cal__solar">15</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-16"
-                    data-solar="16"
-                    data-status="good"
-                    title="16/11/2026 (8/10 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">16</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-17"
-                    data-solar="17"
-                    data-status="good"
-                    title="17/11/2026 (9/10 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-18"
-                    data-solar="18"
-                    data-status="holiday"
-                    title="18/11/2026 (10/10 ÂL) - Ngày hội Đại đoàn kết toàn dân tộc"
-                >
-                    <span class="month-cal__solar">18</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-19"
-                    data-solar="19"
-                    data-status="good"
-                    title="19/11/2026 (11/10 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">19</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-20"
-                    data-solar="20"
-                    data-status="holiday"
-                    title="20/11/2026 (12/10 ÂL) - Ngày Nhà giáo Việt Nam"
-                >
-                    <span class="month-cal__solar">20</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-21"
-                    data-solar="21"
-                    data-status="bad"
-                    title="21/11/2026 (13/10 ÂL)"
-                >
-                    <span class="month-cal__solar">21</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-22"
-                    data-solar="22"
-                    title="22/11/2026 (14/10 ÂL) - Tiểu Tuyết"
-                >
-                    <span class="month-cal__solar">22</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-23"
-                    data-solar="23"
-                    data-status="good holiday"
-                    title="23/11/2026 (Rằm 15/10 ÂL) - Tết Hạ Nguyên"
-                >
-                    <span class="month-cal__solar">23</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-24"
-                    data-solar="24"
-                    data-status="holiday"
-                    title="24/11/2026 (16/10 ÂL)"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-25"
-                    data-solar="25"
-                    data-status="bad"
-                    title="25/11/2026 (17/10 ÂL)"
-                >
-                    <span class="month-cal__solar">25</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-26"
-                    data-solar="26"
-                    title="26/11/2026 (18/10 ÂL)"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-27"
-                    data-solar="27"
-                    title="27/11/2026 (19/10 ÂL)"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-28"
-                    data-solar="28"
-                    data-status="good"
-                    title="28/11/2026 (20/10 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">28</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-29"
-                    data-solar="29"
-                    data-status="good"
-                    title="29/11/2026 (21/10 ÂL) - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">29</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-11-30"
-                    data-solar="30"
-                    title="30/11/2026 (22/10 ÂL)"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-12-01"
-                    data-solar="1"
-                    data-status="good"
-                    title="01/12/2026 (23/10 ÂL)"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-12-02"
-                    data-solar="2"
-                    title="02/12/2026 (24/10 ÂL)"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-12-03"
-                    data-solar="3"
-                    title="03/12/2026 (25/10 ÂL)"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-12-04"
-                    data-solar="4"
-                    data-status="bad"
-                    title="04/12/2026 (26/10 ÂL)"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-12-05"
-                    data-solar="5"
-                    title="05/12/2026 (27/10 ÂL)"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-12-06"
-                    data-solar="6"
-                    title="06/12/2026 (28/10 ÂL)"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-            </div>
-        </article>
-
-        <!-- ==================== THÁNG 12 / 2026 ==================== -->
-        <article class="month-cal month-cal--mini" data-month="12" data-year="2026" aria-label="Tháng 12 năm 2026">
-            <h2 class="month-cal__mini-title">Tháng 12</h2>
-            <div class="month-cal__weekdays" role="row">
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Hai">Hai</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Ba">Ba</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Tư">Tư</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Năm">Năm</span>
-                <span class="month-cal__weekday" role="columnheader" title="Thứ Sáu">Sáu</span>
-                <span class="month-cal__weekday month-cal__weekday--sat" role="columnheader" title="Thứ Bảy">Bảy</span>
-                <span class="month-cal__weekday month-cal__weekday--sun" role="columnheader" title="Chủ Nhật">CN</span>
-            </div>
-            <div class="month-cal__grid" role="group" aria-label="Các ngày trong Tháng 12">
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2026-11-30"
-                    data-solar="30"
-                    title="30/11/2026"
-                >
-                    <span class="month-cal__solar">30</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-01"
-                    data-solar="1"
-                    data-status="good"
-                    title="01/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">1</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-02"
-                    data-solar="2"
-                    title="02/12/2026"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-03"
-                    data-solar="3"
-                    title="03/12/2026"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-04"
-                    data-solar="4"
-                    title="04/12/2026"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-05"
-                    data-solar="5"
-                    data-status="good"
-                    title="05/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">5</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-06"
-                    data-solar="6"
-                    title="06/12/2026"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-07"
-                    data-solar="7"
-                    title="07/12/2026 - Đại Tuyết"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-08"
-                    data-solar="8"
-                    title="08/12/2026"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-09"
-                    data-solar="9"
-                    data-status="holiday"
-                    title="09/12/2026 - Mùng 1 tháng 11 ÂL"
-                >
-                    <span class="month-cal__solar">9</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-10"
-                    data-solar="10"
-                    title="10/12/2026"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-11"
-                    data-solar="11"
-                    data-status="good"
-                    title="11/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">11</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-12"
-                    data-solar="12"
-                    title="12/12/2026"
-                >
-                    <span class="month-cal__solar">12</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-13"
-                    data-solar="13"
-                    data-status="good"
-                    title="13/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">13</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-14"
-                    data-solar="14"
-                    title="14/12/2026"
-                >
-                    <span class="month-cal__solar">14</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-15"
-                    data-solar="15"
-                    title="15/12/2026"
-                >
-                    <span class="month-cal__solar">15</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-16"
-                    data-solar="16"
-                    title="16/12/2026"
-                >
-                    <span class="month-cal__solar">16</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-17"
-                    data-solar="17"
-                    data-status="good"
-                    title="17/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">17</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-18"
-                    data-solar="18"
-                    title="18/12/2026"
-                >
-                    <span class="month-cal__solar">18</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-19"
-                    data-solar="19"
-                    title="19/12/2026 - Ngày Toàn quốc kháng chiến"
-                >
-                    <span class="month-cal__solar">19</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-20"
-                    data-solar="20"
-                    title="20/12/2026"
-                >
-                    <span class="month-cal__solar">20</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-21"
-                    data-solar="21"
-                    title="21/12/2026"
-                >
-                    <span class="month-cal__solar">21</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-22"
-                    data-solar="22"
-                    data-status="holiday"
-                    title="22/12/2026 - Ngày thành lập QĐND Việt Nam / Đông Chí"
-                >
-                    <span class="month-cal__solar">22</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-23"
-                    data-solar="23"
-                    data-status="good holiday"
-                    title="23/12/2026 - Rằm tháng 11 ÂL (Hoàng Đạo)"
-                >
-                    <span class="month-cal__solar">23</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-24"
-                    data-solar="24"
-                    data-status="holiday"
-                    title="24/12/2026 - Đêm Giáng Sinh"
-                >
-                    <span class="month-cal__solar">24</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-25"
-                    data-solar="25"
-                    data-status="holiday"
-                    title="25/12/2026 - Lễ Giáng Sinh (Noel)"
-                >
-                    <span class="month-cal__solar">25</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--holiday"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-26"
-                    data-solar="26"
-                    title="26/12/2026"
-                >
-                    <span class="month-cal__solar">26</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-27"
-                    data-solar="27"
-                    title="27/12/2026"
-                >
-                    <span class="month-cal__solar">27</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-28"
-                    data-solar="28"
-                    title="28/12/2026"
-                >
-                    <span class="month-cal__solar">28</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-29"
-                    data-solar="29"
-                    data-status="good"
-                    title="29/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">29</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-30"
-                    data-solar="30"
-                    data-status="good"
-                    title="30/12/2026 - Hoàng Đạo"
-                >
-                    <span class="month-cal__solar">30</span
-                    ><span class="month-cal__dots" aria-hidden="true"
-                        ><i class="month-cal__dot month-cal__dot--good"></i
-                    ></span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell"
-                    tabindex="-1"
-                    data-date="2026-12-31"
-                    data-solar="31"
-                    title="31/12/2026 - Tất niên Dương lịch"
-                >
-                    <span class="month-cal__solar">31</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-01"
-                    data-solar="1"
-                    title="01/01/2027"
-                >
-                    <span class="month-cal__solar">1</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-02"
-                    data-solar="2"
-                    title="02/01/2027"
-                >
-                    <span class="month-cal__solar">2</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-03"
-                    data-solar="3"
-                    title="03/01/2027"
-                >
-                    <span class="month-cal__solar">3</span>
-                </button>
-
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-04"
-                    data-solar="4"
-                    title="04/01/2027"
-                >
-                    <span class="month-cal__solar">4</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-05"
-                    data-solar="5"
-                    title="05/01/2027"
-                >
-                    <span class="month-cal__solar">5</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-06"
-                    data-solar="6"
-                    title="06/01/2027"
-                >
-                    <span class="month-cal__solar">6</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-07"
-                    data-solar="7"
-                    title="07/01/2027"
-                >
-                    <span class="month-cal__solar">7</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-08"
-                    data-solar="8"
-                    title="08/01/2027"
-                >
-                    <span class="month-cal__solar">8</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-09"
-                    data-solar="9"
-                    title="09/01/2027"
-                >
-                    <span class="month-cal__solar">9</span>
-                </button>
-                <button
-                    type="button"
-                    class="month-cal__cell month-cal__cell--muted"
-                    tabindex="-1"
-                    data-date="2027-01-10"
-                    data-solar="10"
-                    title="10/01/2027"
-                >
-                    <span class="month-cal__solar">10</span>
-                </button>
-            </div>
-        </article>
-    </div>
-
-    <!-- CHÚ THÍCH LỌC NHANH TOÀN NĂM (Tái sử dụng .month-cal__legend) -->
-    <footer class="month-cal month-cal__legend year-cal-app__legend" aria-label="Bộ lọc chú thích lịch năm">
-        <button
-            type="button"
-            class="month-cal__legend-pill"
-            data-filter="good"
-            aria-pressed="false"
-            title="Làm sáng tất cả ngày Hoàng Đạo trong 12 tháng"
+        <div
+            class="segmented-control segmented-control--sm segmented-control--pill year-spotlight__layout-switch"
+            id="year-layout-switch"
+            role="radiogroup"
+            aria-label="Chuyển kiểu hiển thị lưới 12 tháng"
+            style="--seg-count: 2; --seg-index: 0"
         >
-            <i class="month-cal__legend-dot month-cal__legend-dot--good" aria-hidden="true"></i>
-            <span>Hoàng Đạo</span>
-        </button>
-        <button
-            type="button"
-            class="month-cal__legend-pill"
-            data-filter="bad"
-            aria-pressed="false"
-            title="Làm sáng tất cả ngày Hắc Đạo"
-        >
-            <i class="month-cal__legend-dot month-cal__legend-dot--bad" aria-hidden="true"></i>
-            <span>Hắc Đạo</span>
-        </button>
-        <button
-            type="button"
-            class="month-cal__legend-pill"
-            data-filter="holiday"
-            aria-pressed="false"
-            title="Làm sáng tất cả Ngày Lễ và Rằm/Mùng 1 trong năm"
-        >
-            <i class="month-cal__legend-dot month-cal__legend-dot--holiday" aria-hidden="true"></i>
-            <span>Ngày Lễ</span>
-        </button>
-        <button
-            type="button"
-            class="month-cal__legend-pill"
-            data-filter="today"
-            aria-pressed="false"
-            title="Làm sáng ngày Hôm Nay"
-        >
-            <i class="month-cal__legend-dot month-cal__legend-dot--today" aria-hidden="true"></i>
-            <span>Hôm Nay</span>
-        </button>
-    </footer>
+            <button
+                type="button"
+                class="segmented-control__item is-active"
+                data-layout-mode="4col"
+                aria-pressed="true"
+                title="Hiển thị 4 cột gọn gàng"
+            >
+                <span>4 cột</span>
+            </button>
+            <button
+                type="button"
+                class="segmented-control__item"
+                data-layout-mode="quarter"
+                aria-pressed="false"
+                title="Hiển thị 3 cột chia theo 4 Quý (Quý I – IV)"
+            >
+                <span>Theo 4 Quý</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== TẦNG 3: LƯỚI BENTO 12 THÁNG TƯƠNG TÁC (RENDER ĐỘNG 100%) ==================== -->
+    <div class="year-cal-app__grid" id="year-months-grid" role="group" aria-label="12 tháng trong năm"></div>
+
+    <!-- ==================== TẦNG 4: DẤU MỐC CẢ NĂM (NGÀY LỄ – TẾT & BẢNG 24 TIẾT KHÍ) ==================== -->
+    <section class="year-milestones" aria-label="Ngày lễ tết và bảng 24 tiết khí trong năm">
+        <!-- Cột trái: Danh sách Ngày Lễ – Tết & Đếm ngược -->
+        <article class="year-milestone-card">
+            <header class="year-milestone-card__head">
+                <div>
+                    <h2 class="year-milestone-card__title">Ngày Lễ, Tết &amp; Đếm Ngược</h2>
+                    <p class="year-milestone-card__sub">
+                        Bấm vào bất kỳ sự kiện nào để tự động định vị và nháy sáng đúng ngày trên lưới 12 tháng.
+                    </p>
+                </div>
+                <span class="year-milestone-card__count" id="year-holidays-count">0 sự kiện</span>
+            </header>
+
+            <div
+                class="year-milestone-card__tabs"
+                id="year-holiday-tabs"
+                role="group"
+                aria-label="Lọc danh sách ngày lễ"
+            >
+                <button type="button" class="year-milestone-card__tab is-active" data-hol-tab="all" aria-pressed="true">
+                    Tất cả
+                </button>
+                <button type="button" class="year-milestone-card__tab" data-hol-tab="dayoff" aria-pressed="false">
+                    Nghỉ lễ
+                </button>
+                <button type="button" class="year-milestone-card__tab" data-hol-tab="lunar" aria-pressed="false">
+                    Lễ Âm lịch
+                </button>
+                <button type="button" class="year-milestone-card__tab" data-hol-tab="solar" aria-pressed="false">
+                    Lễ Dương lịch
+                </button>
+            </div>
+
+            <div class="year-holidays-list" id="year-holidays-list"></div>
+        </article>
+
+        <!-- Cột phải: Bảng 24 Tiết Khí chia 4 mùa Xuân - Hạ - Thu - Đông -->
+        <article class="year-milestone-card year-milestone-card--terms" id="year-terms-section">
+            <header class="year-milestone-card__head">
+                <div>
+                    <h2 class="year-milestone-card__title">Bảng 24 Tiết Khí Trong Năm</h2>
+                    <p class="year-milestone-card__sub">
+                        Chia theo 4 mùa Xuân – Hạ – Thu – Đông. Bấm từng tiết khí để mở hộp thoại giải nghĩa chi tiết.
+                    </p>
+                </div>
+                <span class="year-milestone-card__count">24 tiết</span>
+            </header>
+
+            <div class="year-terms-seasons" id="year-terms-seasons"></div>
+        </article>
+    </section>
 </section>
 ```

@@ -1,80 +1,114 @@
 // assets/js/utilities/util-calendar.js
-// Mục 2 (Đổi ngày Bento 6 thẻ), Mục 3 (24 Tiết khí lọc 4 mùa + 6 animation), Mục 7 (Tính khoảng cách & Cộng/Trừ ngày)
+// Mục 2 (Đổi ngày Âm-Dương dùng chung createBentoDatePicker Hướng A + Tháng Nhuận + 6 Modal riêng),
+// Mục 3 (24 Tiết khí nối SolarTermsShared + TermModal + Đếm ngược tiết kế tiếp),
+// Mục 7 (Đếm số ngày phân rã Năm/Tháng/Ngày + Đảo mốc + Cộng/Trừ ngày với chip mốc nhanh)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
 
-    const { pad, setText, setAttr, buildBentoTooltipHtml, openUtilModal, createBentoDatePicker } = Hub;
+    const {
+        pad,
+        escapeHtml,
+        setText,
+        setAttr,
+        toSlug,
+        getYearCanChi,
+        buildBentoTooltipHtml,
+        openUtilModal,
+        createBentoDatePicker,
+    } = Hub;
+
+    const getElementKey = (elementInfo) => {
+        if (!elementInfo) return "earth";
+        if (elementInfo.key) return elementInfo.key;
+        const iconName = String(elementInfo.icon || "").toLowerCase();
+        const match = iconName.match(/(metal|wood|water|fire|earth)/);
+        return match ? match[1] : "earth";
+    };
 
     // ==================== MỤC 2: ĐỔI NGÀY ÂM ⇄ DƯƠNG TẠI CHỖ ====================
-    let ucDay = 15;
-    let ucMonth = 11;
-    let ucYear = 2026;
-    let ucYearStart = 2020;
+    let ucDatePicker = null;
     let ucMode = "solar2lunar";
+    let ucIsLeap = false;
     let lastConvertedContext = null;
 
-    const renderUcPickers = () => {
-        const maxDays = ucMode === "solar2lunar" ? new Date(ucYear, ucMonth, 0).getDate() : 30;
-        if (ucDay > maxDays) ucDay = maxDays;
+    const syncUcModeControls = () => {
+        const segEl = document.getElementById("uc-mode-segmented");
+        const leapWrap = document.getElementById("uc-leap-wrap");
+        const leapToggle = document.getElementById("uc-leap-toggle");
+        const isLunarInput = ucMode === "lunar2solar";
 
-        setText("uc-day-text", `Ngày ${pad(ucDay)}`);
-        setText("uc-month-text", `Tháng ${pad(ucMonth)}`);
-        setText("uc-year-text", `Năm ${ucYear}`);
-        setText("uc-year-range-label", `${ucYearStart} - ${ucYearStart + 11}`);
-        setText("uc-mode-text", ucMode === "solar2lunar" ? "Dương lịch → Âm lịch" : "Âm lịch → Dương lịch");
-
-        const dayList = document.getElementById("uc-day-list");
-        if (dayList) {
-            let html = "";
-            for (let d = 1; d <= maxDays; d++) {
-                const isSel = d === ucDay;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-uc-day="${d}">${pad(d)}</button></li>`;
-            }
-            dayList.innerHTML = html;
+        if (segEl) {
+            segEl.style.setProperty("--seg-index", isLunarInput ? "1" : "0");
+            segEl.querySelectorAll("[data-uc-mode]").forEach((btn) => {
+                const isMatch = btn.dataset.ucMode === ucMode;
+                btn.classList.toggle("is-active", isMatch);
+                btn.setAttribute("aria-selected", String(isMatch));
+            });
         }
 
-        const monthList = document.getElementById("uc-month-list");
-        if (monthList) {
-            let html = "";
-            for (let m = 1; m <= 12; m++) {
-                const isSel = m === ucMonth;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-uc-month="${m}">Tháng ${pad(m)}</button></li>`;
-            }
-            monthList.innerHTML = html;
-        }
-
-        const yearList = document.getElementById("uc-year-list");
-        if (yearList) {
-            let html = "";
-            for (let y = ucYearStart; y < ucYearStart + 12; y++) {
-                const isSel = y === ucYear;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-uc-year="${y}">${y}</button></li>`;
-            }
-            yearList.innerHTML = html;
+        if (leapWrap) leapWrap.hidden = !isLunarInput;
+        if (leapToggle) {
+            leapToggle.classList.toggle("is-on", ucIsLeap);
+            leapToggle.setAttribute("aria-checked", String(ucIsLeap));
         }
     };
 
     const renderInlineConverter = () => {
         const grid = document.getElementById("uc-result-grid");
-        if (!grid || !window.LunarEngine) return;
+        const noteEl = document.getElementById("uc-leap-note");
+        if (!grid || !ucDatePicker || !window.LunarEngine) return;
 
+        const { day: ucDay, month: ucMonth, year: ucYear } = ucDatePicker.getState();
         let sDay = ucDay;
         let sMonth = ucMonth;
         let sYear = ucYear;
+        let warningMsg = "";
 
         if (ucMode === "lunar2solar") {
-            const conv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, 0);
-            if (conv && conv.sDay > 0) {
-                sDay = conv.sDay;
-                sMonth = conv.sMonth;
-                sYear = conv.sYear;
+            const conv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, ucIsLeap ? 1 : 0);
+            const isValid = conv && conv.sDay > 0 && conv.sMonth > 0 && conv.sYear > 0;
+
+            if (isValid) {
+                const verify = window.LunarEngine.getFullDayInfo(conv.sDay, conv.sMonth, conv.sYear);
+                if (ucIsLeap && (!verify.lunarLeap || verify.lunarMonth !== ucMonth)) {
+                    warningMsg = `Năm Âm lịch ${ucYear} không có tháng ${pad(ucMonth)} nhuận — đang hiển thị kết quả tháng ${pad(ucMonth)} thường.`;
+                    const normalConv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, 0);
+                    if (normalConv && normalConv.sDay > 0) {
+                        sDay = normalConv.sDay;
+                        sMonth = normalConv.sMonth;
+                        sYear = normalConv.sYear;
+                    }
+                } else {
+                    sDay = conv.sDay;
+                    sMonth = conv.sMonth;
+                    sYear = conv.sYear;
+                }
+            } else if (ucIsLeap) {
+                warningMsg = `Năm Âm lịch ${ucYear} không có tháng ${pad(ucMonth)} nhuận — đang hiển thị kết quả tháng ${pad(ucMonth)} thường.`;
+                const normalConv = window.LunarEngine.convertLunar2Solar(ucDay, ucMonth, ucYear, 0);
+                if (normalConv && normalConv.sDay > 0) {
+                    sDay = normalConv.sDay;
+                    sMonth = normalConv.sMonth;
+                    sYear = normalConv.sYear;
+                }
             }
         }
 
         const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
+        if (!warningMsg && ucMode === "lunar2solar" && ucDay === 30 && info.lunarDay !== 30) {
+            warningMsg = `Tháng ${pad(ucMonth)}/${ucYear} Âm lịch là tháng thiếu (29 ngày) — ngày 30 tự động chuyển sang ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)} Âm lịch.`;
+        }
+
+        if (noteEl) {
+            noteEl.textContent = warningMsg;
+            noteEl.hidden = !warningMsg;
+        }
+
         const isoDate = `${sYear}-${pad(sMonth)}-${pad(sDay)}`;
-        lastConvertedContext = { info, sDay, sMonth, sYear, isoDate };
+        const elemKey = getElementKey(info.elementInfo);
+        const lunarLeapTag = info.lunarLeap ? " (Nhuận)" : "";
+        lastConvertedContext = { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag };
 
         const cards = [
             {
@@ -82,17 +116,19 @@
                 badge: "Dương Lịch",
                 icon: "./assets/icons/calendar.svg",
                 filtered: false,
+                elementKey: "",
                 title: `${pad(sDay)}/${pad(sMonth)}/${sYear}`,
                 sub: info.bilingualWeekday,
                 desc: `Tiết khí: ${info.solarTerm} • Trực: ${info.trucObj.name} (${info.trucObj.short}).`,
-                foot: "Mở tờ lịch ngày này",
+                foot: "Xem chi tiết Dương lịch",
             },
             {
                 key: "lunar",
                 badge: `Âm Lịch • ${info.isFullMonth ? "Tháng Đủ" : "Tháng Thiếu"}`,
                 icon: `./assets/icons/zodiac/${info.yearZodiacFile}.svg`,
                 filtered: true,
-                title: `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}`,
+                elementKey: "",
+                title: `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${lunarLeapTag}`,
                 sub: `Năm ${info.yearCanChi} (${info.yearNapAm})`,
                 desc: `Tháng ${info.monthCanChi} • Ngày ${info.dayCanChi} • Giờ đầu ngày: ${info.ratHourCanChi}.`,
                 foot: "Xem giải nghĩa Âm lịch",
@@ -102,6 +138,7 @@
                 badge: info.fortuneStatus === "good" ? "Ngày Hoàng Đạo" : "Can Chi & Xung Hợp",
                 icon: `./assets/icons/zodiac/${info.zodiacFile}.svg`,
                 filtered: true,
+                elementKey: "",
                 title: `Ngày ${info.dayCanChi}`,
                 sub: `Tuổi hợp: ${info.ageHarmony.good}`,
                 desc: `Tuổi xung cần lưu ý: ${info.ageHarmony.bad}. ${info.trucObj.desc}`,
@@ -112,6 +149,7 @@
                 badge: info.elementInfo.label,
                 icon: `./assets/icons/${info.elementInfo.icon}`,
                 filtered: false,
+                elementKey: elemKey,
                 title: info.dayNapAm,
                 sub: `Nạp âm tháng: ${info.monthNapAm}`,
                 desc: `Năng lượng Ngũ Hành chủ đạo của ngày ${info.dayCanChi} thuộc ${info.elementInfo.label}.`,
@@ -122,6 +160,7 @@
                 badge: "Hướng Xuất Hành",
                 icon: "./assets/icons/fengshui/tai-than.svg",
                 filtered: true,
+                elementKey: "",
                 title: `Tài Thần: ${info.directions.tai}`,
                 sub: `Hỷ Thần: ${info.directions.hy}`,
                 desc: "Xuất hành theo hướng Tài Thần hoặc Hỷ Thần giúp công việc, giao thương và nhân duyên hanh thông.",
@@ -132,6 +171,7 @@
                 badge: "6 Giờ Hoàng Đạo",
                 icon: "./assets/icons/fengshui/hoang-dao.svg",
                 filtered: true,
+                elementKey: "",
                 title: "Khung Giờ Tốt",
                 sub: "Chọn giờ lành khởi sự",
                 desc: info.goodHoursStr,
@@ -142,324 +182,217 @@
         grid.innerHTML = `
             <div class="util-catalog-grid">
                 ${cards
-                    .map(
-                        (c, idx) => `
+                    .map((c, idx) => {
+                        const iconAttrs = c.elementKey
+                            ? `class="el-icon" data-element="${escapeHtml(c.elementKey)}"`
+                            : "";
+                        const watermarkAttrs = c.elementKey
+                            ? `class="util-bento-item__watermark el-icon" data-element="${escapeHtml(c.elementKey)}"`
+                            : `class="util-bento-item__watermark"`;
+
+                        return `
                             <article
                                 class="util-bento-item ${idx < 2 ? "is-current-highlight" : ""} has-bento-tooltip"
                                 data-conv-card="${c.key}"
                                 role="button"
                                 tabindex="0"
-                                aria-label="${c.badge}: ${c.title}, ${c.sub}"
+                                aria-label="${escapeHtml(c.badge)}: ${escapeHtml(c.title)}, ${escapeHtml(c.sub)}"
                             >
                                 <span class="util-bento-item__bg-wrap" aria-hidden="true">
-                                    <img src="${c.icon}" alt="" class="util-bento-item__watermark" />
+                                    <img src="${c.icon}" alt="" ${watermarkAttrs} />
                                 </span>
                                 <div class="util-bento-item__top">
                                     <span class="util-bento-item__icon-box ${c.filtered ? "util-bento-item__icon-box--filtered" : ""}">
-                                        <img src="${c.icon}" alt="" aria-hidden="true" />
+                                        <img src="${c.icon}" alt="" aria-hidden="true" ${iconAttrs} />
                                     </span>
-                                    <span class="util-bento-item__badge">${c.badge}</span>
+                                    <span class="util-bento-item__badge">${escapeHtml(c.badge)}</span>
                                 </div>
                                 <div class="util-bento-item__body">
-                                    <strong class="util-bento-item__title">${c.title}</strong>
-                                    <span class="util-bento-item__sub">${c.sub}</span>
+                                    <strong class="util-bento-item__title">${escapeHtml(c.title)}</strong>
+                                    <span class="util-bento-item__sub">${escapeHtml(c.sub)}</span>
                                 </div>
-                                <p class="util-bento-item__desc">${c.desc}</p>
+                                <p class="util-bento-item__desc">${escapeHtml(c.desc)}</p>
                                 <footer class="util-bento-item__foot">
-                                    <span>${c.foot}</span>
+                                    <span>${escapeHtml(c.foot)}</span>
                                     <span aria-hidden="true">&#8594;</span>
                                 </footer>
                                 ${buildBentoTooltipHtml(c.title, `${c.sub}. ${c.desc}`, `✦ Bấm để mở thẻ ${c.badge}`)}
                             </article>
-                        `,
-                    )
+                        `;
+                    })
                     .join("")}
             </div>
         `;
     };
 
-    // ==================== MỤC 3: TRA CỨU 24 TIẾT KHÍ ====================
-    let stViewingYear = 2026;
+    const openConverterCardModal = (cardKey) => {
+        if (!lastConvertedContext) return;
+        const { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag } = lastConvertedContext;
+        const solarStr = `${pad(sDay)}/${pad(sMonth)}/${sYear}`;
+        const lunarStr = `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${lunarLeapTag}`;
+
+        const modalMap = {
+            solar: {
+                category: "Đổi Ngày • Dương Lịch",
+                title: `Dương lịch ${solarStr} (${info.bilingualWeekday})`,
+                visualHtml: `<img src="./assets/icons/calendar.svg" alt="" /><strong>${solarStr}</strong>`,
+                isFilteredVisual: true,
+                pills: [info.bilingualWeekday, `Tiết ${info.solarTerm}`, `Trực ${info.trucObj.name}`],
+                box1Title: "Thông tin lịch Dương & Tiết khí",
+                desc: `Ngày ${solarStr} Dương lịch tương ứng ngày ${lunarStr} Âm lịch, nằm trong tiết khí ${info.solarTerm}. Trực ${info.trucObj.name} (${info.trucObj.short}): ${info.trucObj.desc}`,
+                box2Title: "Gợi ý hành sự trong ngày",
+                advice: `6 Giờ Hoàng Đạo thuận lợi: ${info.goodHoursStr}.`,
+                actionHref: `./day.html?date=${isoDate}`,
+                actionLabel: `Mở tờ lịch ngày ${solarStr}`,
+            },
+            lunar: {
+                category: "Đổi Ngày • Âm Lịch & Tứ Trụ",
+                title: `Âm lịch ${lunarStr} • Năm ${info.yearCanChi}`,
+                visualHtml: `<img src="./assets/icons/zodiac/${info.yearZodiacFile}.svg" alt="" /><strong>Năm ${info.yearCanChi}</strong>`,
+                isFilteredVisual: true,
+                pills: [
+                    info.isFullMonth ? "Tháng Đủ (30 ngày)" : "Tháng Thiếu (29 ngày)",
+                    `Năm ${info.yearCanChi}`,
+                    info.yearNapAm,
+                ],
+                box1Title: "Hệ thống Can Chi theo ngày quy đổi",
+                desc: `Năm ${info.yearCanChi} (${info.yearNapAm}) • Tháng ${info.monthCanChi} (${info.monthNapAm}) • Ngày ${info.dayCanChi} (${info.dayNapAm}) • Giờ đầu ngày: ${info.ratHourCanChi}.`,
+                box2Title: "Ứng dụng tra cứu âm lịch",
+                advice: `Bạn có thể mở thẳng trang Lịch Ngày để xem đủ Sao Nhị Thập Bát Tú, Lục Diệu và 12 canh giờ của ngày ${lunarStr} Âm lịch.`,
+                actionHref: `./day.html?date=${isoDate}`,
+                actionLabel: "Xem chi tiết Lịch Ngày",
+            },
+            canchi: {
+                category: "Can Chi & Xung Hợp 12 Con Giáp",
+                title: `Ngày ${info.dayCanChi} (${info.fortuneStatus === "good" ? "Hoàng Đạo" : "Hắc Đạo"})`,
+                visualHtml: `<img src="./assets/icons/zodiac/${info.zodiacFile}.svg" alt="" /><strong>Ngày ${info.dayCanChi}</strong>`,
+                isFilteredVisual: true,
+                pills: [`Trực ${info.trucObj.name}`, `Hợp: ${info.ageHarmony.good}`, `Xung: ${info.ageHarmony.bad}`],
+                box1Title: "Tuổi Hợp & Tuổi Xung trong ngày",
+                desc: `Ngày ${info.dayCanChi} hòa hợp với các tuổi ${info.ageHarmony.good}. Những người thuộc tuổi ${info.ageHarmony.bad} nên cân nhắc kỹ trước khi khởi sự việc trọng đại.`,
+                box2Title: "Luận giải Trực trong ngày",
+                advice: `Trực ${info.trucObj.name} (${info.trucObj.short}): ${info.trucObj.desc}`,
+                actionHref: "./bazi.html",
+                actionLabel: "Đối chiếu thêm trên Bàn Bát Tự",
+            },
+            napam: {
+                category: "Ngũ Hành Nạp Âm Ngày",
+                title: `${info.dayNapAm} • ${info.elementInfo.label}`,
+                visualHtml: `<img src="./assets/icons/${info.elementInfo.icon}" alt="" class="el-icon" data-element="${escapeHtml(elemKey)}" /><strong>${escapeHtml(info.elementInfo.label)}</strong>`,
+                isFilteredVisual: false,
+                pills: [info.elementInfo.label, `Ngày ${info.dayCanChi}`, `Tháng ${info.monthNapAm}`],
+                box1Title: "Bản chất Nạp Âm của ngày",
+                desc: `Ngày ${info.dayCanChi} mang nạp âm ${info.dayNapAm} (${info.elementInfo.label}), phối cùng tháng ${info.monthCanChi} (${info.monthNapAm}) và năm ${info.yearCanChi} (${info.yearNapAm}).`,
+                box2Title: "Gợi ý tra cứu Ngũ Hành",
+                advice: "Bạn có thể mở Từ điển Cổ học để tra chi tiết tương sinh, tương khắc, màu sắc và phương vị cát lợi của nạp âm này.",
+                actionHref: `./utilities.html?napam=${encodeURIComponent(toSlug(info.dayNapAm))}`,
+                actionLabel: "Tra Nạp Âm trong Từ điển",
+            },
+            direction: {
+                category: "Hướng Xuất Hành Cát Lợi",
+                title: `Tài Thần: ${info.directions.tai} • Hỷ Thần: ${info.directions.hy}`,
+                visualHtml: `<img src="./assets/icons/fengshui/tai-than.svg" alt="" /><strong>Tài Thần: ${escapeHtml(info.directions.tai)}</strong>`,
+                isFilteredVisual: true,
+                pills: [`Tài Thần: ${info.directions.tai}`, `Hỷ Thần: ${info.directions.hy}`, `Ngày ${info.dayCanChi}`],
+                box1Title: "Ý nghĩa 2 phương vị cát thần",
+                desc: `Hướng Tài Thần (${info.directions.tai}) chủ về cầu tài lộc, giao dịch, ký kết và công việc. Hướng Hỷ Thần (${info.directions.hy}) chủ về hỷ sự, gặp gỡ đối tác, nhân duyên và tin vui.`,
+                box2Title: "Cách kết hợp giờ đẹp xuất hành",
+                advice: `Nên xuất hành theo hướng tốt kết hợp trong 6 khung giờ Hoàng Đạo: ${info.goodHoursStr}.`,
+                actionHref: `./day.html?date=${isoDate}`,
+                actionLabel: "Xem hướng xuất hành đầy đủ",
+            },
+            hours: {
+                category: "12 Canh Giờ • Giờ Hoàng Đạo",
+                title: `6 Khung Giờ Tốt Ngày ${solarStr}`,
+                visualHtml: `<img src="./assets/icons/fengshui/hoang-dao.svg" alt="" /><strong>Giờ Hoàng Đạo</strong>`,
+                isFilteredVisual: true,
+                pills: [`Ngày ${info.dayCanChi}`, `Giờ đầu ngày: ${info.ratHourCanChi}`],
+                box1Title: "Danh sách 6 giờ Hoàng Đạo trong ngày",
+                desc: info.goodHoursStr,
+                box2Title: "Khuyên dùng theo canh giờ",
+                advice: "Ưu tiên bố trí các đầu việc quan trọng như khai trương, ký kết, xuất hành hoặc gặp gỡ trong các khung giờ Hoàng Đạo kể trên.",
+                actionHref: "./clock.html",
+                actionLabel: "Mở Đồng Hồ 12 Canh Giờ",
+            },
+        };
+
+        openUtilModal(modalMap[cardKey] || modalMap.solar);
+    };
+
+    // ==================== MỤC 3: TRA CỨU 24 TIẾT KHÍ (DÙNG CHUNG SolarTermsShared) ====================
+    let stViewingYear = new Date().getFullYear();
     let stSeasonFilter = "all";
 
-    const SOLAR_TERMS_DATA = [
-        [
-            "Tiểu Hàn",
-            "05/01",
-            "15:13",
-            "winter",
-            "sun",
-            "term-winter-minor-cold.svg",
-            "Chớm lạnh — Khí trời bắt đầu rét đậm, chuẩn bị bước vào giai đoạn lạnh nhất cuối năm.",
-            "Nên giữ ấm cơ thể, bồi bổ dinh dưỡng và hoàn tất các kế hoạch cuối năm.",
-        ],
-        [
-            "Đại Hàn",
-            "20/01",
-            "08:35",
-            "winter",
-            "sun",
-            "term-winter-major-cold.svg",
-            "Rét cực điểm — Tiết khí cuối năm âm lịch, hàn khí đạt đỉnh trước khi mầm xuân trỗi dậy.",
-            "Thích hợp tổng kết năm cũ, dọn dẹp nhà cửa đón Tết và giữ ấm vùng cổ, bàn chân.",
-        ],
-        [
-            "Lập Xuân",
-            "04/02",
-            "02:50",
-            "spring",
-            "sprout",
-            "term-spring.svg",
-            "Khởi đầu mùa xuân — Dương khí bừng dậy, cây cối đâm chồi nảy lộc, vạn vật sinh sôi.",
-            "Đại cát cho việc lập kế hoạch năm mới, xuất hành đầu xuân, trồng cây và mở rộng giao kết.",
-        ],
-        [
-            "Vũ Thủy",
-            "18/02",
-            "22:40",
-            "spring",
-            "rain",
-            "term-rain.svg",
-            "Mưa xuân — Hơi ẩm tăng dần, mưa phùn ấm áp tưới tắm cho mùa màng tươi tốt.",
-            "Thuận lợi cho việc gieo trồng, học tập, bồi đắp tri thức và chăm sóc sức khỏe gan mật.",
-        ],
-        [
-            "Kinh Trập",
-            "05/03",
-            "20:44",
-            "spring",
-            "thunder",
-            "term-thunder.svg",
-            "Sấm xuân thức tỉnh — Tiếng sấm đầu mùa vang lên đánh thức vạn vật sau kỳ ngủ đông.",
-            "Thời điểm rất tốt để bứt phá, triển khai dự án mới và hành động quyết đoán.",
-        ],
-        [
-            "Xuân Phân",
-            "20/03",
-            "21:32",
-            "spring",
-            "snow",
-            "term-spring-equinox.svg",
-            "Giữa xuân cân bằng — Ngày và đêm dài bằng nhau, âm dương điều hòa.",
-            "Rất tốt cho việc hòa giải, ký kết hợp tác đôi bên cùng có lợi và cân bằng nhịp sống.",
-        ],
-        [
-            "Thanh Minh",
-            "05/04",
-            "01:22",
-            "spring",
-            "sprout",
-            "term-spring-clear.svg",
-            "Trời trong sáng — Tiết trời quang đãng, gắn liền với truyền thống tảo mộ tri ân tổ tiên.",
-            "Hợp đi tảo mộ, tri ân tổ tiên, du xuân ngoài trời và khởi sự việc thiện lành.",
-        ],
-        [
-            "Cốc Vũ",
-            "20/04",
-            "08:24",
-            "spring",
-            "rain",
-            "term-grain-rain.svg",
-            "Mưa rào nuôi ngũ cốc — Lượng mưa dồi dào giúp lúa màu phát triển vượt bậc.",
-            "Thuận lợi cho việc tích lũy tài chính, đầu tư dài hạn và chăm sóc gia đình.",
-        ],
-        [
-            "Lập Hạ",
-            "05/05",
-            "18:30",
-            "summer",
-            "sun",
-            "term-summer-sun.svg",
-            "Bắt đầu mùa hạ — Nắng vàng rực rỡ, vạn vật bước vào kỳ trưởng thành mạnh mẽ.",
-            "Hợp đẩy mạnh kinh doanh, quảng bá thương hiệu và giữ tâm thái bình hòa dưới nắng nóng.",
-        ],
-        [
-            "Tiểu Mãn",
-            "21/05",
-            "07:23",
-            "summer",
-            "sprout",
-            "term-grain.svg",
-            "Lúa trổ đòng chắc hạt — Hạt ngũ cốc bắt đầu căng mẩy báo hiệu mùa màng bội thu.",
-            "Nên kiên trì hoàn thiện các công việc đang dang dở để chuẩn bị gặt hái thành quả.",
-        ],
-        [
-            "Mang Chủng",
-            "05/06",
-            "22:32",
-            "summer",
-            "sprout",
-            "term-grain-ear.svg",
-            "Lúa chín có râu — Thời điểm thu hoạch vụ chiêm và gieo cấy vụ mùa nhộn nhịp.",
-            "Rất tốt cho việc thu hồi công nợ, chốt doanh số và tái đầu tư xoay vòng vốn.",
-        ],
-        [
-            "Hạ Chí",
-            "21/06",
-            "15:10",
-            "summer",
-            "sun",
-            "term-summer-solstice.svg",
-            "Đỉnh điểm mùa hạ — Ngày dài nhất trong năm, dương khí đạt cực thịnh.",
-            "Nên uống nhiều nước mát, nghỉ trưa hợp lý và tránh làm việc quá sức ngoài trời nắng gắt.",
-        ],
-        [
-            "Tiểu Thử",
-            "07/07",
-            "08:45",
-            "summer",
-            "sun",
-            "term-summer-minor-heat.svg",
-            "Nóng nhẹ — Khí trời oi bức bắt đầu lan tỏa kèm mưa dông mùa hạ.",
-            "Hợp làm việc nơi thoáng mát, kiểm soát cảm xúc và giữ gìn sức khỏe tim mạch.",
-        ],
-        [
-            "Đại Thử",
-            "23/07",
-            "02:12",
-            "summer",
-            "sun",
-            "term-summer-major-heat.svg",
-            "Nóng oi ả cực độ — Giai đoạn nhiệt độ cao nhất trong năm, hành Hỏa vượng.",
-            "Thích hợp dưỡng tâm, ăn thực phẩm thanh nhiệt và cẩn trọng phòng chống cháy nổ.",
-        ],
-        [
-            "Lập Thu",
-            "07/08",
-            "18:28",
-            "autumn",
-            "wind",
-            "term-autumn-wind.svg",
-            "Khởi đầu mùa thu — Gió heo may chớm về, bầu trời cao trong và dịu mát dần.",
-            "Thời điểm lý tưởng để hoạch định mục tiêu nửa cuối năm, khai trương và thu hoạch.",
-        ],
-        [
-            "Xử Thử",
-            "23/08",
-            "09:05",
-            "autumn",
-            "wind",
-            "term-autumn-cool.svg",
-            "Dứt nắng nóng — Cái oi bức mùa hè chấm dứt, nhường chỗ cho tiết trời thu mát mẻ.",
-            "Rất tốt cho việc nghỉ ngơi phục hồi sức lực, gắn kết gia đình và sắp xếp lại công việc.",
-        ],
-        [
-            "Bạch Lộ",
-            "07/09",
-            "21:18",
-            "autumn",
-            "rain",
-            "term-dew.svg",
-            "Sương trắng — Đêm về se lạnh khiến hơi nước ngưng tụ thành giọt sương trên lá.",
-            "Nên giữ ấm khi sáng sớm, thuận lợi cho việc học hành, thi cử và sáng tạo.",
-        ],
-        [
-            "Thu Phân",
-            "23/09",
-            "06:49",
-            "autumn",
-            "snow",
-            "term-autumn-day-night.svg",
-            "Giữa thu cân bằng — Thời lượng ngày và đêm bằng nhau, tiết trời thu trong trẻo.",
-            "Đại lợi cho việc hội họp, đoàn viên, ký kết giao ước và thưởng ngoạn mùa thu.",
-        ],
-        [
-            "Hàn Lộ",
-            "08/10",
-            "13:02",
-            "autumn",
-            "rain",
-            "term-cold-dew.svg",
-            "Sương lạnh — Khí trời chuyển lạnh sâu hơn, sương đêm ngưng tụ dày.",
-            "Hợp thu vén tài sản, củng cố nội lực và chăm sóc hệ hô hấp khi giao mùa.",
-        ],
-        [
-            "Sương Giáng",
-            "23/10",
-            "16:15",
-            "autumn",
-            "rain",
-            "term-frost.svg",
-            "Sương mù & Giá lạnh — Tiết khí cuối cùng của mùa thu trước khi sang đông.",
-            "Nên hoàn tất các kế hoạch mùa thu, chuẩn bị tích trữ nguồn lực cho mùa đông.",
-        ],
-        [
-            "Lập Đông",
-            "07/11",
-            "16:20",
-            "winter",
-            "wind",
-            "term-winter-snow.svg",
-            "Bắt đầu mùa đông — Gió mùa đông bắc tràn về, vạn vật thu mình tích trữ năng lượng.",
-            "Rất tốt cho việc bồi bổ sức khỏe, cất trữ tài sản và sum họp gia đình ấm cúng.",
-        ],
-        [
-            "Tiểu Tuyết",
-            "22/11",
-            "13:45",
-            "winter",
-            "snow",
-            "term-winter-minor-snow.svg",
-            "Tuyết nhẹ / Rét đầu đông — Nhiệt độ giảm thấp, không khí khô lạnh rõ rệt.",
-            "Thích hợp nghiên cứu chuyên sâu, làm việc nội bộ và giữ ấm cơ thể.",
-        ],
-        [
-            "Đại Tuyết",
-            "07/12",
-            "09:08",
-            "winter",
-            "snow",
-            "term-winter-major-snow.svg",
-            "Tuyết dày / Rét đậm — Hàn khí bao phủ mạnh mẽ, đêm dài ngày ngắn.",
-            "Nên hạn chế đi xa mạo hiểm, ưu tiên củng cố tài chính và chăm sóc người thân.",
-        ],
-        [
-            "Đông Chí",
-            "22/12",
-            "03:02",
-            "winter",
-            "snow",
-            "term-winter-solstice.svg",
-            "Giữa đông — Đêm dài nhất trong năm; từ sau Đông Chí dương khí bắt đầu hồi sinh.",
-            "Thời điểm cát lành để cầu phúc, đoàn viên và chuẩn bị đón vận hội mới.",
-        ],
-    ];
+    const buildSolarTermCountdownNote = (termsList) => {
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const todayStart = new Date(currentYear, now.getMonth(), now.getDate());
+        const yearCC = getYearCanChi(stViewingYear);
 
-    const SEASON_VN = {
-        spring: "Mùa Xuân • Hành Mộc",
-        summer: "Mùa Hạ • Hành Hỏa",
-        autumn: "Mùa Thu • Hành Kim",
-        winter: "Mùa Đông • Hành Thủy",
+        if (stViewingYear !== currentYear || !window.SolarTermsShared?.getTermRangeForDate) {
+            return yearCC
+                ? `Năm ${stViewingYear} (${yearCC}) • Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`
+                : `Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`;
+        }
+
+        const activeRange = window.SolarTermsShared.getTermRangeForDate(now.getDate(), now.getMonth() + 1, currentYear);
+
+        const upcoming = termsList
+            .map((t) => {
+                let startObj = new Date(currentYear, t.m1 - 1, t.d1);
+                if (startObj <= todayStart) {
+                    startObj = new Date(currentYear + 1, t.m1 - 1, t.d1);
+                }
+                const diffDays = Math.round((startObj - todayStart) / 86400000);
+                return { term: t, startObj, diffDays };
+            })
+            .sort((a, b) => a.diffDays - b.diffDays)[0];
+
+        if (activeRange && upcoming) {
+            const nextDateStr = `${pad(upcoming.startObj.getDate())}/${pad(upcoming.startObj.getMonth() + 1)}/${upcoming.startObj.getFullYear()}`;
+            return `Đang trong Tiết ${activeRange.name} (${activeRange.start} – ${activeRange.end}) • Còn ${upcoming.diffDays} ngày tới Tiết ${upcoming.term.name} (${nextDateStr})`;
+        }
+
+        return `Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`;
     };
 
     const renderSolarTermsPanel = () => {
+        const Shared = window.SolarTermsShared;
+        const grid = document.getElementById("st-cards-grid");
         setText("st-year-title", String(stViewingYear));
         setText("st-year-badge", `Năm ${stViewingYear}`);
-        const grid = document.getElementById("st-cards-grid");
-        if (!grid) return;
+        if (!grid || !Shared?.TERMS_24) return;
 
-        const curTerm = window.LunarEngine
-            ? window.LunarEngine.getFullDayInfo(new Date().getDate(), new Date().getMonth() + 1, stViewingYear)
-                  .solarTerm
-            : "Lập Đông";
+        const termsAll = Shared.TERMS_24;
+        setText("st-countdown-note", buildSolarTermCountdownNote(termsAll));
 
-        const filtered = SOLAR_TERMS_DATA.filter((item) => stSeasonFilter === "all" || item[3] === stSeasonFilter);
+        const now = new Date();
+        const activeTermObj =
+            stViewingYear === now.getFullYear() && Shared.getTermRangeForDate
+                ? Shared.getTermRangeForDate(now.getDate(), now.getMonth() + 1, stViewingYear)
+                : null;
+        const activeSlug = activeTermObj?.slug || "";
+
+        const filtered = termsAll.filter((t) => stSeasonFilter === "all" || t.seasonKey === stSeasonFilter);
 
         grid.innerHTML = filtered
-            .map(([name, ddmm, timeStr, seasonKey, animGroup, icon, desc, advice]) => {
-                const isCur = name === curTerm;
-                const iconPath = `./assets/icons/weather/${icon}`;
-                const seasonLabel = SEASON_VN[seasonKey];
-                const idx = SOLAR_TERMS_DATA.findIndex((x) => x[0] === name);
+            .map((t) => {
+                const isCur = Boolean(activeSlug && t.slug === activeSlug);
+                const iconPath = `./assets/icons/weather/${t.icon}`;
+                const startDateStr = `${pad(t.d1)}/${pad(t.m1)}/${stViewingYear}`;
+                const endYear = t.m2 < t.m1 ? stViewingYear + 1 : stViewingYear;
+                const endDateStr = `${pad(t.d2)}/${pad(t.m2)}/${endYear}`;
+                const idx = termsAll.findIndex((x) => x.slug === t.slug);
 
                 return `
                     <article
                         class="util-bento-item ${isCur ? "is-current-highlight" : ""} has-bento-tooltip"
-                        data-term-anim="${animGroup}"
+                        data-term-anim="${escapeHtml(t.animGroup || "wind")}"
                         data-st-idx="${idx}"
+                        data-st-slug="${escapeHtml(t.slug)}"
                         role="button"
                         tabindex="0"
-                        aria-label="Tiết ${name}, ${ddmm}/${stViewingYear}, ${seasonLabel}"
+                        aria-label="Tiết ${escapeHtml(t.name)}, ${startDateStr}, ${escapeHtml(t.season)}"
                     >
                         <span class="util-bento-item__bg-wrap" aria-hidden="true">
                             <img src="${iconPath}" alt="" class="util-bento-item__watermark" />
@@ -468,18 +401,22 @@
                             <span class="util-bento-item__icon-box util-bento-item__icon-box--filtered">
                                 <img src="${iconPath}" alt="" aria-hidden="true" />
                             </span>
-                            <span class="util-bento-item__badge">${ddmm}/${stViewingYear} • ${timeStr}</span>
+                            <span class="util-bento-item__badge">${pad(t.d1)}/${pad(t.m1)} – ${pad(t.d2)}/${pad(t.m2)}</span>
                         </div>
                         <div class="util-bento-item__body">
-                            <strong class="util-bento-item__title">Tiết ${name} ${isCur ? "• Hiện tại" : ""}</strong>
-                            <span class="util-bento-item__sub">${seasonLabel}</span>
+                            <strong class="util-bento-item__title">Tiết ${escapeHtml(t.name)}${isCur ? " • Hiện tại" : ""}</strong>
+                            <span class="util-bento-item__sub">${escapeHtml(t.season)}</span>
                         </div>
-                        <p class="util-bento-item__desc">${desc}</p>
+                        <p class="util-bento-item__desc">${escapeHtml(t.meaning)}</p>
                         <footer class="util-bento-item__foot">
                             <span>Xem dưỡng sinh &amp; hành sự</span>
                             <span aria-hidden="true">&#8594;</span>
                         </footer>
-                        ${buildBentoTooltipHtml(`Tiết ${name} (${ddmm}/${stViewingYear})`, `${desc} ${advice}`, `✦ Bấm để mở thẻ chi tiết Tiết ${name}`)}
+                        ${Shared.buildTooltipHtml(t, {
+                            title: `Tiết ${t.name} (${startDateStr} – ${endDateStr})`,
+                            desc: `${t.meaning} ${t.advice}`,
+                            tagLabel: `✦ Bấm để mở thẻ chi tiết Tiết ${t.name}`,
+                        })}
                     </article>
                 `;
             })
@@ -491,6 +428,35 @@
     let ddStartPicker = null;
     let ddEndPicker = null;
     let asBasePicker = null;
+
+    const calcCalendarBreakdown = (startDate, endDate) => {
+        let a = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+        let b = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+        let direction = 0;
+
+        if (b > a) {
+            direction = 1;
+        } else if (b < a) {
+            direction = -1;
+            [a, b] = [b, a];
+        }
+
+        let years = b.getFullYear() - a.getFullYear();
+        let months = b.getMonth() - a.getMonth();
+        if (b.getDate() < a.getDate()) months -= 1;
+        if (months < 0) {
+            years -= 1;
+            months += 12;
+        }
+
+        const anchorYear = a.getFullYear() + years;
+        const anchorMonth = a.getMonth() + months;
+        const anchorMaxDay = new Date(anchorYear, anchorMonth + 1, 0).getDate();
+        const anchorDate = new Date(anchorYear, anchorMonth, Math.min(a.getDate(), anchorMaxDay));
+        const days = Math.max(0, Math.round((b - anchorDate) / 86400000));
+
+        return { years, months, days, direction };
+    };
 
     const computeDateDiff = () => {
         if (!ddStartPicker || !ddEndPicker) return;
@@ -506,35 +472,73 @@
         const months = Math.floor(totalDays / 30.4375);
         const years = Math.floor(totalDays / 365.25);
 
+        const bd = calcCalendarBreakdown(d1, d2);
+        const parts = [];
+        if (bd.years > 0) parts.push(`${bd.years} năm`);
+        if (bd.months > 0) parts.push(`${bd.months} tháng`);
+        if (bd.days > 0 || !parts.length) parts.push(`${bd.days} ngày`);
+
+        const dirTag =
+            bd.direction > 0
+                ? "Mốc kết thúc sau mốc bắt đầu"
+                : bd.direction < 0
+                  ? "Mốc kết thúc trước mốc bắt đầu"
+                  : "Hai mốc trùng nhau";
+
+        setText("dd-breakdown-tag", dirTag);
+        setText("dd-breakdown-text", parts.join(" "));
         setText("dd-val-years", String(years));
         setText("dd-val-months", String(months));
-        setText("dd-val-weeks", String(weeks));
-        setText("dd-val-days", String(totalDays));
+        setText("dd-val-weeks", weeks.toLocaleString("vi-VN"));
+        setText("dd-val-days", totalDays.toLocaleString("vi-VN"));
         setText("dd-val-hours", totalHours.toLocaleString("vi-VN"));
         setText("dd-val-minutes", totalMins.toLocaleString("vi-VN"));
-        setText("dd-total-days-badge", `Tổng thời gian: ${totalDays} ngày`);
+        setText("dd-total-days-badge", `Tổng cộng: ${totalDays.toLocaleString("vi-VN")} ngày`);
 
         if (window.LunarEngine) {
             const l1 = window.LunarEngine.getFullDayInfo(s.day, s.month, s.year);
             const l2 = window.LunarEngine.getFullDayInfo(e.day, e.month, e.year);
             setText(
                 "dd-start-lunar-hint",
-                `Âm lịch: ${pad(l1.lunarDay)}/${pad(l1.lunarMonth)}/${l1.lunarYear} (Ngày ${l1.dayCanChi} • ${l1.dayNapAm})`,
+                `Âm lịch: ${pad(l1.lunarDay)}/${pad(l1.lunarMonth)}/${l1.lunarYear}${l1.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l1.dayCanChi} (${l1.dayNapAm})`,
             );
             setText(
                 "dd-end-lunar-hint",
-                `Âm lịch: ${pad(l2.lunarDay)}/${pad(l2.lunarMonth)}/${l2.lunarYear} (Ngày ${l2.dayCanChi} • ${l2.dayNapAm})`,
+                `Âm lịch: ${pad(l2.lunarDay)}/${pad(l2.lunarMonth)}/${l2.lunarYear}${l2.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l2.dayCanChi} (${l2.dayNapAm})`,
             );
         }
+    };
+
+    const sanitizeStepperInt = (id, maxVal) => {
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        const parsed = Math.floor(Number(el.value));
+        const safe = Number.isFinite(parsed) ? Math.min(maxVal, Math.max(0, parsed)) : 0;
+        if (String(safe) !== el.value && el.value !== "") el.value = String(safe);
+        return safe;
+    };
+
+    const syncAddSubPresetActive = (yOff, mOff, wOff, dOff) => {
+        document.querySelectorAll("#as-presets-bar [data-as-d]").forEach((btn) => {
+            const isMatch =
+                Number(btn.dataset.asY) === yOff &&
+                Number(btn.dataset.asM) === mOff &&
+                Number(btn.dataset.asW) === wOff &&
+                Number(btn.dataset.asD) === dOff;
+            btn.classList.toggle("is-active", isMatch);
+            btn.setAttribute("aria-pressed", String(isMatch));
+        });
     };
 
     const computeDateAddSub = () => {
         if (!asBasePicker) return;
         const b = asBasePicker.getState();
-        const yOff = Number(document.getElementById("as-years")?.value || 0);
-        const mOff = Number(document.getElementById("as-months")?.value || 0);
-        const wOff = Number(document.getElementById("as-weeks")?.value || 0);
-        const dOff = Number(document.getElementById("as-days")?.value || 0);
+        const yOff = sanitizeStepperInt("as-years", 100);
+        const mOff = sanitizeStepperInt("as-months", 120);
+        const wOff = sanitizeStepperInt("as-weeks", 500);
+        const dOff = sanitizeStepperInt("as-days", 10000);
+
+        syncAddSubPresetActive(yOff, mOff, wOff, dOff);
 
         const dir = dateCalcMode === "sub" ? -1 : 1;
         const target = new Date(b.year + dir * yOff, b.month - 1 + dir * mOff, b.day + dir * (wOff * 7 + dOff));
@@ -557,15 +561,21 @@
         setAttr("as-res-link", "href", `./day.html?date=${ty}-${pad(tm)}-${pad(td)}`);
 
         if (window.LunarEngine) {
+            const baseInfo = window.LunarEngine.getFullDayInfo(b.day, b.month, b.year);
+            setText(
+                "as-base-lunar-hint",
+                `Âm lịch mốc bắt đầu: ${pad(baseInfo.lunarDay)}/${pad(baseInfo.lunarMonth)}/${baseInfo.lunarYear}${baseInfo.lunarLeap ? " (Nhuận)" : ""} • Ngày ${baseInfo.dayCanChi}`,
+            );
+
             const info = window.LunarEngine.getFullDayInfo(td, tm, ty);
+            const fortuneText = info.fortuneStatus === "good" ? "Ngày Hoàng Đạo" : "Ngày Hắc Đạo";
             setText(
                 "as-res-lunar",
-                `Nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear} Âm lịch • Năm ${info.yearCanChi} • Ngày ${info.dayCanChi} (${info.dayNapAm})`,
+                `Nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${info.lunarLeap ? " (Nhuận)" : ""} Âm lịch • Năm ${info.yearCanChi} • Ngày ${info.dayCanChi} (${info.dayNapAm}) • ${fortuneText}`,
             );
         }
     };
 
-    // Đồng bộ subpanel Cộng/Trừ ngày khi đổi Route
     Hub.onRouteChange(({ cat, sub }) => {
         if (cat !== "datediff") return;
         const panel = document.querySelector('.util-panel[data-panel-cat="datediff"]');
@@ -591,137 +601,107 @@
         computeDateAddSub();
     });
 
-    // Ủy quyền Modal cho Mục 2 & Mục 3
     Hub.registerModalHandler((e) => {
         const convCard = e.target.closest("[data-conv-card]");
-        if (convCard && lastConvertedContext) {
-            const { info, sDay, sMonth, sYear, isoDate } = lastConvertedContext;
-            openUtilModal({
-                category: "Đổi Ngày Âm ⇄ Dương",
-                title: `Ngày ${pad(sDay)}/${pad(sMonth)}/${sYear} DL (${pad(info.lunarDay)}/${pad(info.lunarMonth)} ÂL)`,
-                visualHtml: `<img src="./assets/icons/zodiac/${info.zodiacFile}.svg" alt="" /><strong>Ngày ${info.dayCanChi}</strong>`,
-                isFilteredVisual: true,
-                pills: [info.yearCanChi, info.dayNapAm, `Tiết ${info.solarTerm}`],
-                desc: `Ngày ${pad(sDay)}/${pad(sMonth)}/${sYear} Dương lịch nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear} Âm lịch (Năm ${info.yearCanChi}, Tháng ${info.monthCanChi}, Ngày ${info.dayCanChi}).`,
-                advice: `Trực ${info.trucObj.name}: ${info.trucObj.desc} • 6 Giờ Hoàng Đạo: ${info.goodHoursStr}.`,
-                actionHref: `./day.html?date=${isoDate}`,
-                actionLabel: "Mở trang Chi tiết Ngày này",
-            });
+        if (convCard) {
+            openConverterCardModal(convCard.dataset.convCard);
             return true;
         }
 
-        const stCard = e.target.closest("[data-st-idx]");
-        if (stCard) {
-            const item = SOLAR_TERMS_DATA[Number(stCard.dataset.stIdx)];
-            if (!item) return true;
-            const [name, ddmm, timeStr, seasonKey, , icon, desc, advice] = item;
-            openUtilModal({
-                category: "Nhị Thập Tứ Tiết Khí",
-                title: `Tiết ${name} (${ddmm}/${stViewingYear})`,
-                visualHtml: `<img src="./assets/icons/weather/${icon}" alt="" /><strong>${SEASON_VN[seasonKey]}</strong>`,
-                isFilteredVisual: true,
-                pills: [`Khởi tiết: ${timeStr}`, SEASON_VN[seasonKey], `Năm ${stViewingYear}`],
-                desc,
-                advice,
-                actionHref: `./day.html?date=${stViewingYear}-${ddmm.split("/")[1]}-${ddmm.split("/")[0]}`,
-                actionLabel: `Xem lịch ngày ${ddmm}/${stViewingYear}`,
-            });
+        const stCard = e.target.closest("[data-st-slug], [data-st-idx]");
+        if (stCard && window.SolarTermsShared) {
+            const Shared = window.SolarTermsShared;
+            const term = stCard.dataset.stSlug
+                ? Shared.getTerm(stCard.dataset.stSlug)
+                : Shared.TERMS_24[Number(stCard.dataset.stIdx)];
+            if (!term) return true;
+
+            const startDate = `${pad(term.d1)}/${pad(term.m1)}/${stViewingYear}`;
+            const endYear = term.m2 < term.m1 ? stViewingYear + 1 : stViewingYear;
+            const endDate = `${pad(term.d2)}/${pad(term.m2)}/${endYear}`;
+
+            if (window.TermModal) {
+                Shared.openTermModal(term, {
+                    year: stViewingYear,
+                    startDate,
+                    endDate,
+                    yearCanChi: getYearCanChi(stViewingYear),
+                });
+            } else {
+                openUtilModal({
+                    category: `Nhị Thập Tứ Tiết Khí • Năm ${stViewingYear}`,
+                    title: `Tiết ${term.name} (${startDate})`,
+                    visualHtml: `<img src="./assets/icons/weather/${term.icon}" alt="" /><strong>${escapeHtml(term.season)}</strong>`,
+                    isFilteredVisual: true,
+                    pills: [term.season, `Bắt đầu: ${startDate}`, `Kết thúc: ${endDate}`],
+                    desc: term.meaning,
+                    advice: term.advice,
+                    actionHref: `./day.html?date=${stViewingYear}-${pad(term.m1)}-${pad(term.d1)}`,
+                    actionLabel: `Xem lịch ngày ${startDate}`,
+                });
+            }
             return true;
         }
+
         return false;
     });
 
     Hub.registerModule(() => {
         const now = new Date();
-        ucDay = now.getDate();
-        ucMonth = now.getMonth() + 1;
-        ucYear = now.getFullYear();
-        ucYearStart = Math.floor(ucYear / 12) * 12 - 4;
+        const todayObj = { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() };
+        stViewingYear = now.getFullYear();
 
-        ddStartPicker = createBentoDatePicker(
-            "dd-start-pickers",
-            { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() },
-            computeDateDiff,
-        );
-        ddEndPicker = createBentoDatePicker("dd-end-pickers", { day: 17, month: 2, year: 2027 }, computeDateDiff);
-        asBasePicker = createBentoDatePicker(
-            "as-base-pickers",
-            { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() },
-            computeDateAddSub,
+        // Tab 2 dùng chung createBentoDatePicker (chuẩn .bento-picker Hướng A + có label)
+        ucDatePicker = createBentoDatePicker(
+            "uc-date-pickers",
+            { ...todayObj, mode: "solar", isLeap: false },
+            renderInlineConverter,
+            { showLabels: true, alignYearRight: true },
         );
 
-        renderUcPickers();
+        // Tab 7 dùng chung createBentoDatePicker (chuẩn .bento-picker Hướng A)
+        ddStartPicker = createBentoDatePicker("dd-start-pickers", todayObj, computeDateDiff, { alignYearRight: false });
+        ddEndPicker = createBentoDatePicker("dd-end-pickers", { day: 17, month: 2, year: 2027 }, computeDateDiff, {
+            alignYearRight: true,
+        });
+        asBasePicker = createBentoDatePicker("as-base-pickers", todayObj, computeDateAddSub, { alignYearRight: false });
+
+        syncUcModeControls();
         renderInlineConverter();
         renderSolarTermsPanel();
         computeDateDiff();
         computeDateAddSub();
 
         // Sự kiện Mục 2: Đổi ngày
-        document.getElementById("uc-day-dropdown")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-uc-day]");
-            if (!btn) return;
-            e.stopPropagation();
-            ucDay = Number(btn.dataset.ucDay);
-            document.getElementById("uc-day-dropdown")?.removeAttribute("open");
-            renderUcPickers();
-            renderInlineConverter();
-        });
-
-        document.getElementById("uc-month-dropdown")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-uc-month]");
-            if (!btn) return;
-            e.stopPropagation();
-            ucMonth = Number(btn.dataset.ucMonth);
-            document.getElementById("uc-month-dropdown")?.removeAttribute("open");
-            renderUcPickers();
-            renderInlineConverter();
-        });
-
-        document.getElementById("uc-year-dropdown")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-uc-year]");
-            if (!btn) return;
-            e.stopPropagation();
-            ucYear = Number(btn.dataset.ucYear);
-            document.getElementById("uc-year-dropdown")?.removeAttribute("open");
-            renderUcPickers();
-            renderInlineConverter();
-        });
-
-        document.getElementById("uc-year-prev-range")?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            ucYearStart -= 12;
-            renderUcPickers();
-        });
-
-        document.getElementById("uc-year-next-range")?.addEventListener("click", (e) => {
-            e.stopPropagation();
-            ucYearStart += 12;
-            renderUcPickers();
-        });
-
-        document.getElementById("uc-mode-dropdown")?.addEventListener("click", (e) => {
+        document.getElementById("uc-mode-segmented")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-uc-mode]");
             if (!btn) return;
-            e.stopPropagation();
-            ucMode = btn.dataset.ucMode;
-            document.querySelectorAll("[data-uc-mode]").forEach((b) => {
-                const isSel = b === btn;
-                b.classList.toggle("is-selected", isSel);
-                b.setAttribute("aria-selected", String(isSel));
-            });
-            document.getElementById("uc-mode-dropdown")?.removeAttribute("open");
-            renderUcPickers();
+            ucMode = btn.dataset.ucMode || "solar2lunar";
+            if (ucMode === "solar2lunar") ucIsLeap = false;
+            syncUcModeControls();
+            ucDatePicker?.setState({ mode: ucMode === "lunar2solar" ? "lunar" : "solar", isLeap: ucIsLeap });
+            renderInlineConverter();
+        });
+
+        document.getElementById("uc-leap-toggle")?.addEventListener("click", () => {
+            ucIsLeap = !ucIsLeap;
+            syncUcModeControls();
+            ucDatePicker?.setState({ isLeap: ucIsLeap });
             renderInlineConverter();
         });
 
         document.getElementById("uc-today-btn")?.addEventListener("click", () => {
             const t = new Date();
-            ucDay = t.getDate();
-            ucMonth = t.getMonth() + 1;
-            ucYear = t.getFullYear();
-            ucYearStart = Math.floor(ucYear / 12) * 12 - 4;
             ucMode = "solar2lunar";
-            renderUcPickers();
+            ucIsLeap = false;
+            syncUcModeControls();
+            ucDatePicker?.setState({
+                day: t.getDate(),
+                month: t.getMonth() + 1,
+                year: t.getFullYear(),
+                mode: "solar",
+                isLeap: false,
+            });
             renderInlineConverter();
         });
 
@@ -741,15 +721,48 @@
         document.getElementById("st-season-filters")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-st-season]");
             if (!btn) return;
-            stSeasonFilter = btn.dataset.stSeason;
-            document.querySelectorAll("[data-st-season]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            stSeasonFilter = btn.dataset.stSeason || "all";
+            document.querySelectorAll("#st-season-filters [data-st-season]").forEach((b) => {
+                const isMatch = b === btn;
+                b.classList.toggle("is-active", isMatch);
+                b.setAttribute("aria-pressed", String(isMatch));
+            });
             renderSolarTermsPanel();
         });
 
-        // Sự kiện Mục 7: Cộng / Trừ ngày
-        ["as-years", "as-months", "as-weeks", "as-days"].forEach((id) => {
-            document.getElementById(id)?.addEventListener("input", computeDateAddSub);
+        // Sự kiện Mục 7: Đếm số ngày & Cộng / Trừ ngày
+        document.getElementById("dd-swap-btn")?.addEventListener("click", () => {
+            if (!ddStartPicker || !ddEndPicker) return;
+            const sState = ddStartPicker.getState();
+            const eState = ddEndPicker.getState();
+            ddStartPicker.setState(eState);
+            ddEndPicker.setState(sState);
+            computeDateDiff();
         });
+
+        ["as-years", "as-months", "as-weeks", "as-days"].forEach((id) => {
+            const el = document.getElementById(id);
+            el?.addEventListener("input", computeDateAddSub);
+            el?.addEventListener("blur", () => {
+                if (el.value === "") el.value = "0";
+                computeDateAddSub();
+            });
+        });
+
+        document.getElementById("as-presets-bar")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-as-d]");
+            if (!btn) return;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = String(val);
+            };
+            setVal("as-years", Number(btn.dataset.asY || 0));
+            setVal("as-months", Number(btn.dataset.asM || 0));
+            setVal("as-weeks", Number(btn.dataset.asW || 0));
+            setVal("as-days", Number(btn.dataset.asD || 0));
+            computeDateAddSub();
+        });
+
         document.getElementById("as-today-btn")?.addEventListener("click", () => {
             const t = new Date();
             asBasePicker?.setState({ day: t.getDate(), month: t.getMonth() + 1, year: t.getFullYear() });

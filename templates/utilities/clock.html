@@ -21,7 +21,9 @@
                         <span class="util-live-dot" aria-hidden="true"></span>
                         <span id="sw-status-text">Sẵn sàng bấm giờ</span>
                     </span>
-                    <span class="util-sw-hero__hint">Độ phân giải 10ms</span>
+                    <span class="util-sw-hero__hint">
+                        Phím tắt: <kbd>Space</kbd> Chạy/Dừng • <kbd>L</kbd> Ngắt vòng
+                    </span>
                 </div>
 
                 <div class="util-sw-hero__stage">
@@ -97,13 +99,13 @@
             <div>
                 <h2 class="util-card__title">Đặt Đồng Hồ Hẹn Giờ (Đếm Ngược Bento)</h2>
                 <p class="util-card__sub">
-                    Vòng tiến độ rộng thoáng theo thời gian thực, chọn nhanh mốc Bento và lưu lịch sử hẹn giờ tự động
+                    Vòng tiến độ rộng thoáng theo thời gian thực, hiển thị đếm ngược trên tiêu đề tab và tự lưu lịch sử
                 </p>
             </div>
             <span class="util-card__tag" id="cd-status-badge" data-clock-state="idle">Đang chờ</span>
         </header>
 
-        <div class="util-cd-bento" id="cd-bento-root" data-clock-state="idle">
+        <div class="util-cd-bento" id="cd-bento-root" data-clock-state="idle" data-clock-warning="false">
             <!-- Đảo 1 (7 cột): Vòng Tròn Tiến Độ Rộng + Tag % Nổi Bật -->
             <div class="util-cd-hero">
                 <div class="util-cd-hero__top">
@@ -120,6 +122,9 @@
                     </svg>
 
                     <div class="util-cd-ring-stage__inner">
+                        <span class="util-cd-hero__bell-wrap" id="cd-done-bell" aria-hidden="true" hidden>
+                            <img src="./assets/icons/bell.svg" alt="" class="util-cd-hero__bell-icon" />
+                        </span>
                         <div class="util-cd-hero__digits" id="cd-display-digits" role="timer" aria-live="off">
                             00:05:00
                         </div>
@@ -141,7 +146,7 @@
             <div class="util-cd-presets-card">
                 <div class="util-cd-presets-card__head">
                     <h3 class="util-cd-presets-card__title">Mốc chọn nhanh</h3>
-                    <span class="util-cd-presets-card__hint">1 chạm đặt giờ</span>
+                    <span class="util-cd-presets-card__hint">1 chạm đặt giờ • <kbd>Space</kbd> Chạy/Dừng</span>
                 </div>
 
                 <div class="util-cd-presets-bento" role="group" aria-label="Mốc thời gian đếm ngược nhanh">
@@ -276,19 +281,26 @@
                 <div class="util-sound-bento__row">
                     <div class="util-sound-bento__info">
                         <span class="util-field__label">Âm báo chuông</span>
-                        <strong class="util-sound-bento__name" id="cd-sound-file-label">
-                            Chuông mặc định (Hợp âm Ngũ Hành)
-                        </strong>
+                        <span class="util-sound-bento__label-wrap">
+                            <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-sound-bento__icon"
+                                id="cd-sound-icon" />
+                            <strong class="util-sound-bento__name" id="cd-sound-file-label">
+                                Chuông mặc định (Ngũ Hành)
+                            </strong>
+                        </span>
                     </div>
 
                     <div class="util-sound-bento__actions">
                         <input type="file" id="cd-audio-file" accept="audio/*" hidden />
                         <button type="button" class="btn util-btn util-btn--outline util-btn--sm"
                             id="cd-upload-sound-btn" title="Chọn file nhạc MP3/WAV/M4A từ thiết bị">
-                            <span>📁 Chọn nhạc</span>
+                            <img src="./assets/icons/folder-music.svg" alt="" aria-hidden="true"
+                                class="util-btn__icon" />
+                            <span>Chọn nhạc</span>
                         </button>
-                        <button type="button" class="btn util-btn util-btn--secondary util-btn--sm"
+                        <button type="button" class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
                             id="cd-test-sound-btn">
+                            <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-btn__icon" />
                             <span>Nghe thử</span>
                         </button>
                     </div>
@@ -299,7 +311,12 @@
             <div class="util-cd-history-card">
                 <div class="util-cd-presets-card__head">
                     <h3 class="util-cd-presets-card__title">Lịch sử hẹn giờ gần đây</h3>
-                    <span class="util-cd-presets-card__hint">Tự lưu trên trình duyệt • Bấm để nạp lại</span>
+                    <div class="util-cd-history-card__actions">
+                        <span class="util-cd-presets-card__hint">Tự lưu trên trình duyệt • Bấm để nạp lại</span>
+                        <button type="button" class="util-cd-history-card__clear" id="cd-clear-history-btn" hidden>
+                            Xóa lịch sử
+                        </button>
+                    </div>
                 </div>
                 <div class="util-cd-history-grid" id="cd-history-body" aria-live="polite"></div>
             </div>
@@ -314,17 +331,22 @@
             <div>
                 <h2 class="util-card__title">Đặt Thời Gian Báo Thức Thông Minh</h2>
                 <p class="util-card__sub">
-                    Tự động lưu trên thiết bị không cần đăng nhập, tính giờ còn lại tới báo thức gần nhất và hỗ trợ Báo
-                    lại 5 phút (Snooze)
+                    Tự động lưu trên thiết bị, bấm vào giờ trên thẻ để sửa nhanh, bấm chế độ lặp để đổi 1 chạm và hỗ trợ
+                    Báo lại 5 phút (Snooze)
                 </p>
             </div>
             <span class="util-card__tag" id="al-live-clock-pill">Giờ hiện tại: --:--:--</span>
         </header>
 
         <div class="util-alarm-ring-banner" id="al-ringing-banner" role="alert" aria-live="assertive" hidden>
-            <div class="util-alarm-ring-banner__info">
-                <span class="util-alarm-ring-banner__tag">Đang đổ chuông báo thức</span>
-                <strong id="al-ringing-title">Đến giờ báo thức!</strong>
+            <div class="util-alarm-ring-banner__left">
+                <span class="util-alarm-ring-banner__bell" aria-hidden="true">
+                    <img src="./assets/icons/bell.svg" alt="" class="util-alarm-ring-banner__bell-icon" />
+                </span>
+                <div class="util-alarm-ring-banner__info">
+                    <span class="util-alarm-ring-banner__tag">Đang đổ chuông báo thức</span>
+                    <strong id="al-ringing-title">Đến giờ báo thức!</strong>
+                </div>
             </div>
             <div class="util-alarm-ring-banner__btns">
                 <button type="button" class="btn util-btn util-btn--secondary" id="al-snooze-btn">
@@ -351,16 +373,20 @@
                 </div>
 
                 <footer class="util-al-hero__foot">
-                    <span class="util-al-hero__countdown" id="al-next-countdown">Đang tính thời gian còn lại...</span>
+                    <span class="util-al-hero__countdown">
+                        <img src="./assets/icons/clock.svg" alt="" aria-hidden="true"
+                            class="util-al-hero__countdown-icon" />
+                        <span id="al-next-countdown">Đang tính thời gian còn lại...</span>
+                    </span>
                 </footer>
 
                 <img src="./assets/icons/clock.svg" alt="" aria-hidden="true" class="util-al-hero__watermark" />
             </aside>
 
-            <div class="util-al-composer">
+            <div class="util-al-composer" id="al-composer-box">
                 <div class="util-al-composer__top">
                     <div>
-                        <span class="util-field__label">Thiết lập giờ báo thức</span>
+                        <span class="util-field__label" id="al-composer-mode-label">Thiết lập giờ báo thức</span>
                         <strong class="util-al-composer__preview" id="al-preview-time">06:30</strong>
                     </div>
 
@@ -382,7 +408,7 @@
                                 &#8722;
                             </button>
                             <input type="number" inputmode="numeric" id="al-input-hour" class="util-stepper-box__input"
-                                min="0" max="23" value="6" />
+                                min="0" max="23" value="06" />
                             <button type="button" class="util-stepper-box__btn" data-step-target="al-input-hour"
                                 data-step="1" aria-label="Tăng giờ báo thức">
                                 &#43;
@@ -418,40 +444,50 @@
 
                     <div class="util-field">
                         <span class="util-field__label" id="al-repeat-label">Chế độ lặp lại</span>
-                        <details class="bazi-picker js-cal-dropdown" id="al-repeat-dropdown">
-                            <summary class="bazi-picker__summary" aria-labelledby="al-repeat-label al-repeat-text"
+                        <details class="bento-picker js-cal-dropdown" id="al-repeat-dropdown">
+                            <summary class="bento-picker__summary" aria-labelledby="al-repeat-label al-repeat-text"
                                 aria-expanded="false" aria-controls="al-repeat-list">
-                                <span class="bazi-picker__summary-text" id="al-repeat-text" data-repeat-val="Hằng ngày">
+                                <span class="bento-picker__summary-text" id="al-repeat-text"
+                                    data-repeat-val="Hằng ngày">
                                     Hằng ngày
                                 </span>
                                 <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bazi-picker__arrow icon" />
+                                    class="bento-picker__arrow" />
                             </summary>
-                            <div class="bazi-picker__popover">
-                                <ul class="bazi-picker__list" id="al-repeat-list" role="listbox"
+                            <div class="bento-picker__popover bento-picker__popover--align-right">
+                                <div class="bento-picker__head">Chọn chế độ lặp lại</div>
+                                <ul class="bento-picker__list" id="al-repeat-list" role="listbox"
                                     aria-label="Chọn chế độ lặp lại báo thức">
                                     <li>
                                         <button type="button" role="option" aria-selected="true"
-                                            class="bazi-picker__option is-selected" data-al-repeat="Hằng ngày">
-                                            Hằng ngày
+                                            class="bento-picker__option bento-picker__option--row is-selected"
+                                            data-al-repeat="Hằng ngày">
+                                            <span>Hằng ngày</span>
+                                            <small>T2 – CN</small>
                                         </button>
                                     </li>
                                     <li>
                                         <button type="button" role="option" aria-selected="false"
-                                            class="bazi-picker__option" data-al-repeat="Thứ 2 – Thứ 6">
-                                            Thứ 2 – Thứ 6
+                                            class="bento-picker__option bento-picker__option--row"
+                                            data-al-repeat="Thứ 2 – Thứ 6">
+                                            <span>Thứ 2 – Thứ 6</span>
+                                            <small>Ngày làm việc</small>
                                         </button>
                                     </li>
                                     <li>
                                         <button type="button" role="option" aria-selected="false"
-                                            class="bazi-picker__option" data-al-repeat="Cuối tuần (T7, CN)">
-                                            Cuối tuần (T7, CN)
+                                            class="bento-picker__option bento-picker__option--row"
+                                            data-al-repeat="Cuối tuần (T7, CN)">
+                                            <span>Cuối tuần (T7, CN)</span>
+                                            <small>Nghỉ cuối tuần</small>
                                         </button>
                                     </li>
                                     <li>
                                         <button type="button" role="option" aria-selected="false"
-                                            class="bazi-picker__option" data-al-repeat="Chỉ một lần">
-                                            Chỉ một lần
+                                            class="bento-picker__option bento-picker__option--row"
+                                            data-al-repeat="Chỉ một lần">
+                                            <span>Chỉ một lần</span>
+                                            <small>Kêu xong tự tắt</small>
                                         </button>
                                     </li>
                                 </ul>
@@ -463,24 +499,36 @@
                 <div class="util-al-composer__footer">
                     <div class="util-al-composer__sound">
                         <input type="file" id="al-audio-file" accept="audio/*" hidden />
-                        <strong class="util-sound-bento__name" id="al-sound-file-label">
-                            🔔 Chuông mặc định (Hợp âm Ngũ Hành)
-                        </strong>
+                        <span class="util-sound-bento__label-wrap">
+                            <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-sound-bento__icon"
+                                id="al-sound-icon" />
+                            <strong class="util-sound-bento__name" id="al-sound-file-label">
+                                Chuông mặc định (Ngũ Hành)
+                            </strong>
+                        </span>
                         <div class="util-sound-bento__actions">
                             <button type="button" class="btn util-btn util-btn--outline util-btn--sm"
                                 id="al-upload-sound-btn">
-                                <span>📁 Chọn nhạc</span>
+                                <img src="./assets/icons/folder-music.svg" alt="" aria-hidden="true"
+                                    class="util-btn__icon" />
+                                <span>Chọn nhạc</span>
                             </button>
-                            <button type="button" class="btn util-btn util-btn--secondary util-btn--sm"
+                            <button type="button" class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
                                 id="al-test-sound-btn">
+                                <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-btn__icon" />
                                 <span>Nghe thử</span>
                             </button>
                         </div>
                     </div>
 
-                    <button type="button" class="btn util-btn util-btn--primary" id="al-add-btn">
-                        <span>+ Lưu báo thức</span>
-                    </button>
+                    <div class="util-al-composer__submit-group">
+                        <button type="button" class="btn util-btn util-btn--outline" id="al-cancel-edit-btn" hidden>
+                            <span>Hủy sửa</span>
+                        </button>
+                        <button type="button" class="btn util-btn util-btn--primary" id="al-add-btn">
+                            <span>+ Lưu báo thức</span>
+                        </button>
+                    </div>
                 </div>
 
                 <p class="util-al-composer__hint" id="al-form-hint" aria-live="polite" hidden></p>
@@ -491,7 +539,9 @@
         <div class="util-al-deck">
             <div class="util-cd-presets-card__head">
                 <h3 class="util-cd-presets-card__title">Bộ sưu tập báo thức của bạn</h3>
-                <span class="util-cd-presets-card__hint" id="al-total-hint">Tự động sắp xếp theo giờ gần nhất</span>
+                <span class="util-cd-presets-card__hint" id="al-total-hint">
+                    Bấm vào giờ để sửa nhanh • Bấm chế độ lặp để đổi 1 chạm
+                </span>
             </div>
             <div class="util-alarms-bento" id="al-list-container"></div>
         </div>

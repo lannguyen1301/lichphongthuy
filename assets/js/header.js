@@ -116,13 +116,13 @@
                       label: c === 0 ? "Trời nắng quang" : "Nắng nhẹ",
                       icon: "wx-clear-day.svg",
                       fallback: "term-summer-sun.svg",
-                      kind: "clear",
+                      kind: "clear-day",
                   }
                 : {
                       label: "Đêm quang mây",
                       icon: "wx-clear-night.svg",
                       fallback: "term-autumn-day-night.svg",
-                      kind: "clear",
+                      kind: "clear-night",
                   };
         }
         if (c === 2) {
@@ -394,7 +394,9 @@
         const wmo = mapWmoWeather(data.weatherCode, data.isDay);
         const alertInfo = evaluateWeatherAlert(data);
 
+        // Đoạn 1: Gắn cả mức cảnh báo và loại thời tiết để CSS chạy animation
         root.dataset.severity = alertInfo.severity;
+        root.dataset.wxKind = wmo.kind;
 
         const tempRounded = `${Math.round(data.temp)}°`;
         const tempEl = document.getElementById("header-weather-temp");
@@ -413,13 +415,21 @@
             if (el) el.textContent = text;
         };
 
+        // Đoạn 2: Phân mức UV dạng if/else ngắn gọn thay cho 1 dòng dài
+        const uvVal = Number(data.uvIndex || 0);
+        let uvLevel = "Thấp";
+        if (uvVal >= 11) uvLevel = "Cực hại";
+        else if (uvVal >= 8) uvLevel = "Rất cao";
+        else if (uvVal >= 6) uvLevel = "Cao";
+        else if (uvVal >= 3) uvLevel = "Trung bình";
+
         setEl("header-weather-city", data.cityName);
         setEl("header-weather-desc", wmo.label);
         setEl("header-weather-hero-temp", `${Math.round(data.temp)}°C`);
         setEl("header-weather-feels", `Cảm nhận: ${Math.round(data.apparentTemp)}°C`);
         setEl("header-weather-status-pill", alertInfo.pill);
         setEl("header-weather-rain", `${Math.round(data.rainProb)}% (3 giờ tới)`);
-        setEl("header-weather-uv", `${Number(data.uvIndex).toFixed(1)}`);
+        setEl("header-weather-uv", `${uvVal.toFixed(1)} • ${uvLevel}`);
         setEl("header-weather-aqi", `${Math.round(data.usAqi)} • ${data.pm25} µg/m³`);
         setEl("header-weather-wind", `${Math.round(data.humidity)}% • ${Math.round(data.windSpeed)} km/h`);
         setEl("header-weather-advice", alertInfo.advice);

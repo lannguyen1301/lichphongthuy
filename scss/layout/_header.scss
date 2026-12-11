@@ -17,6 +17,8 @@
 
     &__container {
         @extend %flexBetween;
+        position: relative;
+        isolation: isolate;
         height: 100%;
         padding-left: 2.4rem;
         padding-right: 2.4rem;

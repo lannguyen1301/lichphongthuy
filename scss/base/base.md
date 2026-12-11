@@ -1,6 +1,6 @@
 ## base folder
 
-### index.scss
+### \_index.scss
 
 ```scss
 @forward "./reset";
@@ -10,7 +10,7 @@
 @forward "./keyframes";
 ```
 
-### base.scss
+### \_base.scss
 
 ```scss
 /* ==========================================================================
@@ -18,8 +18,6 @@
    Cấu trúc reset mặc định và định dạng nền tảng cho tài liệu.
    ========================================================================== */
 @use "../abstracts/" as abs;
-// @use "../abstracts/variables" as v;
-// @use "../abstracts/mixins" as m;
 :root {
     /* Lấy chính xác thông số transition từ file variables cũ của bạn */
     --theme-transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease;
@@ -49,6 +47,7 @@ body {
     background: var(--body-bg);
     // transition: abs.$theme-transition;
     transition: var(--theme-transition);
+
     [hidden] {
         display: none !important;
     }
@@ -90,6 +89,13 @@ input,
 textarea {
     background: transparent;
 }
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.85;
+}
+
 /* Thay thế các giải pháp JavaScript tính toán chiều cao cuộn */
 textarea {
     field-sizing: content;
@@ -143,7 +149,7 @@ details summary {
 }
 
 .icon {
-    // filter: var(--icon-color);
+    filter: var(--icon-filter);
     width: 24px;
     height: 24px;
 }
@@ -167,7 +173,7 @@ strong {
 }
 ```
 
-### grid.scss
+### \_grid.scss
 
 ```scss
 // scss/base/_grid.scss
@@ -259,7 +265,7 @@ strong {
 }
 ```
 
-### keyframes.scss
+### \_keyframes.scss
 
 ```scss
 // scss/base/_keyframes.scss
@@ -629,6 +635,9 @@ strong {
     }
 }
 
+// ==========================================================================
+// 7. KEYFRAMES NHỊP SINH HỌC MINI TRÊN TRANG PROFILE
+// ==========================================================================
 @keyframes profileBioBarFill {
     from {
         width: 0;
@@ -659,9 +668,318 @@ strong {
         opacity: 0.45;
     }
 }
+
+// ==========================================================================
+// 8. KEYFRAMES ICON STAT CARD TRANG CHI TIẾT (DETAIL & NUMEROLOGY DETAIL)
+// ==========================================================================
+@keyframes detailIconSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes detailIconTwinkle {
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.14) rotate(8deg);
+        opacity: 0.72;
+    }
+}
+
+@keyframes detailIconFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-2.5px) scale(1.05);
+    }
+}
+
+@keyframes clockRadarPulse {
+    0% {
+        transform: scale(0.45);
+        opacity: 0.85;
+    }
+    70% {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(3.2);
+        opacity: 0;
+    }
+}
+
+// ==========================================================================
+// 9. KEYFRAMES BIỂU ĐỒ NHỊP CÁT KHÍ 7 NGÀY (WEEK.HTML)
+// ==========================================================================
+@keyframes weekPulseBarRise {
+    from {
+        height: 0%;
+        opacity: 0.35;
+    }
+    to {
+        height: var(--pulse-target, 50%);
+        opacity: 1;
+    }
+}
+
+@keyframes weekPulseShimmer {
+    0%,
+    55% {
+        transform: translateY(130%);
+    }
+    100% {
+        transform: translateY(-150%);
+    }
+}
+
+// ==========================================================================
+// 10. KEYFRAMES TRANG LỊCH NĂM (YEAR.HTML)
+// ==========================================================================
+@keyframes yearCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(1.4rem) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes yearZodiacFloat {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-0.45rem) rotate(3deg);
+    }
+}
+
+// ==========================================================================
+// 11. KEYFRAMES TRANG SỰ KIỆN & LỄ TẾT (FESTIVAL.HTML)
+// ==========================================================================
+@keyframes festivalBellRing {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    20% {
+        transform: rotate(15deg);
+    }
+    40% {
+        transform: rotate(-13deg);
+    }
+    60% {
+        transform: rotate(9deg);
+    }
+    80% {
+        transform: rotate(-6deg);
+    }
+}
+
+@keyframes festivalPopCheck {
+    0% {
+        transform: scale(0.55);
+    }
+    65% {
+        transform: scale(1.22);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+// ==========================================================================
+// 12. KEYFRAMES NHẬT CHỦ NGŨ HÀNH (BAZI.HTML)
+// ==========================================================================
+@keyframes baziFireFlicker {
+    0%,
+    100% {
+        transform: scale(1, 1) rotate(0deg);
+    }
+    25% {
+        transform: scale(0.96, 1.08) rotate(-3deg);
+    }
+    55% {
+        transform: scale(1.05, 0.97) rotate(3deg);
+    }
+    80% {
+        transform: scale(0.98, 1.05) rotate(-1.5deg);
+    }
+}
+
+// ==========================================================================
+// 13. KEYFRAMES MODAL DÙNG CHUNG (.day-term-modal)
+// ==========================================================================
+@keyframes modalBackdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modalDialogPop {
+    from {
+        opacity: 0;
+        transform: translateY(1.4rem) scale(0.965);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+// ==========================================================================
+// 14. KEYFRAMES HƯỚNG XUẤT HÀNH & VISUAL MODAL DÙNG CHUNG
+// ==========================================================================
+@keyframes dayDirHyFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1) rotate(0deg);
+    }
+    50% {
+        transform: translateY(-3px) scale(1.06) rotate(3deg);
+    }
+}
+
+@keyframes dayDirTaiBounce {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    35% {
+        transform: translateY(-3.5px) scale(1.08);
+    }
+    65% {
+        transform: translateY(0.5px) scale(0.98);
+    }
+}
+
+@keyframes dayDirHacWarn {
+    0%,
+    65%,
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+    74% {
+        transform: rotate(-7deg) scale(1.05);
+    }
+    82% {
+        transform: rotate(7deg) scale(1.05);
+    }
+    90% {
+        transform: rotate(-4deg) scale(1.02);
+    }
+}
+
+@keyframes dayModalFloatSoft {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-4px) scale(1.04);
+    }
+}
+
+@keyframes utilBellRingStrong {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    10% {
+        transform: rotate(18deg);
+    }
+    20% {
+        transform: rotate(-16deg);
+    }
+    30% {
+        transform: rotate(14deg);
+    }
+    40% {
+        transform: rotate(-12deg);
+    }
+    50% {
+        transform: rotate(8deg);
+    }
+    60% {
+        transform: rotate(-5deg);
+    }
+    70% {
+        transform: rotate(0deg);
+    }
+}
+
+@keyframes utilBellRingGentle {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    20% {
+        transform: rotate(13deg);
+    }
+    40% {
+        transform: rotate(-11deg);
+    }
+    60% {
+        transform: rotate(8deg);
+    }
+    80% {
+        transform: rotate(-5deg);
+    }
+}
+
+@keyframes utilBellNudge {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    28% {
+        transform: rotate(12deg);
+    }
+    58% {
+        transform: rotate(-10deg);
+    }
+    82% {
+        transform: rotate(5deg);
+    }
+}
+
+@keyframes utilBellWave {
+    0% {
+        transform: scale(0.92);
+        opacity: 0.65;
+    }
+    100% {
+        transform: scale(1.65);
+        opacity: 0;
+    }
+}
+
+@keyframes utilRepeatSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(180deg);
+    }
+}
 ```
 
-### reset.scss
+### \_reset.scss
 
 ```scss
 /* http://meyerweb.com/eric/tools/css/reset/ 
@@ -828,3 +1146,4 @@ table {
     }
 }
 ```
+

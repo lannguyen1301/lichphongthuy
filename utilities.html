@@ -74,104 +74,133 @@
                     </div>
 
                     <!-- TẦNG 1: PRIMARY UTILITY NAVBAR -->
-                    <nav class="util-primary-nav" id="util-primary-nav" aria-label="Danh mục 10 tiện ích vạn niên">
-                        <ul class="util-primary-nav__list" id="util-primary-nav-list">
-                            <li class="util-primary-nav__item">
-                                <a href="#clock" class="util-primary-nav__link is-active" aria-current="page"
-                                    data-util-cat="clock">
-                                    <img src="./assets/icons/clock.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Đồng hồ</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#converter" class="util-primary-nav__link" data-util-cat="converter">
-                                    <img src="./assets/icons/calendar.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Đổi ngày</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#solarterm" class="util-primary-nav__link" data-util-cat="solarterm">
-                                    <img src="./assets/icons/weather/term-spring.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon util-primary-nav__icon--filtered" />
-                                    <span>Tiết Khí</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#divination" class="util-primary-nav__link" data-util-cat="divination">
-                                    <img src="./assets/icons/ying-yang-2.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Kinh Dịch &amp; Tarot</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#history" class="util-primary-nav__link" data-util-cat="history">
-                                    <img src="./assets/icons/calendarDay.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Ngày Này Năm Xưa</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#horoscope" class="util-primary-nav__link" data-util-cat="horoscope">
-                                    <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Cung Hoàng Đạo</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#datediff" class="util-primary-nav__link" data-util-cat="datediff">
-                                    <img src="./assets/icons/calendarRange.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Tính thời gian</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#numerology" class="util-primary-nav__link" data-util-cat="numerology">
-                                    <img src="./assets/icons/calendarCheck.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Thần số học</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#biorhythm" class="util-primary-nav__link" data-util-cat="biorhythm">
-                                    <img src="./assets/icons/theme.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon icon" />
-                                    <span>Nhịp sinh học</span>
-                                </a>
-                            </li>
-                            <li class="util-primary-nav__item">
-                                <a href="#fengshui" class="util-primary-nav__link" data-util-cat="fengshui">
-                                    <img src="./assets/icons/fengshui/lucdieu-daian.svg" alt="" aria-hidden="true"
-                                        class="util-primary-nav__icon util-primary-nav__icon--filtered" />
-                                    <span>Từ điển Cổ học</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </nav>
+                    <div class="util-primary-nav-shell">
+                        <button type="button" class="util-primary-nav__step" id="util-nav-prev"
+                            aria-label="Cuộn danh mục sang trái" title="Cuộn trái">
+                            &#10094;
+                        </button>
+
+                        <nav class="util-primary-nav" id="util-primary-nav" aria-label="Danh mục 10 tiện ích vạn niên">
+                            <ul class="util-primary-nav__list" id="util-primary-nav-list">
+                                <li class="util-primary-nav__item">
+                                    <a href="./utilities.html" class="util-primary-nav__link is-active"
+                                        aria-current="page" data-util-cat="clock">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/clock.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Đồng hồ</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#converter" class="util-primary-nav__link" data-util-cat="converter">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/calendar.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Đổi ngày</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#solarterm" class="util-primary-nav__link" data-util-cat="solarterm">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/weather/term-spring.svg" alt=""
+                                                class="util-primary-nav__icon util-primary-nav__icon--filtered" />
+                                        </span>
+                                        <span>Tiết Khí</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#divination" class="util-primary-nav__link" data-util-cat="divination">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/ying-yang-2.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Kinh Dịch &amp; Tarot</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#history" class="util-primary-nav__link" data-util-cat="history">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/calendarDay.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Ngày Này Năm Xưa</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#horoscope" class="util-primary-nav__link" data-util-cat="horoscope">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/sparkle.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Cung Hoàng Đạo</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#datediff" class="util-primary-nav__link" data-util-cat="datediff">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/calendarRange.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Tính thời gian</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#numerology" class="util-primary-nav__link" data-util-cat="numerology">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/calendarCheck.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Thần số học</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#biorhythm" class="util-primary-nav__link" data-util-cat="biorhythm">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/theme.svg" alt=""
+                                                class="util-primary-nav__icon icon" />
+                                        </span>
+                                        <span>Nhịp sinh học</span>
+                                    </a>
+                                </li>
+                                <li class="util-primary-nav__item">
+                                    <a href="#fengshui" class="util-primary-nav__link" data-util-cat="fengshui">
+                                        <span class="util-primary-nav__icon-box" aria-hidden="true">
+                                            <img src="./assets/icons/fengshui/lucdieu-daian.svg" alt=""
+                                                class="util-primary-nav__icon util-primary-nav__icon--filtered" />
+                                        </span>
+                                        <span>Từ điển Cổ học</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+
+                        <button type="button" class="util-primary-nav__step" id="util-nav-next"
+                            aria-label="Cuộn danh mục sang phải" title="Cuộn phải">
+                            &#10095;
+                        </button>
+                    </div>
                 </div>
 
                 <!-- TẦNG 2: SEGMENTED SUB-NAVBAR -->
                 <div class="util-header__sub-bar" id="util-subnav-bar">
                     <nav class="util-sub-nav" aria-label="Chế độ công cụ con">
-                        <ul class="util-sub-nav__list" id="util-subnav-list">
-                            <li class="util-sub-nav__item">
-                                <a href="#clock/stopwatch" class="util-sub-nav__link is-active" aria-current="page"
-                                    data-util-sub="stopwatch">
-                                    Đồng hồ bấm giờ
-                                </a>
-                            </li>
-                            <li class="util-sub-nav__item">
-                                <a href="#clock/timer" class="util-sub-nav__link" data-util-sub="timer">
-                                    Đồng hồ đếm ngược
-                                </a>
-                            </li>
-                            <li class="util-sub-nav__item">
-                                <a href="#clock/alarm" class="util-sub-nav__link" data-util-sub="alarm">
-                                    Đồng hồ báo thức
-                                </a>
-                            </li>
-                        </ul>
+                        <div class="segmented-control segmented-control--pill util-sub-nav__segmented"
+                            id="util-subnav-list" style="--seg-count: 3; --seg-index: 0">
+                            <a href="./utilities.html" class="segmented-control__item util-sub-nav__link is-active"
+                                aria-current="page" data-util-sub="stopwatch">
+                                <span>Đồng hồ bấm giờ</span>
+                            </a>
+                            <a href="#clock/timer" class="segmented-control__item util-sub-nav__link"
+                                data-util-sub="timer">
+                                <span>Đồng hồ đếm ngược</span>
+                            </a>
+                            <a href="#clock/alarm" class="segmented-control__item util-sub-nav__link"
+                                data-util-sub="alarm">
+                                <span>Đồng hồ báo thức</span>
+                            </a>
+                        </div>
                     </nav>
                 </div>
             </header>
@@ -187,7 +216,7 @@
                     aria-label="Công cụ Đồng hồ">
                 </section>
 
-                <!-- MỤC 2: ĐỔI NGÀY ÂM ⇄ DƯƠNG TẠI CHỖ (CUSTOM BENTO PICKERS + TOOLTIP + MODAL) -->
+                <!-- MỤC 2: ĐỔI NGÀY ÂM ⇄ DƯƠNG TẠI CHỖ (SEGMENTED + THÁNG NHUẬN + BENTO PICKER) -->
                 <section class="util-panel" id="panel-converter" data-panel-cat="converter"
                     aria-label="Đổi ngày Âm Dương" hidden>
                     <div class="util-card">
@@ -195,8 +224,8 @@
                             <div>
                                 <h2 class="util-card__title">Công Cụ Quy Đổi Ngày Dương Lịch &#8644; Âm Lịch</h2>
                                 <p class="util-card__sub">
-                                    Sử dụng bộ chọn Custom Bento Picker mượt mà; rê chuột vào từng thẻ kết quả để
-                                    xem giải nghĩa nhanh hoặc bấm để mở Modal chi tiết
+                                    Quy đổi hai chiều chính xác kèm hỗ trợ tháng Nhuận; rê chuột xem nhanh hoặc bấm
+                                    từng thẻ kết quả để mở luận giải chi tiết
                                 </p>
                             </div>
                             <button type="button" class="btn util-year-step__today" id="uc-today-btn">
@@ -204,18 +233,47 @@
                             </button>
                         </header>
 
-                        <div class="util-form-grid util-form-grid--4cols">
+                        <!-- Thanh chọn chiều quy đổi 1 chạm + Công tắc Tháng Nhuận -->
+                        <div class="util-conv-mode-bar">
+                            <div class="segmented-control segmented-control--pill util-conv-mode-bar__seg"
+                                id="uc-mode-segmented" role="tablist" aria-label="Chọn chiều quy đổi lịch"
+                                style="--seg-count: 2; --seg-index: 0">
+                                <button type="button" role="tab" class="segmented-control__item is-active"
+                                    data-uc-mode="solar2lunar" aria-selected="true">
+                                    <span>Dương lịch &#8594; Âm lịch</span>
+                                </button>
+                                <button type="button" role="tab" class="segmented-control__item"
+                                    data-uc-mode="lunar2solar" aria-selected="false">
+                                    <span>Âm lịch &#8594; Dương lịch</span>
+                                </button>
+                            </div>
+
+                            <div class="util-conv-leap" id="uc-leap-wrap" hidden>
+                                <span class="util-conv-leap__label" id="uc-leap-label">Tháng nhuận (Âm lịch)</span>
+                                <button type="button" role="switch" id="uc-leap-toggle" class="util-conv-leap__switch"
+                                    aria-checked="false" aria-labelledby="uc-leap-label"></button>
+                            </div>
+                        </div>
+
+                        <p class="util-conv-note" id="uc-leap-note" role="status" aria-live="polite" hidden></p>
+
+                        <!-- Bộ chọn 3 cột chuẩn .bento-picker Hướng A (dùng chung createBentoDatePicker) -->
+                        <div class="util-form-grid util-form-grid--3cols" id="uc-date-pickers"></div>
+
+                        <!-- Bộ chọn 3 cột chuẩn .bento-picker -->
+                        <!-- <div class="util-form-grid util-form-grid--3cols">
                             <div class="util-field">
                                 <span class="util-field__label" id="uc-label-day">Chọn Ngày</span>
-                                <details class="bazi-picker js-cal-dropdown" id="uc-day-dropdown">
-                                    <summary class="bazi-picker__summary" aria-labelledby="uc-label-day uc-day-text">
-                                        <span class="bazi-picker__summary-text" id="uc-day-text">Ngày 15</span>
+                                <details class="bento-picker js-cal-dropdown" id="uc-day-dropdown">
+                                    <summary class="bento-picker__summary" aria-labelledby="uc-label-day uc-day-text"
+                                        aria-expanded="false" aria-controls="uc-day-list">
+                                        <span class="bento-picker__summary-text" id="uc-day-text">Ngày 10</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                            class="bazi-picker__arrow icon" />
+                                            class="bento-picker__arrow" />
                                     </summary>
-                                    <div class="bazi-picker__popover bazi-picker__popover--days">
-                                        <div class="bazi-picker__popover-head">Chọn ngày trong tháng</div>
-                                        <ul class="bazi-picker__grid bazi-picker__grid--days" id="uc-day-list"
+                                    <div class="bento-picker__popover bento-picker__popover--days">
+                                        <div class="bento-picker__head">Chọn ngày trong tháng</div>
+                                        <ul class="bento-picker__grid bento-picker__grid--days" id="uc-day-list"
                                             role="listbox" aria-label="Danh sách ngày"></ul>
                                     </div>
                                 </details>
@@ -223,16 +281,17 @@
 
                             <div class="util-field">
                                 <span class="util-field__label" id="uc-label-month">Chọn Tháng</span>
-                                <details class="bazi-picker js-cal-dropdown" id="uc-month-dropdown">
-                                    <summary class="bazi-picker__summary"
-                                        aria-labelledby="uc-label-month uc-month-text">
-                                        <span class="bazi-picker__summary-text" id="uc-month-text">Tháng 11</span>
+                                <details class="bento-picker js-cal-dropdown" id="uc-month-dropdown">
+                                    <summary class="bento-picker__summary"
+                                        aria-labelledby="uc-label-month uc-month-text" aria-expanded="false"
+                                        aria-controls="uc-month-list">
+                                        <span class="bento-picker__summary-text" id="uc-month-text">Tháng 12</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                            class="bazi-picker__arrow icon" />
+                                            class="bento-picker__arrow" />
                                     </summary>
-                                    <div class="bazi-picker__popover bazi-picker__popover--months">
-                                        <div class="bazi-picker__popover-head">Chọn tháng (1 - 12)</div>
-                                        <ul class="bazi-picker__grid bazi-picker__grid--months" id="uc-month-list"
+                                    <div class="bento-picker__popover bento-picker__popover--months">
+                                        <div class="bento-picker__head">Chọn tháng (1 - 12)</div>
+                                        <ul class="bento-picker__grid bento-picker__grid--months" id="uc-month-list"
                                             role="listbox" aria-label="Danh sách 12 tháng"></ul>
                                     </div>
                                 </details>
@@ -240,68 +299,40 @@
 
                             <div class="util-field">
                                 <span class="util-field__label" id="uc-label-year">Chọn Năm</span>
-                                <details class="bazi-picker js-cal-dropdown" id="uc-year-dropdown">
-                                    <summary class="bazi-picker__summary" aria-labelledby="uc-label-year uc-year-text">
-                                        <span class="bazi-picker__summary-text" id="uc-year-text">Năm 2026</span>
+                                <details class="bento-picker js-cal-dropdown" id="uc-year-dropdown">
+                                    <summary class="bento-picker__summary" aria-labelledby="uc-label-year uc-year-text"
+                                        aria-expanded="false" aria-controls="uc-year-list">
+                                        <span class="bento-picker__summary-text" id="uc-year-text">Năm 2026</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                            class="bazi-picker__arrow icon" />
+                                            class="bento-picker__arrow" />
                                     </summary>
-                                    <div class="bazi-picker__popover bazi-picker__popover--years">
-                                        <div class="bazi-picker__year-nav">
-                                            <button type="button" class="bazi-picker__year-step" id="uc-year-prev-range"
+                                    <div
+                                        class="bento-picker__popover bento-picker__popover--years bento-picker__popover--align-right">
+                                        <div class="bento-picker__nav">
+                                            <button type="button" class="bento-picker__step" id="uc-year-prev-range"
                                                 aria-label="Lùi 12 năm">
                                                 &#10094;
                                             </button>
-                                            <span class="bazi-picker__year-range" id="uc-year-range-label">
+                                            <span class="bento-picker__range" id="uc-year-range-label">
                                                 2020 - 2031
                                             </span>
-                                            <button type="button" class="bazi-picker__year-step" id="uc-year-next-range"
+                                            <button type="button" class="bento-picker__step" id="uc-year-next-range"
                                                 aria-label="Tiến 12 năm">
                                                 &#10095;
                                             </button>
                                         </div>
-                                        <ul class="bazi-picker__grid bazi-picker__grid--years" id="uc-year-list"
+                                        <ul class="bento-picker__grid bento-picker__grid--years" id="uc-year-list"
                                             role="listbox" aria-label="Danh sách năm"></ul>
                                     </div>
                                 </details>
                             </div>
-
-                            <div class="util-field">
-                                <span class="util-field__label" id="uc-label-mode">Chiều quy đổi</span>
-                                <details class="bazi-picker js-cal-dropdown" id="uc-mode-dropdown">
-                                    <summary class="bazi-picker__summary" aria-labelledby="uc-label-mode uc-mode-text">
-                                        <span class="bazi-picker__summary-text" id="uc-mode-text">
-                                            Dương lịch &#8594; Âm lịch
-                                        </span>
-                                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                            class="bazi-picker__arrow icon" />
-                                    </summary>
-                                    <div class="bazi-picker__popover bazi-picker__popover--regions">
-                                        <ul class="bazi-picker__list" id="uc-mode-list" role="listbox"
-                                            aria-label="Chọn chiều quy đổi lịch">
-                                            <li>
-                                                <button type="button" role="option" aria-selected="true"
-                                                    class="bazi-picker__option is-selected" data-uc-mode="solar2lunar">
-                                                    Dương lịch &#8594; Âm lịch
-                                                </button>
-                                            </li>
-                                            <li>
-                                                <button type="button" role="option" aria-selected="false"
-                                                    class="bazi-picker__option" data-uc-mode="lunar2solar">
-                                                    Âm lịch &#8594; Dương lịch
-                                                </button>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </details>
-                            </div>
-                        </div>
+                        </div> -->
 
                         <div class="util-conv-dashboard" id="uc-result-grid" aria-live="polite"></div>
                     </div>
                 </section>
 
-                <!-- MỤC 3: TRA CỨU 24 TIẾT KHÍ (ĐỒNG BỘ TRANG DAY + LỌC 4 MÙA + TOOLTIP + MODAL) -->
+                <!-- MỤC 3: TRA CỨU 24 TIẾT KHÍ (DÙNG CHUNG SolarTermsShared & TermModal) -->
                 <section class="util-panel" id="panel-solarterm" data-panel-cat="solarterm"
                     aria-label="Tra cứu 24 Tiết Khí" hidden>
                     <div class="util-card">
@@ -310,13 +341,13 @@
                                 <h2 class="util-card__title">
                                     Tra Cứu 24 Tiết Khí Năm <span id="st-year-title">2026</span>
                                 </h2>
-                                <p class="util-card__sub" id="st-countdown-note">
+                                <p class="util-card__sub" id="st-countdown-note" aria-live="polite">
                                     Rê chuột vào từng thẻ để xem nhanh ý nghĩa hoặc bấm vào thẻ để mở luận giải
                                     dưỡng sinh &amp; hành sự
                                 </p>
                             </div>
 
-                            <div class="util-year-Step-bar" role="group" aria-label="Chọn năm Tiết Khí">
+                            <div class="util-year-step-bar" role="group" aria-label="Chọn năm Tiết Khí">
                                 <button type="button" class="util-year-step__btn" id="st-prev-year"
                                     aria-label="Năm trước">
                                     &#10094;
@@ -333,19 +364,24 @@
                         </header>
 
                         <div class="util-season-filters" id="st-season-filters" role="group" aria-label="Lọc theo mùa">
-                            <button type="button" class="util-subfilter-btn is-active" data-st-season="all">
+                            <button type="button" class="util-subfilter-btn is-active" data-st-season="all"
+                                aria-pressed="true">
                                 Tất cả 24 Tiết khí
                             </button>
-                            <button type="button" class="util-subfilter-btn" data-st-season="spring">
+                            <button type="button" class="util-subfilter-btn" data-st-season="spring"
+                                aria-pressed="false">
                                 Mùa Xuân • Hành Mộc (6)
                             </button>
-                            <button type="button" class="util-subfilter-btn" data-st-season="summer">
+                            <button type="button" class="util-subfilter-btn" data-st-season="summer"
+                                aria-pressed="false">
                                 Mùa Hạ • Hành Hỏa (6)
                             </button>
-                            <button type="button" class="util-subfilter-btn" data-st-season="autumn">
+                            <button type="button" class="util-subfilter-btn" data-st-season="autumn"
+                                aria-pressed="false">
                                 Mùa Thu • Hành Kim (6)
                             </button>
-                            <button type="button" class="util-subfilter-btn" data-st-season="winter">
+                            <button type="button" class="util-subfilter-btn" data-st-season="winter"
+                                aria-pressed="false">
                                 Mùa Đông • Hành Thủy (6)
                             </button>
                         </div>
@@ -512,11 +548,19 @@
                                         Tính Thời Gian Giữa 2 Mốc Ngày (Âm &amp; Dương)
                                     </h2>
                                     <p class="util-card__sub">
-                                        Đếm chính xác số Năm, Tháng, Tuần, Ngày, Giờ, Phút và đối chiếu Âm lịch của
-                                        cả 2 mốc thời gian
+                                        Đếm chính xác theo lịch (Năm / Tháng / Ngày), quy đổi Tuần, Giờ, Phút và
+                                        đối chiếu Âm lịch của cả 2 mốc thời gian
                                     </p>
                                 </div>
-                                <span class="util-card__tag" id="dd-total-days-badge">Tổng cộng: 0 ngày</span>
+                                <div class="util-diff-actions">
+                                    <button type="button" class="btn util-btn util-btn--outline util-btn--sm"
+                                        id="dd-swap-btn" title="Hoán đổi mốc bắt đầu và mốc kết thúc">
+                                        <img src="./assets/icons/repeat.svg" alt="" aria-hidden="true"
+                                            class="util-btn__icon" />
+                                        <span>Đảo 2 mốc</span>
+                                    </button>
+                                    <span class="util-card__tag" id="dd-total-days-badge">Tổng cộng: 0 ngày</span>
+                                </div>
                             </header>
 
                             <div class="util-form-grid util-form-grid--2cols">
@@ -531,6 +575,11 @@
                                     <div class="util-inline-custom-pickers" id="dd-end-pickers"></div>
                                     <small class="util-field__hint" id="dd-end-lunar-hint">Âm lịch: --</small>
                                 </div>
+                            </div>
+
+                            <div class="util-diff-breakdown" aria-live="polite">
+                                <span class="util-diff-breakdown__tag" id="dd-breakdown-tag">Khoảng cách lịch</span>
+                                <strong class="util-diff-breakdown__val" id="dd-breakdown-text">0 ngày</strong>
                             </div>
 
                             <div class="util-diff-stats-grid" id="dd-stats-grid" aria-live="polite">
@@ -577,8 +626,8 @@
                                         Cộng Thêm Ngày &amp; Tra Cứu Âm Lịch Ngày Đích
                                     </h2>
                                     <p class="util-card__sub">
-                                        Rất hữu ích khi tính mốc 49 ngày, 100 ngày, ngày thôi nôi, kỷ niệm hoặc lập
-                                        tiến độ dự án
+                                        Chọn nhanh mốc 49 ngày, 100 ngày, ngày thôi nôi, kỷ niệm hoặc nhập số tùy
+                                        chỉnh để tra cứu Dương – Âm lịch ngày đích
                                     </p>
                                 </div>
                                 <button type="button" class="btn util-year-step__today" id="as-today-btn">
@@ -589,6 +638,32 @@
                             <div class="util-date-picker-card">
                                 <span class="util-field__label">Chọn ngày mốc bắt đầu (Dương lịch)</span>
                                 <div class="util-inline-custom-pickers" id="as-base-pickers"></div>
+                                <small class="util-field__hint" id="as-base-lunar-hint">Âm lịch: --</small>
+                            </div>
+
+                            <div class="util-as-presets" id="as-presets-bar" role="group"
+                                aria-label="Chọn nhanh mốc cộng trừ">
+                                <span class="util-as-presets__label">Mốc hay dùng:</span>
+                                <button type="button" class="util-subfilter-btn" data-as-y="0" data-as-m="0"
+                                    data-as-w="1" data-as-d="0">
+                                    1 tuần (7 ngày)
+                                </button>
+                                <button type="button" class="util-subfilter-btn" data-as-y="0" data-as-m="0"
+                                    data-as-w="0" data-as-d="30">
+                                    30 ngày
+                                </button>
+                                <button type="button" class="util-subfilter-btn" data-as-y="0" data-as-m="0"
+                                    data-as-w="0" data-as-d="49">
+                                    49 ngày (Chung thất)
+                                </button>
+                                <button type="button" class="util-subfilter-btn is-active" data-as-y="0" data-as-m="0"
+                                    data-as-w="0" data-as-d="100">
+                                    100 ngày (Bách nhật)
+                                </button>
+                                <button type="button" class="util-subfilter-btn" data-as-y="1" data-as-m="0"
+                                    data-as-w="0" data-as-d="0">
+                                    1 năm (Thôi nôi / Kỷ niệm)
+                                </button>
                             </div>
 
                             <div class="util-stepper-grid util-stepper-grid--4cols">
@@ -601,8 +676,8 @@
                                             data-step="-1" aria-label="Giảm số năm">
                                             &#8722;
                                         </button>
-                                        <input type="number" id="as-years" class="util-stepper-box__input" min="0"
-                                            max="100" value="0" />
+                                        <input type="number" inputmode="numeric" id="as-years"
+                                            class="util-stepper-box__input" min="0" max="100" value="0" />
                                         <button type="button" class="util-stepper-box__btn" data-step-target="as-years"
                                             data-step="1" aria-label="Tăng số năm">
                                             &#43;
@@ -619,8 +694,8 @@
                                             data-step="-1" aria-label="Giảm số tháng">
                                             &#8722;
                                         </button>
-                                        <input type="number" id="as-months" class="util-stepper-box__input" min="0"
-                                            max="120" value="0" />
+                                        <input type="number" inputmode="numeric" id="as-months"
+                                            class="util-stepper-box__input" min="0" max="120" value="0" />
                                         <button type="button" class="util-stepper-box__btn" data-step-target="as-months"
                                             data-step="1" aria-label="Tăng số tháng">
                                             &#43;
@@ -637,8 +712,8 @@
                                             data-step="-1" aria-label="Giảm số tuần">
                                             &#8722;
                                         </button>
-                                        <input type="number" id="as-weeks" class="util-stepper-box__input" min="0"
-                                            max="500" value="0" />
+                                        <input type="number" inputmode="numeric" id="as-weeks"
+                                            class="util-stepper-box__input" min="0" max="500" value="0" />
                                         <button type="button" class="util-stepper-box__btn" data-step-target="as-weeks"
                                             data-step="1" aria-label="Tăng số tuần">
                                             &#43;
@@ -655,8 +730,8 @@
                                             data-step="-1" aria-label="Giảm số ngày">
                                             &#8722;
                                         </button>
-                                        <input type="number" id="as-days" class="util-stepper-box__input" min="0"
-                                            max="10000" value="100" />
+                                        <input type="number" inputmode="numeric" id="as-days"
+                                            class="util-stepper-box__input" min="0" max="10000" value="100" />
                                         <button type="button" class="util-stepper-box__btn" data-step-target="as-days"
                                             data-step="1" aria-label="Tăng số ngày">
                                             &#43;
@@ -1053,6 +1128,8 @@
     </script>
 
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/solar-terms-shared.js"></script>
+    <script src="./assets/js/term-modal.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/auth.js"></script>
