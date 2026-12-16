@@ -3,9 +3,27 @@
 // - Đồng bộ URL ?date=YYYY-MM-DD (giữ ngày khi F5, nút Hôm nay dọn URL sạch)
 // - Nút Chia sẻ hoạt động đầy đủ (Clipboard API + fallback + đổi icon ✓ & hiện pill "Đã sao chép link!")
 // - Đồng bộ 6 chip Giờ Hoàng/Hắc Đạo + Bento Tooltip + mở Modal khi click & tính động Nhị Thập Bát Tú
-// - Đồng bộ animation icon cho Hướng Xuất Hành, Tiết Khí và Khổng Minh Lục Diệu ở cả thẻ ngoài lẫn Modal
+// - Gộp lịch sử Việt Nam & Quốc tế (./api/world-events.json), ưu tiên ảnh bìa .webp -> .jpg + Crossfade mượt
 (() => {
-    const DEFAULT_COVER_IMG = "./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg";
+    const DEFAULT_COVER_IMG =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#f7f1e3"/>
+                        <stop offset="100%" stop-color="#e9dcc2"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1200" height="675" fill="url(#bg)"/>
+                <rect x="28" y="28" width="1144" height="619" rx="18" fill="none" stroke="#c8a96e" stroke-width="2" stroke-dasharray="10 8" opacity="0.7"/>
+                <circle cx="600" cy="220" r="70" fill="none" stroke="#b68d40" stroke-width="2.5" opacity="0.55"/>
+                <circle cx="600" cy="220" r="50" fill="none" stroke="#b68d40" stroke-width="1.5" opacity="0.4"/>
+                <path d="M600 162 L613 220 L600 278 L587 220 Z" fill="#b68d40" opacity="0.45"/>
+                <text x="600" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#7c5d2b" letter-spacing="2">TƯ LIỆU LỊCH SỬ VIỆT NAM</text>
+                <text x="600" y="378" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#9a7d4a">Ảnh bìa đang được cập nhật</text>
+            </svg>`,
+        );
     const MIN_YEAR = 1900;
     const MAX_YEAR = 2100;
 
@@ -30,6 +48,8 @@
     let currentDayHoursData = [];
     let currentDayContext = null;
     const monthApiCache = new Map();
+    let worldEventsCache = null;
+    let historyRequestToken = 0;
     let activeDayVnEvents = [];
     let activeDayIntlEvents = [];
     let currentVnEventIndex = 0;
@@ -811,16 +831,23 @@
     };
 
     // ==================== 4. MODAL GIẢI NGHĨA (ĐỒNG BỘ ANIMATION HƯỚNG, TIẾT KHÍ, LỤC DIỆU) ====================
+    let lastFocusedBeforeModal = null;
+
     const closeDayTermModal = () => {
         const modal = document.getElementById("day-term-modal");
-        if (!modal) return;
+        if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = "";
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+        }
     };
 
     const openDayTermModal = (colType, hourIdx, seoHref, extraKey = "") => {
         const modal = document.getElementById("day-term-modal");
         if (!modal) return;
+        lastFocusedBeforeModal = document.activeElement;
 
         const catEl = document.getElementById("day-term-modal-category");
         const titleEl = document.getElementById("day-term-modal-title");
@@ -1015,6 +1042,7 @@
         if (seoLinkEl) seoLinkEl.href = seoHref || "./utilities.html";
         modal.hidden = false;
         document.body.style.overflow = "hidden";
+        document.getElementById("day-term-modal-close")?.focus();
     };
 
     // ==================== 5. MẶT TRỜI 4 MIỀN & LỊCH SỬ TRONG NGÀY ====================
@@ -1068,67 +1096,147 @@
         };
     };
 
-    const fetchMonthHistoryData = async (monthNum) => {
-        const m = Number(monthNum) || 1;
-        if (monthApiCache.has(m)) return monthApiCache.get(m);
+    let displayedHistoryItemKey = "";
+    let historyHydrationBound = false;
 
-        for (const path of [`./api/thang-${m}.json`, `./api/thang-${pad(m)}.json`]) {
+    const revealCoverSmoothly = (imgEl, nextSrc, altText, finishLoading) => {
+        const mediaLinkEl = imgEl.parentElement;
+        const prevSrc = imgEl.currentSrc || imgEl.getAttribute("src") || "";
+        const hasPrevImg = Boolean(prevSrc && imgEl.complete && imgEl.naturalWidth > 0);
+        const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+        let resolvedNext = nextSrc;
+        if (nextSrc && !nextSrc.startsWith("data:")) {
             try {
-                const res = await fetch(path);
-                if (res.ok) {
-                    const data = await res.json();
-                    const normalized = Array.isArray(data) ? data : data?.data || data?.events || [];
-                    monthApiCache.set(m, normalized);
-                    return normalized;
-                }
-            } catch (err) {
-                // Thử đường dẫn tiếp theo
+                resolvedNext = new URL(nextSrc, window.location.href).href;
+            } catch (e) {
+                resolvedNext = nextSrc;
             }
         }
-        monthApiCache.set(m, []);
-        return [];
-    };
 
-    const buildDetailUrlFromItem = (item, monthNum) => {
-        if (!item) return "./detail.html";
-        const rawSlug = item.image_slug || item.slug || "";
-        const cleanFolder = rawSlug.replace(/-\d{2}-\d{2}-\d{4}.*$/, "") || rawSlug;
-        const typeFolder = String(item.category_id || item.loai || "")
-            .toLowerCase()
-            .includes("event")
-            ? "events"
-            : "figures";
-        const params = new URLSearchParams({
-            type: typeFolder,
-            folder: cleanFolder,
-            slug: rawSlug,
-            month: String(monthNum),
-        });
-        return `./detail.html?${params.toString()}`;
-    };
-
-    const setCoverImageWithFallback = (imgEl, monthNum, imageSlug, altText) => {
-        if (!imgEl) return;
         if (altText) imgEl.alt = altText;
-        if (!imageSlug) {
-            imgEl.onerror = null;
-            imgEl.src = DEFAULT_COVER_IMG;
+
+        mediaLinkEl?.querySelectorAll(".bloc-card__img--ghost").forEach((el) => el.remove());
+        if (imgEl._ghostTimer) {
+            clearTimeout(imgEl._ghostTimer);
+            imgEl._ghostTimer = null;
+        }
+
+        if (hasPrevImg && prevSrc === resolvedNext) {
+            finishLoading();
             return;
         }
-        const cleanSlug = imageSlug
-            .split("/")
-            .pop()
-            .trim()
-            .replace(/\.(jpg|jpeg|png|webp)$/i, "");
-        const basePath = `./assets/images/calendar-covers/thang-${monthNum}/${cleanSlug}`;
-        imgEl.onerror = () => {
-            imgEl.onerror = () => {
-                imgEl.onerror = null;
-                imgEl.src = DEFAULT_COVER_IMG;
+
+        if (prefersReduced) {
+            imgEl.classList.remove("is-entering");
+            imgEl.src = nextSrc;
+            finishLoading();
+            return;
+        }
+
+        if (hasPrevImg && mediaLinkEl) {
+            const ghost = document.createElement("img");
+            ghost.src = prevSrc;
+            ghost.alt = "";
+            ghost.setAttribute("aria-hidden", "true");
+            ghost.className = "bloc-card__img bloc-card__img--ghost";
+            mediaLinkEl.appendChild(ghost);
+
+            imgEl.classList.remove("is-entering");
+            imgEl.src = nextSrc;
+            void imgEl.offsetWidth;
+            imgEl.classList.add("is-entering");
+            finishLoading();
+
+            const cleanup = () => {
+                imgEl.classList.remove("is-entering");
+                ghost.remove();
+                if (imgEl._ghostTimer) {
+                    clearTimeout(imgEl._ghostTimer);
+                    imgEl._ghostTimer = null;
+                }
             };
-            imgEl.src = `${basePath}.webp`;
+            imgEl.addEventListener("animationend", cleanup, { once: true });
+            imgEl._ghostTimer = setTimeout(cleanup, 460);
+            return;
+        }
+
+        imgEl.classList.remove("is-entering");
+        imgEl.src = nextSrc;
+        void imgEl.offsetWidth;
+        imgEl.classList.add("is-entering");
+        finishLoading();
+        imgEl._ghostTimer = setTimeout(() => {
+            imgEl.classList.remove("is-entering");
+            imgEl._ghostTimer = null;
+        }, 460);
+    };
+
+    const setCoverImageWithFallback = (imgEl, coverMonth, imageSlug, altText) => {
+        if (!imgEl) return;
+        const mediaBoxEl = document.getElementById("bloc-media-box") || imgEl.closest(".bloc-card__media");
+        const reqToken = String(Date.now() + Math.random());
+        imgEl.dataset.coverReq = reqToken;
+
+        const isStale = () => imgEl.dataset.coverReq !== reqToken;
+        const hasLoadedOnce = Boolean(imgEl.getAttribute("src") && imgEl.naturalWidth > 0);
+
+        if (imgEl._skeletonTimer) {
+            clearTimeout(imgEl._skeletonTimer);
+            imgEl._skeletonTimer = null;
+        }
+
+        const finishLoading = () => {
+            if (isStale()) return;
+            if (imgEl._skeletonTimer) {
+                clearTimeout(imgEl._skeletonTimer);
+                imgEl._skeletonTimer = null;
+            }
+            mediaBoxEl?.classList.remove("is-loading");
         };
-        imgEl.src = `${basePath}.jpg`;
+
+        if (!hasLoadedOnce) {
+            mediaBoxEl?.classList.add("is-loading");
+        } else {
+            imgEl._skeletonTimer = setTimeout(() => {
+                if (!isStale()) mediaBoxEl?.classList.add("is-loading");
+            }, 220);
+        }
+
+        const candidates = window.HistoryEngine?.buildCoverCandidates(coverMonth, imageSlug) || [];
+        if (!candidates.length) {
+            revealCoverSmoothly(imgEl, DEFAULT_COVER_IMG, altText, finishLoading);
+            return;
+        }
+
+        let idx = 0;
+        const tryNext = () => {
+            if (isStale()) return;
+            if (idx >= candidates.length) {
+                revealCoverSmoothly(imgEl, DEFAULT_COVER_IMG, altText, finishLoading);
+                return;
+            }
+
+            const url = candidates[idx++];
+            const preloader = new Image();
+            preloader.onload = () => {
+                if (isStale()) return;
+                revealCoverSmoothly(imgEl, url, altText, finishLoading);
+            };
+            preloader.onerror = tryNext;
+            preloader.src = url;
+        };
+
+        tryNext();
+    };
+
+    const animateCaptionText = (el, text) => {
+        if (!el) return;
+        if (el.textContent === text) return;
+        el.textContent = text;
+        el.classList.remove("is-swapping");
+        void el.offsetWidth;
+        el.classList.add("is-swapping");
     };
 
     const renderHistoryItemToBloc = (item, monthNum, solarDay) => {
@@ -1143,15 +1251,13 @@
         const paddedMonth = pad(monthNum);
 
         if (!item) {
-            if (imgEl) {
-                imgEl.onerror = null;
-                imgEl.src = DEFAULT_COVER_IMG;
-            }
-            if (captionTextEl) {
-                captionTextEl.textContent = `Sự kiện & Nhân vật lịch sử ngày ${paddedDay}/${paddedMonth}`;
-            }
-            if (mediaLinkEl) mediaLinkEl.href = `./detail.html?day=${solarDay}&month=${monthNum}`;
-            if (captionLinkEl) captionLinkEl.href = `./detail.html?day=${solarDay}&month=${monthNum}`;
+            displayedHistoryItemKey = "";
+            const defaultLabel = `Sự kiện & Nhân vật lịch sử ngày ${paddedDay}/${paddedMonth}`;
+            setCoverImageWithFallback(imgEl, monthNum, "", defaultLabel);
+            animateCaptionText(captionTextEl, defaultLabel);
+            const fallbackHref = `./detail.html?day=${paddedDay}&month=${paddedMonth}`;
+            if (mediaLinkEl) mediaLinkEl.href = fallbackHref;
+            if (captionLinkEl) captionLinkEl.href = fallbackHref;
             if (quoteTextEl) {
                 quoteTextEl.textContent = '"Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam."';
             }
@@ -1159,80 +1265,102 @@
             return;
         }
 
+        displayedHistoryItemKey = item.itemKey || "";
         const occasionText = item.hien_thi_nhan_dip || item.ten || `Sự kiện lịch sử ngày ${paddedDay}/${paddedMonth}`;
-        const detailHref = buildDetailUrlFromItem(item, monthNum);
-        setCoverImageWithFallback(imgEl, monthNum, item.image_slug || item.slug, occasionText);
+        const coverMonth = item.coverMonth || item._sourceMonth || monthNum;
+        const detailHref = window.HistoryEngine
+            ? window.HistoryEngine.buildDetailUrl(item, monthNum, solarDay)
+            : `./detail.html?day=${paddedDay}&month=${paddedMonth}`;
 
-        if (captionTextEl) captionTextEl.textContent = occasionText;
+        setCoverImageWithFallback(imgEl, coverMonth, item.image_slug || item.slug, occasionText);
+        animateCaptionText(captionTextEl, occasionText);
+
         if (mediaLinkEl) mediaLinkEl.href = detailHref;
         if (captionLinkEl) captionLinkEl.href = detailHref;
         if (quoteTextEl) {
             const raw = (item.quote || item.danh_ngon || "").trim();
-            quoteTextEl.textContent = raw ? (raw.startsWith('"') ? raw : `"${raw}"`) : `"${occasionText}"`;
+            quoteTextEl.textContent = raw
+                ? raw.startsWith('"') || raw.startsWith("“")
+                    ? raw
+                    : `“${raw}”`
+                : `“${occasionText}”`;
         }
         if (quoteAuthorEl) {
             quoteAuthorEl.textContent = `- ${item.ten || item.tac_gia || "Lịch sử Việt Nam"} -`;
         }
     };
 
-    const updateHistoryForDay = async (solarDay, monthNum) => {
+    const updateHistoryForDay = async (solarDay, monthNum, { silentRefresh = false } = {}) => {
+        if (!window.HistoryEngine) return;
+        const reqId = ++historyRequestToken;
+
+        if (!historyHydrationBound) {
+            historyHydrationBound = true;
+            window.HistoryEngine.onAllMonthsHydrated(() => {
+                updateHistoryForDay(viewingDate.getDate(), viewingDate.getMonth() + 1, { silentRefresh: true });
+            });
+        }
+
         const sameDayBtn = document.getElementById("btn-same-day-events");
         const sameDayLabel = document.getElementById("label-same-day-events");
         const intlBtn = document.getElementById("btn-intl-events");
         const intlLabel = document.getElementById("label-intl-events");
 
-        const paddedDay = pad(solarDay);
-        const paddedMonth = pad(monthNum);
-        const targetDatePadded = `${paddedDay}/${paddedMonth}`;
-        const targetDateShort = `${Number(solarDay)}/${Number(monthNum)}`;
-        const targetSlugDate = `-${paddedDay}-${paddedMonth}-`;
+        const { vn, intl } = await window.HistoryEngine.getDayEvents(solarDay, monthNum);
+        if (reqId !== historyRequestToken) return;
 
-        const allMonthItems = await fetchMonthHistoryData(monthNum);
+        const prevKey = displayedHistoryItemKey;
+        const wasIntlActive = Boolean(intlBtn?.classList.contains("is-active"));
 
-        const matchedItems = allMonthItems.filter((entry) => {
-            const displayDate = String(entry.ngay_hien_thi || entry.ngay_duong || entry.date || "").trim();
-            const occasionStr = String(entry.hien_thi_nhan_dip || "");
-            const slugStr = String(entry.image_slug || "");
+        activeDayVnEvents = vn;
+        activeDayIntlEvents = intl;
 
-            return (
-                displayDate.startsWith(targetDatePadded) ||
-                displayDate.startsWith(targetDateShort) ||
-                displayDate === String(solarDay) ||
-                Number(entry.day) === Number(solarDay) ||
-                occasionStr.includes(`(${targetDatePadded}`) ||
-                slugStr.includes(targetSlugDate)
-            );
-        });
+        const hasVn = activeDayVnEvents.length > 0;
+        const hasIntl = activeDayIntlEvents.length > 0;
 
-        activeDayIntlEvents = matchedItems.filter((entry) => {
-            const scope = String(entry.pham_vi || entry.scope || entry.category_id || "").toLowerCase();
-            return Boolean(entry.is_international) || scope.includes("quoc-te") || scope.includes("international");
-        });
-        activeDayVnEvents = matchedItems.filter((entry) => !activeDayIntlEvents.includes(entry));
-        currentVnEventIndex = 0;
-        currentIntlEventIndex = 0;
+        let keptCurrent = false;
+        if (silentRefresh && prevKey) {
+            const vnIdx = activeDayVnEvents.findIndex((it) => it.itemKey === prevKey);
+            const intlIdx = activeDayIntlEvents.findIndex((it) => it.itemKey === prevKey);
+            if (vnIdx !== -1 && !wasIntlActive) {
+                currentVnEventIndex = vnIdx;
+                currentIntlEventIndex = 0;
+                keptCurrent = true;
+            } else if (intlIdx !== -1 && wasIntlActive) {
+                currentIntlEventIndex = intlIdx;
+                currentVnEventIndex = 0;
+                keptCurrent = true;
+            }
+        }
+
+        if (!keptCurrent) {
+            currentVnEventIndex = 0;
+            currentIntlEventIndex = 0;
+        }
+
+        const showIntlNow = keptCurrent ? wasIntlActive : hasIntl && !hasVn;
 
         if (sameDayBtn) {
-            if (activeDayVnEvents.length > 1) {
-                sameDayBtn.hidden = false;
-                sameDayBtn.classList.add("is-active");
-                if (sameDayLabel) sameDayLabel.textContent = `Sự kiện cùng ngày (${activeDayVnEvents.length})`;
-            } else {
-                sameDayBtn.hidden = true;
-                sameDayBtn.classList.remove("is-active");
+            const showVnBtn = activeDayVnEvents.length > 1 || (activeDayVnEvents.length === 1 && hasIntl);
+            sameDayBtn.hidden = !showVnBtn;
+            sameDayBtn.classList.toggle("is-active", showVnBtn && hasVn && !showIntlNow);
+            if (sameDayLabel && showVnBtn) {
+                sameDayLabel.textContent =
+                    activeDayVnEvents.length > 1
+                        ? `Sự kiện cùng ngày (${activeDayVnEvents.length})`
+                        : "Sự kiện Việt Nam (1)";
             }
         }
 
         if (intlBtn) {
-            if (activeDayIntlEvents.length > 0) {
-                intlBtn.hidden = false;
-                intlBtn.classList.remove("is-active");
-                if (intlLabel) intlLabel.textContent = `Sự kiện quốc tế (${activeDayIntlEvents.length})`;
-            } else {
-                intlBtn.hidden = true;
-                intlBtn.classList.remove("is-active");
+            intlBtn.hidden = !hasIntl;
+            intlBtn.classList.toggle("is-active", showIntlNow);
+            if (intlLabel && hasIntl) {
+                intlLabel.textContent = `Sự kiện quốc tế (${activeDayIntlEvents.length})`;
             }
         }
+
+        if (keptCurrent) return;
 
         renderHistoryItemToBloc(activeDayVnEvents[0] || activeDayIntlEvents[0] || null, monthNum, solarDay);
     };
@@ -1881,7 +2009,11 @@
                 e.preventDefault();
                 e.stopPropagation();
                 if (!activeDayVnEvents.length) return;
-                currentVnEventIndex = (currentVnEventIndex + 1) % activeDayVnEvents.length;
+
+                const wasActive = sameDayBtn.classList.contains("is-active");
+                if (wasActive && activeDayVnEvents.length > 1) {
+                    currentVnEventIndex = (currentVnEventIndex + 1) % activeDayVnEvents.length;
+                }
                 sameDayBtn.classList.add("is-active");
                 intlBtn?.classList.remove("is-active");
                 renderHistoryItemToBloc(
@@ -1897,11 +2029,18 @@
                 e.preventDefault();
                 e.stopPropagation();
                 if (!activeDayIntlEvents.length) return;
-                const nextItem = activeDayIntlEvents[currentIntlEventIndex];
-                currentIntlEventIndex = (currentIntlEventIndex + 1) % activeDayIntlEvents.length;
+
+                const wasActive = intlBtn.classList.contains("is-active");
+                if (wasActive && activeDayIntlEvents.length > 1) {
+                    currentIntlEventIndex = (currentIntlEventIndex + 1) % activeDayIntlEvents.length;
+                }
                 intlBtn.classList.add("is-active");
                 sameDayBtn?.classList.remove("is-active");
-                renderHistoryItemToBloc(nextItem, viewingDate.getMonth() + 1, viewingDate.getDate());
+                renderHistoryItemToBloc(
+                    activeDayIntlEvents[currentIntlEventIndex],
+                    viewingDate.getMonth() + 1,
+                    viewingDate.getDate(),
+                );
             };
         }
 
@@ -1967,7 +2106,9 @@
             btn.onclick = () => {
                 activeHourFilter = btn.dataset.dayHourFilter || "all";
                 document.querySelectorAll(".day-hourly-section__filter-btn").forEach((b) => {
-                    b.classList.toggle("is-active", b === btn);
+                    const isMatch = b === btn;
+                    b.classList.toggle("is-active", isMatch);
+                    b.setAttribute("aria-pressed", String(isMatch));
                 });
                 applyHourRowsFilter();
             };

@@ -60,6 +60,51 @@
         }
     }
 
+    // Đặt bên trong .month-cal trong scss/components/_month-calendar.scss
+    &__controls,
+    &__toolbar-center {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    // Đồng bộ chiều cao 4rem với .bento-picker--sm
+    &__today-btn,
+    &__nav-btn {
+        height: 4rem;
+        border-radius: 1.2rem;
+    }
+
+    &__nav-btn {
+        width: 4rem;
+        flex-shrink: 0;
+    }
+
+    // Tinh chỉnh nhẹ .bento-picker--sm khi đặt trên thanh toolbar Lịch Tháng
+    .bento-picker--sm {
+        .bento-picker__summary {
+            min-width: 11.2rem;
+            padding: 0 1.2rem;
+        }
+
+        .bento-picker__popover {
+            z-index: 90;
+        }
+    }
+
+    @include abs.screen(sm) {
+        .bento-picker--sm {
+            flex: 1 1 calc(50% - 0.4rem);
+
+            .bento-picker__summary {
+                width: 100%;
+                min-width: 0;
+            }
+        }
+    }
+
     // Custom Dropdown <details>
     &__dropdown {
         position: relative;

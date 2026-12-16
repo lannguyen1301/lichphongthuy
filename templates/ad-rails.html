@@ -1,0 +1,31 @@
+<!-- templates/ad-rails.html -->
+<!-- Hai thanh quảng cáo ghim dọc hai bên hông (chỉ hiện trên màn hình rộng >= 1440px) -->
+<div class="ad-rails" id="ad-rails" aria-label="Khu vực quảng cáo và tài trợ">
+    <!-- Thanh Trái (bật từ >= 1680px, tự né Sidebar dọc) -->
+    <aside class="ad-rail ad-rail--left" id="ad-rail-left" data-ad-slot="left" aria-label="Quảng cáo cột trái">
+        <div class="ad-rail__card">
+            <div class="ad-rail__head">
+                <span class="ad-rail__badge">Tài trợ</span>
+                <button type="button" class="ad-rail__close" data-ad-close="left" aria-label="Ẩn quảng cáo cột trái"
+                    title="Ẩn trong phiên này">
+                    &times;
+                </button>
+            </div>
+            <div class="ad-rail__body" id="ad-slot-left"></div>
+        </div>
+    </aside>
+
+    <!-- Thanh Phải (bật từ >= 1440px) -->
+    <aside class="ad-rail ad-rail--right" id="ad-rail-right" data-ad-slot="right" aria-label="Quảng cáo cột phải">
+        <div class="ad-rail__card">
+            <div class="ad-rail__head">
+                <span class="ad-rail__badge">Tài trợ</span>
+                <button type="button" class="ad-rail__close" data-ad-close="right" aria-label="Ẩn quảng cáo cột phải"
+                    title="Ẩn trong phiên này">
+                    &times;
+                </button>
+            </div>
+            <div class="ad-rail__body" id="ad-slot-right"></div>
+        </div>
+    </aside>
+</div>

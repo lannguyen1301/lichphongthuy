@@ -1767,3 +1767,415 @@
         gap: 0.8rem;
     }
 }
+
+// ==========================================================================
+// MỞ RỘNG: ICON HOÀNG ĐẠO TẦNG 3 & TAB "BẢN ĐỒ HUYỀN HỌC" (TẦNG 4)
+// ==========================================================================
+.profile-inline-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.profile-zodiac-row {
+    @extend %flexItemCenter;
+    gap: 1.2rem;
+
+    &__icon {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+
+        img {
+            width: 2.8rem;
+            height: 2.8rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__body {
+        @extend %flexColumn;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+}
+
+.profile-num-mini-pills {
+    @extend %flexWrapGap;
+    gap: 0.5rem;
+
+    a {
+        padding: 0.24rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        strong {
+            color: var(--primary-color);
+        }
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+}
+
+// 1. Bát Tự 4 Trụ thu gọn & Phân bổ 5 Hành
+.profile-bazi-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.profile-bazi-pillar {
+    @extend %flexColumn;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 1.3rem 1rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.5rem;
+    text-align: center;
+
+    &.is-day-master {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg, var(--body-bg));
+    }
+
+    &.is-hidden-pillar {
+        opacity: 0.65;
+        border-style: dashed;
+    }
+
+    &__label {
+        font-size: 1.12rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    &__canchi {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__elems {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+}
+
+.profile-bazi-elements {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.profile-bazi-el-bar {
+    @extend %flexColumn;
+    gap: 0.45rem;
+    padding: 1rem 1.1rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.2rem;
+
+    &__top {
+        @extend %flexBetween;
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-color);
+
+        small {
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__track {
+        height: 0.65rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            border-radius: 99.9rem;
+            background-color: var(--el-bar-color, var(--primary-color));
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    }
+}
+
+.profile-bazi-summary-pills {
+    @extend %flexWrapGap;
+    gap: 0.7rem;
+
+    span {
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        strong {
+            color: var(--primary-color);
+        }
+    }
+}
+
+// 2. Tử Vi cơ bản (Mệnh – Thân – Cục) & 4 Hạn Năm Nay
+.profile-tuvi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-tuvi-tile {
+    @extend %flexColumn;
+    gap: 0.3rem;
+    padding: 1.2rem 1.4rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.4rem;
+
+    small {
+        font-size: 1.12rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    span {
+        font-size: 1.2rem;
+        color: var(--primary-color);
+        font-weight: 700;
+    }
+}
+
+.profile-afflictions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.profile-affliction-card {
+    @extend %flexColumn;
+    gap: 0.5rem;
+    padding: 1.3rem 1.5rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.5rem;
+
+    &[data-status="safe"] {
+        border-color: rgba(16, 185, 129, 0.38);
+
+        .profile-affliction-card__badge {
+            background-color: rgba(16, 185, 129, 0.14);
+            color: #059669;
+        }
+    }
+
+    &[data-status="warn"] {
+        border-color: rgba(245, 158, 11, 0.45);
+        background-color: rgba(245, 158, 11, 0.05);
+
+        .profile-affliction-card__badge {
+            background-color: rgba(245, 158, 11, 0.18);
+            color: #b45309;
+        }
+    }
+
+    &__head {
+        @extend %flexBetween;
+        gap: 0.8rem;
+
+        strong {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+    }
+
+    &__badge {
+        @extend %inlineFlexCenter;
+        gap: 0.4rem;
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    p {
+        font-size: 1.26rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+}
+
+// 3. Thần Số Học 6 Chỉ Số Đầy Đủ
+.profile-meta-num-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.profile-meta-num-card {
+    @extend %flexColumn;
+    gap: 0.35rem;
+    padding: 1.35rem 1.45rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 1.5rem;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+    }
+
+    &__top {
+        @extend %flexBetween;
+        gap: 0.6rem;
+
+        span {
+            font-size: 1.18rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+    }
+
+    strong {
+        font-size: 2.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    small {
+        font-size: 1.2rem;
+        line-height: 1.4;
+        color: var(--text-color);
+    }
+}
+
+// 4. Nhật ký Gieo Quẻ & Rút Bài (Divination Journal)
+.profile-journal-form {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr) auto;
+    gap: 0.9rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-form__input {
+        height: 4.4rem;
+    }
+
+    .btn {
+        height: 4.4rem;
+        padding: 0 1.8rem;
+    }
+}
+
+.profile-journal-list {
+    @extend %flexColumn;
+    gap: 0.9rem;
+}
+
+.profile-journal-item {
+    @extend %flexBetween;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem 1.45rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 1.4rem;
+
+    &__main {
+        @extend %flexColumn;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    &__meta {
+        @extend %flexWrapGap;
+        gap: 0.6rem;
+        font-size: 1.15rem;
+        color: var(--text-muted);
+    }
+
+    &__tag {
+        padding: 0.18rem 0.75rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+        font-weight: 800;
+    }
+
+    &__title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__note {
+        font-size: 1.28rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__actions {
+        @extend %flexItemCenter;
+        gap: 0.6rem;
+        flex-shrink: 0;
+    }
+}

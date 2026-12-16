@@ -1,12 +1,29 @@
 // assets/js/tarot-detail.js
-// Đồng bộ schema ./api/tarot.json — tái sử dụng window.AppUtils
+// Đồng bộ schema ./api/tarot.json — hỗ trợ cả ?orient= & ?orientation=,
+// tìm kiếm không dấu trên Sidebar, fallback ảnh về back.webp, màu nguyên tố & .util-ico
 (() => {
-    const { pad, setText, escapeHtml, scrollActiveIntoView, bindActivateKey, bindShareButton, createLightbox } =
-        window.AppUtils;
+    const App = window.AppUtils;
+    if (!App) return;
+
+    const { pad, setText, escapeHtml, scrollActiveIntoView, bindActivateKey, bindShareButton, createLightbox } = App;
 
     const TAROT_IMG_DIR = "./assets/images/tarot";
     const TAROT_IMG_EXT = "webp";
     const TAROT_FALLBACK_EXT = "png";
+    const TAROT_BACK_WEBP = `${TAROT_IMG_DIR}/back.${TAROT_IMG_EXT}`;
+    const TAROT_BACK_PNG = `${TAROT_IMG_DIR}/back.${TAROT_FALLBACK_EXT}`;
+
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
+    const ico = (name, size = "sm") =>
+        `<i class="util-ico${size ? ` util-ico--${size}` : ""} util-ico--${name}" aria-hidden="true"></i>`;
 
     const SUIT_META = {
         major: {
@@ -61,24 +78,28 @@
             label: "Nguyên tố Lửa",
             domain: "Ý chí, sáng tạo & hành động",
             icon: "./assets/icons/fire.svg",
+            elKey: "fire",
             filtered: false,
         },
         water: {
             label: "Nguyên tố Nước",
             domain: "Cảm xúc, trực giác & kết nối",
             icon: "./assets/icons/water.svg",
+            elKey: "water",
             filtered: false,
         },
         air: {
             label: "Nguyên tố Khí",
             domain: "Trí tuệ, giao tiếp & chân lý",
             icon: "./assets/icons/sparkle.svg",
+            elKey: "",
             filtered: true,
         },
         earth: {
             label: "Nguyên tố Đất",
             domain: "Tài chính, thực tiễn & nền tảng",
             icon: "./assets/icons/earth.svg",
+            elKey: "earth",
             filtered: false,
         },
     };
@@ -121,6 +142,9 @@
                     .filter(Boolean)
               : [];
 
+        const suitMeta = SUIT_META[groupKey] || SUIT_META.major;
+        const elemMeta = ELEMENT_META[element] || ELEMENT_META.fire;
+
         return {
             id,
             idStr: pad(id),
@@ -145,6 +169,20 @@
                 message: rev.message || raw.msg_reversed || "",
                 career: rev.aspects?.career || raw.career || "",
             },
+            searchBlob: normalizeSearch(
+                [
+                    pad(id),
+                    String(id),
+                    label,
+                    viName,
+                    enName,
+                    suitMeta.short,
+                    suitMeta.en,
+                    elemMeta.label,
+                    upKeywords.join(" "),
+                    revKeywords.join(" "),
+                ].join(" "),
+            ),
         };
     };
 
@@ -161,6 +199,7 @@
     const syncUrlOrientation = () => {
         if (!activeCard || !window.history?.replaceState) return;
         const url = new URL(window.location.href);
+        url.searchParams.delete("orient");
         url.searchParams.set("slug", activeCard.slug);
         url.searchParams.set("orientation", isUpright ? "upright" : "reversed");
         window.history.replaceState(null, "", url.toString());
@@ -188,9 +227,9 @@
 
         if (orientBadge) {
             orientBadge.dataset.orientation = orientationKey;
-            orientBadge.textContent = isUpright
-                ? "✦ Đang xem: Chiều Xuôi (Upright)"
-                : "↺ Đang xem: Chiều Ngược (Reversed)";
+            orientBadge.innerHTML = isUpright
+                ? `${ico("sparkle")} <span>Đang xem: Chiều Xuôi (Upright)</span>`
+                : `${ico("rotate-ccw")} <span>Đang xem: Chiều Ngược (Reversed)</span>`;
         }
 
         if (kwListEl) {
@@ -258,7 +297,7 @@
                                 loading="lazy"
                                 decoding="async"
                                 class="tarot-rel-card__img"
-                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}"
+                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}else if(this.dataset.fb==='1'){this.dataset.fb='2';this.src='${TAROT_BACK_WEBP}';}else{this.onerror=null;this.src='${TAROT_BACK_PNG}';}"
                             />
                             <span class="tarot-rel-card__badge">#${target.idStr} • ${escapeHtml(target.label)}</span>
                         </div>
@@ -275,32 +314,21 @@
     const renderSidebarList = () => {
         const listEl = document.getElementById("trd-sidebar-list");
         const countEl = document.getElementById("trd-sidebar-count");
-        const searchVal = (document.getElementById("trd-sidebar-search")?.value || "").trim().toLowerCase();
+        const qNorm = normalizeSearch(document.getElementById("trd-sidebar-search")?.value || "");
         if (!listEl) return;
 
         const filtered = tarotCards.filter((c) => {
             if (activeFilter !== "all" && c.groupKey !== activeFilter) return false;
-            if (searchVal) {
-                const suitMeta = SUIT_META[c.groupKey] || SUIT_META.major;
-                const haystack = [
-                    c.idStr,
-                    String(c.id),
-                    c.label,
-                    c.vi,
-                    c.en,
-                    suitMeta.short,
-                    suitMeta.en,
-                    c.upright.keywords.join(" "),
-                    c.reversed.keywords.join(" "),
-                ]
-                    .join(" ")
-                    .toLowerCase();
-                if (!haystack.includes(searchVal)) return false;
-            }
-            return true;
+            if (!qNorm) return true;
+            return c.searchBlob.includes(qNorm);
         });
 
         if (countEl) countEl.textContent = `${filtered.length} lá`;
+
+        if (!filtered.length) {
+            listEl.innerHTML = `<p class="detail-sidebar__empty">Không tìm thấy lá Tarot phù hợp với từ khóa hiện tại.</p>`;
+            return;
+        }
 
         listEl.innerHTML = filtered
             .map((c) => {
@@ -349,7 +377,6 @@
             descMeta.content = `Giải nghĩa lá bài Tarot ${displayTitle} (${card.en}): ${card.upright.summary} ${card.upright.message}`;
         }
 
-        // Prev / Next
         const idx = tarotCards.findIndex((c) => c.id === card.id);
         const prevCard = tarotCards[(idx - 1 + tarotCards.length) % tarotCards.length];
         const nextCard = tarotCards[(idx + 1) % tarotCards.length];
@@ -369,7 +396,6 @@
             }
         }
 
-        // Badges Top Bar
         const suitBadge = document.getElementById("trd-suit-badge");
         if (suitBadge) {
             suitBadge.textContent = suitMeta.short;
@@ -377,7 +403,6 @@
         }
         setText("trd-id-badge", `Lá #${card.idStr} / ${tarotCards.length}`);
 
-        // Hero Card Shell & Poster Image (WebP -> PNG fallback)
         const cardShell = document.getElementById("trd-card-shell");
         if (cardShell) {
             cardShell.dataset.suit = card.groupKey;
@@ -390,9 +415,16 @@
             const fallbackSrc = getCardImgUrl(card, TAROT_FALLBACK_EXT);
             delete heroImg.dataset.fb;
             heroImg.onerror = () => {
-                if (heroImg.dataset.fb) return;
-                heroImg.dataset.fb = "1";
-                heroImg.src = fallbackSrc;
+                if (!heroImg.dataset.fb) {
+                    heroImg.dataset.fb = "1";
+                    heroImg.src = fallbackSrc;
+                } else if (heroImg.dataset.fb === "1") {
+                    heroImg.dataset.fb = "2";
+                    heroImg.src = TAROT_BACK_WEBP;
+                } else {
+                    heroImg.onerror = null;
+                    heroImg.src = TAROT_BACK_PNG;
+                }
             };
             heroImg.src = primarySrc;
             heroImg.alt = `Lá bài Tarot ${displayTitle} (${card.en})`;
@@ -403,12 +435,10 @@
             keywordsMeta.content = [...card.upright.keywords, card.vi, card.en, "Tarot"].join(", ");
         }
 
-        // Cột phải Hero
         setText("trd-suit-eyebrow", suitMeta.eyebrow);
         setText("trd-main-title", displayTitle);
         setText("trd-subtitle", `${card.en} • ${elemMeta.label} • Mã #${card.idStr}`);
 
-        // 4 Thẻ thông số
         setText("trd-stat-suit", suitMeta.en);
         setText("trd-stat-suit-vn", suitMeta.vi);
 
@@ -416,6 +446,9 @@
         if (elemIconEl) {
             elemIconEl.src = elemMeta.icon;
             elemIconEl.classList.toggle("is-filtered", Boolean(elemMeta.filtered));
+            elemIconEl.classList.toggle("el-icon", Boolean(elemMeta.elKey));
+            if (elemMeta.elKey) elemIconEl.dataset.element = elemMeta.elKey;
+            else delete elemIconEl.dataset.element;
         }
         setText("trd-stat-element", elemMeta.label);
         setText("trd-stat-domain", elemMeta.domain);
@@ -423,7 +456,6 @@
         setText("trd-stat-roman", `${card.label} • #${card.idStr}`);
         setText("trd-stat-en", card.en);
 
-        // Luận giải 2 chiều & Công việc
         setText("trd-article-tag", `${suitMeta.en} • ${elemMeta.label}`);
         setText("trd-up-keywords", card.upright.summary);
         setText("trd-up-msg", card.upright.message);
@@ -460,7 +492,8 @@
         const slugParam = params.get("slug") || "";
         const idParam = params.get("id");
         const hasValidId = idParam !== null && idParam !== "" && !Number.isNaN(Number(idParam));
-        const orientParam = (params.get("orientation") || "upright").toLowerCase();
+        // Đọc cả ?orientation= lẫn ?orient= (khớp liên kết từ utilities.html)
+        const orientParam = (params.get("orientation") || params.get("orient") || "upright").toLowerCase();
         isUpright = orientParam !== "reversed";
 
         const targetCard =
@@ -471,21 +504,18 @@
 
         renderActiveCard(targetCard);
 
-        // Công tắc gạt Xuôi / Ngược
         document.querySelectorAll(".div-orient-switch__btn[data-set-orient]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 setOrientation(btn.dataset.setOrient !== "reversed");
             });
         });
 
-        // Click / Enter vào thẻ đối chiếu Xuôi / Ngược
         document.querySelectorAll("[data-compare-orient]").forEach((box) => {
             const applyOrient = () => setOrientation(box.dataset.compareOrient !== "reversed");
             box.addEventListener("click", applyOrient);
             bindActivateKey(box, applyOrient);
         });
 
-        // Click / Enter vào thẻ Stat Trạng thái để đảo chiều nhanh
         const statOrientCard = document.getElementById("trd-stat-orient-card");
         if (statOrientCard) {
             const toggleOrient = () => setOrientation(!isUpright);
@@ -493,7 +523,6 @@
             bindActivateKey(statOrientCard, toggleOrient);
         }
 
-        // Click / Enter vào lá bài để mở Lightbox (giữ trạng thái xoay 180°)
         const posterEl = document.getElementById("trd-poster-figure");
         const openPosterLightbox = () => {
             const heroImg = document.getElementById("trd-hero-img");
@@ -507,7 +536,6 @@
         posterEl?.addEventListener("click", openPosterLightbox);
         bindActivateKey(posterEl, openPosterLightbox);
 
-        // Tìm kiếm & lọc 78 lá trên Sidebar
         document.getElementById("trd-sidebar-search")?.addEventListener("input", renderSidebarList);
 
         document.querySelectorAll("#trd-sidebar-filters [data-trd-filter]").forEach((btn) => {

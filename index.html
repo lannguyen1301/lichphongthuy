@@ -4,12 +4,32 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lịch phong thuỷ</title>
+    <title>Lịch Phong Thủy — Lịch Vạn Niên, Bát Tự &amp; Huyền Học</title>
+
+    <meta name="description"
+        content="Tra cứu Lịch Âm Dương, Giờ Hoàng Đạo, 24 Tiết Khí, Bát Tự Tử Bình, Kinh Dịch, Tarot và Thần Số Học." />
+    <!-- SEO & Social Media Meta Tags (Từ ảnh 1) -->
+    <link rel="canonical" href="https://lichphongthuy.vn/" />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title" content="Lịch Phong Thủy — Lịch Vạn Niên, Bát Tự &amp; Huyền Học" />
+    <meta property="og:description"
+        content="Tra cứu Lịch Âm Dương, Giờ Hoàng Đạo, 24 Tiết Khí, Bát Tự Tử Bình, Kinh Dịch, Tarot và Thần Số Học." />
+    <meta property="og:url" content="https://lichphongthuy.vn/" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Favicon & Manifest -->
     <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
     <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Scripts -->
     <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
     <link rel="stylesheet" href="./assets/css/main.css" />
     <script src="./assets/js/script.js"></script>
@@ -60,11 +80,10 @@
                             </div>
                         </div>
 
-                        <figure class="bloc-card__media" id="bloc-media-box">
+                        <figure class="bloc-card__media is-loading" id="bloc-media-box">
                             <a href="./detail.html" class="bloc-card__media-link" id="detail-history-link"
                                 title="Xem chi tiết sự kiện và nhân vật lịch sử">
-                                <img src="./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg"
-                                    alt="Sự kiện lịch sử và anh hùng dân tộc trong ngày" class="bloc-card__img"
+                                <img alt="Sự kiện lịch sử và anh hùng dân tộc trong ngày" class="bloc-card__img"
                                     id="detail-history-img" />
                             </a>
 
@@ -226,7 +245,8 @@
                                 <div class="fengshui-actions__box fengshui-actions__box--do">
                                     <div class="fengshui-actions__header">
                                         <span class="fengshui-actions__badge">Nên làm</span>
-                                        <span class="fengshui-actions__icon" aria-hidden="true">&#10003;</span>
+                                        <span class="fengshui-actions__icon" aria-hidden="true"><i
+                                                class="ui-ico ui-ico--check" aria-hidden="true"></i></span>
                                     </div>
                                     <ul class="fengshui-actions__list" id="detail-do-list">
                                         <li class="fengshui-actions__chip">Cầu phúc</li>
@@ -238,7 +258,8 @@
                                 <div class="fengshui-actions__box fengshui-actions__box--dont">
                                     <div class="fengshui-actions__header">
                                         <span class="fengshui-actions__badge">Không nên</span>
-                                        <span class="fengshui-actions__icon" aria-hidden="true">&#10005;</span>
+                                        <span class="fengshui-actions__icon" aria-hidden="true"><i
+                                                class="ui-ico ui-ico--close" aria-hidden="true"></i></span>
                                     </div>
                                     <ul class="fengshui-actions__list" id="detail-dont-list">
                                         <li class="fengshui-actions__chip">Khai trương</li>
@@ -267,7 +288,7 @@
                         <header class="month-cal__toolbar">
                             <button type="button" class="month-cal__nav-btn" id="cal-prev-month"
                                 aria-label="Tháng trước" title="Tháng trước">
-                                &#10094;
+                                <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
                             </button>
 
                             <div class="month-cal__controls">
@@ -275,53 +296,56 @@
                                     Hôm nay
                                 </button>
 
-                                <!-- Bento Month Picker (3x4) -->
-                                <details class="month-cal__dropdown js-cal-dropdown" id="cal-month-dropdown">
-                                    <summary class="month-cal__summary" aria-label="Chọn tháng" aria-expanded="false"
+                                <details class="bento-picker bento-picker--sm js-cal-dropdown" id="cal-month-dropdown">
+                                    <summary class="bento-picker__summary" aria-label="Chọn tháng" aria-expanded="false"
                                         aria-controls="cal-month-list">
-                                        <span class="month-cal__summary-text" id="cal-month-label">Tháng 12</span>
+                                        <span class="bento-picker__summary-text" id="cal-month-label">Tháng 12</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                            class="month-cal__arrow icon" />
+                                            class="bento-picker__arrow" />
                                     </summary>
-                                    <div class="month-cal__popover month-cal__popover--month">
-                                        <div class="month-cal__popover-head">Chọn Tháng (1 – 12)</div>
-                                        <ul class="month-cal__picker-grid month-cal__picker-grid--months"
-                                            id="cal-month-list" role="listbox" aria-label="Danh sách 12 tháng"></ul>
+                                    <div class="bento-picker__popover bento-picker__popover--months">
+                                        <div class="bento-picker__head">Chọn tháng Dương lịch (1 – 12)</div>
+                                        <ul class="bento-picker__grid bento-picker__grid--months" id="cal-month-list"
+                                            role="listbox" aria-label="Danh sách tháng"></ul>
                                     </div>
                                 </details>
 
-                                <!-- Bento Year Picker (4x3 động theo từng cụm 12 năm, 1900 - 2100) -->
-                                <details class="month-cal__dropdown js-cal-dropdown" id="cal-year-dropdown">
-                                    <summary class="month-cal__summary" aria-label="Chọn năm" aria-expanded="false"
+                                <details class="bento-picker bento-picker--sm js-cal-dropdown" id="cal-year-dropdown">
+                                    <summary class="bento-picker__summary" aria-label="Chọn năm" aria-expanded="false"
                                         aria-controls="cal-year-list">
-                                        <span class="month-cal__summary-text" id="cal-year-label">Năm 2026</span>
+                                        <span class="bento-picker__summary-text" id="cal-year-label">Năm 2026</span>
                                         <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                            class="month-cal__arrow icon" />
+                                            class="bento-picker__arrow" />
                                     </summary>
-                                    <div class="month-cal__popover month-cal__popover--year">
-                                        <div class="month-cal__year-nav">
-                                            <button type="button" class="month-cal__year-step" id="cal-year-prev-range"
-                                                aria-label="Lùi 12 năm" title="Lùi 12 năm">
+                                    <div
+                                        class="bento-picker__popover bento-picker__popover--years bento-picker__popover--align-right">
+                                        <div class="bento-picker__search-wrap">
+                                            <input type="search" class="bento-picker__search" id="cal-year-search"
+                                                data-picker-search
+                                                placeholder="Gõ năm hoặc Can Chi (vd: 1987, Bính Ngọ)..."
+                                                aria-label="Tìm nhanh năm theo số hoặc Can Chi" />
+                                        </div>
+                                        <div class="bento-picker__nav" id="cal-year-nav">
+                                            <button type="button" class="bento-picker__step" id="cal-year-prev-range"
+                                                aria-label="Lùi 12 năm">
                                                 &#10094;
                                             </button>
-                                            <span class="month-cal__year-range" id="cal-year-range-label">
-                                                2020 – 2031
-                                            </span>
-                                            <button type="button" class="month-cal__year-step" id="cal-year-next-range"
-                                                aria-label="Tiến 12 năm" title="Tiến 12 năm">
+                                            <span class="bento-picker__range" id="cal-year-range-label">2020 –
+                                                2031</span>
+                                            <button type="button" class="bento-picker__step" id="cal-year-next-range"
+                                                aria-label="Tiến 12 năm">
                                                 &#10095;
                                             </button>
                                         </div>
-                                        <ul class="month-cal__picker-grid month-cal__picker-grid--years"
-                                            id="cal-year-list" role="listbox"
-                                            aria-label="Danh sách năm theo cụm 12 năm"></ul>
+                                        <ul class="bento-picker__grid bento-picker__grid--years" id="cal-year-list"
+                                            role="listbox" aria-label="Danh sách năm"></ul>
                                     </div>
                                 </details>
                             </div>
 
                             <button type="button" class="month-cal__nav-btn" id="cal-next-month" aria-label="Tháng sau"
                                 title="Tháng sau">
-                                &#10095;
+                                <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
                             </button>
                         </header>
 
@@ -364,6 +388,12 @@
         </div>
     </main>
 
+    <!-- Khung Sticky Ad Rails 2 bên hông (màn hình rộng >= 1440px) -->
+    <div id="ad-rails-root"></div>
+    <script>
+        load("#ad-rails-root", "./templates/ad-rails.html");
+    </script>
+
     <!-- 4. Footer -->
     <footer id="footer" class="footer"></footer>
     <script>
@@ -371,13 +401,19 @@
     </script>
 
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/history-engine.js"></script>
+    <script src="./assets/js/bento-picker.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/month-calendar.js"></script>
+
+    <script src="./assets/js/tts-reader.js" defer></script>
 </body>
 
 </html>

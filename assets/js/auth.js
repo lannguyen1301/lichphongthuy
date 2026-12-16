@@ -1,6 +1,6 @@
 // assets/js/auth.js
-// Chuyên trách: Đồng bộ Header Auth/Profile Toggle trên mọi trang + Xử lý form Sign-in & Sign-up
-// Toàn bộ 5 tab của profile.html do assets/js/profile.js quản lý độc lập.
+// Chuyên trách: Đồng bộ Header Auth/Profile Toggle trên mọi trang + Xử lý form Sign-in, Sign-up & Social OAuth
+// Toàn bộ các tab của profile.html do assets/js/profile.js quản lý độc lập.
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const USERS_DB_KEY = "feng_shui_registered_users";
@@ -17,6 +17,24 @@
         gender: "male",
         element: "fire",
         password: "Demo@1234",
+    };
+
+    const SOCIAL_PROVIDERS = {
+        google: {
+            label: "Google",
+            mockName: "Nguyễn Ngọc Lân",
+            mockEmail: "ngoclan.google@gmail.com",
+        },
+        facebook: {
+            label: "Facebook",
+            mockName: "Nguyễn Ngọc Lân",
+            mockEmail: "ngoclan.fb@facebook.com",
+        },
+        x: {
+            label: "X (Twitter)",
+            mockName: "Ngọc Lân",
+            mockEmail: "ngoclan.x@x.com",
+        },
     };
 
     const ELEMENT_LABELS = {
@@ -157,7 +175,7 @@
         }
     };
 
-    // 2. TIỆN ÍCH VALIDATE & ĐỘ MẠNH MẬT KHẨU (SIGN-IN / SIGN-UP)
+    // 2. TIỆN ÍCH VALIDATE & ĐỘ MẠNH MẬT KHẨU
     const setFieldError = (inputEl, errorId, message) => {
         const errEl = document.getElementById(errorId);
         if (!inputEl || !errEl) return;
@@ -201,41 +219,72 @@
         });
     };
 
-    const bindSignupElementPicker = () => {
-        const group = document.getElementById("signup-element-group");
-        if (!group || group.dataset.bound === "true") return;
-        group.dataset.bound = "true";
-        const hiddenInput = document.getElementById(group.dataset.elementPicker);
+    // 3. MÔ PHỎNG ĐĂNG NHẬP MẠNG XÃ HỘI (Sẵn sàng thay bằng endpoint OAuth 2.0 khi nối Backend)
+    const bindSocialAuthButtons = () => {
+        const alertId = document.body.dataset.page === "signup" ? "signup-alert" : "signin-alert";
 
-        group.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-select-element]");
-            if (!btn) return;
-            const chosenElement = btn.dataset.selectElement;
-            if (hiddenInput) hiddenInput.value = chosenElement;
-            group.querySelectorAll("[data-select-element]").forEach((b) => {
-                const isSel = b === btn;
-                b.classList.toggle("is-active", isSel);
-                b.setAttribute("aria-pressed", String(isSel));
+        document.querySelectorAll("[data-auth-provider]").forEach((btn) => {
+            if (btn.dataset.socialBound === "true") return;
+            btn.dataset.socialBound = "true";
+
+            btn.addEventListener("click", () => {
+                const providerKey = btn.dataset.authProvider;
+                const provider = SOCIAL_PROVIDERS[providerKey];
+                if (!provider) return;
+
+                const labelSpan = btn.querySelector("span");
+                const originalText = labelSpan?.textContent || provider.label;
+                btn.disabled = true;
+                if (labelSpan) labelSpan.textContent = `Đang kết nối ${provider.label}...`;
+
+                const activeTheme = document.documentElement.getAttribute("data-theme") || DEFAULT_DEMO_USER.element;
+                const existing = getCurrentUser();
+
+                setTimeout(() => {
+                    saveCurrentUser({
+                        ...DEFAULT_DEMO_USER,
+                        ...(existing || {}),
+                        name: existing?.name || provider.mockName,
+                        email: provider.mockEmail,
+                        element: existing?.element || activeTheme,
+                        authProvider: providerKey,
+                    });
+
+                    showBannerAlert(
+                        alertId,
+                        `Đã kết nối ${provider.label} thành công! Đang chuyển vào Hồ sơ Bản mệnh...`,
+                        "success",
+                    );
+
+                    setTimeout(() => {
+                        window.location.href = "./profile.html";
+                    }, 450);
+                }, 380);
             });
-            if (typeof window.setFengShuiTheme === "function") {
-                window.setFengShuiTheme(chosenElement);
-            }
         });
     };
 
     const initAuthForms = () => {
         bindPasswordToggles();
-        bindSignupElementPicker();
+        bindSocialAuthButtons();
 
+        // Đánh giá độ mạnh mật khẩu (4 nấc bar + fallback meter)
         const pwInputSignup = document.getElementById("signup-password");
+        const pwWrapSignup = document.getElementById("signup-pw-strength");
+        const pwBarsSignup = document.getElementById("signup-pw-bars");
         const pwMeterSignup = document.getElementById("signup-pw-meter");
         const pwLabelSignup = document.getElementById("signup-pw-strength-text");
-        if (pwInputSignup && pwMeterSignup && pwLabelSignup && pwInputSignup.dataset.meterBound !== "true") {
+
+        if (pwInputSignup && pwLabelSignup && pwInputSignup.dataset.meterBound !== "true") {
             pwInputSignup.dataset.meterBound = "true";
             pwInputSignup.addEventListener("input", () => {
                 const { score, label } = evaluatePasswordStrength(pwInputSignup.value);
-                pwMeterSignup.value = score;
-                pwMeterSignup.textContent = `${score}/4`;
+                if (pwWrapSignup) pwWrapSignup.dataset.strength = String(score);
+                if (pwBarsSignup) pwBarsSignup.setAttribute("aria-valuenow", String(score));
+                if (pwMeterSignup) {
+                    pwMeterSignup.value = score;
+                    pwMeterSignup.textContent = `${score}/4`;
+                }
                 pwLabelSignup.textContent = `Độ mạnh mật khẩu: ${label}`;
             });
         }
@@ -249,7 +298,15 @@
             });
         });
 
-        // Đăng nhập nhanh bằng tài khoản mặc định Nguyễn Ngọc Lân (13/01/1987)
+        const termsCheckbox = document.getElementById("signup-terms");
+        if (termsCheckbox && termsCheckbox.dataset.clearBound !== "true") {
+            termsCheckbox.dataset.clearBound = "true";
+            termsCheckbox.addEventListener("change", () => {
+                if (termsCheckbox.checked) setFieldError(termsCheckbox, "signup-terms-error", "");
+            });
+        }
+
+        // Đăng nhập nhanh bằng tài khoản Demo
         document.querySelectorAll("[data-auth-action='demo-login']").forEach((btn) => {
             btn.onclick = () => {
                 saveCurrentUser({ ...DEFAULT_DEMO_USER });
@@ -262,7 +319,7 @@
                 e.preventDefault();
                 showBannerAlert(
                     "signin-alert",
-                    "Chế độ bản tĩnh (Frontend): Bấm 'Dùng thử tài khoản Demo' (Nguyễn Ngọc Lân — 13/01/1987, mật khẩu Demo@1234) hoặc tạo tài khoản mới ở trang Đăng ký.",
+                    "Chế độ bản tĩnh (Frontend): Bấm 'Dùng thử nhanh tài khoản Demo' (mật khẩu Demo@1234), kết nối Google/Facebook/X hoặc tạo tài khoản mới ở trang Đăng ký.",
                     "success",
                 );
             };
@@ -322,7 +379,7 @@
             });
         }
 
-        // Submit Form Đăng Ký
+        // Submit Form Đăng Ký (gọn 4 trường, tự giữ theme đang chọn và dẫn vào Profile thiết lập ngày giờ sinh)
         const signupForm = document.getElementById("form-signup");
         if (signupForm && signupForm.dataset.bound !== "true") {
             signupForm.dataset.bound = "true";
@@ -333,8 +390,6 @@
                 const pwInput = document.getElementById("signup-password");
                 const confirmInput = document.getElementById("signup-confirm");
                 const termsInput = document.getElementById("signup-terms");
-                const birthInput = document.getElementById("signup-birthdate");
-                const elementVal = document.getElementById("signup-element-input")?.value || "fire";
 
                 let isValid = true;
                 if (nameInput.value.trim().length < 2) {
@@ -378,12 +433,12 @@
 
                 if (!isValid) return;
 
+                const currentTheme = document.documentElement.getAttribute("data-theme") || DEFAULT_DEMO_USER.element;
                 const newUser = {
                     ...DEFAULT_DEMO_USER,
                     name: nameInput.value.trim(),
                     email: emailInput.value.trim(),
-                    element: elementVal,
-                    birthdate: birthInput?.value || DEFAULT_DEMO_USER.birthdate,
+                    element: currentTheme,
                     password: pwInput.value.trim(),
                 };
 
@@ -394,7 +449,11 @@
                 localStorage.setItem(USERS_DB_KEY, JSON.stringify(registered));
                 saveCurrentUser(newUser);
 
-                showBannerAlert("signup-alert", "Tạo tài khoản thành công! Đang vào Hồ sơ bản mệnh...", "success");
+                showBannerAlert(
+                    "signup-alert",
+                    "Tạo tài khoản thành công! Đang vào Hồ sơ thiết lập Bản mệnh...",
+                    "success",
+                );
                 setTimeout(() => {
                     window.location.href = "./profile.html";
                 }, 500);

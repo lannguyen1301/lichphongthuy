@@ -822,8 +822,94 @@
     }
 }
 
+// ==========================================================================
+// 5. BENTO TAB 5 (NỔI BẬT 2 CỘT), TOOLTIP Z-INDEX, TAB 9 & TAB 10 ANIMATIONS
+// ==========================================================================
+.util-history-card--featured {
+    grid-column: span 2;
+
+    .util-history-card__title {
+        font-size: 2.3rem;
+    }
+
+    .util-history-card__date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    @include abs.screen(sm) {
+        grid-column: auto;
+    }
+}
+
+.util-history-card:hover,
+.util-history-card:focus-visible,
+.util-bio-stat-card:hover,
+.util-bio-stat-card:focus-visible,
+.util-bento-item:hover,
+.util-bento-item:focus-visible {
+    z-index: 25;
+}
+
+.util-bio-inline-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-right: 0.35rem;
+
+    &--good {
+        color: #059669;
+    }
+
+    &--warn {
+        color: #b45309;
+    }
+}
+
+.util-bio-stat-card.is-critical {
+    animation: utilBioCriticalPulse 2.2s ease-in-out infinite;
+}
+
+.util-bio-meter__fill--sheen {
+    position: relative;
+    overflow: hidden;
+    transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 45%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+        animation: utilBarSheen 2.8s ease-in-out infinite;
+    }
+}
+
+.util-fs-card[data-fs-anim="metal"]:hover .util-bento-item__icon-box img {
+    animation: utilFsMetal 0.9s ease-in-out infinite;
+}
+.util-fs-card[data-fs-anim="fire"]:hover .util-bento-item__icon-box img {
+    animation: utilFsFire 0.85s ease-in-out infinite;
+}
+.util-fs-card[data-fs-anim="wood"]:hover .util-bento-item__icon-box img {
+    animation: utilFsWood 1.1s ease-in-out infinite;
+}
+.util-fs-card[data-fs-anim="water"]:hover .util-bento-item__icon-box img {
+    animation: utilFsWater 1s ease-in-out infinite;
+}
+.util-fs-card[data-fs-anim="earth"]:hover .util-bento-item__icon-box img {
+    animation: utilFsEarth 0.95s ease-in-out infinite;
+}
+.util-fs-card[data-fs-anim="sacred"]:hover .util-bento-item__icon-box img {
+    animation: utilFsSacred 1.05s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .util-bio-chart-stage .util-bio-wave-path {
+    .util-bio-chart-stage .util-bio-wave-path,
+    .util-bio-stat-card.is-critical,
+    .util-bio-meter__fill--sheen::after,
+    .util-fs-card:hover .util-bento-item__icon-box img {
         animation: none !important;
         stroke-dashoffset: 0;
     }

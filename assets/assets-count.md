@@ -1,3 +1,0 @@
-# assets folder
-
-## js folder

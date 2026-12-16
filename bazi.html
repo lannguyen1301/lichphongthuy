@@ -5,15 +5,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lập Lá Số Bát Tự (Tứ Trụ Tử Bình) &amp; Phân Tích Dụng Thần Ngũ Hành</title>
+    <meta name="description"
+        content="An sao Tứ Trụ Năm - Tháng - Ngày - Giờ, phân tích vượng suy Nhật Chủ, khuyết mệnh Ngũ Hành và 8 Đại Vận cuộc đời." />
+    <link rel="canonical" href="https://lichphongthuy.vn/bazi.html" />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title" content="Lập Lá Số Bát Tự Tử Bình &amp; Dụng Thần Ngũ Hành | Lịch Phong Thủy" />
+    <meta property="og:description"
+        content="An sao Tứ Trụ Năm - Tháng - Ngày - Giờ, phân tích vượng suy Nhật Chủ, khuyết mệnh Ngũ Hành và 8 Đại Vận cuộc đời." />
+    <meta property="og:url" content="https://lichphongthuy.vn/bazi.html" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Favicon & Manifest -->
     <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
     <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Scripts -->
     <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
     <link rel="stylesheet" href="./assets/css/main.css" />
     <script src="./assets/js/script.js"></script>
 </head>
+
 
 <body>
     <!-- 1. Header dùng chung -->
@@ -145,14 +164,14 @@
                                 <div class="bento-picker__nav">
                                     <button type="button" class="bento-picker__step" id="bazi-year-prev-range"
                                         title="Lùi 12 năm">
-                                        &#10094;
+                                        <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
                                     </button>
                                     <span class="bento-picker__range" id="bazi-year-range-label">
                                         2016 – 2027
                                     </span>
                                     <button type="button" class="bento-picker__step" id="bazi-year-next-range"
                                         title="Tiến 12 năm">
-                                        &#10095;
+                                        <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
                                     </button>
                                 </div>
                                 <ul class="bento-picker__grid bento-picker__grid--years" id="bazi-year-list"
@@ -304,7 +323,8 @@
                                     id="bazi-jump-day-link">
                                     <img src="./assets/icons/calendarDay.svg" alt="" aria-hidden="true" />
                                     <span>Xem chi tiết Ngày này</span>
-                                    <span aria-hidden="true">&#8594;</span>
+                                    <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right"
+                                            aria-hidden="true"></i></span>
                                 </a>
 
                                 <img src="./assets/icons/zodiac/horse.svg" alt="" aria-hidden="true"
@@ -633,7 +653,7 @@
 
                     <button type="button" class="day-term-modal__close" id="bazi-term-modal-close"
                         aria-label="Đóng hộp thoại giải nghĩa" title="Đóng (Esc)">
-                        &#10005;
+                        <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                     </button>
                 </header>
 
@@ -662,7 +682,7 @@
 
                     <a href="./utilities.html" class="btn day-term-modal__btn-seo" id="bazi-term-modal-seo-link">
                         <span id="bazi-term-modal-seo-label">Tra cứu Từ điển Cổ học</span>
-                        <span aria-hidden="true">&#8594;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                     </a>
                 </footer>
             </div>
@@ -684,6 +704,8 @@
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/bento-picker.js"></script>
     <script src="./assets/js/bazi.js"></script>
+
+    <script src="./assets/js/tts-reader.js" defer></script>
 </body>
 
 </html>

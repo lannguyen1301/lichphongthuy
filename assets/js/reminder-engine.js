@@ -1,5 +1,5 @@
 // assets/js/reminder-engine.js
-// Bộ máy Thời Vận Cá Nhân (Âm lịch + Bát Tự + Cung Phi + Hoàng Đạo + Kinh Dịch + Nhịp Sinh Học),
+// Bộ máy Thời Vận Cá Nhân (Âm lịch + Bát Tự 4 Trụ + Tử Vi Mệnh-Thân-Cục + 4 Hạn Năm + Thần Số Học Đầy Đủ + Cung Phi + Hoàng Đạo + Kinh Dịch + Nhịp Sinh Học),
 // Nối thật API ./api/holidays/buddhism.json & fasting-presets.json,
 // Chấm Hợp/Xung Người thân, Nhắc Trước (T-1) / Trong Ngày (T-0), Chuông Header & Xuất .ics
 (() => {
@@ -9,6 +9,14 @@
     const REMINDER_STATE_KEY = "feng_shui_reminder_state";
 
     const pad = (n) => String(n).padStart(2, "0");
+
+    const escapeHtmlSafe = (str) =>
+        String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
 
     const ELEMENT_META = {
         metal: {
@@ -69,9 +77,24 @@
     };
 
     const STEM_ELEMENTS = ["wood", "wood", "fire", "fire", "earth", "earth", "metal", "metal", "water", "water"];
+    const BRANCH_ELEMENTS = [
+        "water",
+        "earth",
+        "wood",
+        "wood",
+        "earth",
+        "fire",
+        "fire",
+        "earth",
+        "metal",
+        "metal",
+        "earth",
+        "water",
+    ];
     const BRANCH_KEYS = ["ty", "suu", "dan", "mao", "thin", "ty_snake", "ngo", "mui", "than", "dau", "tuat", "hoi"];
     const BRANCH_CLASH = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5];
     const BRANCH_HARM = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8];
+    const BRANCH_DESTRUCT = [9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2];
     const BRANCH_SIX_HARMONY = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
     const BRANCH_TRINE_GROUPS = [
         [0, 4, 8],
@@ -79,6 +102,107 @@
         [2, 6, 10],
         [3, 7, 11],
     ];
+
+    const TAM_TAI_MAP = {
+        0: [2, 3, 4],
+        4: [2, 3, 4],
+        8: [2, 3, 4], // Thân - Tý - Thìn -> Dần, Mão, Thìn
+        2: [8, 9, 10],
+        6: [8, 9, 10],
+        10: [8, 9, 10], // Dần - Ngọ - Tuất -> Thân, Dậu, Tuất
+        5: [11, 0, 1],
+        9: [11, 0, 1],
+        1: [11, 0, 1], // Tỵ - Dậu - Sửu -> Hợi, Tý, Sửu
+        11: [5, 6, 7],
+        3: [5, 6, 7],
+        7: [5, 6, 7], // Hợi - Mão - Mùi -> Tỵ, Ngọ, Mùi
+    };
+
+    const PENALTY_PAIRS = [
+        [0, 3],
+        [2, 5],
+        [5, 8],
+        [2, 8],
+        [1, 10],
+        [10, 7],
+        [1, 7],
+    ];
+
+    const HOANG_OC_6 = [
+        { name: "Nhất Cát", isBad: false, note: "Cát lợi — thuận xây dựng, an cư lạc nghiệp" },
+        { name: "Nhị Nghi", isBad: false, note: "Cát lợi — hưng vượng, nhà cửa sinh tài" },
+        { name: "Tam Địa Sát", isBad: true, note: "Phạm Hoang Ốc — dễ hao tổn sức khỏe nếu động thổ" },
+        { name: "Tứ Tấn Tài", isBad: false, note: "Cát lợi — phúc lộc song toàn, thuận khởi công" },
+        { name: "Ngũ Thọ Tử", isBad: true, note: "Phạm Hoang Ốc — tránh đứng tên xây cất, nên mượn tuổi" },
+        { name: "Lục Hoang Ốc", isBad: true, note: "Phạm Hoang Ốc — khó tụ khí, nên trì hoãn hoặc mượn tuổi" },
+    ];
+
+    const CUC_MAP = {
+        1: { name: "Kim Tứ Cục", key: "metal", num: 4 },
+        2: { name: "Thủy Nhị Cục", key: "water", num: 2 },
+        3: { name: "Hỏa Lục Cục", key: "fire", num: 6 },
+        4: { name: "Thổ Ngũ Cục", key: "earth", num: 5 },
+        5: { name: "Mộc Tam Cục", key: "wood", num: 3 },
+    };
+
+    const MENH_CHU_BY_CHI = [
+        "Tham Lang",
+        "Cự Môn",
+        "Lộc Tồn",
+        "Văn Khúc",
+        "Liêm Trinh",
+        "Vũ Khúc",
+        "Phá Quân",
+        "Vũ Khúc",
+        "Liêm Trinh",
+        "Văn Khúc",
+        "Lộc Tồn",
+        "Cự Môn",
+    ];
+
+    const THAN_CHU_BY_CHI = [
+        "Linh Tinh",
+        "Thiên Tướng",
+        "Thiên Lương",
+        "Thiên Đồng",
+        "Văn Xương",
+        "Thiên Cơ",
+        "Hỏa Tinh",
+        "Thiên Tướng",
+        "Thiên Lương",
+        "Thiên Đồng",
+        "Văn Xương",
+        "Thiên Cơ",
+    ];
+
+    const PYTHAGORAS_LETTER_VAL = {
+        A: 1,
+        J: 1,
+        S: 1,
+        B: 2,
+        K: 2,
+        T: 2,
+        C: 3,
+        L: 3,
+        U: 3,
+        D: 4,
+        M: 4,
+        V: 4,
+        E: 5,
+        N: 5,
+        W: 5,
+        F: 6,
+        O: 6,
+        X: 6,
+        G: 7,
+        P: 7,
+        Y: 7,
+        H: 8,
+        Q: 8,
+        Z: 8,
+        I: 9,
+        R: 9,
+    };
 
     const HAC_THAN_DIRS = [
         "Đông Bắc",
@@ -214,7 +338,6 @@
         },
     };
 
-    // Ma trận 8x8 Văn Vương (Hàng = Thượng quái 1..8, Cột = Hạ quái 1..8: Càn, Đoài, Ly, Chấn, Tốn, Khảm, Cấn, Khôn)
     const KING_WEN_MATRIX = [
         [1, 10, 13, 25, 44, 6, 33, 12],
         [43, 58, 49, 17, 28, 47, 31, 45],
@@ -245,7 +368,6 @@
         { key: "intuit", name: "Trực giác", period: 38, color: "#8b5cf6" },
     ];
 
-    // Kỳ ăn chay mặc định (sẽ tự đồng bộ bổ sung từ ./api/holidays/fasting-presets.json)
     const VEGAN_PLANS = {
         nhi_trai: { label: "Nhị trai (2 ngày/tháng)", days: [1, 15], shortDays: [1, 15] },
         tam_trai: { label: "Tam trai (3 ngày/tháng)", days: [1, 15, 30], shortDays: [1, 15, 29] },
@@ -270,7 +392,6 @@
     };
 
     let buddhistHolidaysCache = [];
-
     let buddhistLoaded = false;
     let ichingMapCache = null;
     let ichingLoadPromise = null;
@@ -313,7 +434,6 @@
         password: "Demo@1234",
     };
 
-    // Chuẩn hóa JSON API lễ Phật giáo (tương thích chuẩn ./api/holidays/buddhism.json)
     const normalizeBuddhistItems = (raw) => {
         const list = Array.isArray(raw) ? raw : raw?.data || raw?.events || raw?.holidays || [];
         const normalized = [];
@@ -328,8 +448,8 @@
             const isLunar = !item.calendar_type || item.calendar_type === "lunar";
             if (!isLunar) return;
 
-            let lDay = Number(item.day || item.lunarDay || item.lunar_day || 0);
-            let lMonth = Number(item.month || item.lunarMonth || item.lunar_month || 0);
+            const lDay = Number(item.day || item.lunarDay || item.lunar_day || 0);
+            const lMonth = Number(item.month || item.lunarMonth || item.lunar_month || 0);
             const lastDayRule = item.rule?.type === "last_day_of_lunar_month" || lDay === 30;
 
             if (lDay >= 1 && lDay <= 30 && lMonth >= 1 && lMonth <= 12) {
@@ -340,7 +460,6 @@
         return normalized;
     };
 
-    // Nạp đồng thời API buddhism.json & fasting-presets.json từ ./api/holidays/
     const loadBuddhistHolidays = async () => {
         if (buddhistLoaded) return buddhistHolidaysCache;
         buddhistLoaded = true;
@@ -352,7 +471,7 @@
                 if (parsed.length > 0) buddhistHolidaysCache = parsed;
             }
         } catch (err) {
-            // Dùng DEFAULT_BUDDHIST_HOLIDAYS dự phòng
+            // Giữ mảng rỗng nếu thiếu API
         }
 
         try {
@@ -470,16 +589,263 @@
         window.dispatchEvent(new Event("reminder-updated"));
     };
 
-    const computeLifePathNumber = (birthdateStr) => {
-        const digits = String(birthdateStr || "").replace(/\D/g, "");
-        if (digits.length < 8) return 1;
-        let sum = digits.split("").reduce((acc, ch) => acc + Number(ch), 0);
-        while (sum > 9 && ![11, 22, 33].includes(sum)) {
+    // ==================== BỘ TÍNH THẦN SỐ HỌC PYTHAGORAS ĐẦY ĐỦ (HỌ TÊN + NGÀY SINH) ====================
+    const reducePythagoras = (num, keepMaster = true) => {
+        let sum = Number(num) || 0;
+        while (sum > 9 && !(keepMaster && (sum === 11 || sum === 22 || sum === 33))) {
             sum = String(sum)
                 .split("")
                 .reduce((acc, ch) => acc + Number(ch), 0);
         }
-        return sum;
+        return sum || 1;
+    };
+
+    const computeLifePathNumber = (birthdateStr) => {
+        const digits = String(birthdateStr || "").replace(/\D/g, "");
+        if (digits.length < 8) return 1;
+        const sum = digits.split("").reduce((acc, ch) => acc + Number(ch), 0);
+        return reducePythagoras(sum, true);
+    };
+
+    const calcFullNumerology = (fullName = "", birthdateStr = "", targetDate = new Date()) => {
+        const lifePath = computeLifePathNumber(birthdateStr);
+        const [, bm, bd] = String(birthdateStr || "")
+            .split("-")
+            .map(Number);
+        const attitude = bm && bd ? reducePythagoras(bd + bm, false) : 1;
+        const personalYear = bm && bd ? reducePythagoras(bd + bm + targetDate.getFullYear(), false) : 1;
+        const personalMonth = reducePythagoras(personalYear + (targetDate.getMonth() + 1), false);
+
+        const cleanName = String(fullName || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toUpperCase()
+            .replace(/[^A-Z\s]/g, " ")
+            .trim();
+
+        const words = cleanName.split(/\s+/).filter(Boolean);
+        let totalSum = 0;
+        let vowelSum = 0;
+        let consonantSum = 0;
+
+        const isBaseVowel = (ch) => ch === "A" || ch === "E" || ch === "I" || ch === "O" || ch === "U";
+
+        words.forEach((word) => {
+            for (let i = 0; i < word.length; i++) {
+                const ch = word[i];
+                const val = PYTHAGORAS_LETTER_VAL[ch] || 0;
+                if (!val) continue;
+                totalSum += val;
+                const prev = word[i - 1] || "";
+                const next = word[i + 1] || "";
+                const isYAsVowel = ch === "Y" && !isBaseVowel(prev) && !isBaseVowel(next);
+                if (isBaseVowel(ch) || isYAsVowel) vowelSum += val;
+                else consonantSum += val;
+            }
+        });
+
+        const hasName = totalSum > 0;
+        return {
+            hasName,
+            lifePath,
+            expression: hasName ? reducePythagoras(totalSum, true) : lifePath,
+            soulUrge: hasName && vowelSum > 0 ? reducePythagoras(vowelSum, true) : lifePath,
+            personality: hasName && consonantSum > 0 ? reducePythagoras(consonantSum, true) : lifePath,
+            attitude,
+            personalYear,
+            personalMonth,
+        };
+    };
+
+    // ==================== BỘ TÍNH TỬ VI CƠ BẢN (MỆNH – THÂN – CỤC) & 4 HẠN NĂM ====================
+    const calcTuViCore = (lunarYear, lunarMonth, hourChiIdx, hourKnown = true, gender = "male") => {
+        if (!window.LunarEngine || !lunarYear) return null;
+        const CAN = window.LunarEngine.THIEN_CAN;
+        const CHI = window.LunarEngine.DIA_CHI;
+
+        const yCan = (lunarYear + 6) % 10;
+        const yChi = (lunarYear + 8) % 12;
+        const isYangYear = yCan % 2 === 0;
+        const yinYangLabel = `${isYangYear ? "Dương" : "Âm"} ${gender === "female" ? "Nữ" : "Nam"}`;
+        const thanChu = THAN_CHU_BY_CHI[yChi] || "";
+
+        if (!hourKnown) {
+            return {
+                hourKnown: false,
+                yinYangLabel,
+                amDuongLy: "Cần giờ sinh để lập Cung Mệnh – Thân",
+                menhCanChi: "Ẩn giờ sinh",
+                thanChi: "Ẩn giờ sinh",
+                cucName: "Chưa định Cục",
+                cucKey: "earth",
+                menhChu: "—",
+                thanChu,
+            };
+        }
+
+        const safeMonth = Math.min(12, Math.max(1, Number(lunarMonth) || 1));
+        const safeHour = Math.min(11, Math.max(0, Number(hourChiIdx) || 0));
+        const menhChi = (2 + (safeMonth - 1) - safeHour + 24) % 12;
+        const thanChi = (2 + (safeMonth - 1) + safeHour) % 12;
+
+        // Ngũ Hổ Độn tìm Thiên Can cung Mệnh
+        const danCan = ((yCan % 5) * 2 + 2) % 10;
+        const offsetFromDan = (menhChi - 2 + 12) % 12;
+        const menhCan = (danCan + offsetFromDan) % 10;
+
+        // Ngũ Hành Cục từ Nạp Âm (menhCan, menhChi)
+        const canVal = Math.floor(menhCan / 2) + 1;
+        const chiVal = Math.floor(menhChi / 2) % 3;
+        let napAmSum = canVal + chiVal;
+        if (napAmSum > 5) napAmSum -= 5;
+        const cuc = CUC_MAP[napAmSum] || CUC_MAP[3];
+
+        const isYangMenh = menhChi % 2 === 0;
+        const amDuongLy = isYangYear === isYangMenh ? "Âm Dương thuận lý" : "Âm Dương nghịch lý";
+
+        return {
+            hourKnown: true,
+            yinYangLabel,
+            amDuongLy,
+            menhCanChi: `${CAN[menhCan]} ${CHI[menhChi]}`,
+            menhChiName: CHI[menhChi],
+            thanChi: CHI[thanChi],
+            cucName: cuc.name,
+            cucKey: cuc.key,
+            cucNum: cuc.num,
+            menhChu: MENH_CHU_BY_CHI[menhChi] || "",
+            thanChu,
+        };
+    };
+
+    const calcAnnualAfflictions = (lunarYear, targetYear = new Date().getFullYear()) => {
+        if (!window.LunarEngine || !lunarYear) return null;
+        const CAN = window.LunarEngine.THIEN_CAN;
+        const CHI = window.LunarEngine.DIA_CHI;
+
+        const tuoiMu = Math.max(1, targetYear - lunarYear + 1);
+        const bChi = (lunarYear + 8) % 12;
+        const tCan = (targetYear + 6) % 10;
+        const tChi = (targetYear + 8) % 12;
+        const targetYearCanChi = `${CAN[tCan]} ${CHI[tChi]}`;
+
+        // 1. Tam Tai
+        const ttList = TAM_TAI_MAP[bChi] || [];
+        const ttIdx = ttList.indexOf(tChi);
+        const tamTai =
+            ttIdx !== -1
+                ? {
+                      key: "tamtai",
+                      label: "Tam Tai",
+                      isBad: true,
+                      status: `Phạm năm thứ ${ttIdx + 1}`,
+                      detail:
+                          ttIdx === 1
+                              ? "Năm giữa Tam Tai — tránh mở rộng mạo hiểm, giữ nền tảng sẵn có."
+                              : "Thận trọng khi khởi sự lớn, đi xa và giấy tờ tài chính.",
+                  }
+                : {
+                      key: "tamtai",
+                      label: "Tam Tai",
+                      isBad: false,
+                      status: "Không phạm",
+                      detail: `Năm ${targetYearCanChi} bình an, không rơi vào chu kỳ 3 năm Tam Tai.`,
+                  };
+
+        // 2. Thái Tuế
+        const isPenalty = PENALTY_PAIRS.some(([a, b]) => (a === bChi && b === tChi) || (b === bChi && a === tChi));
+        let thaiTue;
+        if (bChi === tChi) {
+            thaiTue = {
+                key: "thaitue",
+                label: "Thái Tuế",
+                isBad: true,
+                status: "Trực Thái Tuế",
+                detail: "Năm bản mệnh — dễ có biến động lớn, nên giữ tâm bình tĩnh và hành sự chắc chắn.",
+            };
+        } else if (BRANCH_CLASH[bChi] === tChi) {
+            thaiTue = {
+                key: "thaitue",
+                label: "Thái Tuế",
+                isBad: true,
+                status: "Xung Thái Tuế",
+                detail: "Địa chi Lục Xung — đề phòng thay đổi công việc, di chuyển hoặc tranh chấp.",
+            };
+        } else if (BRANCH_HARM[bChi] === tChi) {
+            thaiTue = {
+                key: "thaitue",
+                label: "Thái Tuế",
+                isBad: true,
+                status: "Hại Thái Tuế",
+                detail: "Chú ý lời ăn tiếng nói, quan hệ hợp tác và kiểm tra kỹ hợp đồng.",
+            };
+        } else if (BRANCH_DESTRUCT[bChi] === tChi) {
+            thaiTue = {
+                key: "thaitue",
+                label: "Thái Tuế",
+                isBad: true,
+                status: "Phá Thái Tuế",
+                detail: "Dễ gặp trục trặc nhỏ giữa chừng — nên có phương án dự phòng tài chính.",
+            };
+        } else if (isPenalty) {
+            thaiTue = {
+                key: "thaitue",
+                label: "Thái Tuế",
+                isBad: true,
+                status: "Hình Thái Tuế",
+                detail: "Giữ kỷ luật pháp lý, tránh nóng nảy hay vướng vào thị phi.",
+            };
+        } else {
+            thaiTue = {
+                key: "thaitue",
+                label: "Thái Tuế",
+                isBad: false,
+                status: "Không phạm",
+                detail: `Tuổi ${CHI[bChi]} không phạm Thái Tuế trong năm ${targetYearCanChi}.`,
+            };
+        }
+
+        // 3. Kim Lâu
+        const klRem = tuoiMu % 9;
+        const klMap = {
+            1: { status: "Kim Lâu Thân", detail: "Kỵ đứng tên xây nhà, cưới hỏi cho bản thân." },
+            3: { status: "Kim Lâu Thê", detail: "Hạn liên quan đến người bạn đời nếu tiến hành đại sự." },
+            6: { status: "Kim Lâu Tử", detail: "Cân nhắc mượn tuổi khi khởi công xây dựng để giữ hòa khí gia đạo." },
+            8: { status: "Kim Lâu Lục Súc", detail: "Thận trọng khi đầu tư trang trại, kinh doanh lớn." },
+        };
+        const kimLau = klMap[klRem]
+            ? { key: "kimlau", label: "Kim Lâu", isBad: true, ...klMap[klRem] }
+            : {
+                  key: "kimlau",
+                  label: "Kim Lâu",
+                  isBad: false,
+                  status: "Không phạm",
+                  detail: `Tuổi mụ ${tuoiMu} không phạm Kim Lâu — thuận lợi đại sự.`,
+              };
+
+        // 4. Hoang Ốc
+        const hoIdx = tuoiMu >= 10 ? (Math.floor(tuoiMu / 10) - 1 + (tuoiMu % 10)) % 6 : (tuoiMu - 1) % 6;
+        const hoObj = HOANG_OC_6[hoIdx] || HOANG_OC_6[0];
+        const hoangOc = {
+            key: "hoangoc",
+            label: "Hoang Ốc",
+            isBad: hoObj.isBad,
+            status: hoObj.name,
+            detail: hoObj.note,
+        };
+
+        const items = [tamTai, thaiTue, kimLau, hoangOc];
+        const warnCount = items.filter((i) => i.isBad).length;
+
+        return {
+            targetYear,
+            targetYearCanChi,
+            tuoiMu,
+            warnCount,
+            items,
+        };
     };
 
     const calcCungPhi = (lunarYear, gender = "male") => {
@@ -608,20 +974,22 @@
         const birth = new Date(y, m - 1, d);
         const target = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
         const daysAlive = Math.floor((target - birth) / 86400000);
+        const isFutureBirth = daysAlive < 0;
 
         let sum = 0;
         const items = BIO_CYCLES.map((c) => {
             const rad = (2 * Math.PI * daysAlive) / c.period;
-            const pct = Math.round(Math.sin(rad) * 100);
-            const isRising = Math.cos(rad) >= 0;
+            const pct = isFutureBirth ? 0 : Math.round(Math.sin(rad) * 100);
+            const isRising = isFutureBirth ? true : Math.cos(rad) >= 0;
             sum += pct;
-            const isCritical = Math.abs(pct) <= 12;
-            const isPeak = pct >= 75;
+            const isCritical = !isFutureBirth && Math.abs(pct) <= 12;
+            const isPeak = !isFutureBirth && pct >= 75;
             return { ...c, pct, isRising, isCritical, isPeak };
         });
 
         return {
             daysAlive,
+            isFutureBirth,
             avgPct: Math.round(sum / items.length),
             items,
             criticalItems: items.filter((i) => i.isCritical),
@@ -646,12 +1014,14 @@
         };
     };
 
-    // Hồ sơ Bản mệnh đầy đủ (Hỗ trợ cả Tứ Trụ & Tam Trụ khi không nhớ giờ sinh)
-    const buildUserDestinyProfile = (user) => {
+    // Tóm tắt Bát Tự (4 Trụ + tỷ lệ 5 Hành thiếu/vượng + Dụng/Hỷ/Kỵ Thần)
+    const calcBaziSummary = (user) => {
         if (!window.LunarEngine || !user?.birthdate) return null;
         const [y, m, d] = String(user.birthdate).split("-").map(Number);
         if (!y || !m || !d) return null;
 
+        const CAN = window.LunarEngine.THIEN_CAN;
+        const CHI = window.LunarEngine.DIA_CHI;
         const hourKnown = user.birthHourKnown !== false && user.birthHourKey !== "unknown";
         const hourIdx = hourKnown ? Math.max(0, BRANCH_KEYS.indexOf(user.birthHourKey || "mao")) : 3;
         const repHour24 = hourIdx === 0 ? 0 : hourIdx * 2 - 1;
@@ -661,21 +1031,120 @@
         const yearStemIdx = (baziYear + 6) % 10;
         const yearChiIdx = (baziYear + 8) % 12;
         const monthStemIdx = ((yearStemIdx % 5) * 2 + info.lunarMonth + 1) % 10;
+        const monthChiIdx = (info.lunarMonth + 1) % 12;
         const dayStemIdx = (info.jd + 9) % 10;
+        const dayChiIdx = info.dayChiIdx;
         const ratStemIdx = ((dayStemIdx % 5) * 2) % 10;
         const hourStemIdx = (ratStemIdx + hourIdx) % 10;
 
         const dmKey = STEM_ELEMENTS[dayStemIdx];
         const dmMeta = ELEMENT_META[dmKey];
+
+        const pillars = [
+            {
+                key: "year",
+                label: "Trụ Năm",
+                can: CAN[yearStemIdx],
+                chi: CHI[yearChiIdx],
+                canEl: STEM_ELEMENTS[yearStemIdx],
+                chiEl: BRANCH_ELEMENTS[yearChiIdx],
+                hidden: false,
+            },
+            {
+                key: "month",
+                label: "Trụ Tháng",
+                can: CAN[monthStemIdx],
+                chi: CHI[monthChiIdx],
+                canEl: STEM_ELEMENTS[monthStemIdx],
+                chiEl: BRANCH_ELEMENTS[monthChiIdx],
+                hidden: false,
+            },
+            {
+                key: "day",
+                label: "Trụ Ngày (Nhật Chủ)",
+                can: CAN[dayStemIdx],
+                chi: CHI[dayChiIdx],
+                canEl: dmKey,
+                chiEl: BRANCH_ELEMENTS[dayChiIdx],
+                isDayMaster: true,
+                hidden: false,
+            },
+            hourKnown
+                ? {
+                      key: "hour",
+                      label: "Trụ Giờ",
+                      can: CAN[hourStemIdx],
+                      chi: CHI[hourIdx],
+                      canEl: STEM_ELEMENTS[hourStemIdx],
+                      chiEl: BRANCH_ELEMENTS[hourIdx],
+                      hidden: false,
+                  }
+                : {
+                      key: "hour",
+                      label: "Trụ Giờ",
+                      can: "Ẩn",
+                      chi: "giờ",
+                      canEl: "",
+                      chiEl: "",
+                      hidden: true,
+                  },
+        ];
+
+        const counts = { metal: 0, wood: 0, water: 0, fire: 0, earth: 0 };
+        pillars.forEach((p) => {
+            if (p.hidden) return;
+            if (p.canEl) counts[p.canEl]++;
+            if (p.chiEl) counts[p.chiEl]++;
+        });
+        const totalChars = hourKnown ? 8 : 6;
+        const elemOrder = ["wood", "fire", "earth", "metal", "water"];
+        const elementStats = elemOrder.map((k) => ({
+            key: k,
+            vn: ELEMENT_META[k].vn,
+            name: ELEMENT_META[k].name,
+            count: counts[k],
+            pct: Math.round((counts[k] / totalChars) * 100),
+        }));
+
+        const missingElements = elementStats.filter((e) => e.count === 0).map((e) => e.vn);
         const pillarsElem = hourKnown
             ? [STEM_ELEMENTS[yearStemIdx], STEM_ELEMENTS[monthStemIdx], dmKey, STEM_ELEMENTS[hourStemIdx]]
             : [STEM_ELEMENTS[yearStemIdx], STEM_ELEMENTS[monthStemIdx], dmKey];
         const supportCount = pillarsElem.filter((k) => k === dmKey || k === dmMeta.genBy).length;
-
         const isWeak = hourKnown ? supportCount <= 2 : supportCount <= 1;
         const yongShinKey = isWeak ? dmMeta.genBy : dmMeta.generates;
         const xiShinKey = isWeak ? dmKey : dmMeta.controls;
         const jiShinKey = isWeak ? dmMeta.controls : dmMeta.genBy;
+
+        return {
+            mode: hourKnown ? "Tứ Trụ" : "Tam Trụ (ẩn giờ)",
+            hourKnown,
+            dayMasterName: `${CAN[dayStemIdx]} ${dmMeta.vn}`,
+            dayMasterKey: dmKey,
+            strengthLabel: isWeak ? "Thân Nhược (cần bổ trợ)" : "Thân Vượng (cần tiết khí)",
+            yongShinKey,
+            xiShinKey,
+            jiShinKey,
+            yongShinMeta: ELEMENT_META[yongShinKey],
+            xiShinMeta: ELEMENT_META[xiShinKey],
+            jiShinMeta: ELEMENT_META[jiShinKey],
+            pillars,
+            elementStats,
+            missingElements,
+        };
+    };
+
+    // Hồ sơ Bản mệnh đầy đủ (Tứ Trụ + Tử Vi + 4 Hạn Năm + Thần Số Học + Cung Phi + Hoàng Đạo + Kinh Dịch)
+    const buildUserDestinyProfile = (user) => {
+        if (!window.LunarEngine || !user?.birthdate) return null;
+        const [y, m, d] = String(user.birthdate).split("-").map(Number);
+        if (!y || !m || !d) return null;
+
+        const hourKnown = user.birthHourKnown !== false && user.birthHourKey !== "unknown";
+        const hourIdx = hourKnown ? Math.max(0, BRANCH_KEYS.indexOf(user.birthHourKey || "mao")) : 3;
+        const repHour24 = hourIdx === 0 ? 0 : hourIdx * 2 - 1;
+        const info = window.LunarEngine.getFullDayInfo(d, m, y, repHour24);
+        const baziSummary = calcBaziSummary(user);
 
         const yearNapAmElemKey = info.yearNapAm.endsWith("Kim")
             ? "metal"
@@ -687,33 +1156,40 @@
                   ? "fire"
                   : "earth";
 
+        const numerology = calcFullNumerology(user.name || "", user.birthdate);
+        const tuViCore = calcTuViCore(info.lunarYear, info.lunarMonth, hourIdx, hourKnown, user.gender || "male");
+        const annualAfflictions = calcAnnualAfflictions(info.lunarYear, new Date().getFullYear());
+
         return {
             solarStr: `${pad(d)}/${pad(m)}/${y}`,
             lunarStr: `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}`,
             lunarYear: info.lunarYear,
             lunarMonth: info.lunarMonth,
             lunarDay: info.lunarDay,
-            calculationMode: hourKnown ? "Tứ Trụ" : "Tam Trụ (ẩn giờ)",
+            calculationMode: baziSummary?.mode || (hourKnown ? "Tứ Trụ" : "Tam Trụ (ẩn giờ)"),
             hourKnown,
             yearCanChi: info.yearCanChi,
             yearChiIdx: info.yearChiIdx,
-            baziYearChiIdx: yearChiIdx,
+            baziYearChiIdx: ((m < 2 || (m === 2 && d < 4) ? y - 1 : y) + 8) % 12,
             yearZodiacFile: info.yearZodiacFile,
             yearNapAm: info.yearNapAm,
             yearNapAmElemKey,
-            dayMasterName: `${window.LunarEngine.THIEN_CAN[dayStemIdx]} ${dmMeta.vn}`,
-            dayMasterKey: dmKey,
-            yongShinKey,
-            xiShinKey,
-            jiShinKey,
-            lifePath: computeLifePathNumber(user.birthdate),
+            dayMasterName: baziSummary?.dayMasterName || "",
+            dayMasterKey: baziSummary?.dayMasterKey || "fire",
+            yongShinKey: baziSummary?.yongShinKey || "wood",
+            xiShinKey: baziSummary?.xiShinKey || "fire",
+            jiShinKey: baziSummary?.jiShinKey || "metal",
+            baziSummary,
+            tuViCore,
+            annualAfflictions,
+            numerology,
+            lifePath: numerology.lifePath,
             cungPhi: calcCungPhi(info.lunarYear, user.gender || "male"),
             westernZodiac: getWesternZodiac(m, d),
             birthHexagram: calcBirthHexagram(info.yearChiIdx, info.lunarMonth, info.lunarDay, hourIdx, hourKnown),
         };
     };
 
-    // Chấm độ Hợp / Xung tuổi giữa Chủ tài khoản & Người thân
     const evaluateCompatibility = (ownerDestiny, memberDestiny) => {
         if (!ownerDestiny || !memberDestiny) return null;
         let score = 68;
@@ -1021,7 +1497,7 @@
                 const names = todayEval.bio.criticalItems.map((c) => `${c.name} (${c.pct}%)`).join(", ");
                 items.push({
                     scope: "today",
-                    title: `Nhịp Sinh Học chạm Ngày Giao Điểm (0%)`,
+                    title: "Nhịp Sinh Học chạm Ngày Giao Điểm (0%)",
                     detail: `Chu kỳ ${names} đang đổi pha hôm nay — nên làm việc điều độ, tránh quyết định vội vàng.`,
                 });
             }
@@ -1060,7 +1536,6 @@
             }
         }
 
-        // Nhắc sinh nhật người thân trong vòng 3 ngày tới
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         getFamilyList().forEach((m) => {
             const [, bm, bd] = String(m.birthdate || "")
@@ -1082,7 +1557,6 @@
             }
         });
 
-        // Nhắc Ngày giỗ Âm lịch
         if (rem.types.lunarAnniversaries) {
             getAnniversaries().forEach((a) => {
                 const up = resolveUpcomingAnniversary(a, now);
@@ -1138,10 +1612,10 @@
             document.body.appendChild(toast);
         }
 
-        const bodyHtml = lines.map((l) => `<p>${l}</p>`).join("");
+        const bodyHtml = lines.map((l) => `<p>${escapeHtmlSafe(l)}</p>`).join("");
         toast.innerHTML = `
             <div class="fs-reminder-toast__head">
-                <strong class="fs-reminder-toast__title">${title}</strong>
+                <strong class="fs-reminder-toast__title">${escapeHtmlSafe(title)}</strong>
                 <button type="button" class="fs-reminder-toast__close" aria-label="Đóng thông báo">&#10005;</button>
             </div>
             <div class="fs-reminder-toast__body">${bodyHtml}</div>
@@ -1288,21 +1762,15 @@
 
         lines.push("END:VCALENDAR");
         const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+        const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(blob);
+        link.href = blobUrl;
         link.download = `lich-an-chay-ban-menh-${now.getFullYear()}.ics`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
     };
-
-    const escapeHtmlSafe = (str) =>
-        String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
 
     const syncHeaderNotifBell = () => {
         const root = document.getElementById("header-notif-root");
@@ -1409,6 +1877,7 @@
     window.ReminderEngine = {
         VEGAN_PLANS,
         BRANCH_KEYS,
+        ELEMENT_META,
         DEFAULT_VEGETARIAN_CFG,
         DEFAULT_REMINDER_CFG,
         DEFAULT_USER_TEMPLATE,
@@ -1420,6 +1889,10 @@
         getReminderState,
         saveReminderState,
         calcBiorhythmSnapshot,
+        calcBaziSummary,
+        calcTuViCore,
+        calcAnnualAfflictions,
+        calcFullNumerology,
         buildUserDestinyProfile,
         evaluateCompatibility,
         evaluateVeganDate,

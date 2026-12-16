@@ -334,6 +334,15 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
 
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
     // ==================== 1. ĐỌC PROFILE NGƯỜI DÙNG (TỪ auth.js) & TÍNH TƯƠNG HỢP ====================
     const getUserProfileMeta = () => {
         try {
@@ -347,12 +356,10 @@
 
             let chiIdx = -1;
             let yearCanChi = "";
+
             if (user.birthdate && /^\d{4}-\d{2}-\d{2}$/.test(user.birthdate)) {
                 const [by, bm, bd] = user.birthdate.split("-").map(Number);
-                if (user.inputCalendar === "lunar") {
-                    chiIdx = (((by + 8) % 12) + 12) % 12;
-                    yearCanChi = `Tuổi ${CHI_NAMES[chiIdx]}`;
-                } else if (window.LunarEngine?.getFullDayInfo) {
+                if (window.LunarEngine?.getFullDayInfo) {
                     const birthInfo = window.LunarEngine.getFullDayInfo(bd, bm, by);
                     chiIdx = birthInfo.yearChiIdx;
                     yearCanChi = birthInfo.yearCanChi || `Tuổi ${CHI_NAMES[chiIdx]}`;
@@ -893,15 +900,13 @@
         const menuEl = document.getElementById("clock-loc-menu");
         if (!menuEl || !citiesData.length) return;
 
-        const q = String(query || "")
-            .trim()
-            .toLowerCase();
+        const q = normalizeSearch(query);
         const now = new Date();
         const activeId = activeCityObj?.id || "hcm";
 
         const filtered = citiesData.filter((c) => {
             if (!q) return true;
-            const hay = `${c.name} ${c.country} ${c.region || ""} ${(c.landmarks || []).join(" ")}`.toLowerCase();
+            const hay = normalizeSearch(`${c.name} ${c.country} ${c.region || ""} ${(c.landmarks || []).join(" ")}`);
             return hay.includes(q);
         });
 
@@ -1227,16 +1232,23 @@
     };
 
     // ==================== 7. MODAL GIẢI THÍCH 4 TRỤ & HÀNH SỰ CÁ NHÂN HÓA ====================
+    let lastFocusedBeforePillarModal = null;
+
     const closePillarModal = () => {
         const modal = document.getElementById("clock-pillar-modal");
-        if (!modal) return;
+        if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = "";
+        if (lastFocusedBeforePillarModal && typeof lastFocusedBeforePillarModal.focus === "function") {
+            lastFocusedBeforePillarModal.focus();
+            lastFocusedBeforePillarModal = null;
+        }
     };
 
     const openPillarModal = (pillarKey, customHourObj = null) => {
         const modal = document.getElementById("clock-pillar-modal");
         if (!modal || !latestClockContext) return;
+        lastFocusedBeforePillarModal = document.activeElement;
 
         const { parts, dayInfo, currentHourInfo } = latestClockContext;
         const targetHour = customHourObj || currentHourInfo;
@@ -1345,6 +1357,7 @@
 
         modal.hidden = false;
         document.body.style.overflow = "hidden";
+        document.getElementById("clock-pillar-modal-close")?.focus();
     };
 
     // ==================== 8. THỜI TIẾT & MẶT TRỜI MỌC/LẶN (Open-Meteo) ====================

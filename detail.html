@@ -35,7 +35,7 @@
             <nav class="detail-page__top-bar" aria-label="Điều hướng bài viết lịch sử">
                 <div class="detail-page__top-left">
                     <a href="./index.html" class="btn detail-page__back-btn" id="detail-back-link">
-                        <span aria-hidden="true">&#8592;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-left" aria-hidden="true"></i></span>
                         <span>Quay lại Lịch Tháng</span>
                     </a>
 
@@ -48,14 +48,14 @@
                 <div class="detail-page__top-right">
                     <a href="#!" class="btn detail-page__step-btn" id="detail-prev-item-btn"
                         title="Xem sự kiện trước đó trong tháng">
-                        <span aria-hidden="true">&#10094;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i></span>
                         <span class="detail-page__step-text">Sự kiện trước</span>
                     </a>
 
                     <a href="#!" class="btn detail-page__step-btn" id="detail-next-item-btn"
                         title="Xem sự kiện tiếp theo trong tháng">
                         <span class="detail-page__step-text">Sự kiện tiếp</span>
-                        <span aria-hidden="true">&#10095;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></span>
                     </a>
 
                     <button type="button" class="btn detail-page__share-btn" id="detail-copy-link-btn"
@@ -70,13 +70,15 @@
                 <div class="row detail-hero__row">
                     <!-- Cột Trái (7 cột): Khung Ảnh Bìa 16:9 (Bấm vào để Phóng to Lightbox) -->
                     <div class="col-7 col-lg-12">
-                        <figure class="detail-hero__media" id="detail-hero-figure" title="Bấm vào ảnh để phóng to">
-                            <img src="./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg"
-                                alt="Hình ảnh nhân vật và sự kiện lịch sử" class="detail-hero__img"
+                        <figure class="detail-hero__media is-loading" id="detail-hero-figure"
+                            title="Bấm vào ảnh để phóng to">
+                            <img alt="Hình ảnh nhân vật và sự kiện lịch sử" class="detail-hero__img"
                                 id="article-hero-img" />
                             <button type="button" class="detail-hero__zoom-badge" id="detail-zoom-trigger"
                                 aria-label="Phóng to hình ảnh">
-                                <span>🔍 Phóng to ảnh</span>
+                                <img src="./assets/icons/search.svg" alt="" aria-hidden="true"
+                                    class="detail-hero__zoom-icon icon" />
+                                <span>Phóng to ảnh</span>
                             </button>
                         </figure>
                     </div>
@@ -191,21 +193,79 @@
                             <p>Đang tải dữ liệu lịch sử...</p>
                         </div>
 
-                        <!-- Thư viện hình ảnh tư liệu lấy từ ./assets/images/{figures|events}/{folder}/ -->
-                        <div class="detail-gallery" id="article-gallery-section">
+                        <!-- Thư viện hình ảnh tư liệu (Slider) từ api/media/*.json -->
+                        <div class="detail-gallery" id="article-gallery-section" hidden>
                             <div class="detail-gallery__head">
                                 <div class="detail-gallery__title-group">
                                     <h3 class="detail-gallery__title">Tư liệu Hình ảnh Lưu trữ</h3>
-                                    <p class="detail-gallery__sub">Hình ảnh nhân vật và bối cảnh lịch sử</p>
+                                    <p class="detail-gallery__sub" id="article-gallery-sub">Hình ảnh nhân vật và bối
+                                        cảnh lịch sử</p>
                                 </div>
 
-                                <span class="detail-gallery__hint-badge">
-                                    <span aria-hidden="true">🔍</span>
-                                    <span>Bấm vào ảnh để phóng to</span>
-                                </span>
+                                <div class="detail-gallery__controls">
+                                    <span class="detail-gallery__counter" id="gallery-counter">1 / 1</span>
+                                    <button type="button" class="detail-gallery__nav-btn" id="gallery-prev-btn"
+                                        aria-label="Ảnh trước">
+                                        <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="detail-gallery__nav-btn" id="gallery-next-btn"
+                                        aria-label="Ảnh tiếp theo">
+                                        <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
+                                    </button>
+                                </div>
                             </div>
 
-                            <div class="detail-gallery__grid" id="article-gallery-grid"></div>
+                            <div class="detail-gallery__grid detail-gallery__grid--slider" id="article-gallery-grid">
+                            </div>
+                        </div>
+
+                        <!-- Khung Video Tư liệu & Danh sách phát từ api/media/*.json -->
+                        <!-- Khung Video Tư liệu (hỗ trợ linh hoạt 16:9 và 9:16) -->
+                        <div class="detail-video" id="article-video-section" hidden>
+                            <div class="detail-video__head">
+                                <div class="detail-video__title-group">
+                                    <h3 class="detail-video__title">Video Tư liệu Lịch sử</h3>
+                                    <p class="detail-video__sub" id="article-video-sub">Chọn tư liệu bên dưới để xem</p>
+                                </div>
+
+                                <div class="detail-video__controls">
+                                    <span class="detail-video__count-badge" id="article-video-count">0 video</span>
+                                    <button type="button" class="detail-video__nav-btn" id="video-prev-btn"
+                                        aria-label="Video trước" hidden>
+                                        <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
+                                    </button>
+                                    <button type="button" class="detail-video__nav-btn" id="video-next-btn"
+                                        aria-label="Video tiếp theo" hidden>
+                                        <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="detail-video__player-wrap">
+                                <div class="detail-video__stage" id="article-video-stage" data-ratio="16:9">
+                                    <video id="article-video-player" class="detail-video__player" controls playsinline
+                                        preload="metadata"></video>
+
+                                    <img id="article-video-poster" class="detail-video__poster"
+                                        alt="Ảnh bìa video tư liệu lịch sử" hidden />
+
+                                    <div id="article-video-embed" class="detail-video__embed" hidden></div>
+
+                                    <button type="button" class="detail-video__big-play" id="article-video-big-play"
+                                        aria-label="Phát video">
+                                        <span class="detail-video__big-play-icon" aria-hidden="true"></span>
+                                    </button>
+
+                                    <div class="detail-video__error" id="article-video-error" hidden></div>
+                                </div>
+
+                                <div class="detail-video__now-playing">
+                                    <span class="detail-video__now-badge" id="article-video-index">Video 1 / 1</span>
+                                    <strong class="detail-video__now-title" id="article-video-title"></strong>
+                                </div>
+                            </div>
+
+                            <div class="detail-video__playlist" id="article-video-playlist" role="list"></div>
                         </div>
 
                         <!-- Nguồn sử liệu tham khảo (historical_sources từ JSON) -->
@@ -227,16 +287,20 @@
                                 <span class="detail-sidebar__count" id="related-events-count">0 mục</span>
                             </div>
 
-                            <!-- Bộ lọc nhanh Tất cả / Việt Nam / Quốc tế -->
-                            <div class="detail-sidebar__filters" role="group" aria-label="Lọc sự kiện trong tháng">
-                                <button type="button" class="detail-sidebar__filter-btn is-active"
-                                    data-related-filter="all">
+                            <!-- Bộ lọc nhanh Tất cả / Việt Nam / Quốc tế (Segmented Control trượt mượt đồng bộ toàn web) -->
+                            <div class="segmented-control segmented-control--sm detail-sidebar__segmented"
+                                id="detail-related-filter" role="tablist" aria-label="Lọc sự kiện trong tháng"
+                                style="--seg-count: 3; --seg-index: 0">
+                                <button type="button" role="tab" aria-selected="true"
+                                    class="segmented-control__item is-active" data-related-filter="all">
                                     Tất cả
                                 </button>
-                                <button type="button" class="detail-sidebar__filter-btn" data-related-filter="vn">
+                                <button type="button" role="tab" aria-selected="false" class="segmented-control__item"
+                                    data-related-filter="vn">
                                     Việt Nam
                                 </button>
-                                <button type="button" class="detail-sidebar__filter-btn" data-related-filter="intl">
+                                <button type="button" role="tab" aria-selected="false" class="segmented-control__item"
+                                    data-related-filter="intl">
                                     Quốc tế
                                 </button>
                             </div>
@@ -256,12 +320,26 @@
         <figure class="detail-lightbox__figure">
             <button type="button" class="detail-lightbox__close" id="detail-lightbox-close"
                 aria-label="Đóng ảnh phóng to">
-                &#10005;
+                <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="detail-lightbox__nav detail-lightbox__nav--prev" id="detail-lightbox-prev"
+                aria-label="Ảnh trước" hidden>
+                <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
             </button>
             <img src="" alt="" class="detail-lightbox__img" id="detail-lightbox-img" />
+            <button type="button" class="detail-lightbox__nav detail-lightbox__nav--next" id="detail-lightbox-next"
+                aria-label="Ảnh tiếp theo" hidden>
+                <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
+            </button>
             <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
         </figure>
     </div>
+
+    <!-- Khung Sticky Ad Rails 2 bên hông (màn hình rộng >= 1440px) -->
+    <div id="ad-rails-root"></div>
+    <script>
+        load("#ad-rails-root", "./templates/ad-rails.html");
+    </script>
 
     <!-- 4. Footer dùng chung -->
     <footer id="footer" class="footer"></footer>
@@ -270,13 +348,19 @@
     </script>
 
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/history-engine.js"></script>
+    <script src="./assets/js/bento-picker.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/detail.js"></script>
+
+    <script src="./assets/js/tts-reader.js" defer></script>
 </body>
 
 </html>

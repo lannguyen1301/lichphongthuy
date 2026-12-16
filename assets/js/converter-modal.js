@@ -1,6 +1,13 @@
 // assets/js/converter-modal.js
-// Chuyên trách duy nhất Bento Modal Đổi Ngày Âm ⇄ Dương (Gọi trực tiếp window.LunarEngine)
+// Chuyên trách Bento Modal Đổi Ngày Âm ⇄ Dương (window.LunarEngine):
+// - Khóa biên năm 1900–2100, khung năm chứa đúng năm đang chọn
+// - Đảo chiều Dương ⇄ Âm giữ nguyên cặp ngày tương ứng + gắn data-convert-mode để đổi vị trí 2 thẻ kết quả
+// - Gắn link động cho 4 thẻ thông số (Can chi ngày, Can chi tháng, Nạp âm, Tiết khí) + hỗ trợ bàn phím & Ctrl+Click
+// - Nhảy ngày tại chỗ cho 6 trang Lịch & quản lý focus bàn phím chuẩn a11y
 (() => {
+    const MIN_YEAR = 1900;
+    const MAX_YEAR = 2100;
+
     let isModalKeyBound = false;
     let convertMode = "solar2lunar";
     let selectedInputDay = 7;
@@ -8,8 +15,34 @@
     let selectedInputYear = 2026;
     let yearGridStart = 2020;
     let resolvedSolarDate = { day: 7, month: 11, year: 2026 };
+    let resolvedLunarDate = { day: 1, month: 1, year: 2026, leap: 0 };
+    let lastFocusedBeforeModal = null;
 
     const pad = (n) => String(n).padStart(2, "0");
+
+    const escapeHtml = (str) =>
+        String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    const toSlug = (str) =>
+        String(str || "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
+
+    const getYearWindowStart = (year) => {
+        const clamped = Math.min(MAX_YEAR, Math.max(MIN_YEAR, Number(year) || new Date().getFullYear()));
+        const start = Math.floor((clamped - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+        return Math.min(start, MAX_YEAR - 11);
+    };
 
     const setConvText = (id, value) => {
         const el = document.getElementById(id);
@@ -53,12 +86,25 @@
         "Tháng Chạp",
     ];
 
+    const closeModalDropdowns = (modal) => {
+        modal?.querySelectorAll("details[open]").forEach((dd) => dd.removeAttribute("open"));
+    };
+
     const toggleConverterModal = (forceOpen = null) => {
         const modal = document.getElementById("converter-modal");
         const triggerBtn = document.getElementById("widget-trigger-btn");
         if (!modal) return;
 
-        const shouldOpen = forceOpen !== null ? forceOpen : modal.hidden;
+        const isCurrentlyOpen = !modal.hidden;
+        const shouldOpen = forceOpen !== null ? Boolean(forceOpen) : !isCurrentlyOpen;
+        if (shouldOpen === isCurrentlyOpen) return;
+
+        if (shouldOpen) {
+            lastFocusedBeforeModal = document.activeElement;
+        } else {
+            closeModalDropdowns(modal);
+        }
+
         modal.hidden = !shouldOpen;
 
         if (triggerBtn) {
@@ -67,6 +113,13 @@
         }
 
         document.body.style.overflow = shouldOpen ? "hidden" : "";
+
+        if (shouldOpen) {
+            document.getElementById("converter-modal-close")?.focus();
+        } else if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+        }
     };
 
     window.openConverterModal = toggleConverterModal;
@@ -75,9 +128,15 @@
         const dayListEl = document.getElementById("conv-day-list");
         const monthListEl = document.getElementById("conv-month-list");
         const yearListEl = document.getElementById("conv-year-list");
+        const prevRangeBtn = document.getElementById("conv-year-prev-range");
+        const nextRangeBtn = document.getElementById("conv-year-next-range");
 
         if (!dayListEl || !monthListEl || !yearListEl) return;
 
+        selectedInputYear = Math.min(
+            MAX_YEAR,
+            Math.max(MIN_YEAR, Number(selectedInputYear) || new Date().getFullYear()),
+        );
         const maxDays =
             convertMode === "solar2lunar" ? new Date(selectedInputYear, selectedInputMonth, 0).getDate() : 30;
 
@@ -101,9 +160,14 @@
         }
         monthListEl.innerHTML = monthsHtml;
 
-        setConvText("conv-year-range-label", `${yearGridStart} - ${yearGridStart + 11}`);
+        yearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, yearGridStart));
+        const endYear = Math.min(MAX_YEAR, yearGridStart + 11);
+        setConvText("conv-year-range-label", `${yearGridStart} – ${endYear}`);
+        if (prevRangeBtn) prevRangeBtn.disabled = yearGridStart <= MIN_YEAR;
+        if (nextRangeBtn) nextRangeBtn.disabled = endYear >= MAX_YEAR;
+
         let yearsHtml = "";
-        for (let y = yearGridStart; y < yearGridStart + 12; y++) {
+        for (let y = yearGridStart; y <= endYear; y++) {
             const isSel = y === selectedInputYear;
             yearsHtml += `<li><button type="button" role="option" aria-selected="${isSel}" data-conv-year="${y}" class="converter-modal__option-btn ${isSel ? "is-selected" : ""}">${y}</button></li>`;
         }
@@ -129,6 +193,45 @@
             leapToggleBtn.setAttribute("aria-pressed", String(isChecked));
             leapStatusText.textContent = isChecked ? "Đang chọn: Tháng Nhuận" : "Tính theo: Tháng thường";
         }
+    };
+
+    // Gắn liên kết động + chuẩn a11y cho 4 thẻ thông số Can chi ngày, Can chi tháng, Nạp âm, Tiết khí
+    const syncStatCardLinks = (sDay, sMonth, sYear, info) => {
+        const modal = document.getElementById("converter-modal");
+        if (!modal) return;
+        const cards = modal.querySelectorAll(".converter-modal__stat-card");
+        if (!cards.length) return;
+
+        const isoDate = `${sYear}-${pad(sMonth)}-${pad(sDay)}`;
+        const dmyStr = `${pad(sDay)}/${pad(sMonth)}/${sYear}`;
+        const linkConfigs = [
+            {
+                href: `./day.html?date=${isoDate}`,
+                title: `Mở trang Chi Tiết Ngày ${dmyStr} (${info.dayCanChi})`,
+            },
+            {
+                href: `./index.html?date=${isoDate}`,
+                title: `Mở Lịch Tháng ${pad(sMonth)}/${sYear} (${info.monthCanChi})`,
+            },
+            {
+                href: `./utilities.html?napam=${toSlug(info.dayNapAm)}#fengshui`,
+                title: `Tra cứu Mệnh ngày ${info.dayNapAm} trong Từ điển Cổ học`,
+            },
+            {
+                href: `./utilities.html?term=${toSlug(info.solarTerm)}#solarterm`,
+                title: `Tra cứu Tiết ${info.solarTerm} trong bảng 24 Tiết Khí`,
+            },
+        ];
+
+        cards.forEach((card, idx) => {
+            const cfg = linkConfigs[idx];
+            if (!cfg) return;
+            card.dataset.convHref = cfg.href;
+            card.setAttribute("role", "link");
+            card.setAttribute("tabindex", "0");
+            card.setAttribute("title", cfg.title);
+            card.setAttribute("aria-label", cfg.title);
+        });
     };
 
     const runConversionAndRender = () => {
@@ -168,7 +271,15 @@
         const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
         if (!info) return;
 
+        resolvedLunarDate = {
+            day: info.lunarDay,
+            month: info.lunarMonth,
+            year: info.lunarYear,
+            leap: info.lunarLeap ? 1 : 0,
+        };
+
         syncLeapToggleUI(info.lunarLeap);
+        syncStatCardLinks(sDay, sMonth, sYear, info);
 
         setConvText("conv-res-solar", `${pad(sDay)}/${pad(sMonth)}/${sYear}`);
         setConvText("conv-res-weekday", info.bilingualWeekday);
@@ -235,23 +346,24 @@
 
         if (hoursGrid && Array.isArray(info.goodHourCards)) {
             hoursGrid.innerHTML = info.goodHourCards
-                .map(
-                    (card) => `
-                        <article class="converter-modal__hour-card" title="Giờ Hoàng Đạo: ${card.hourCanChi} (${card.range})">
+                .map((card) => {
+                    const shortName = String(card.hourCanChi || "").replace(/^Giờ\s+/i, "");
+                    return `
+                        <article class="converter-modal__hour-card" title="Giờ Hoàng Đạo: ${escapeHtml(card.hourCanChi)} (${escapeHtml(card.range)})">
                             <div class="converter-modal__hour-top">
                                 <span class="converter-modal__hour-dot" aria-hidden="true"></span>
-                                <strong class="converter-modal__hour-name">${card.hourCanChi}</strong>
+                                <strong class="converter-modal__hour-name">${escapeHtml(shortName)}</strong>
                             </div>
-                            <span class="converter-modal__hour-time">${card.range}</span>
+                            <span class="converter-modal__hour-time">${escapeHtml(card.range)}</span>
                             <img
-                                src="./assets/icons/zodiac/${card.icon}"
+                                src="./assets/icons/zodiac/${escapeHtml(card.icon)}"
                                 alt=""
                                 aria-hidden="true"
                                 class="converter-modal__hour-zodiac"
                             />
                         </article>
-                    `,
-                )
+                    `;
+                })
                 .join("");
         }
     };
@@ -278,7 +390,7 @@
             if (leapCheckbox) leapCheckbox.checked = Boolean(lunarToday.lunarLeap);
         }
 
-        yearGridStart = Math.floor(selectedInputYear / 12) * 12 - 4;
+        yearGridStart = getYearWindowStart(selectedInputYear);
         renderCustomBentoPickers();
         runConversionAndRender();
     };
@@ -297,6 +409,7 @@
 
         if (modal.dataset.bound === "true") return;
         modal.dataset.bound = "true";
+        modal.dataset.convertMode = convertMode;
 
         const closeBtn = document.getElementById("converter-modal-close");
         const backdrop = document.getElementById("converter-modal-backdrop");
@@ -310,13 +423,63 @@
         const swapBtn = document.getElementById("conv-swap-direction-btn");
         const todayBtn = document.getElementById("conv-btn-today");
         const jumpBtn = document.getElementById("conv-btn-jump");
+        const statsGrid = modal.querySelector(".converter-modal__stats-grid");
         const tabs = modal.querySelectorAll(".converter-modal__tab");
 
         if (closeBtn) closeBtn.onclick = () => toggleConverterModal(false);
         if (backdrop) backdrop.onclick = () => toggleConverterModal(false);
 
+        const openStatCardLink = (href, openInNewTab = false) => {
+            if (!href) return;
+            if (openInNewTab) {
+                window.open(href, "_blank", "noopener,noreferrer");
+                return;
+            }
+            toggleConverterModal(false);
+            window.location.href = href;
+        };
+
+        statsGrid?.addEventListener("click", (e) => {
+            const card = e.target.closest(".converter-modal__stat-card[data-conv-href]");
+            if (!card) return;
+            openStatCardLink(card.dataset.convHref, e.ctrlKey || e.metaKey || e.shiftKey);
+        });
+
+        statsGrid?.addEventListener("auxclick", (e) => {
+            if (e.button !== 1) return;
+            const card = e.target.closest(".converter-modal__stat-card[data-conv-href]");
+            if (!card) return;
+            e.preventDefault();
+            openStatCardLink(card.dataset.convHref, true);
+        });
+
+        statsGrid?.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const card = e.target.closest(".converter-modal__stat-card[data-conv-href]");
+            if (!card) return;
+            e.preventDefault();
+            openStatCardLink(card.dataset.convHref, e.ctrlKey || e.metaKey);
+        });
+
         const switchConvertMode = (nextMode) => {
+            if (nextMode === convertMode) return;
             convertMode = nextMode;
+            modal.dataset.convertMode = convertMode;
+
+            // Giữ đúng cặp ngày tương ứng khi đổi chiều Dương ⇄ Âm
+            if (convertMode === "lunar2solar") {
+                selectedInputDay = resolvedLunarDate.day;
+                selectedInputMonth = resolvedLunarDate.month;
+                selectedInputYear = resolvedLunarDate.year;
+                if (leapCheckbox) leapCheckbox.checked = Boolean(resolvedLunarDate.leap);
+            } else {
+                selectedInputDay = resolvedSolarDate.day;
+                selectedInputMonth = resolvedSolarDate.month;
+                selectedInputYear = resolvedSolarDate.year;
+                if (leapCheckbox) leapCheckbox.checked = false;
+            }
+            yearGridStart = getYearWindowStart(selectedInputYear);
+
             tabs.forEach((t) => {
                 const isMatch = t.dataset.convertMode === convertMode;
                 t.classList.toggle("is-active", isMatch);
@@ -326,7 +489,6 @@
             const isLunarInput = convertMode === "lunar2solar";
             setConvText("conv-day-label", isLunarInput ? "Ngày Âm" : "Ngày Dương");
             setConvText("conv-month-label", isLunarInput ? "Tháng Âm" : "Tháng Dương");
-            if (!isLunarInput && leapCheckbox) leapCheckbox.checked = false;
 
             renderCustomBentoPickers();
             runConversionAndRender();
@@ -353,10 +515,15 @@
         [dayDropdown, monthDropdown, yearDropdown].forEach((current) => {
             if (!current) return;
             current.ontoggle = () => {
+                current.querySelector("summary")?.setAttribute("aria-expanded", String(current.open));
                 if (current.open) {
                     [dayDropdown, monthDropdown, yearDropdown].forEach((other) => {
                         if (other && other !== current) other.removeAttribute("open");
                     });
+                    if (current === yearDropdown) {
+                        yearGridStart = getYearWindowStart(selectedInputYear);
+                        renderCustomBentoPickers();
+                    }
                 }
             };
         });
@@ -394,7 +561,7 @@
         if (prevRangeBtn) {
             prevRangeBtn.onclick = (e) => {
                 e.stopPropagation();
-                yearGridStart -= 12;
+                yearGridStart = Math.max(MIN_YEAR, yearGridStart - 12);
                 renderCustomBentoPickers();
             };
         }
@@ -402,7 +569,7 @@
         if (nextRangeBtn) {
             nextRangeBtn.onclick = (e) => {
                 e.stopPropagation();
-                yearGridStart += 12;
+                yearGridStart = Math.min(MAX_YEAR - 11, yearGridStart + 12);
                 renderCustomBentoPickers();
             };
         }
@@ -414,11 +581,16 @@
                 const { day, month, year } = resolvedSolarDate;
                 toggleConverterModal(false);
 
-                if (
+                const supportsInPlaceJump = Boolean(
                     document.getElementById("month-cal-grid") ||
                     document.getElementById("day-lucdieu-grid") ||
-                    document.getElementById("bazi-pillars-grid")
-                ) {
+                    document.getElementById("bazi-pillars-grid") ||
+                    document.getElementById("week-cal-app") ||
+                    document.getElementById("year-cal-app") ||
+                    document.getElementById("festival-cal-app"),
+                );
+
+                if (supportsInPlaceJump) {
                     window.dispatchEvent(
                         new CustomEvent("converter-jump-to-date", {
                             detail: { year, month, day },

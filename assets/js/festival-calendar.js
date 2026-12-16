@@ -110,6 +110,15 @@
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "");
 
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
     const copyTextSafe = async (text) => {
         if (navigator.clipboard?.writeText) {
             try {
@@ -494,8 +503,10 @@
         setText("festival-planner-year", String(year));
         if (!gridEl || !window.LunarEngine) return;
 
-        const tetConv = window.LunarEngine.convertLunar2Solar(1, 1, year, 0);
-        const hungConv = window.LunarEngine.convertLunar2Solar(10, 3, year, 0);
+        const rawTet = window.LunarEngine.convertLunar2Solar(1, 1, year, 0);
+        const tetConv = rawTet && rawTet.sDay > 0 ? rawTet : { sYear: year, sMonth: 2, sDay: 1 };
+        const rawHung = window.LunarEngine.convertLunar2Solar(10, 3, year, 0);
+        const hungConv = rawHung && rawHung.sDay > 0 ? rawHung : { sYear: year, sMonth: 4, sDay: 18 };
 
         const analyzeSingleHoliday = (dObj) => {
             const w = dObj.getDay();
@@ -621,16 +632,23 @@
             .join("");
     };
 
+    let lastFocusedBeforeGuideModal = null;
+
     const closeGuideModal = () => {
         const modal = document.getElementById("festival-guide-modal");
-        if (!modal) return;
+        if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = "";
+        if (lastFocusedBeforeGuideModal && typeof lastFocusedBeforeGuideModal.focus === "function") {
+            lastFocusedBeforeGuideModal.focus();
+            lastFocusedBeforeGuideModal = null;
+        }
     };
 
     const openGuideModal = (ev) => {
         const modal = document.getElementById("festival-guide-modal");
         if (!modal || !ev) return;
+        lastFocusedBeforeGuideModal = document.activeElement;
 
         setText(
             "festival-guide-category",
@@ -678,6 +696,7 @@
         document.getElementById("festival-guide-day-link")?.setAttribute("href", `./day.html?date=${ev.iso}`);
         modal.hidden = false;
         document.body.style.overflow = "hidden";
+        document.getElementById("festival-guide-close")?.focus();
     };
 
     // ==================== THUẬT TOÁN XẾP LƯỚI BENTO 3 CỘT KHÔNG HỔNG Ô ====================
@@ -902,14 +921,12 @@
 
         const renderYearDropdownList = (query = "") => {
             if (!yearListEl) return;
-            const q = String(query || "")
-                .trim()
-                .toLowerCase();
+            const q = normalizeSearch(query);
             const rows = [];
 
             for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
                 const canChi = `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
-                if (q && !`${y} ${canChi}`.toLowerCase().includes(q)) continue;
+                if (q && !normalizeSearch(`${y} ${canChi}`).includes(q)) continue;
                 rows.push({ y, canChi });
             }
 
@@ -961,7 +978,7 @@
         const renderCustomPickerOptions = () => {
             if (!pickerListEl) return;
             const activePickerTab = app.dataset.pickerTab || "upcoming";
-            const query = (pickerSearchInput?.value || "").trim().toLowerCase();
+            const query = normalizeSearch(pickerSearchInput?.value || "");
 
             const enriched = currentYearEvents
                 .map((ev) => {
@@ -976,7 +993,8 @@
                 .map(({ ev, smart, dispDate }, idx) => {
                     const isSel = ev.id === activeEventId;
                     let matches = true;
-                    if (query) matches = `${ev.displayName} ${dispDate} ${ev.lunarShort}`.toLowerCase().includes(query);
+                    if (query)
+                        matches = normalizeSearch(`${ev.displayName} ${dispDate} ${ev.lunarShort}`).includes(query);
                     else if (activePickerTab === "upcoming")
                         matches = smart.diffDaysFromToday <= 150 || ev.major || idx < 12;
                     else if (activePickerTab === "lunar") matches = ev.calType === "lunar";
@@ -1213,7 +1231,7 @@
         // Lọc sự kiện + Mở rộng theo từng đợt (+24 sự kiện mỗi lần bấm)
         const applyGridFilters = () => {
             const { activeFilter = "all", activeMonth = "all" } = app.dataset;
-            const query = (searchInput?.value || "").trim().toLowerCase();
+            const query = normalizeSearch(searchInput?.value || "");
             const now = new Date();
             const todayIso = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
             const isFilteringSpecific = activeFilter !== "all" || activeMonth !== "all" || Boolean(query);
@@ -1235,9 +1253,9 @@
                 const inMonth = activeMonth === "all" || String(ev.sMonth) === String(activeMonth);
                 const matchQuery =
                     !query ||
-                    `${ev.displayName} ${ev.desc} ${ev.solarShort} ${ev.lunarShort} ${ev.shortTag || ""}`
-                        .toLowerCase()
-                        .includes(query);
+                    normalizeSearch(
+                        `${ev.displayName} ${ev.desc} ${ev.solarShort} ${ev.lunarShort} ${ev.shortTag || ""}`,
+                    ).includes(query);
 
                 if (inMonth && matchQuery) {
                     cAll++;

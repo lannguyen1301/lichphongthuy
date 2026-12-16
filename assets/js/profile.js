@@ -1,13 +1,14 @@
 // assets/js/profile.js
 // Điều khiển trọn bộ profile.html: Banner Bản Mệnh, Radar Thời Vận, Checklist Đời Sống (Life Todo),
-// 4 Thẻ Chỉ Số Mở Rộng (Biorhythm, Cung Phi, Hoàng Đạo, Kinh Dịch),
-// Custom Picker Dương/Âm lịch + Tùy chọn Không nhớ giờ sinh, Gia đình có Hợp/Xung, Ăn chay API, Ngày giỗ & Backup JSON
+// 4 Thẻ Chỉ Số Mở Rộng, Tab "Bản Đồ Huyền Học" (Bát Tự 4 Trụ, Tử Vi Mệnh-Thân-Cục, 4 Hạn Năm, 6 Chỉ Số Thần Số Học, Nhật ký Quẻ/Tarot),
+// Inline Validation chuẩn a11y, Custom Picker Dương/Âm + Tam Trụ, Gia đình Hợp/Xung, Ăn chay, Ngày giỗ & Backup JSON
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const USERS_DB_KEY = "feng_shui_registered_users";
     const FAMILY_STORAGE_KEY = "feng_shui_family_members";
     const ANNIV_STORAGE_KEY = "feng_shui_lunar_anniversaries";
     const LIFE_TODO_KEY = "feng_shui_life_todos_v1";
+    const DIVINATION_JOURNAL_KEY = "feng_shui_divination_journal_v1";
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const STRONG_PW_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
 
@@ -27,6 +28,14 @@
     ];
 
     const ELEM_VN = { metal: "Hành Kim", wood: "Hành Mộc", water: "Hành Thủy", fire: "Hành Hỏa", earth: "Hành Thổ" };
+    const ELEM_SHORT = { metal: "Kim", wood: "Mộc", water: "Thủy", fire: "Hỏa", earth: "Thổ" };
+    const ELEM_COLORS = {
+        wood: "#10b981",
+        fire: "#ef4444",
+        earth: "#d97706",
+        metal: "#64748b",
+        water: "#2563eb",
+    };
 
     let pickerCalMode = "solar"; // "solar" | "lunar"
     let pickerDay = 13;
@@ -43,12 +52,32 @@
         if (el) el.textContent = val;
     };
     const escapeHtml = (str) =>
-        String(str || "")
+        String(str ?? "")
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+
+    const ico = (name, size = "sm") =>
+        `<i class="util-ico${size ? ` util-ico--${size}` : ""} util-ico--${name}" aria-hidden="true"></i>`;
+
+    const setFieldError = (inputId, errorId, message = "") => {
+        const input = document.getElementById(inputId);
+        const errEl = document.getElementById(errorId);
+        const hasErr = Boolean(message);
+        if (input) input.setAttribute("aria-invalid", String(hasErr));
+        if (errEl) {
+            errEl.textContent = message;
+            errEl.hidden = !hasErr;
+        }
+    };
+
+    const bindClearErrorOnInput = (pairs = []) => {
+        pairs.forEach(([inputId, errorId]) => {
+            document.getElementById(inputId)?.addEventListener("input", () => setFieldError(inputId, errorId, ""));
+        });
+    };
 
     const getInitials = (name) => {
         const parts = String(name || "TV")
@@ -96,6 +125,11 @@
         box.focus();
     };
 
+    const getBaziLinkHref = (user) => {
+        const hParam = user.birthHourKnown !== false ? `&hour=${encodeURIComponent(user.birthHourKey || "mao")}` : "";
+        return `./bazi.html?date=${encodeURIComponent(user.birthdate)}${hParam}&gender=${encodeURIComponent(user.gender || "male")}`;
+    };
+
     // ==================== 1. CUSTOM BENTO PICKER (DƯƠNG/ÂM + TAM TRỤ) ====================
     const renderBirthPickers = () => {
         const maxDays = pickerCalMode === "lunar" ? 30 : new Date(pickerYear, pickerMonth, 0).getDate();
@@ -106,6 +140,10 @@
         setText("pf-label-day", `Ngày sinh ${calSuffix}`);
         setText("pf-label-month", `Tháng sinh ${calSuffix}`);
         setText("pf-label-year", `Năm sinh ${calSuffix}`);
+        setText(
+            "pf-day-pop-head",
+            pickerCalMode === "lunar" ? "Chọn ngày sinh Âm lịch (1 - 30)" : "Chọn ngày sinh Dương lịch",
+        );
         setText("pf-day-text", `Ngày ${pad(pickerDay)}`);
         setText("pf-month-text", `Tháng ${pad(pickerMonth)}`);
         setText("pf-year-text", `Năm ${pickerYear}`);
@@ -250,13 +288,13 @@
                 return `
                     <li class="profile-todo-item ${checked ? "is-done" : ""}">
                         <label class="profile-todo-item__label">
-                            <input type="checkbox" data-todo-toggle="${task.id}" ${checked ? "checked" : ""} />
+                            <input type="checkbox" data-todo-toggle="${escapeHtml(task.id)}" ${checked ? "checked" : ""} />
                             <span class="profile-todo-item__tag">${escapeHtml(task.tag)}</span>
                             <span class="profile-todo-item__text">${escapeHtml(task.text)}</span>
                         </label>
                         ${
                             task.isCustom
-                                ? `<button type="button" class="profile-todo-item__del" data-todo-del="${task.id}" aria-label="Xóa nhắc việc">&#10005;</button>`
+                                ? `<button type="button" class="profile-todo-item__del" data-todo-del="${escapeHtml(task.id)}" aria-label="Xóa nhắc việc">&#10005;</button>`
                                 : ""
                         }
                     </li>
@@ -265,13 +303,14 @@
             .join("");
     };
 
-    // ==================== 3. 4 THẺ CHỈ SỐ BẢN MỆNH MỞ RỘNG ====================
+    // ==================== 3. 4 THẺ CHỈ SỐ BẢN MỆNH MỞ RỘNG (TẦNG 3) ====================
     const renderExtendedInsights = (user, todayEval) => {
         if (!todayEval?.destiny) return;
         const { destiny, bio } = todayEval;
 
         // 1. Nhịp sinh học mini 4 thanh
         const bioListEl = document.getElementById("profile-bio-mini-list");
+        const bioNoteEl = document.getElementById("profile-bio-mini-note");
         if (bioListEl && bio) {
             bioListEl.innerHTML = bio.items
                 .map((c, idx) => {
@@ -282,7 +321,7 @@
                             class="profile-bio-mini-row ${c.isCritical ? "is-critical" : ""}"
                             style="--bio-target:${width}%;--bio-delay:${delay}s;--bio-color:${c.color}"
                         >
-                            <span class="profile-bio-mini-row__name">${c.name}</span>
+                            <span class="profile-bio-mini-row__name">${escapeHtml(c.name)}</span>
                             <div class="profile-bio-mini-row__bar" aria-hidden="true">
                                 <span class="profile-bio-mini-row__fill"></span>
                             </div>
@@ -294,12 +333,17 @@
                 })
                 .join("");
 
-            setText(
-                "profile-bio-mini-note",
-                bio.criticalItems.length
-                    ? `⚠️ Lưu ý giao điểm: ${bio.criticalItems.map((i) => i.name).join(", ")}`
-                    : `Năng lượng trung bình hôm nay: ${bio.avgPct > 0 ? `+${bio.avgPct}%` : `${bio.avgPct}%`}`,
-            );
+            if (bioNoteEl) {
+                if (bio.isFutureBirth) {
+                    bioNoteEl.innerHTML = `<span class="profile-inline-note">${ico("alert-triangle")}<span>Ngày sinh đang nằm sau hôm nay</span></span>`;
+                } else if (bio.criticalItems.length) {
+                    const names = escapeHtml(bio.criticalItems.map((i) => i.name).join(", "));
+                    bioNoteEl.innerHTML = `<span class="profile-inline-note">${ico("alert-triangle")}<span>Lưu ý giao điểm: ${names}</span></span>`;
+                } else {
+                    const avgText = bio.avgPct > 0 ? `+${bio.avgPct}%` : `${bio.avgPct}%`;
+                    bioNoteEl.innerHTML = `<span class="profile-inline-note">${ico("sparkle")}<span>Năng lượng trung bình hôm nay: ${avgText}</span></span>`;
+                }
+            }
         }
 
         // 2. Cung Phi Bát Trạch
@@ -309,17 +353,37 @@
             const dirsEl = document.getElementById("profile-cungphi-dirs");
             if (dirsEl) {
                 dirsEl.innerHTML = destiny.cungPhi.good
-                    .map((g) => `<span class="profile-dir-chip"><strong>${g.dir}</strong> • ${g.star}</span>`)
+                    .map(
+                        (g) =>
+                            `<span class="profile-dir-chip"><strong>${escapeHtml(g.dir)}</strong> • ${escapeHtml(g.star)}</span>`,
+                    )
                     .join("");
             }
             setText("profile-cungphi-bad", `Hướng nên tránh: ${destiny.cungPhi.bad.join(", ")}`);
         }
 
-        // 3. Cung Hoàng Đạo & Thần Số Học
+        // 3. Cung Hoàng Đạo (SVG thật) & Thần Số Học 3 chip mini
         if (destiny.westernZodiac) {
             const z = destiny.westernZodiac;
-            setText("profile-zodiac-title", `${z.symbol} ${z.name} • Đường đời ${destiny.lifePath}`);
-            setText("profile-zodiac-meta", `Nguyên tố ${z.element} • ${z.planet} chủ quản (${z.range})`);
+            const iconEl = document.getElementById("profile-zodiac-icon");
+            if (iconEl) iconEl.src = `./assets/icons/horoscope/${z.slug}.svg`;
+            setText("profile-zodiac-title", `${z.name} • Đường đời ${destiny.lifePath}`);
+            setText("profile-zodiac-meta", `Nguyên tố ${z.element} • ${z.planet} (${z.range})`);
+
+            const pillsEl = document.getElementById("profile-num-mini-pills");
+            const num = destiny.numerology;
+            if (pillsEl && num) {
+                pillsEl.innerHTML = [
+                    { label: "Sứ mệnh", val: num.expression },
+                    { label: "Linh hồn", val: num.soulUrge },
+                    { label: `Năm cá nhân ${new Date().getFullYear()}`, val: num.personalYear },
+                ]
+                    .map(
+                        (it) =>
+                            `<a href="./numerology-detail.html?num=${it.val}" title="Xem chi tiết Số ${it.val}">${escapeHtml(it.label)}: <strong>${it.val}</strong></a>`,
+                    )
+                    .join("");
+            }
         }
 
         // 4. Quẻ Kinh Dịch Bản Mệnh
@@ -332,7 +396,254 @@
         }
     };
 
-    // ==================== 4. BANNER + SMART DIGEST + RADAR ====================
+    // ==================== 4. TAB "BẢN ĐỒ HUYỀN HỌC" (BÁT TỰ • TỬ VI • 4 HẠN NĂM • THẦN SỐ • NHẬT KÝ) ====================
+    const loadJournalList = () => {
+        try {
+            const arr = JSON.parse(localStorage.getItem(DIVINATION_JOURNAL_KEY) || "[]");
+            return Array.isArray(arr) ? arr : [];
+        } catch (err) {
+            return [];
+        }
+    };
+
+    const saveJournalList = (list) => {
+        localStorage.setItem(DIVINATION_JOURNAL_KEY, JSON.stringify(list));
+    };
+
+    const renderDivinationJournal = () => {
+        const listEl = document.getElementById("profile-journal-list");
+        if (!listEl) return;
+
+        const items = loadJournalList();
+        if (!items.length) {
+            listEl.innerHTML = `<div class="profile-empty">Chưa có ghi chép nào. Lưu lại quẻ Kinh Dịch hoặc lá Tarot bạn vừa rút để tiện đối chiếu độ ứng nghiệm sau này.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = items
+            .map(
+                (entry) => `
+                    <article class="profile-journal-item">
+                        <div class="profile-journal-item__main">
+                            <div class="profile-journal-item__meta">
+                                <span class="profile-journal-item__tag">${escapeHtml(entry.type || "Chiêm nghiệm")}</span>
+                                <span>${escapeHtml(entry.createdAt || "")}</span>
+                            </div>
+                            <p class="profile-journal-item__note">${escapeHtml(entry.note)}</p>
+                        </div>
+                        <div class="profile-journal-item__actions">
+                            <button
+                                type="button"
+                                class="profile-todo-item__del"
+                                data-del-journal-id="${escapeHtml(entry.id)}"
+                                aria-label="Xóa ghi chép này"
+                                title="Xóa ghi chép"
+                            >&#10005;</button>
+                        </div>
+                    </article>
+                `,
+            )
+            .join("");
+    };
+
+    const renderMetaphysicsTab = (user, destiny) => {
+        if (!destiny) return;
+
+        document.getElementById("meta-open-bazi-btn")?.setAttribute("href", getBaziLinkHref(user));
+
+        // 1. Bát Tự 4 Trụ & Phân bổ 5 Hành
+        const bazi = destiny.baziSummary;
+        if (bazi) {
+            setText("meta-bazi-mode-tag", `${bazi.mode} • ${bazi.strengthLabel}`);
+            const pillarsEl = document.getElementById("meta-bazi-pillars");
+            if (pillarsEl) {
+                pillarsEl.innerHTML = bazi.pillars
+                    .map((p) => {
+                        const cls = [
+                            "profile-bazi-pillar",
+                            p.isDayMaster ? "is-day-master" : "",
+                            p.hidden ? "is-hidden-pillar" : "",
+                        ]
+                            .filter(Boolean)
+                            .join(" ");
+                        const elemPair = p.hidden
+                            ? "Không nhớ giờ sinh"
+                            : `${ELEM_SHORT[p.canEl] || ""} • ${ELEM_SHORT[p.chiEl] || ""}`;
+                        return `
+                            <article class="${cls}">
+                                <span class="profile-bazi-pillar__label">${escapeHtml(p.label)}</span>
+                                <strong class="profile-bazi-pillar__canchi">${escapeHtml(p.can)} ${escapeHtml(p.chi)}</strong>
+                                <span class="profile-bazi-pillar__elems">${escapeHtml(elemPair)}</span>
+                            </article>
+                        `;
+                    })
+                    .join("");
+            }
+
+            const elemsEl = document.getElementById("meta-bazi-elements");
+            if (elemsEl) {
+                elemsEl.innerHTML = bazi.elementStats
+                    .map(
+                        (e) => `
+                            <div class="profile-bazi-el-bar" style="--el-bar-color:${ELEM_COLORS[e.key] || "var(--primary-color)"}">
+                                <div class="profile-bazi-el-bar__top">
+                                    <span>${escapeHtml(e.vn)}</span>
+                                    <small>${e.count} (${e.pct}%)</small>
+                                </div>
+                                <div class="profile-bazi-el-bar__track" aria-hidden="true">
+                                    <span style="width:${Math.max(e.count ? 12 : 0, e.pct)}%"></span>
+                                </div>
+                            </div>
+                        `,
+                    )
+                    .join("");
+            }
+
+            const summaryEl = document.getElementById("meta-bazi-summary-pills");
+            if (summaryEl) {
+                const missingStr = bazi.missingElements.length ? bazi.missingElements.join(", ") : "Đủ cả 5 hành";
+                summaryEl.innerHTML = `
+                    <span>Nhật Chủ: <strong>${escapeHtml(bazi.dayMasterName)}</strong></span>
+                    <span>Dụng Thần: <strong>${escapeHtml(bazi.yongShinMeta.name)}</strong></span>
+                    <span>Hỷ Thần: <strong>${escapeHtml(bazi.xiShinMeta.name)}</strong></span>
+                    <span>Kỵ Thần: <strong>${escapeHtml(bazi.jiShinMeta.name)}</strong></span>
+                    <span>Khuyết hành: <strong>${escapeHtml(missingStr)}</strong></span>
+                `;
+            }
+        }
+
+        // 2. Tử Vi Cốt Lõi & 4 Hạn Năm Nay
+        const tuvi = destiny.tuViCore;
+        const aff = destiny.annualAfflictions;
+
+        const tuviGrid = document.getElementById("meta-tuvi-grid");
+        if (tuviGrid && tuvi) {
+            tuviGrid.innerHTML = [
+                {
+                    label: "Âm Dương & Cục",
+                    val: tuvi.cucName,
+                    sub: `${tuvi.yinYangLabel} • ${tuvi.amDuongLy}`,
+                },
+                {
+                    label: "Cung Mệnh & Cung Thân",
+                    val: tuvi.hourKnown ? `Mệnh ${tuvi.menhCanChi}` : "Cần giờ sinh",
+                    sub: tuvi.hourKnown
+                        ? `Thân cư cung ${tuvi.thanChi} • ${destiny.yearNapAm}`
+                        : `Niên mệnh: ${destiny.yearNapAm}`,
+                },
+                {
+                    label: "Mệnh Chủ & Thân Chủ",
+                    val: tuvi.hourKnown ? `Sao ${tuvi.menhChu}` : `Thân chủ ${tuvi.thanChu}`,
+                    sub: tuvi.hourKnown ? `Thân chủ: Sao ${tuvi.thanChu}` : "Bật giờ sinh để hiện đủ Mệnh Chủ",
+                },
+            ]
+                .map(
+                    (t) => `
+                        <article class="profile-tuvi-tile">
+                            <small>${escapeHtml(t.label)}</small>
+                            <strong>${escapeHtml(t.val)}</strong>
+                            <span>${escapeHtml(t.sub)}</span>
+                        </article>
+                    `,
+                )
+                .join("");
+        }
+
+        if (aff) {
+            setText("meta-afflictions-year", `${aff.targetYear} (${aff.targetYearCanChi})`);
+            setText(
+                "meta-afflictions-badge",
+                aff.warnCount === 0
+                    ? `Tuổi mụ ${aff.tuoiMu} • Bình an (0 hạn)`
+                    : `Tuổi mụ ${aff.tuoiMu} • Lưu ý ${aff.warnCount}/4 hạn`,
+            );
+            setText("tab-meta-warn-badge", aff.warnCount > 0 ? `${aff.warnCount} hạn` : "Bình an");
+
+            const affGrid = document.getElementById("meta-afflictions-grid");
+            if (affGrid) {
+                affGrid.innerHTML = aff.items
+                    .map(
+                        (item) => `
+                            <article class="profile-affliction-card" data-status="${item.isBad ? "warn" : "safe"}">
+                                <div class="profile-affliction-card__head">
+                                    <strong>${escapeHtml(item.label)}</strong>
+                                    <span class="profile-affliction-card__badge">
+                                        ${ico(item.isBad ? "alert-triangle" : "check-circle")}
+                                        <span>${escapeHtml(item.status)}</span>
+                                    </span>
+                                </div>
+                                <p>${escapeHtml(item.detail)}</p>
+                            </article>
+                        `,
+                    )
+                    .join("");
+            }
+        }
+
+        // 3. Bộ 6 Chỉ Số Thần Số Học Pythagoras
+        const num = destiny.numerology;
+        const numGrid = document.getElementById("meta-num-grid");
+        if (numGrid && num) {
+            const curYr = new Date().getFullYear();
+            const curMo = new Date().getMonth() + 1;
+            const cards = [
+                {
+                    label: "Số Chủ Đạo (Đường Đời)",
+                    val: num.lifePath,
+                    sub: "Sợi chỉ đỏ định hướng hành trình cuộc đời",
+                },
+                {
+                    label: "Chỉ Số Sứ Mệnh",
+                    val: num.expression,
+                    sub: num.hasName ? `Tính từ trọn Họ tên (${user.name})` : "Cập nhật Họ tên để tính chính xác",
+                },
+                {
+                    label: "Chỉ Số Linh Hồn",
+                    val: num.soulUrge,
+                    sub: "Khát vọng nội tâm & động lực sâu thẳm",
+                },
+                {
+                    label: "Chỉ Số Nhân Cách",
+                    val: num.personality,
+                    sub: "Ấn tượng tự nhiên bạn tạo ra với người xung quanh",
+                },
+                {
+                    label: "Chỉ Số Thái Độ",
+                    val: num.attitude,
+                    sub: "Phản ứng bản năng khi đối diện tình huống mới",
+                },
+                {
+                    label: `Năm Cá Nhân (${curYr})`,
+                    val: num.personalYear,
+                    sub: `Tháng cá nhân T${curMo}: Số ${num.personalMonth}`,
+                },
+            ];
+
+            numGrid.innerHTML = cards
+                .map(
+                    (c) => `
+                        <a
+                            href="./numerology-detail.html?num=${c.val}"
+                            class="profile-meta-num-card"
+                            title="Mở giải mã chi tiết Số ${pad(c.val)}"
+                        >
+                            <div class="profile-meta-num-card__top">
+                                <span>${escapeHtml(c.label)}</span>
+                                ${ico("arrow-up-right")}
+                            </div>
+                            <strong>${pad(c.val)}</strong>
+                            <small>${escapeHtml(c.sub)}</small>
+                        </a>
+                    `,
+                )
+                .join("");
+        }
+
+        // 4. Nhật ký Gieo Quẻ & Rút Bài
+        renderDivinationJournal();
+    };
+
+    // ==================== 5. BANNER + SMART DIGEST + RADAR ====================
     const renderTopDashboard = (user) => {
         if (!window.ReminderEngine) return;
         const destiny = window.ReminderEngine.buildUserDestinyProfile(user);
@@ -355,12 +666,7 @@
             document.getElementById("profile-hero-zodiac-mini")?.setAttribute("src", zodiacSrc);
         }
 
-        const baziLink = document.getElementById("profile-open-bazi-btn");
-        if (baziLink) {
-            const hParam =
-                user.birthHourKnown !== false ? `&hour=${encodeURIComponent(user.birthHourKey || "mao")}` : "";
-            baziLink.href = `./bazi.html?date=${encodeURIComponent(user.birthdate)}${hParam}&gender=${encodeURIComponent(user.gender || "male")}`;
-        }
+        document.getElementById("profile-open-bazi-btn")?.setAttribute("href", getBaziLinkHref(user));
 
         const banner = document.getElementById("profile-reminder-banner");
         const state = window.ReminderEngine.getReminderState();
@@ -392,6 +698,9 @@
         if (todayEval) {
             renderLifeTodoList(user, todayEval);
             renderExtendedInsights(user, todayEval);
+            renderMetaphysicsTab(user, todayEval.destiny);
+        } else if (destiny) {
+            renderMetaphysicsTab(user, destiny);
         }
     };
 
@@ -454,8 +763,8 @@
         setText("radar-avoid-dir", evalData.avoidDirection);
         const doWrap = document.getElementById("radar-do-chips");
         const dontWrap = document.getElementById("radar-dont-chips");
-        if (doWrap) doWrap.innerHTML = evalData.actions.do.map((t) => `<span>${t}</span>`).join("");
-        if (dontWrap) dontWrap.innerHTML = evalData.actions.dont.map((t) => `<span>${t}</span>`).join("");
+        if (doWrap) doWrap.innerHTML = evalData.actions.do.map((t) => `<span>${escapeHtml(t)}</span>`).join("");
+        if (dontWrap) dontWrap.innerHTML = evalData.actions.dont.map((t) => `<span>${escapeHtml(t)}</span>`).join("");
 
         const vegCard = document.getElementById("radar-card-vegan");
         const vegBadge = document.getElementById("radar-veg-badge");
@@ -486,7 +795,7 @@
         );
     };
 
-    // ==================== 5. TAB 2: GIA ĐÌNH & CHẤM HỢP/XUNG VỚI CHỦ TÀI KHOẢN ====================
+    // ==================== 6. TAB GIA ĐÌNH & CHẤM HỢP/XUNG ====================
     const renderFamilyGrid = () => {
         const listEl = document.getElementById("profile-family-list");
         if (!listEl) return;
@@ -516,7 +825,7 @@
                     <article class="profile-member-card">
                         <div class="profile-member-card__top">
                             <span class="profile-member-card__icon" aria-hidden="true">
-                                <img src="./assets/icons/zodiac/${d?.yearZodiacFile || "horse"}.svg" alt="" />
+                                <img src="./assets/icons/zodiac/${escapeHtml(d?.yearZodiacFile || "horse")}.svg" alt="" />
                             </span>
                             <div class="profile-member-card__info">
                                 <div class="profile-member-card__name-row">
@@ -524,23 +833,26 @@
                                     <span class="profile-member-card__rel">${escapeHtml(m.relation)}</span>
                                 </div>
                                 <span class="profile-member-card__sub">
-                                    DL: ${d?.solarStr || m.birthdate} • ÂL: ${d?.lunarStr || "--"}
+                                    DL: ${escapeHtml(d?.solarStr || m.birthdate)} • ÂL: ${escapeHtml(d?.lunarStr || "--")}
                                 </span>
                                 <span class="profile-member-card__harmony">
-                                    ${d ? `${d.yearCanChi} (${d.yearNapAm})` : ""} • Hôm nay: ${evalToday?.statusLabel || "Bình hòa"}
+                                    ${d ? `${escapeHtml(d.yearCanChi)} (${escapeHtml(d.yearNapAm)})` : ""} • Hôm nay: ${escapeHtml(evalToday?.statusLabel || "Bình hòa")}
                                 </span>
                                 ${
                                     compat
                                         ? `<span class="profile-compat-badge profile-compat-badge--${compat.level}">
-                                               Hợp tuổi chủ nhà: <strong>${compat.label} (${compat.score}%)</strong> — ${compat.summary}
+                                               Hợp tuổi chủ nhà: <strong>${escapeHtml(compat.label)} (${compat.score}%)</strong> — ${escapeHtml(compat.summary)}
                                            </span>`
                                         : ""
                                 }
                             </div>
                         </div>
                         <div class="profile-member-card__foot">
-                            <a href="${baziHref}" class="btn profile-member-card__bazi-link">Xem Bát Tự &#8594;</a>
-                            <button type="button" class="profile-member-card__del" data-del-family-id="${m.id}" aria-label="Xóa ${escapeHtml(m.name)}" title="Xóa hồ sơ">&#10005;</button>
+                            <a href="${baziHref}" class="btn profile-member-card__bazi-link profile-inline-note">
+                                <span>Xem Bát Tự</span>
+                                ${ico("arrow-right")}
+                            </a>
+                            <button type="button" class="profile-member-card__del" data-del-family-id="${escapeHtml(m.id)}" aria-label="Xóa ${escapeHtml(m.name)}" title="Xóa hồ sơ">&#10005;</button>
                         </div>
                     </article>
                 `;
@@ -548,7 +860,7 @@
             .join("");
     };
 
-    // ==================== 6. TAB 3 & TAB 4: ĂN CHAY + NGÀY GIỖ ====================
+    // ==================== 7. TAB ĂN CHAY + NGÀY GIỖ ====================
     const renderVeganTabUI = (user) => {
         const veg = user.vegetarian;
         const rem = user.reminders;
@@ -639,6 +951,9 @@
         listEl.innerHTML = list
             .map((a) => {
                 const up = window.ReminderEngine.resolveUpcomingAnniversary(a);
+                const dayHref = up
+                    ? `./day.html?date=${up.targetDate.getFullYear()}-${pad(up.targetDate.getMonth() + 1)}-${pad(up.targetDate.getDate())}`
+                    : "./day.html";
                 return `
                     <article class="profile-member-card">
                         <div class="profile-member-card__info">
@@ -647,15 +962,18 @@
                                 <span class="profile-member-card__rel">${pad(a.lunarDay)}/${pad(a.lunarMonth)} ÂL</span>
                             </div>
                             <span class="profile-member-card__sub">
-                                Kỳ tới: <strong>${up?.solarStr || "--"}</strong> (Còn ${up ? up.diffDays : "--"} ngày)
+                                Kỳ tới: <strong>${escapeHtml(up?.solarStr || "--")}</strong> (Còn ${up ? up.diffDays : "--"} ngày)
                             </span>
                             <span class="profile-member-card__harmony">
-                                Nhắc trước ${a.remindBefore || 3} ngày${a.note ? ` • ${escapeHtml(a.note)}` : ""}
+                                Nhắc trước ${Number(a.remindBefore || 3)} ngày${a.note ? ` • ${escapeHtml(a.note)}` : ""}
                             </span>
                         </div>
                         <div class="profile-member-card__foot">
-                            <a href="./day.html?date=${up ? `${up.targetDate.getFullYear()}-${pad(up.targetDate.getMonth() + 1)}-${pad(up.targetDate.getDate())}` : ""}" class="btn profile-member-card__bazi-link">Xem ngày này &#8594;</a>
-                            <button type="button" class="profile-member-card__del" data-del-anniv-id="${a.id}" aria-label="Xóa ${escapeHtml(a.title)}">&#10005;</button>
+                            <a href="${dayHref}" class="btn profile-member-card__bazi-link profile-inline-note">
+                                <span>Xem ngày này</span>
+                                ${ico("arrow-right")}
+                            </a>
+                            <button type="button" class="profile-member-card__del" data-del-anniv-id="${escapeHtml(a.id)}" aria-label="Xóa ${escapeHtml(a.title)}">&#10005;</button>
                         </div>
                     </article>
                 `;
@@ -663,7 +981,7 @@
             .join("");
     };
 
-    // ==================== 7. BOOTSTRAP PROFILE ====================
+    // ==================== 8. BOOTSTRAP PROFILE ====================
     const initProfileDashboard = async () => {
         const tablist = document.getElementById("profile-tablist");
         if (!tablist || !window.ReminderEngine) return;
@@ -702,6 +1020,18 @@
             btn.setAttribute("aria-pressed", String(active));
         });
 
+        bindClearErrorOnInput([
+            ["profile-name", "profile-name-error"],
+            ["profile-email", "profile-email-error"],
+            ["family-name", "family-name-error"],
+            ["family-birthdate", "family-birthdate-error"],
+            ["anniv-title", "anniv-title-error"],
+            ["pw-current", "pw-current-error"],
+            ["pw-new", "pw-new-error"],
+            ["pw-confirm", "pw-confirm-error"],
+            ["journal-note", "journal-note-error"],
+        ]);
+
         renderBirthPickers();
         renderTopDashboard(user);
         renderFamilyGrid();
@@ -714,7 +1044,7 @@
             window.location.href = "./sign-in.html";
         });
 
-        // Checklist Đời Sống: tick hoàn thành / thêm việc / xóa việc
+        // Checklist Đời Sống
         document.getElementById("profile-life-todo-list")?.addEventListener("change", (e) => {
             const cb = e.target.closest("[data-todo-toggle]");
             if (!cb) return;
@@ -750,6 +1080,40 @@
             renderLifeTodoList(ensureUser(), window.ReminderEngine.evaluatePersonalDay(new Date(), ensureUser()));
         });
 
+        // Nhật ký Gieo Quẻ & Chiêm Nghiệm (trong Tab Bản Đồ Huyền Học)
+        document.getElementById("form-divination-journal")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const typeVal = document.getElementById("journal-type")?.value || "Chiêm nghiệm";
+            const noteInput = document.getElementById("journal-note");
+            const noteVal = noteInput?.value.trim() || "";
+            if (noteVal.length < 3) {
+                setFieldError(
+                    "journal-note",
+                    "journal-note-error",
+                    "Vui lòng nhập nội dung ghi chép tối thiểu 3 ký tự.",
+                );
+                noteInput?.focus();
+                return;
+            }
+            const now = new Date();
+            const stamp = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} • ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            const list = loadJournalList();
+            list.unshift({ id: `jrn_${Date.now()}`, type: typeVal, note: noteVal, createdAt: stamp });
+            saveJournalList(list.slice(0, 30));
+            if (noteInput) noteInput.value = "";
+            setFieldError("journal-note", "journal-note-error", "");
+            renderDivinationJournal();
+            showAlert("Đã lưu ghi chép vào Nhật ký Huyền Học!");
+        });
+
+        document.getElementById("profile-journal-list")?.addEventListener("click", (e) => {
+            const delBtn = e.target.closest("[data-del-journal-id]");
+            if (!delBtn) return;
+            const next = loadJournalList().filter((it) => String(it.id) !== String(delBtn.dataset.delJournalId));
+            saveJournalList(next);
+            renderDivinationJournal();
+        });
+
         // Radar Hôm nay / Ngày mai
         document.querySelectorAll("[data-radar-day]").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -763,7 +1127,7 @@
             });
         });
 
-        // 5 Tab (Roving Tabindex)
+        // 6 Tab (Roving Tabindex)
         const tabs = Array.from(tablist.querySelectorAll("[data-profile-tab]"));
         const activateTab = (key, shouldFocus = false) => {
             const target = tabs.find((t) => t.dataset.profileTab === key) || tabs[0];
@@ -793,7 +1157,7 @@
         });
 
         const hash = window.location.hash.replace("#", "");
-        if (["info", "family", "vegan", "anniversary", "security"].includes(hash)) {
+        if (["info", "metaphysics", "family", "vegan", "anniversary", "security"].includes(hash)) {
             activateTab(hash, false);
         }
 
@@ -859,12 +1223,12 @@
         });
         document.getElementById("pf-year-prev-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
-            pickerYearStart -= 12;
+            pickerYearStart = Math.max(1900, pickerYearStart - 12);
             renderBirthPickers();
         });
         document.getElementById("pf-year-next-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
-            pickerYearStart += 12;
+            pickerYearStart = Math.min(2090, pickerYearStart + 12);
             renderBirthPickers();
         });
         document.getElementById("pf-hour-dropdown")?.addEventListener("click", (e) => {
@@ -903,17 +1267,29 @@
             if (typeof window.setFengShuiTheme === "function") window.setFengShuiTheme(elem);
         });
 
-        // Submit Tab 1 (Tự quy đổi Âm -> Dương trước khi lưu)
+        // Submit Tab 1 (kèm inline validation chuẩn a11y)
         document.getElementById("form-profile")?.addEventListener("submit", (e) => {
             e.preventDefault();
             const nameEl = document.getElementById("profile-name");
             const emailEl = document.getElementById("profile-email");
+            let hasError = false;
+
             if (nameEl.value.trim().length < 2) {
-                showAlert("Vui lòng nhập họ và tên tối thiểu 2 ký tự.", "error");
-                return;
+                setFieldError("profile-name", "profile-name-error", "Vui lòng nhập họ và tên tối thiểu 2 ký tự.");
+                hasError = true;
+            } else {
+                setFieldError("profile-name", "profile-name-error", "");
             }
+
             if (!EMAIL_REGEX.test(emailEl.value.trim())) {
-                showAlert("Địa chỉ email không đúng định dạng.", "error");
+                setFieldError("profile-email", "profile-email-error", "Địa chỉ email không đúng định dạng.");
+                hasError = true;
+            } else {
+                setFieldError("profile-email", "profile-email-error", "");
+            }
+
+            if (hasError) {
+                showAlert("Vui lòng kiểm tra lại các trường thông tin được đánh dấu đỏ.", "error");
                 return;
             }
 
@@ -943,10 +1319,10 @@
             saveUser(user);
             renderTopDashboard(user);
             renderFamilyGrid();
-            showAlert("Đã lưu hồ sơ, đồng bộ Bản mệnh, Cung Phi & Nhịp Sinh Học thành công!");
+            showAlert("Đã lưu hồ sơ, đồng bộ Bản Mệnh, Bản Đồ Huyền Học & Nhịp Sinh Học!");
         });
 
-        // Tab 2: Gia đình & Người thân
+        // Tab Gia đình & Người thân
         const toggleFamBtn = document.getElementById("btn-toggle-family-form");
         const famPanel = document.getElementById("family-add-panel");
         toggleFamBtn?.addEventListener("click", () => {
@@ -959,10 +1335,27 @@
             e.preventDefault();
             const nameVal = document.getElementById("family-name").value.trim();
             const bdayVal = document.getElementById("family-birthdate").value;
-            if (nameVal.length < 2 || !bdayVal) {
+            let hasError = false;
+
+            if (nameVal.length < 2) {
+                setFieldError("family-name", "family-name-error", "Nhập tên người thân tối thiểu 2 ký tự.");
+                hasError = true;
+            } else {
+                setFieldError("family-name", "family-name-error", "");
+            }
+
+            if (!bdayVal) {
+                setFieldError("family-birthdate", "family-birthdate-error", "Vui lòng chọn ngày sinh Dương lịch.");
+                hasError = true;
+            } else {
+                setFieldError("family-birthdate", "family-birthdate-error", "");
+            }
+
+            if (hasError) {
                 showAlert("Vui lòng nhập đầy đủ tên và ngày sinh người thân.", "error");
                 return;
             }
+
             const list = window.ReminderEngine.getFamilyList();
             list.unshift({
                 id: String(Date.now()),
@@ -993,7 +1386,7 @@
             showAlert("Đã xóa hồ sơ khỏi danh sách người thân.");
         });
 
-        // Tab 3: Ăn chay & Nhắc nhở
+        // Tab Ăn chay & Nhắc nhở
         let draftVegPlan = user.vegetarian.plan;
         let draftCustomDays = new Set(user.vegetarian.customLunarDays || [1, 14, 15, 30]);
 
@@ -1108,16 +1501,18 @@
             document.getElementById("profile-reminder-banner").hidden = true;
         });
 
-        // Tab 4: Ngày giỗ Âm lịch
+        // Tab Ngày giỗ Âm lịch
         document.getElementById("form-anniv-add")?.addEventListener("submit", (e) => {
             e.preventDefault();
             const title = document.getElementById("anniv-title").value.trim();
             const lDay = Math.min(30, Math.max(1, Number(document.getElementById("anniv-day").value) || 1));
             const lMonth = Math.min(12, Math.max(1, Number(document.getElementById("anniv-month").value) || 1));
             if (title.length < 2) {
+                setFieldError("anniv-title", "anniv-title-error", "Nhập tên ngày giỗ / sự kiện tối thiểu 2 ký tự.");
                 showAlert("Vui lòng nhập tên ngày giỗ / sự kiện Âm lịch.", "error");
                 return;
             }
+            setFieldError("anniv-title", "anniv-title-error", "");
             const list = window.ReminderEngine.getAnniversaries();
             list.unshift({
                 id: `ann_${Date.now()}`,
@@ -1146,7 +1541,7 @@
             showAlert("Đã xóa ngày giỗ khỏi danh sách.");
         });
 
-        // Tab 5: Bảo mật & Backup
+        // Tab Bảo mật & Sao lưu JSON đầy đủ
         const pwNew = document.getElementById("pw-new");
         const pwMeter = document.getElementById("pw-new-meter");
         pwNew?.addEventListener("input", () => {
@@ -1167,16 +1562,35 @@
             const next = document.getElementById("pw-new").value.trim();
             const conf = document.getElementById("pw-confirm").value.trim();
             const curUser = ensureUser();
+            let hasError = false;
+
             if (cur !== (curUser.password || "Demo@1234")) {
-                showAlert("Mật khẩu hiện tại chưa chính xác.", "error");
-                return;
+                setFieldError("pw-current", "pw-current-error", "Mật khẩu hiện tại chưa chính xác.");
+                hasError = true;
+            } else {
+                setFieldError("pw-current", "pw-current-error", "");
             }
+
             if (!STRONG_PW_REGEX.test(next)) {
-                showAlert("Mật khẩu mới cần tối thiểu 8 ký tự gồm chữ hoa, thường, số và ký tự đặc biệt.", "error");
-                return;
+                setFieldError(
+                    "pw-new",
+                    "pw-new-error",
+                    "Tối thiểu 8 ký tự gồm chữ hoa, thường, số và ký tự đặc biệt (@$!%*?&#).",
+                );
+                hasError = true;
+            } else {
+                setFieldError("pw-new", "pw-new-error", "");
             }
+
             if (next !== conf) {
-                showAlert("Mật khẩu xác nhận chưa khớp.", "error");
+                setFieldError("pw-confirm", "pw-confirm-error", "Mật khẩu xác nhận chưa khớp.");
+                hasError = true;
+            } else {
+                setFieldError("pw-confirm", "pw-confirm-error", "");
+            }
+
+            if (hasError) {
+                showAlert("Không thể đổi mật khẩu — vui lòng kiểm tra lại các mục báo đỏ.", "error");
                 return;
             }
 
@@ -1189,6 +1603,7 @@
             }
             e.target.reset();
             if (pwMeter) pwMeter.value = 0;
+            setText("pw-new-strength-text", "Độ mạnh mật khẩu mới: Chưa nhập");
             showAlert("Đổi mật khẩu thành công!");
         });
 
@@ -1202,16 +1617,20 @@
                 user: ensureUser(),
                 family: window.ReminderEngine.getFamilyList(),
                 anniversaries: window.ReminderEngine.getAnniversaries(),
+                lifeTodos: loadLifeTodoStore(),
+                divinationJournal: loadJournalList(),
                 exportedAt: new Date().toISOString(),
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const blobUrl = URL.createObjectURL(blob);
             const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
+            link.href = blobUrl;
             link.download = "lich-phong-thuy-backup.json";
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showAlert("Đã tải bản sao lưu hồ sơ (.json)!");
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+            showAlert("Đã tải bản sao lưu hồ sơ đầy đủ (.json)!");
         });
 
         const importInput = document.getElementById("input-import-json");
@@ -1226,6 +1645,10 @@
                     localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(parsed.family));
                 if (Array.isArray(parsed.anniversaries))
                     localStorage.setItem(ANNIV_STORAGE_KEY, JSON.stringify(parsed.anniversaries));
+                if (parsed.lifeTodos && typeof parsed.lifeTodos === "object")
+                    localStorage.setItem(LIFE_TODO_KEY, JSON.stringify(parsed.lifeTodos));
+                if (Array.isArray(parsed.divinationJournal))
+                    localStorage.setItem(DIVINATION_JOURNAL_KEY, JSON.stringify(parsed.divinationJournal));
                 showAlert("Khôi phục dữ liệu thành công! Đang làm mới giao diện...");
                 setTimeout(() => window.location.reload(), 600);
             } catch (err) {

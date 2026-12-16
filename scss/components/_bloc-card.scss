@@ -98,7 +98,7 @@
         }
     }
 
-    // 2. Tầng Giữa: Khung Ảnh 16:9 + Overlay Góc Dưới Phải
+    // 2. Tầng Giữa: Khung Ảnh 16:9 + Skeleton Loading + Crossfade Đổi Ngày + Overlay Góc Dưới Phải
     &__media {
         position: relative;
         width: 100%;
@@ -109,25 +109,61 @@
         background-color: var(--bg-surface);
         @extend %transTheme;
 
-        &:hover {
-            border-color: var(--primary-color);
+        &.is-loading {
+            &::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: 3;
+                pointer-events: none;
+                background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.32) 50%, transparent 75%);
+                background-size: 200% 100%;
+                animation: blocSkeletonShimmer 1.3s ease-in-out infinite;
+            }
 
             .bloc-card__img {
+                opacity: 0;
+            }
+        }
+
+        &:hover:not(.is-loading) {
+            border-color: var(--primary-color);
+
+            .bloc-card__img:not(.is-entering):not(.bloc-card__img--ghost) {
                 transform: scale(1.03);
             }
         }
     }
 
     &__media-link {
+        position: relative;
         display: block;
         width: 100%;
         height: 100%;
+        overflow: hidden;
         cursor: pointer;
     }
 
     &__img {
         @extend %imgCover;
-        transition: transform 0.45s ease;
+        position: relative;
+        z-index: 2;
+        opacity: 1;
+        will-change: opacity, transform;
+        transition:
+            opacity 0.25s ease,
+            transform 0.45s ease;
+
+        &--ghost {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        &.is-entering {
+            animation: blocCoverReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     }
 
     &__overlay {
@@ -278,6 +314,10 @@
         line-height: 1.3;
         @extend %textClamp2;
 
+        &.is-swapping {
+            animation: blocCaptionSwap 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         @include abs.screen(sm) {
             font-size: 1.1rem;
         }
@@ -383,5 +423,46 @@
             padding-top: 0.8rem;
             border-top: 1px dashed var(--border-color);
         }
+    }
+}
+
+@keyframes blocSkeletonShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@keyframes blocCoverReveal {
+    0% {
+        opacity: 0;
+        transform: scale(1.045);
+        filter: blur(3px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes blocCaptionSwap {
+    0% {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bloc-card__media.is-loading::after,
+    .bloc-card__img.is-entering,
+    .bloc-card__caption-text.is-swapping {
+        animation: none;
     }
 }

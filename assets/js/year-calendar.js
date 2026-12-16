@@ -147,13 +147,13 @@
             let yearCanChi = "";
             if (user.birthdate && /^\d{4}-\d{2}-\d{2}$/.test(user.birthdate)) {
                 const [by, bm, bd] = user.birthdate.split("-").map(Number);
-                if (user.inputCalendar === "lunar") {
-                    chiIdx = (((by + 8) % 12) + 12) % 12;
-                    yearCanChi = `Tuổi ${CHI_NAMES[chiIdx]}`;
-                } else if (window.LunarEngine?.getFullDayInfo) {
+                if (window.LunarEngine?.getFullDayInfo) {
                     const bInfo = window.LunarEngine.getFullDayInfo(bd, bm, by);
                     chiIdx = bInfo.yearChiIdx;
                     yearCanChi = bInfo.yearCanChi || `Tuổi ${CHI_NAMES[chiIdx]}`;
+                } else {
+                    chiIdx = (((by + 8) % 12) + 12) % 12;
+                    yearCanChi = `Tuổi ${CHI_NAMES[chiIdx]}`;
                 }
             }
 
@@ -170,6 +170,10 @@
                 chiIdx,
                 chiName: chiIdx >= 0 ? CHI_NAMES[chiIdx] : "",
                 yearCanChi,
+                birthdate: user.birthdate || "",
+                birthHourKnown: user.birthHourKnown !== false && user.birthHourKey !== "unknown",
+                birthHourKey: user.birthHourKey || "mao",
+                gender: user.gender || "male",
             };
         } catch (err) {
             return null;
@@ -429,12 +433,17 @@
     };
 
     // ==================== 2. RENDER TOOLBAR & BENTO PICKER NĂM (HƯỚNG A ĐỒNG BỘ BAZI) ====================
-    const renderYearPickerGrid = () => {
+    const renderYearPickerGrid = (searchQuery = "") => {
         const listEl = document.getElementById("year-dropdown-list");
         if (!listEl || !window.BentoPicker) return;
 
+        const trimmedQuery = String(searchQuery || "").trim();
         yearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, yearGridStart));
         const rangeEnd = Math.min(MAX_YEAR, yearGridStart + 11);
+
+        const rangeLabelEl = document.getElementById("year-range-label");
+        const navEl = rangeLabelEl?.closest(".bento-picker__nav");
+        if (navEl) navEl.hidden = Boolean(trimmedQuery);
         setText("year-range-label", `${yearGridStart} – ${rangeEnd}`);
 
         const prevRangeBtn = document.getElementById("year-prev-range");
@@ -445,7 +454,9 @@
         listEl.innerHTML = window.BentoPicker.renderYearsHtml({
             selectedYear: activeYear,
             startYear: yearGridStart,
+            minYear: MIN_YEAR,
             maxYear: MAX_YEAR,
+            query: trimmedQuery,
             getSubLabel: getYearCanChi,
             dataAttr: "data-year",
         });
@@ -639,12 +650,12 @@
 
         const verdict = score >= 2 ? "good" : score <= -2 ? "bad" : "neutral";
         const badgeText =
-            verdict === "good" ? "✦ Vận khí thuận lợi" : verdict === "bad" ? "⚠ Nên thận trọng" : "✦ Vận khí bình hòa";
+            verdict === "good" ? "Vận khí thuận lợi" : verdict === "bad" ? "Cần thận trọng" : "Vận khí bình hòa";
 
         if (card) card.dataset.verdict = verdict;
         setText(
             "year-personal-eyebrow",
-            `✦ Vận niên ${model.year} cho ${profile.shortName}${profile.yearCanChi ? ` (${profile.yearCanChi})` : ""}`,
+            `Vận niên ${model.year} cho ${profile.shortName}${profile.yearCanChi ? ` (${profile.yearCanChi})` : ""}`,
         );
         setText("year-personal-badge", badgeText);
         setText("year-personal-desc", `${notes.join("; ")}.`);
@@ -658,7 +669,16 @@
                 .join("");
         }
         if (ctaEl) {
-            ctaEl.href = `./bazi.html`;
+            const hParam =
+                profile.birthHourKnown === false
+                    ? "&hour=unknown"
+                    : profile.birthHourKey
+                      ? `&hour=${encodeURIComponent(profile.birthHourKey)}`
+                      : "";
+            const gParam = profile.gender ? `&gender=${encodeURIComponent(profile.gender)}` : "";
+            ctaEl.href = profile.birthdate
+                ? `./bazi.html?date=${encodeURIComponent(profile.birthdate)}${hParam}${gParam}`
+                : "./bazi.html";
             ctaEl.textContent = "Xem trọn lá số Bát Tự →";
         }
     };
@@ -1026,47 +1046,48 @@
             renderFullYear(new Date().getFullYear(), { clearUrl: true });
         });
 
-        // Bento Picker Chọn Năm (Hướng A: Lưới 12 năm kèm Can Chi + gõ nhanh)
+        // Bento Picker Chọn Năm (Hướng A: Lưới 12 năm kèm Can Chi + gõ nhanh năm hoặc Can Chi)
         const yearDropdown = document.getElementById("cal-year-dropdown");
         const yearSearch = document.getElementById("year-search-input");
         const yearList = document.getElementById("year-dropdown-list");
 
         yearDropdown?.addEventListener("toggle", () => {
             if (yearDropdown.open) {
+                if (yearSearch) yearSearch.value = "";
                 yearGridStart = Math.floor((activeYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
-                renderYearPickerGrid();
+                renderYearPickerGrid("");
             }
         });
 
         document.getElementById("year-prev-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
             yearGridStart = Math.max(MIN_YEAR, yearGridStart - 12);
-            renderYearPickerGrid();
+            renderYearPickerGrid("");
         });
 
         document.getElementById("year-next-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
             yearGridStart = Math.min(MAX_YEAR - 11, yearGridStart + 12);
-            renderYearPickerGrid();
+            renderYearPickerGrid("");
         });
 
         yearSearch?.addEventListener("input", () => {
-            const typed = Number(yearSearch.value.trim());
-            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
-                yearGridStart = Math.floor((typed - MIN_YEAR) / 12) * 12 + MIN_YEAR;
-                renderYearPickerGrid();
-            }
+            renderYearPickerGrid(yearSearch.value);
         });
 
         yearSearch?.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                const typed = Number(yearSearch.value.trim());
-                if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
-                    renderFullYear(typed, { syncUrl: true });
-                    yearSearch.value = "";
-                    window.BentoPicker?.closeAll();
-                }
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = yearList?.querySelector("[data-year]");
+            if (firstMatch) {
+                firstMatch.click();
+                return;
+            }
+            const typed = Number(yearSearch.value.trim());
+            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
+                renderFullYear(typed, { syncUrl: true });
+                yearSearch.value = "";
+                window.BentoPicker?.closeAll();
             }
         });
 

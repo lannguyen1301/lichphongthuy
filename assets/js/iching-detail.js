@@ -1,6 +1,10 @@
 // assets/js/iching-detail.js
-// Đồng bộ schema ./api/iching.json & ./api/iching-cards.json — tái sử dụng window.AppUtils
+// Đồng bộ schema ./api/iching.json & ./api/iching-cards.json — tìm kiếm không dấu,
+// dự phòng ảnh 8 quẻ Bát Thuần, ghi chú Bản quẻ khi Hỗ/Tống Quái trùng & .util-ico
 (() => {
+    const App = window.AppUtils;
+    if (!App) return;
+
     const {
         pad,
         setText,
@@ -10,9 +14,10 @@
         bindActivateKey,
         bindShareButton,
         createLightbox,
-    } = window.AppUtils;
+    } = App;
 
     const CARD_IMG_EXT = "webp";
+    const ICHING_IMG_DIR = "./assets/images/iching";
     const ICHING_ICON_DIR = "./assets/icons/iching";
 
     const ELEMENT_LABEL_VN = {
@@ -23,6 +28,34 @@
         earth: "Hành Thổ",
     };
 
+    const PURE_HEX_SLUG_MAP = {
+        1: "01-can-vi-thien",
+        2: "02-khon-vi-dia",
+        29: "29-kham-vi-thuy",
+        30: "30-ly-vi-hoa",
+        51: "51-chan-vi-loi",
+        52: "52-can-vi-son",
+        57: "57-ton-vi-phong",
+        58: "58-doai-vi-trach",
+    };
+
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
+    const toSlug = (str) =>
+        normalizeSearch(str)
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
+
+    const ico = (name, size = "sm") =>
+        `<i class="util-ico${size ? ` util-ico--${size}` : ""} util-ico--${name}" aria-hidden="true"></i>`;
+
     let mergedHexagrams = [];
     let activeHex = null;
     let activeFilter = "all";
@@ -31,10 +64,12 @@
     const getDetailHref = (hex) => `./iching-detail.html?slug=${encodeURIComponent(hex.cardSlug)}&num=${hex.id}`;
 
     const mergeIchingDatasets = (baseList, cardList) => {
-        const cardById = new Map((Array.isArray(cardList) ? cardList : []).map((c) => [Number(c.id), c]));
+        const cardById = new Map(
+            (Array.isArray(cardList) ? cardList : []).map((c) => [Number(c.id ?? c.number ?? c.hexagram_id), c]),
+        );
 
         return (Array.isArray(baseList) ? baseList : []).map((base) => {
-            const id = Number(base.id || base.number);
+            const id = Number(base.id ?? base.number);
             const card = cardById.get(id) || null;
 
             const upper = card?.trigrams?.upper || base.trigrams?.upper || {};
@@ -42,31 +77,46 @@
             const element = card?.element || base.element || "metal";
             const statusCode = card?.status?.code || base.fortune?.level || "binh_hoa";
             const statusLabel = card?.status?.label || base.fortune?.label || "Bình Hòa";
-            const hasCardArt = Boolean(card?.artwork?.image_base);
+            const fullName = card?.name || base.name?.full || `Quẻ ${id}`;
+            const cardSlug = card?.slug || PURE_HEX_SLUG_MAP[id] || `${pad(id)}-${toSlug(fullName)}`;
 
-            const cardImgUrl = hasCardArt
-                ? resolveAssetUrl(card.artwork.image_base, CARD_IMG_EXT)
-                : `${ICHING_ICON_DIR}/${base.slug}.svg`;
+            const rawImg = card?.artwork?.image_base || "";
+            const cardImgUrl = rawImg
+                ? resolveAssetUrl(rawImg, CARD_IMG_EXT)
+                : `${ICHING_IMG_DIR}/${cardSlug}.${CARD_IMG_EXT}`;
+
+            const lines =
+                Array.isArray(base.lines) && base.lines.length === 6
+                    ? base.lines.map((b) => (Number(b) ? 1 : 0))
+                    : String(card?.line_code || base.code || "111111")
+                          .replace(/[^01]/g, "")
+                          .padEnd(6, "1")
+                          .slice(0, 6)
+                          .split("")
+                          .map(Number);
+
+            const keywords =
+                Array.isArray(card?.keywords) && card.keywords.length ? card.keywords : base.keywords || [];
+            const hexagramImages = Array.isArray(card?.hexagram_images) ? card.hexagram_images : [];
+            const elementLabel = ELEMENT_LABEL_VN[element] || "Ngũ Hành";
+            const hanziShort = card?.chinese?.short || base.name?.hanzi || "";
+            const hanziFull = card?.chinese?.full || hanziShort;
 
             return {
                 id,
                 numberStr: pad(id),
                 iconSlug: base.slug || pad(id),
-                cardSlug: card?.slug || base.slug || pad(id),
+                cardSlug,
                 unicode: base.unicode || "",
                 element,
-                elementLabel: ELEMENT_LABEL_VN[element] || "Ngũ Hành",
-                shortName: base.name?.short || card?.name || `Quẻ ${id}`,
-                fullName: card?.name || base.name?.full || `Quẻ ${id}`,
+                elementLabel,
+                shortName: base.name?.short || fullName,
+                fullName,
                 alias: card?.alias || base.name?.alias || "",
-                hanziShort: card?.chinese?.short || base.name?.hanzi || "",
-                hanziFull: card?.chinese?.full || card?.chinese?.short || base.name?.hanzi || "",
-                lines: Array.isArray(base.lines)
-                    ? base.lines
-                    : String(card?.line_code || "111111")
-                          .split("")
-                          .map(Number),
-                lineCode: card?.line_code || base.code || "111111",
+                hanziShort,
+                hanziFull,
+                lines,
+                lineCode: lines.join(""),
                 upper: {
                     name: upper.name || "",
                     nature: upper.nature || "",
@@ -81,18 +131,34 @@
                 },
                 statusCode,
                 statusLabel,
-                hexagramImages: Array.isArray(card?.hexagram_images) ? card.hexagram_images : [],
-                keywords: Array.isArray(card?.keywords) && card.keywords.length ? card.keywords : base.keywords || [],
+                hexagramImages,
+                keywords,
                 coupletOpening: card?.couplet?.opening || "",
                 coupletClosing: card?.couplet?.closing || "",
                 judgment: base.meaning?.judgment || "",
                 symbolism: base.meaning?.symbolism || "",
                 advice: card?.advice || base.meaning?.advice || "",
-                hasCardArt,
+                hasCardArt: true,
                 cardImgUrl,
-                cardAlt:
-                    card?.artwork?.alt || `Thẻ bài Kinh Dịch Quẻ ${pad(id)}: ${card?.name || base.name?.full || ""}`,
+                cardAlt: card?.artwork?.alt || `Thẻ bài Kinh Dịch Quẻ ${pad(id)}: ${fullName}`,
                 focalObject: card?.artwork?.focal_object || "",
+                searchBlob: normalizeSearch(
+                    [
+                        pad(id),
+                        String(id),
+                        base.name?.short || fullName,
+                        fullName,
+                        card?.alias || base.name?.alias || "",
+                        hanziShort,
+                        hanziFull,
+                        statusLabel,
+                        elementLabel,
+                        upper.name || "",
+                        lower.name || "",
+                        keywords.join(" "),
+                        hexagramImages.join(" "),
+                    ].join(" "),
+                ),
             };
         });
     };
@@ -130,16 +196,17 @@
         gridEl.innerHTML = variants
             .map(({ role, desc, hex: target }) => {
                 const fallbackSvg = getFallbackSvgUrl(target);
+                const isSame = target.id === hex.id;
                 const trigramSymbols =
                     target.upper.symbol && target.lower.symbol ? `${target.upper.symbol}${target.lower.symbol}` : "";
 
                 return `
                     <a
                         href="${getDetailHref(target)}"
-                        class="util-hex-card"
+                        class="util-hex-card ${isSame ? "is-current-highlight" : ""}"
                         data-element="${target.element}"
                         data-status-code="${target.statusCode}"
-                        title="${role} (${desc}): Quẻ #${target.numberStr} ${escapeHtml(target.fullName)}"
+                        title="${role} (${desc}): Quẻ #${target.numberStr} ${escapeHtml(target.fullName)}${isSame ? " (Trùng bản quẻ)" : ""}"
                     >
                         <div class="util-hex-card__thumb ${target.hasCardArt ? "" : "is-fallback-svg"}">
                             <img
@@ -155,7 +222,7 @@
                         <div class="util-hex-card__body">
                             <div class="util-tr-card__meta">
                                 <span class="util-tr-card__num">
-                                    ${role} • #${target.numberStr}${trigramSymbols ? ` • ${trigramSymbols}` : ""}
+                                    ${role} • #${target.numberStr}${isSame ? " (Bản quẻ)" : trigramSymbols ? ` • ${trigramSymbols}` : ""}
                                 </span>
                                 <span class="util-hex-card__status-tag" data-status-code="${target.statusCode}">
                                     ${escapeHtml(target.statusLabel)}
@@ -184,32 +251,21 @@
     const renderSidebarList = () => {
         const listEl = document.getElementById("icd-sidebar-list");
         const countEl = document.getElementById("icd-sidebar-count");
-        const searchVal = (document.getElementById("icd-sidebar-search")?.value || "").trim().toLowerCase();
+        const qNorm = normalizeSearch(document.getElementById("icd-sidebar-search")?.value || "");
         if (!listEl) return;
 
         const filtered = mergedHexagrams.filter((h) => {
             if (!matchesStatusFilter(h, activeFilter)) return false;
-            if (searchVal) {
-                const haystack = [
-                    h.numberStr,
-                    String(h.id),
-                    h.shortName,
-                    h.fullName,
-                    h.alias,
-                    h.hanziShort,
-                    h.hanziFull,
-                    h.statusLabel,
-                    h.elementLabel,
-                    h.keywords.join(" "),
-                ]
-                    .join(" ")
-                    .toLowerCase();
-                if (!haystack.includes(searchVal)) return false;
-            }
-            return true;
+            if (!qNorm) return true;
+            return h.searchBlob.includes(qNorm);
         });
 
         if (countEl) countEl.textContent = `${filtered.length} quẻ`;
+
+        if (!filtered.length) {
+            listEl.innerHTML = `<p class="detail-sidebar__empty">Không tìm thấy quẻ Kinh Dịch nào khớp từ khóa.</p>`;
+            return;
+        }
 
         listEl.innerHTML = filtered
             .map((h) => {
@@ -257,7 +313,6 @@
             descMeta.content = `Luận giải Quẻ ${hex.numberStr} ${hex.fullName} (${hex.statusLabel} • ${hex.elementLabel}): ${hex.advice}`;
         }
 
-        // Prev / Next
         const idx = mergedHexagrams.findIndex((h) => h.id === hex.id);
         const prevHex = mergedHexagrams[(idx - 1 + mergedHexagrams.length) % mergedHexagrams.length];
         const nextHex = mergedHexagrams[(idx + 1) % mergedHexagrams.length];
@@ -284,7 +339,6 @@
             fortuneBadge.dataset.statusCode = hex.statusCode;
         }
 
-        // Thẻ bài 2:3 (800x1200) & data-* chuẩn hóa
         const cardShell = document.getElementById("icd-card-shell");
         const cardFigure = document.getElementById("icd-card-figure");
         const heroImg = document.getElementById("icd-hero-svg");
@@ -297,7 +351,7 @@
             cardShell.dataset.element = hex.element;
             cardShell.dataset.fortuneCode = hex.statusCode;
             cardShell.dataset.maHao = hex.lineCode;
-            cardShell.classList.toggle("is-fallback-art", !hex.hasCardArt);
+            cardShell.classList.remove("is-fallback-art");
         }
 
         setText("icd-card-num", `#${hex.numberStr}`);
@@ -354,7 +408,6 @@
         const keywordsMeta = document.getElementById("icd-schema-keywords");
         if (keywordsMeta) keywordsMeta.content = hex.keywords.join(", ");
 
-        // Cột phải Hero
         setText(
             "icd-trigrams-eyebrow",
             `Thượng ${hex.upper.symbol} ${hex.upper.name} (${hex.upper.nature}) • Hạ ${hex.lower.symbol} ${hex.lower.name} (${hex.lower.nature})`,
@@ -374,7 +427,10 @@
         if (metaBox && omenListEl && kwListEl) {
             if (hex.hexagramImages.length || hex.keywords.length) {
                 omenListEl.innerHTML = hex.hexagramImages
-                    .map((o) => `<span class="iching-card-meta__omen-pill">✦ ${escapeHtml(o)}</span>`)
+                    .map(
+                        (o) =>
+                            `<span class="iching-card-meta__omen-pill">${ico("sparkle")} <span>${escapeHtml(o)}</span></span>`,
+                    )
                     .join("");
                 kwListEl.innerHTML = hex.keywords
                     .map((k) => `<li class="iching-card-meta__keyword">${escapeHtml(k)}</li>`)
@@ -401,7 +457,6 @@
         setText("icd-body-image", hex.symbolism);
         setText("icd-body-advice", hex.advice);
 
-        // 4 thẻ thông số cấu trúc
         const yangCount = hex.lines.filter((b) => b === 1).length;
         const yinCount = 6 - yangCount;
         setText("icd-stat-num", `Quẻ #${hex.numberStr} / 64`);
@@ -452,7 +507,6 @@
 
         renderActiveHexagram(targetHex);
 
-        // Mở Lightbox khi bấm hoặc nhấn Enter/Space vào thẻ bài
         const cardFigure = document.getElementById("icd-card-figure");
         const openHeroLightbox = () => {
             const heroImg = document.getElementById("icd-hero-svg");

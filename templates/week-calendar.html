@@ -17,15 +17,15 @@
             </div>
 
             <h1 class="week-cal__heading" id="week-main-heading">
-                Tuần từ <time datetime="" id="week-start-text">--/--/----</time> đến
-                <time datetime="" id="week-end-text">--/--/----</time>
+                Tuần từ <time datetime="2026-12-14" id="week-start-text">--/--/----</time> đến
+                <time datetime="2026-12-14" id="week-end-text">--/--/----</time>
             </h1>
         </div>
 
         <div class="week-cal__toolbar" role="group" aria-label="Điều hướng chuyển tuần">
             <button type="button" class="week-cal__nav-btn" id="week-prev-btn" data-week-step="-1"
                 aria-label="Xem tuần trước" title="Chuyển về tuần trước">
-                <span aria-hidden="true">&#10094;</span>
+                <span aria-hidden="true"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i></span>
                 <span>Tuần trước</span>
             </button>
 
@@ -42,7 +42,7 @@
             <button type="button" class="week-cal__nav-btn" id="week-next-btn" data-week-step="1"
                 aria-label="Xem tuần sau" title="Chuyển sang tuần tiếp theo">
                 <span>Tuần sau</span>
-                <span aria-hidden="true">&#10095;</span>
+                <span aria-hidden="true"><i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></span>
             </button>
         </div>
     </header>
@@ -50,8 +50,7 @@
     <!-- ==================== TẦNG 1: THẺ TIÊU ĐIỂM (TRÁI) & LƯỚI 7 NGÀY (PHẢI) ==================== -->
     <div class="week-cal__body">
         <!-- CỘT TRÁI: THẺ DETAIL FLAT UI (ĐỒNG BỘ GIỜ HOÀNG/HẮC ĐẠO + TOOLTIP + MODAL TIẾT KHÍ & TRỰC) -->
-        <article class="week-cal__hero" id="week-hero-card" aria-label="Chi tiết ngày đang chọn trong tuần"
-            aria-live="polite" aria-atomic="true">
+        <article class="week-cal__hero" id="week-hero-card" aria-label="Chi tiết ngày đang chọn trong tuần">
             <!-- Lớp nền riêng khóa bo góc cho watermark con giáp (để thẻ ngoài overflow: visible không cắt Tooltip) -->
             <span class="week-cal__hero-bg" aria-hidden="true">
                 <img src="./assets/icons/zodiac/dragon.svg" alt="" class="week-cal__hero-zodiac" id="hero-zodiac-img" />
@@ -69,7 +68,7 @@
                 </div>
 
                 <div class="week-cal__hero-date">
-                    <time datetime="" class="week-cal__hero-solar" id="hero-solar-display">--/--</time>
+                    <time datetime="2026-12-14" class="week-cal__hero-solar" id="hero-solar-display">--/--</time>
                     <strong class="week-cal__hero-weekday" id="hero-weekday-display">---</strong>
                 </div>
 
@@ -81,24 +80,25 @@
                 <div class="week-cal__hero-meta-pills" aria-label="Tiết khí và Trực trong ngày (bấm để xem giải thích)">
                     <button type="button" class="week-cal__hero-meta-badge week-cal__hero-meta-badge--btn"
                         id="hero-term-badge" data-week-modal="solarterm" aria-haspopup="dialog"
+                        aria-controls="week-term-modal"
                         title="Bấm xem giải nghĩa Tiết khí, thời gian bắt đầu – kết thúc và lời khuyên">
                         <i class="week-cal__badge-dot week-cal__badge-dot--light" aria-hidden="true"></i>
                         <span>Tiết khí: <strong id="hero-term-val">--</strong></span>
-                        <span class="week-cal__meta-ext" aria-hidden="true">&#8599;</span>
+                        <span class="week-cal__meta-ext" aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right"
+                                aria-hidden="true"></i></span>
                     </button>
 
                     <button type="button" class="week-cal__hero-meta-badge week-cal__hero-meta-badge--btn"
                         id="hero-truc-badge" data-week-modal="truc" aria-haspopup="dialog"
-                        title="Bấm xem giải nghĩa Thập Nhị Kiến Trừ (Trực của ngày)">
+                        aria-controls="week-term-modal" title="Bấm xem giải nghĩa Thập Nhị Kiến Trừ (Trực của ngày)">
                         <i class="week-cal__badge-dot week-cal__badge-dot--light" aria-hidden="true"></i>
                         <span>Trực: <strong id="hero-truc-val">--</strong></span>
-                        <span class="week-cal__meta-ext" aria-hidden="true">&#8599;</span>
+                        <span class="week-cal__meta-ext" aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right"
+                                aria-hidden="true"></i></span>
                     </button>
                 </div>
 
-                <p class="week-cal__hero-subline" id="hero-direction-line">
-                    Tài Thần: -- • Hỷ Thần: -- • Xung: --
-                </p>
+                <p class="week-cal__hero-subline" id="hero-direction-line">Tài Thần: -- • Hỷ Thần: -- • Xung: --</p>
             </div>
 
             <!-- Nhóm 2: Giờ Hoàng Đạo (Tốt) & Giờ Hắc Đạo (Xấu) đồng bộ 100% Tooltip & Modal với trang day.html -->
@@ -111,7 +111,8 @@
                             <h2>Giờ Hoàng Đạo (Tốt)</h2>
                         </div>
                         <button type="button" class="week-cal__dao-help has-bento-tooltip" data-week-modal="dao-good"
-                            aria-haspopup="dialog" aria-label="Giải thích ý nghĩa 6 Giờ Hoàng Đạo">
+                            aria-haspopup="dialog" aria-controls="week-term-modal"
+                            aria-label="Giải thích ý nghĩa 6 Giờ Hoàng Đạo">
                             <span>?</span>
                             <span class="bento-tooltip" role="tooltip">
                                 <strong class="bento-tooltip__title">✦ Giờ Hoàng Đạo tốt cho ai?</strong>
@@ -120,7 +121,8 @@
                                     Lục Xung với Địa Chi giờ đó vẫn nên thận trọng khi làm việc đại sự. Rê chuột vào
                                     từng giờ bên dưới để xem tuổi hợp &amp; tuổi xung cụ thể.
                                 </span>
-                                <span class="bento-tooltip__tag">Bấm để mở giải thích chi tiết &#8594;</span>
+                                <span class="bento-tooltip__tag">Bấm để mở giải thích chi tiết <i
+                                        class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                             </span>
                         </button>
                     </div>
@@ -135,7 +137,8 @@
                             <h2>Giờ Hắc Đạo (Xấu)</h2>
                         </div>
                         <button type="button" class="week-cal__dao-help has-bento-tooltip" data-week-modal="dao-bad"
-                            aria-haspopup="dialog" aria-label="Giải thích ý nghĩa 6 Giờ Hắc Đạo">
+                            aria-haspopup="dialog" aria-controls="week-term-modal"
+                            aria-label="Giải thích ý nghĩa 6 Giờ Hắc Đạo">
                             <span>?</span>
                             <span class="bento-tooltip" role="tooltip">
                                 <strong class="bento-tooltip__title">✦ Giờ Hắc Đạo cần lưu ý gì?</strong>
@@ -144,7 +147,8 @@
                                     lớn hoặc ký kết gấp. Tuy nhiên, người có tuổi Tam Hợp / Lục Hợp với Địa Chi giờ vẫn
                                     có thể xử lý công việc thường ngày nhẹ nhàng.
                                 </span>
-                                <span class="bento-tooltip__tag">Bấm để mở giải thích chi tiết &#8594;</span>
+                                <span class="bento-tooltip__tag">Bấm để mở giải thích chi tiết <i
+                                        class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                             </span>
                         </button>
                     </div>
@@ -157,7 +161,8 @@
                 <div class="fengshui-actions__box fengshui-actions__box--do week-cal__flat-action">
                     <div class="fengshui-actions__header">
                         <h3 class="fengshui-actions__badge">Việc nên làm</h3>
-                        <span class="fengshui-actions__icon" aria-hidden="true">&#10003;</span>
+                        <span class="fengshui-actions__icon" aria-hidden="true"><i class="ui-ico ui-ico--check"
+                                aria-hidden="true"></i></span>
                     </div>
                     <ul class="fengshui-actions__list" id="hero-do-list" aria-label="Danh sách việc nên làm"></ul>
                 </div>
@@ -165,7 +170,8 @@
                 <div class="fengshui-actions__box fengshui-actions__box--dont week-cal__flat-action">
                     <div class="fengshui-actions__header">
                         <h3 class="fengshui-actions__badge">Việc nên tránh</h3>
-                        <span class="fengshui-actions__icon" aria-hidden="true">&#10005;</span>
+                        <span class="fengshui-actions__icon" aria-hidden="true"><i class="ui-ico ui-ico--close"
+                                aria-hidden="true"></i></span>
                     </div>
                     <ul class="fengshui-actions__list" id="hero-dont-list" aria-label="Danh sách việc nên tránh"></ul>
                 </div>
@@ -177,13 +183,13 @@
                     <a href="./index.html" class="week-cal__hero-link" id="hero-detail-link"
                         title="Mở Tờ Lịch Bloc của ngày này">
                         <span>Xem trên Lịch Bloc</span>
-                        <span aria-hidden="true">&#8594;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                     </a>
 
                     <a href="./day.html" class="week-cal__hero-link week-cal__hero-link--ghost" id="hero-day-page-link"
                         title="Mở trang phân tích Chi Tiết Ngày đầy đủ 12 canh giờ">
                         <span>Chi tiết ngày</span>
-                        <span aria-hidden="true">&#8599;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right" aria-hidden="true"></i></span>
                     </a>
                 </div>
             </footer>
@@ -230,7 +236,7 @@
                     </p>
                 </div>
                 <button type="button" class="week-tools__reset-btn" id="week-task-reset-btn" hidden>
-                    Bỏ lọc &#10005;
+                    Bỏ lọc <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -282,7 +288,8 @@
                 <span class="week-summary-card__eyebrow" id="week-best-eyebrow">✦ Ngày vượng khí nhất tuần</span>
                 <strong class="week-summary-card__headline" id="week-best-day-title">---</strong>
                 <p class="week-summary-card__desc" id="week-best-day-reason">Đang chấm điểm cát khí...</p>
-                <span class="week-summary-card__cta">Chuyển tới ngày này &#8594;</span>
+                <span class="week-summary-card__cta">Chuyển tới ngày này <i class="ui-ico ui-ico--arrow-right"
+                        aria-hidden="true"></i></span>
             </button>
 
             <!-- Ô 3: Lời khuyên tổng quan vận khí tuần -->
@@ -366,7 +373,7 @@
 
                 <button type="button" class="day-term-modal__close" id="week-term-modal-close"
                     aria-label="Đóng hộp thoại giải nghĩa" title="Đóng (Esc)">
-                    &#10005;
+                    <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                 </button>
             </header>
 
@@ -377,7 +384,8 @@
                     <div class="day-term-modal__meta-pills" id="week-term-modal-pills"></div>
 
                     <div class="day-term-modal__box">
-                        <h4 class="day-term-modal__box-title" id="week-term-modal-desc-title">Ý nghĩa &amp; Luận giải
+                        <h4 class="day-term-modal__box-title" id="week-term-modal-desc-title">
+                            Ý nghĩa &amp; Luận giải
                         </h4>
                         <p class="day-term-modal__desc" id="week-term-modal-desc"></p>
                     </div>
@@ -398,7 +406,7 @@
 
                 <a href="./day.html" class="btn day-term-modal__btn-seo" id="week-term-modal-seo-link">
                     <span id="week-term-modal-seo-label">Xem chi tiết đầy đủ</span>
-                    <span aria-hidden="true">&#8594;</span>
+                    <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                 </a>
             </footer>
         </div>

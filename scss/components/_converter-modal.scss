@@ -816,3 +816,38 @@
         }
     }
 }
+
+// Đảo vị trí Trái ⇄ Phải và chuyển viền nổi bật sang thẻ đích khi sang chế độ Âm -> Dương
+.converter-modal__date-card--solar {
+    order: 1;
+}
+
+.converter-modal__swap-btn {
+    order: 2;
+}
+
+.converter-modal__date-card--lunar {
+    order: 3;
+}
+
+.converter-modal[data-convert-mode="lunar2solar"] {
+    .converter-modal__date-card--lunar {
+        order: 1;
+        border-color: var(--border-color);
+        background-color: var(--bg-surface);
+    }
+
+    .converter-modal__date-card--solar {
+        order: 3;
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+    }
+}
+
+.converter-modal__hour-card {
+    cursor: default;
+}
+
+.converter-modal__hour-name {
+    white-space: nowrap;
+}

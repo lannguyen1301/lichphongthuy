@@ -38,7 +38,7 @@
                 <div class="detail-page__top-left">
                     <a href="./utilities.html#divination/tarot" class="btn detail-page__back-btn" id="trd-back-link"
                         title="Quay về trang Rút Bài Tarot">
-                        <span aria-hidden="true">&#8592;</span>
+                        <i class="util-ico util-ico--sm util-ico--arrow-left" aria-hidden="true"></i>
                         <span>Quay lại Rút Bài Tarot</span>
                     </a>
 
@@ -53,14 +53,14 @@
                 <div class="detail-page__top-right">
                     <a href="./tarot-detail.html?slug=13-death" class="btn detail-page__step-btn" id="trd-prev-btn"
                         title="Xem lá bài đứng trước">
-                        <span aria-hidden="true">&#10094;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i></span>
                         <span class="detail-page__step-text">Lá trước</span>
                     </a>
 
                     <a href="./tarot-detail.html?slug=15-the-devil" class="btn detail-page__step-btn" id="trd-next-btn"
                         title="Xem lá bài kế tiếp">
                         <span class="detail-page__step-text">Lá tiếp</span>
-                        <span aria-hidden="true">&#10095;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></span>
                     </a>
 
                     <button type="button" class="btn detail-page__share-btn" id="trd-share-btn"
@@ -92,7 +92,7 @@
                             </figcaption>
                         </figure>
 
-                        <!-- Công tắc gạt Chiều Xuôi ⇄ Chiều Ngược -->
+                        <!-- Công tắc gạt Chiều Xuôi <i class="ui-ico ui-ico--swap" aria-hidden="true"></i> Chiều Ngược -->
                         <div class="div-orient-switch" role="group"
                             aria-label="Chuyển đổi góc nhìn Chiều Xuôi hoặc Chiều Ngược">
                             <button type="button" class="div-orient-switch__btn is-active" data-set-orient="upright"
@@ -126,7 +126,8 @@
                                 <div class="tarot-hero-meta__row">
                                     <span class="tarot-hero-meta__orient-pill" id="trd-orient-badge"
                                         data-orientation="upright">
-                                        ✦ Đang xem: Chiều Xuôi (Upright)
+                                        <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                                        <span>Đang xem: Chiều Xuôi (Upright)</span>
                                     </span>
                                 </div>
                                 <ul class="tarot-hero-meta__keywords" id="trd-keywords-list"
@@ -147,7 +148,8 @@
                             </a>
                             <a href="./bazi.html" class="btn detail-page__step-btn"
                                 title="Mở công cụ Lập Lá Số Bát Tự Tử Bình">
-                                <span>Đối chiếu Bát Tự <span aria-hidden="true">&#8594;</span></span>
+                                <span>Đối chiếu Bát Tự <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right"
+                                            aria-hidden="true"></i></span></span>
                             </a>
                         </div>
                     </div>
@@ -170,7 +172,7 @@
                     <div class="detail-stat-card" title="Nguyên tố năng lượng chủ quản của lá bài">
                         <div class="detail-stat-card__icon-box">
                             <img id="trd-stat-elem-icon" src="./assets/icons/fire.svg" alt="" aria-hidden="true"
-                                class="detail-stat-card__zodiac detail-stat-card__zodiac--float" />
+                                class="detail-stat-card__icon" />
                         </div>
                         <div class="detail-stat-card__content">
                             <span class="detail-stat-card__label">Nguyên tố chủ quản</span>
@@ -220,7 +222,10 @@
                             <article class="div-detail-block is-active-orient" id="trd-box-upright"
                                 data-compare-orient="upright" role="button" tabindex="0"
                                 title="Bấm để chuyển lá bài sang Chiều Xuôi">
-                                <h3 class="div-detail-block__title">✦ Khi Lá Bài Ở Chiều Xuôi (Upright)</h3>
+                                <h3 class="div-detail-block__title">
+                                    <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                                    <span>Khi Lá Bài Ở Chiều Xuôi (Upright)</span>
+                                </h3>
                                 <p class="div-detail-block__kicker">
                                     <strong>Tóm lược:</strong> <span id="trd-up-keywords"></span>
                                 </p>
@@ -229,7 +234,10 @@
 
                             <article class="div-detail-block" id="trd-box-reversed" data-compare-orient="reversed"
                                 role="button" tabindex="0" title="Bấm để chuyển lá bài sang Chiều Ngược">
-                                <h3 class="div-detail-block__title">↺ Khi Lá Bài Ở Chiều Ngược (Reversed)</h3>
+                                <h3 class="div-detail-block__title">
+                                    <i class="util-ico util-ico--sm util-ico--rotate-ccw" aria-hidden="true"></i>
+                                    <span>Khi Lá Bài Ở Chiều Ngược (Reversed)</span>
+                                </h3>
                                 <p class="div-detail-block__kicker">
                                     <strong>Tóm lược:</strong> <span id="trd-rev-keywords"></span>
                                 </p>
@@ -335,7 +343,7 @@
         <figure class="detail-lightbox__figure">
             <button type="button" class="detail-lightbox__close" id="detail-lightbox-close"
                 aria-label="Đóng ảnh phóng to" title="Đóng (Esc)">
-                &#10005;
+                <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
             </button>
             <img src="" alt="" class="detail-lightbox__img div-lightbox-tarot-img" id="detail-lightbox-img" />
             <figcaption class="detail-lightbox__caption" id="detail-lightbox-caption"></figcaption>
@@ -356,7 +364,10 @@
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/app-utils.js"></script>
-    <script src="./assets/js/numerology-detail.js"></script>
+    <script src="./assets/js/tarot-detail.js"></script>
+    <!-- <script src="./assets/js/numerology-detail.js"></script> -->
+
+    <script src="./assets/js/tts-reader.js" defer></script>
 </body>
 
 </html>

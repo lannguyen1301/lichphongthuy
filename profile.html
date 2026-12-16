@@ -6,11 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, follow" />
     <title>Không Gian Bản Mệnh, Thời Vận &amp; Lịch Ăn Chay - Lịch Phong Thủy</title>
+
+    <!-- Favicon & Manifest -->
     <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
     <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Scripts -->
     <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
     <link rel="stylesheet" href="./assets/css/main.css" />
     <script src="./assets/js/script.js"></script>
@@ -116,7 +120,7 @@
                     </button>
                     <button type="button" class="btn profile-digest__btn profile-digest__btn--done"
                         id="profile-reminder-done-btn">
-                        Đã ghi nhớ &#10003;
+                        Đã ghi nhớ <i class="ui-ico ui-ico--check" aria-hidden="true"></i>
                     </button>
                 </div>
             </section>
@@ -255,7 +259,8 @@
                     <article class="profile-insight-card profile-insight-card--bio">
                         <div class="profile-insight-card__head">
                             <span class="profile-insight-card__label">Nhịp Sinh Học Hôm Nay</span>
-                            <a href="./utilities.html#biorhythm" class="profile-insight-card__link">Biểu đồ &#8594;</a>
+                            <a href="./utilities.html#biorhythm" class="profile-insight-card__link">Biểu đồ <i
+                                    class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></a>
                         </div>
                         <div class="profile-bio-mini-list" id="profile-bio-mini-list"></div>
                         <span class="profile-insight-card__foot" id="profile-bio-mini-note"></span>
@@ -276,13 +281,25 @@
                     <article class="profile-insight-card">
                         <div class="profile-insight-card__head">
                             <span class="profile-insight-card__label">Chiêm Tinh &amp; Thần Số</span>
-                            <a href="./utilities.html#horoscope" class="profile-insight-card__link">Xem thêm &#8594;</a>
+                            <a href="./utilities.html#horoscope" class="profile-insight-card__link profile-inline-note">
+                                <span>Xem thêm</span>
+                                <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
+                            </a>
                         </div>
-                        <strong class="profile-insight-card__title" id="profile-zodiac-title">--</strong>
-                        <p class="profile-insight-card__desc" id="profile-zodiac-meta">--</p>
-                        <a href="./utilities.html#numerology" class="profile-insight-card__foot-link"
-                            id="profile-num-link">
-                            Mở biểu đồ Thần Số Học &#8594;
+                        <div class="profile-zodiac-row">
+                            <span class="profile-zodiac-row__icon" aria-hidden="true">
+                                <img src="./assets/icons/horoscope/capricorn.svg" alt="" id="profile-zodiac-icon" />
+                            </span>
+                            <div class="profile-zodiac-row__body">
+                                <strong class="profile-insight-card__title" id="profile-zodiac-title">--</strong>
+                                <p class="profile-insight-card__desc" id="profile-zodiac-meta">--</p>
+                            </div>
+                        </div>
+                        <div class="profile-num-mini-pills" id="profile-num-mini-pills"></div>
+                        <a href="./utilities.html#numerology"
+                            class="profile-insight-card__foot-link profile-inline-note" id="profile-num-link">
+                            <span>Mở biểu đồ Thần Số Học</span>
+                            <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
                         </a>
                     </article>
 
@@ -296,7 +313,7 @@
                         <p class="profile-insight-card__desc" id="profile-hex-trigrams">--</p>
                         <a href="./iching-detail.html?num=14" class="profile-insight-card__foot-link"
                             id="profile-hex-link">
-                            Đọc luận giải chi tiết quẻ &#8594;
+                            Đọc luận giải chi tiết quẻ <i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i>
                         </a>
                     </article>
                 </div>
@@ -313,6 +330,13 @@
                                 data-profile-tab="info" aria-selected="true" aria-controls="tab-panel-info"
                                 tabindex="0">
                                 <span class="profile-nav-btn__label">Hồ sơ &amp; Bản mệnh</span>
+                            </button>
+
+                            <button type="button" role="tab" id="tab-btn-metaphysics" class="profile-nav-btn"
+                                data-profile-tab="metaphysics" aria-selected="false"
+                                aria-controls="tab-panel-metaphysics" tabindex="-1">
+                                <span class="profile-nav-btn__label">Bản Đồ Huyền Học</span>
+                                <span class="profile-nav-btn__count" id="tab-meta-warn-badge">4 hệ</span>
                             </button>
 
                             <button type="button" role="tab" id="tab-btn-family" class="profile-nav-btn"
@@ -417,7 +441,9 @@
                                                     class="bazi-picker__arrow icon" />
                                             </summary>
                                             <div class="bazi-picker__popover bazi-picker__popover--days">
-                                                <div class="bazi-picker__popover-head">Chọn ngày sinh Dương lịch</div>
+                                                <div class="bazi-picker__popover-head" id="pf-day-pop-head">
+                                                    Chọn ngày sinh Dương lịch
+                                                </div>
                                                 <ul class="bazi-picker__grid bazi-picker__grid--days" id="pf-day-list"
                                                     role="listbox" aria-label="Danh sách ngày sinh"></ul>
                                             </div>
@@ -459,14 +485,14 @@
                                                 <div class="bazi-picker__year-nav">
                                                     <button type="button" class="bazi-picker__year-step"
                                                         id="pf-year-prev-range" aria-label="Lùi 12 năm">
-                                                        &#10094;
+                                                        <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
                                                     </button>
                                                     <span class="bazi-picker__year-range" id="pf-year-range-label">
                                                         1980 - 1991
                                                     </span>
                                                     <button type="button" class="bazi-picker__year-step"
                                                         id="pf-year-next-range" aria-label="Tiến 12 năm">
-                                                        &#10095;
+                                                        <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
                                                     </button>
                                                 </div>
                                                 <ul class="bazi-picker__grid bazi-picker__grid--years" id="pf-year-list"
@@ -536,13 +562,13 @@
                                                 <img src="./assets/icons/water.svg" alt="" aria-hidden="true" />
                                                 <span>Thủy</span>
                                             </button>
-                                            <button type="button" class="profile-elements__btn"
-                                                data-select-element="fire" aria-pressed="false">
+                                            <button type="button" class="profile-elements__btn is-active"
+                                                data-select-element="fire" aria-pressed="true">
                                                 <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" />
                                                 <span>Hỏa</span>
                                             </button>
-                                            <button type="button" class="profile-elements__btn is-active"
-                                                data-select-element="earth" aria-pressed="true">
+                                            <button type="button" class="profile-elements__btn"
+                                                data-select-element="earth" aria-pressed="false">
                                                 <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" />
                                                 <span>Thổ</span>
                                             </button>
@@ -554,10 +580,122 @@
                                 <div class="profile-form__actions">
                                     <button type="submit" class="btn profile-btn-primary">
                                         <span>Lưu &amp; Đồng bộ Bản mệnh</span>
-                                        <span aria-hidden="true">&#10003;</span>
+                                        <span aria-hidden="true"><i class="ui-ico ui-ico--check"
+                                                aria-hidden="true"></i></span>
                                     </button>
                                 </div>
                             </form>
+                        </div>
+
+                        <!-- ==================== TAB 1B: BẢN ĐỒ HUYỀN HỌC (BÁT TỰ • TỬ VI • 4 HẠN NĂM • THẦN SỐ • NHẬT KÝ) ==================== -->
+                        <div class="profile-tabpanel" id="tab-panel-metaphysics" role="tabpanel"
+                            aria-labelledby="tab-btn-metaphysics" hidden>
+                            <header class="profile-panel-head">
+                                <div>
+                                    <h2 class="profile-panel-head__title">
+                                        Bản Đồ Huyền Học Tổng Hợp (Đông – Tây)
+                                    </h2>
+                                    <p class="profile-panel-head__sub">
+                                        Tự động đồng bộ từ Họ tên, Ngày sinh &amp; Canh giờ sinh đã lưu trong Hồ sơ
+                                        của bạn.
+                                    </p>
+                                </div>
+                                <a href="./bazi.html" class="btn profile-btn-outline profile-inline-note"
+                                    id="meta-open-bazi-btn">
+                                    <span>Mở Bàn Bát Tự đầy đủ</span>
+                                    <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
+                                </a>
+                            </header>
+
+                            <!-- Khối 1: Bát Tự (Tứ Trụ) thu gọn & Tỷ lệ Ngũ Hành -->
+                            <section class="profile-subcard" aria-labelledby="meta-bazi-heading">
+                                <div class="profile-subcard__head">
+                                    <h3 class="profile-subcard__title" id="meta-bazi-heading">
+                                        1. Lá Số Bát Tự (Tứ Trụ) &amp; Cân Bằng Ngũ Hành
+                                    </h3>
+                                    <span class="profile-insight-card__tag" id="meta-bazi-mode-tag">Tứ Trụ</span>
+                                </div>
+                                <div class="profile-bazi-pillars" id="meta-bazi-pillars"></div>
+                                <div class="profile-bazi-elements" id="meta-bazi-elements"></div>
+                                <div class="profile-bazi-summary-pills" id="meta-bazi-summary-pills"></div>
+                            </section>
+
+                            <!-- Khối 2: Tử Vi Cốt Lõi (Mệnh – Thân – Cục) & 4 Hạn Năm Nay -->
+                            <section class="profile-subcard" aria-labelledby="meta-tuvi-heading">
+                                <div class="profile-subcard__head">
+                                    <h3 class="profile-subcard__title" id="meta-tuvi-heading">
+                                        2. Tử Vi Cốt Lõi (Mệnh – Thân – Cục) &amp; Vận Hạn Năm
+                                        <span id="meta-afflictions-year">2026</span>
+                                    </h3>
+                                    <span class="profile-insight-card__tag" id="meta-afflictions-badge">
+                                        Đang kiểm tra hạn
+                                    </span>
+                                </div>
+                                <div class="profile-tuvi-grid" id="meta-tuvi-grid"></div>
+                                <div class="profile-afflictions-grid" id="meta-afflictions-grid"></div>
+                            </section>
+
+                            <!-- Khối 3: Bộ 6 Chỉ Số Thần Số Học Pythagoras (Họ Tên + Ngày Sinh) -->
+                            <section class="profile-subcard" aria-labelledby="meta-num-heading">
+                                <div class="profile-subcard__head">
+                                    <h3 class="profile-subcard__title" id="meta-num-heading">
+                                        3. Bản Đồ Thần Số Học Pythagoras (6 Chỉ Số Cốt Lõi)
+                                    </h3>
+                                    <a href="./utilities.html#numerology"
+                                        class="profile-insight-card__link profile-inline-note">
+                                        <span>Xem kho 60 lá</span>
+                                        <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
+                                    </a>
+                                </div>
+                                <div class="profile-meta-num-grid" id="meta-num-grid"></div>
+                            </section>
+
+                            <!-- Khối 4: Nhật Ký Gieo Quẻ & Rút Bài -->
+                            <section class="profile-subcard" aria-labelledby="meta-journal-heading">
+                                <div class="profile-subcard__head">
+                                    <div>
+                                        <h3 class="profile-subcard__title" id="meta-journal-heading">
+                                            4. Nhật Ký Gieo Quẻ &amp; Chiêm Nghiệm
+                                        </h3>
+                                        <p class="profile-panel-head__sub">
+                                            Lưu lại quẻ Kinh Dịch, lá bài Tarot hoặc lời nhắc để đối chiếu độ ứng
+                                            nghiệm theo thời gian.
+                                        </p>
+                                    </div>
+                                    <div class="profile-backup-box__actions">
+                                        <a href="./utilities.html#divination/iching" class="btn profile-btn-outline">
+                                            Gieo Quẻ
+                                        </a>
+                                        <a href="./utilities.html#divination/tarot" class="btn profile-btn-outline">
+                                            Rút Tarot
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <form class="profile-journal-form" id="form-divination-journal" novalidate>
+                                    <div>
+                                        <label for="journal-type" class="util-sr-only">Phân loại nhật ký</label>
+                                        <select id="journal-type" class="profile-form__input">
+                                            <option value="Kinh Dịch">Kinh Dịch</option>
+                                            <option value="Tarot">Tarot</option>
+                                            <option value="Chiêm nghiệm">Chiêm nghiệm</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="journal-note" class="util-sr-only">
+                                            Ghi chú quẻ, lá bài hoặc câu hỏi
+                                        </label>
+                                        <input type="text" id="journal-note" class="profile-form__input"
+                                            placeholder="VD: Quẻ #14 Đại Hữu — Hỏi hướng phát triển công việc quý tới..."
+                                            maxlength="180" aria-invalid="false"
+                                            aria-describedby="journal-note-error" />
+                                        <p class="profile-form__error" id="journal-note-error" role="alert" hidden></p>
+                                    </div>
+                                    <button type="submit" class="btn profile-btn-primary">Lưu nhật ký</button>
+                                </form>
+
+                                <div class="profile-journal-list" id="profile-journal-list" aria-live="polite"></div>
+                            </section>
                         </div>
 
                         <!-- ==================== TAB 2: GIA ĐÌNH & NGƯỜI THÂN (LƯỚI 2X2 PHƯƠNG ÁN 2) ==================== -->
@@ -902,7 +1040,8 @@
                                 <div class="profile-form__actions">
                                     <button type="submit" class="btn profile-btn-primary">
                                         <span>Lưu cài đặt Ăn chay &amp; Nhắc nhở</span>
-                                        <span aria-hidden="true">&#10003;</span>
+                                        <span aria-hidden="true"><i class="ui-ico ui-ico--check"
+                                                aria-hidden="true"></i></span>
                                     </button>
                                 </div>
                             </form>
@@ -1072,11 +1211,13 @@
     <script src="./assets/js/lunar-engine.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
+    <script src="./assets/js/profile.js"></script>
     <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>
-    <script src="./assets/js/profile.js"></script>
 </body>
 
 </html>
+
+bắt đầu copy từ Các điểm sửa nhanh theo từng file HTML (không đổi layout)

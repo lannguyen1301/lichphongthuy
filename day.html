@@ -5,15 +5,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Xem Chi Tiết Ngày - Lịch Âm, Giờ Hoàng Đạo &amp; Khổng Minh Lục Diệu</title>
+    <meta name="description"
+        content="Xem chi tiết Âm Dương lịch, Can Chi, 12 canh giờ tốt xấu, hướng xuất hành Tài Thần - Hỷ Thần và việc nên làm trong ngày." />
+    <link rel="canonical" href="https://lichphongthuy.vn/day.html" />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title" content="Chi Tiết Ngày Hôm Nay — Giờ Hoàng Đạo, 28 Tú & Lục Diệu | Lịch Phong Thủy" />
+    <meta property="og:description"
+        content="Xem chi tiết Âm Dương lịch, Can Chi, 12 canh giờ tốt xấu, hướng xuất hành Tài Thần - Hỷ Thần và việc nên làm trong ngày." />
+    <meta property="og:url" content="https://lichphongthuy.vn/day.html" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Favicon & Manifest -->
     <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
     <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Scripts -->
     <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
     <link rel="stylesheet" href="./assets/css/main.css" />
     <script src="./assets/js/script.js"></script>
 </head>
+
 
 <body>
     <!-- 1. Header dùng chung -->
@@ -34,7 +53,7 @@
             <!-- THANH ĐIỀU HƯỚNG NGÀY TRƯỚC / HÔM NAY / NGÀY SAU -->
             <nav class="day-page__toolbar" aria-label="Điều hướng ngày âm dương">
                 <button type="button" class="btn day-page__nav-btn" id="day-prev-btn">
-                    <span aria-hidden="true">&#10094;</span>
+                    <span aria-hidden="true"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i></span>
                     <span>Ngày trước</span>
                 </button>
 
@@ -45,7 +64,7 @@
 
                 <button type="button" class="btn day-page__nav-btn" id="day-next-btn">
                     <span>Ngày sau</span>
-                    <span aria-hidden="true">&#10095;</span>
+                    <span aria-hidden="true"><i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></span>
                 </button>
             </nav>
 
@@ -86,11 +105,10 @@
                                 </div>
                             </div>
 
-                            <figure class="bloc-card__media" id="bloc-media-box">
+                            <figure class="bloc-card__media is-loading" id="bloc-media-box">
                                 <a href="./detail.html" class="bloc-card__media-link" id="detail-history-link"
                                     title="Xem chi tiết sự kiện và nhân vật lịch sử">
-                                    <img src="./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg"
-                                        alt="Sự kiện lịch sử và anh hùng dân tộc trong ngày" class="bloc-card__img"
+                                    <img alt="Sự kiện lịch sử và anh hùng dân tộc trong ngày" class="bloc-card__img"
                                         id="detail-history-img" />
                                 </a>
 
@@ -321,7 +339,8 @@
                                 <div class="fengshui-actions__box fengshui-actions__box--do">
                                     <div class="fengshui-actions__header">
                                         <span class="fengshui-actions__badge">Nên làm</span>
-                                        <span class="fengshui-actions__icon" aria-hidden="true">&#10003;</span>
+                                        <span class="fengshui-actions__icon" aria-hidden="true"><i
+                                                class="ui-ico ui-ico--check" aria-hidden="true"></i></span>
                                     </div>
                                     <ul class="fengshui-actions__list" id="detail-do-list">
                                         <li class="fengshui-actions__chip">Cầu phúc</li>
@@ -334,7 +353,8 @@
                                 <div class="fengshui-actions__box fengshui-actions__box--dont">
                                     <div class="fengshui-actions__header">
                                         <span class="fengshui-actions__badge">Không nên</span>
-                                        <span class="fengshui-actions__icon" aria-hidden="true">&#10005;</span>
+                                        <span class="fengshui-actions__icon" aria-hidden="true"><i
+                                                class="ui-ico ui-ico--close" aria-hidden="true"></i></span>
                                     </div>
                                     <ul class="fengshui-actions__list" id="detail-dont-list">
                                         <li class="fengshui-actions__chip">Khai trương</li>
@@ -466,7 +486,7 @@
 
                     <button type="button" class="day-term-modal__close" id="day-term-modal-close"
                         aria-label="Đóng hộp thoại giải nghĩa" title="Đóng (Esc)">
-                        &#10005;
+                        <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                     </button>
                 </header>
 
@@ -495,12 +515,18 @@
 
                     <a href="./utilities.html" class="btn day-term-modal__btn-seo" id="day-term-modal-seo-link">
                         <span id="day-term-modal-seo-label">Xem bài phân tích chuyên sâu</span>
-                        <span aria-hidden="true">&#8594;</span>
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                     </a>
                 </footer>
             </div>
         </div>
     </main>
+
+    <!-- Khung Sticky Ad Rails 2 bên hông (màn hình rộng >= 1440px) thêm dòng <script src="./assets/js/ad-rails.js" defer></script> vào bên dưới sibar.js và footer.js -->
+    <div id="ad-rails-root"></div>
+    <script>
+        load("#ad-rails-root", "./templates/ad-rails.html");
+    </script>
 
     <!-- 4. Footer dùng chung -->
     <footer id="footer" class="footer"></footer>
@@ -509,15 +535,21 @@
     </script>
 
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/history-engine.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/auth.js"></script>
     <script src="./assets/js/sidebar.js"></script>
     <script src="./assets/js/footer.js"></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/day-calendar.js"></script>
     <script src="./assets/js/term-modal.js"></script>
     <script src="./assets/js/solar-terms-shared.js"></script>
+
+    <script src="./assets/js/tts-reader.js" defer></script>
+
 </body>
 
 </html>

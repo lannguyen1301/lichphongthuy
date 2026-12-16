@@ -10,7 +10,7 @@
             <div class="year-cal-app__side year-cal-app__side--left">
                 <button type="button" class="month-cal__nav-btn" id="cal-prev-year" data-year-step="-1"
                     aria-label="Xem năm trước" title="Chuyển sang năm trước">
-                    &#10094;
+                    <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
                 </button>
                 <button type="button" class="btn month-cal__today-btn" id="cal-current-year-btn"
                     title="Quay về năm hiện tại">
@@ -20,7 +20,7 @@
 
             <div class="year-cal-app__heading-group">
                 <h1 class="year-cal-app__heading" id="year-main-heading" aria-live="polite">
-                    Năm <time datetime="" id="year-main-number">----</time>
+                    Năm <time datetime="2026" id="year-main-number">----</time>
                 </h1>
                 <span class="year-cal-app__sub-canchi" id="year-main-canchi">---</span>
             </div>
@@ -46,12 +46,12 @@
                         <div class="bento-picker__nav">
                             <button type="button" class="bento-picker__step" id="year-prev-range"
                                 aria-label="Lùi 12 năm" title="Lùi 12 năm">
-                                &#10094;
+                                <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
                             </button>
                             <span class="bento-picker__range" id="year-range-label">2020 – 2031</span>
                             <button type="button" class="bento-picker__step" id="year-next-range"
                                 aria-label="Tiến 12 năm" title="Tiến 12 năm">
-                                &#10095;
+                                <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
                             </button>
                         </div>
                         <ul class="bento-picker__grid bento-picker__grid--years" id="year-dropdown-list" role="listbox"
@@ -61,7 +61,7 @@
 
                 <button type="button" class="month-cal__nav-btn" id="cal-next-year" data-year-step="1"
                     aria-label="Xem năm sau" title="Chuyển sang năm sau">
-                    &#10095;
+                    <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -140,13 +140,13 @@
                     <span class="year-personal-card__badge" id="year-personal-badge">Tổng quan</span>
                 </div>
                 <p class="year-personal-card__desc" id="year-personal-desc">
-                    Đăng nhập và cập nhật ngày sinh tại Hồ sơ để hệ thống tự đối chiếu Ngũ hành năm, Thái Tuế và hạn
-                    Tam Tai dành riêng cho bạn.
+                    Đăng nhập và cập nhật ngày sinh tại Hồ sơ để hệ thống tự đối chiếu Ngũ hành năm, Thái Tuế và hạn Tam
+                    Tai dành riêng cho bạn.
                 </p>
                 <div class="year-personal-card__foot">
                     <div class="year-personal-card__tags" id="year-personal-tags"></div>
                     <a href="./sign-in.html" class="year-personal-card__cta" id="year-personal-cta">
-                        Cá nhân hóa ngay &#8594;
+                        Cá nhân hóa ngay <i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
             </article>
@@ -197,7 +197,7 @@
         </div>
 
         <div class="segmented-control segmented-control--sm segmented-control--pill year-spotlight__layout-switch"
-            id="year-layout-switch" role="radiogroup" aria-label="Chuyển kiểu hiển thị lưới 12 tháng"
+            id="year-layout-switch" role="group" aria-label="Chuyển kiểu hiển thị lưới 12 tháng"
             style="--seg-count: 2; --seg-index: 0">
             <button type="button" class="segmented-control__item is-active" data-layout-mode="4col" aria-pressed="true"
                 title="Hiển thị 4 cột gọn gàng">

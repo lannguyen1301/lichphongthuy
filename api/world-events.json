@@ -1,0 +1,870 @@
+[
+    {
+        "id": "we-01-01-1983",
+        "day": 1,
+        "month": 1,
+        "nam": "1983",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Khai sinh mạng Internet hiện đại (Giao thức TCP/IP)",
+        "linh_vuc": "Khoa học & Công nghệ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "ARPANET chính thức chuyển sang giao thức TCP/IP, khai sinh Internet hiện đại (01/01/1983).",
+        "image_slug": "khai-sinh-internet-tcp-ip-01-01-1983",
+        "quote": "Một chuẩn kết nối chung đã biến các mạng máy tính rời rạc thành xa lộ tri thức toàn cầu.",
+        "tac_gia": "Lịch sử Công nghệ Thông tin",
+        "mo_ta": "Ngày 01/01/1983, mạng ARPANET chính thức áp dụng bộ giao thức TCP/IP làm tiêu chuẩn truyền thông duy nhất. Lần đầu tiên các mạng máy tính độc lập có thể giao tiếp trực tiếp với nhau theo cùng một ngôn ngữ kỹ thuật.\nDấu mốc này được giới công nghệ xem là ngày khai sinh của mạng Internet hiện đại, mở đường cho kỷ nguyên kết nối số, kinh tế tri thức và truyền thông toàn cầu.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Internet Society — Brief History of the Internet",
+                "url": "https://www.internetsociety.org/internet/history-internet/brief-history-internet/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Internet protocol suite (TCP/IP)",
+                "url": "https://en.wikipedia.org/wiki/Internet_protocol_suite"
+            }
+        ]
+    },
+    {
+        "id": "we-27-01-1945",
+        "day": 27,
+        "month": 1,
+        "nam": "1945",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Quốc tế Tưởng niệm Nạn nhân Holocaust",
+        "linh_vuc": "Lịch sử thế giới & Nhân quyền",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Giải phóng trại tập trung Auschwitz — Ngày Quốc tế Tưởng niệm Nạn nhân Holocaust (27/01/1945).",
+        "image_slug": "giai-phong-auschwitz-27-01-1945",
+        "quote": "Ghi nhớ quá khứ đau thương là cách nhân loại gìn giữ hòa bình và lòng nhân ái cho tương lai.",
+        "tac_gia": "Liên Hợp Quốc (UN)",
+        "mo_ta": "Ngày 27/01/1945, Hồng quân Liên Xô giải phóng trại tập trung Auschwitz-Birkenau, giải thoát hàng nghìn tù nhân còn sống sót và phơi bày toàn bộ tội ác diệt chủng của chế độ phát xít.\nNăm 2005, Đại hội đồng Liên Hợp Quốc chọn ngày 27/01 hằng năm làm Ngày Quốc tế Tưởng niệm Nạn nhân Holocaust nhằm nhắc nhở thế giới chống lại thù hận, phân biệt chủng tộc và chiến tranh.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — Holocaust Remembrance",
+                "url": "https://www.un.org/en/un-chronicle/holocaust-remembrance-dignity-and-human-rights"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — International Holocaust Remembrance Day",
+                "url": "https://en.wikipedia.org/wiki/International_Holocaust_Remembrance_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-11-02-1990",
+        "day": 11,
+        "month": 2,
+        "nam": "1990",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Nelson Mandela được trả tự do sau 27 năm giam giữ",
+        "linh_vuc": "Xã hội & Nhân quyền",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Nelson Mandela bước ra khỏi nhà tù Victor Verster sau 27 năm đấu tranh chống Apartheid (11/02/1990).",
+        "image_slug": "nelson-mandela-tra-tu-do-11-02-1990",
+        "quote": "Giáo dục và lòng khoan dung là những vũ khí mạnh mẽ nhất giúp thay đổi thế giới.",
+        "tac_gia": "Nelson Mandela",
+        "mo_ta": "Ngày 11/02/1990, nhà lãnh đạo phong trào chống chủ nghĩa phân biệt chủng tộc Nelson Mandela chính thức được trả tự do sau 27 năm bị giam cầm tại Nam Phi.\nSự kiện chấn động toàn cầu này mở ra tiến trình đàm phán hòa bình, chấm dứt chế độ Apartheid và đưa Nelson Mandela trở thành Tổng thống da màu đầu tiên của Nam Phi vào năm 1994.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Nelson Mandela Foundation — Biography",
+                "url": "https://www.nelsonmandela.org/biography"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Nelson Mandela",
+                "url": "https://en.wikipedia.org/wiki/Nelson_Mandela"
+            }
+        ]
+    },
+    {
+        "id": "we-28-02-1953",
+        "day": 28,
+        "month": 2,
+        "nam": "1953",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Phát hiện cấu trúc chuỗi xoắn kép DNA",
+        "linh_vuc": "Khoa học & Y sinh",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "James Watson và Francis Crick xác định thành công cấu trúc xoắn kép của phân tử DNA (28/02/1953).",
+        "image_slug": "phat-hien-cau-truc-dna-28-02-1953",
+        "quote": "Giải mã cấu trúc DNA đã mở ra cánh cửa bước vào mật mã của sự sống.",
+        "tac_gia": "Lịch sử Sinh học Phân tử",
+        "mo_ta": "Ngày 28/02/1953 tại Phòng thí nghiệm Cavendish (Đại học Cambridge, Anh), James Watson và Francis Crick, dựa trên dữ liệu nhiễu xạ tia X then chốt của Rosalind Franklin và Maurice Wilkins, đã hoàn thiện mô hình cấu trúc chuỗi xoắn kép DNA.\nPhát hiện mang tính bước ngoặt này trở thành nền tảng cho toàn bộ ngành di truyền học hiện đại, y học chính xác và công nghệ sinh học thế kỷ XXI.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "The Nobel Prize — Physiology or Medicine 1962",
+                "url": "https://www.nobelprize.org/prizes/medicine/1962/summary/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Molecular Structure of Nucleic Acids (1953)",
+                "url": "https://en.wikipedia.org/wiki/Molecular_Structure_of_Nucleic_Acids:_A_Structure_for_Deoxyribose_Nucleic_Acid"
+            }
+        ]
+    },
+    {
+        "id": "we-08-03-1917",
+        "day": 8,
+        "month": 3,
+        "nam": "1917",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Quốc tế Phụ nữ",
+        "linh_vuc": "Xã hội & Nhân quyền",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Kỷ niệm Ngày Quốc tế Phụ nữ — Tôn vinh đóng góp và quyền bình đẳng của phụ nữ toàn cầu (08/03/1917).",
+        "image_slug": "ngay-quoc-te-phu-nu-08-03-1917",
+        "quote": "Bình đẳng và tôn trọng dành cho phụ nữ là thước đo văn minh của mỗi xã hội.",
+        "tac_gia": "Liên Hợp Quốc (UN Women)",
+        "mo_ta": "Ngày 08/03/1917 (23/02 theo lịch Julius cũ), hàng chục nghìn nữ công nhân tại Petrograd xuống đường đòi quyền sống và hòa bình, đưa ngày 8 tháng 3 trở thành biểu tượng đấu tranh cho quyền bình đẳng giới trên toàn cầu.\nTừ năm 1975, Liên Hợp Quốc chính thức kỷ niệm Ngày Quốc tế Phụ nữ hằng năm nhằm tôn vinh trí tuệ, vai trò và những đóng góp to lớn của phụ nữ trong gia đình, khoa học, kinh tế và đời sống xã hội.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — International Women's Day",
+                "url": "https://www.un.org/en/observances/womens-day"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — International Women's Day",
+                "url": "https://en.wikipedia.org/wiki/International_Women%27s_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-10-03-1876",
+        "day": 10,
+        "month": 3,
+        "nam": "1876",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Cuộc gọi điện thoại đầu tiên trong lịch sử",
+        "linh_vuc": "Khoa học & Công nghệ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Alexander Graham Bell thực hiện thành công cuộc gọi điện thoại đầu tiên (10/03/1876).",
+        "image_slug": "cuoc-goi-dien-thoai-dau-tien-10-03-1876",
+        "quote": "Khoảng cách địa lý lần đầu tiên bị xóa nhòa bởi tiếng nói con người truyền qua dây dẫn.",
+        "tac_gia": "Lịch sử Khoa học & Viễn thông",
+        "mo_ta": "Ngày 10/03/1876 tại Boston (Mỹ), chỉ ba ngày sau khi nhận bằng sáng chế, nhà phát minh Alexander Graham Bell đã truyền đi câu nói lịch sử qua thiết bị điện thoại đầu tiên tới trợ lý Thomas Watson ở phòng bên cạnh.\nPhát minh này khai sinh ngành viễn thông toàn cầu, đặt tiền đề cho mạng lưới liên lạc tức thời ngày nay.",
+        "historical_sources": [
+            {
+                "type": "archive",
+                "name": "Library of Congress — Alexander Graham Bell Family Papers",
+                "url": "https://www.loc.gov/collections/alexander-graham-bell-papers/about-this-collection/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Alexander Graham Bell",
+                "url": "https://en.wikipedia.org/wiki/Alexander_Graham_Bell"
+            }
+        ]
+    },
+    {
+        "id": "we-12-03-1989",
+        "day": 12,
+        "month": 3,
+        "nam": "1989",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Đề xuất khai sinh World Wide Web (WWW)",
+        "linh_vuc": "Khoa học & Công nghệ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Tim Berners-Lee trình bày bản đề xuất hệ thống World Wide Web tại CERN (12/03/1989).",
+        "image_slug": "de-xuat-world-wide-web-12-03-1989",
+        "quote": "Web được tạo ra để kết nối tri thức nhân loại theo tinh thần mở và phục vụ tất cả mọi người.",
+        "tac_gia": "Sir Tim Berners-Lee",
+        "mo_ta": "Ngày 12/03/1989, nhà khoa học máy tính người Anh Tim Berners-Lee gửi bản đề xuất 'Information Management: A Proposal' tại Tổ chức Nghiên cứu Hạt nhân Châu Âu (CERN), phác thảo kiến trúc siêu văn bản kết nối tài liệu qua Internet.\nSáng kiến này dẫn tới sự ra đời của HTML, HTTP, URL và trình duyệt web đầu tiên, làm thay đổi căn bản cách con người học tập, làm việc và giao tiếp.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "CERN — A short history of the Web",
+                "url": "https://home.cern/science/computing/the-birth-of-the-web/short-history-web/"
+            },
+            {
+                "type": "official",
+                "name": "World Wide Web Foundation — History of the Web",
+                "url": "https://webfoundation.org/about/vision/history-of-the-web/"
+            }
+        ]
+    },
+    {
+        "id": "we-12-04-1961",
+        "day": 12,
+        "month": 4,
+        "nam": "1961",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Con người đầu tiên bay vào vũ trụ",
+        "linh_vuc": "Khoa học & Vũ trụ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Phi hành gia Yuri Gagarin bay vòng quanh Trái Đất trên tàu Vostok 1 (12/04/1961).",
+        "image_slug": "yuri-gagarin-bay-vao-vu-tru-12-04-1961",
+        "quote": "Quanh Trái Đất, hành tinh của chúng ta đẹp đẽ biết bao — hãy gìn giữ và nâng niu vẻ đẹp ấy.",
+        "tac_gia": "Yuri Gagarin",
+        "mo_ta": "Ngày 12/04/1961, nhà du hành vũ trụ Liên Xô Yuri Gagarin thực hiện chuyến bay lịch sử trên con tàu Vostok 1, hoàn thành một vòng quỹ đạo quanh Trái Đất trong 108 phút và hạ cánh an toàn.\nChuyến bay đánh dấu bước nhảy vọt vĩ đại của nhân loại ra ngoài bầu khí quyển và được Liên Hợp Quốc lấy làm Ngày Quốc tế Con người Bay vào Vũ trụ.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — International Day of Human Space Flight",
+                "url": "https://www.un.org/en/observances/human-spaceflight-day"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Vostok 1",
+                "url": "https://en.wikipedia.org/wiki/Vostok_1"
+            }
+        ]
+    },
+    {
+        "id": "we-22-04-1970",
+        "day": 22,
+        "month": 4,
+        "nam": "1970",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Trái Đất (Earth Day) đầu tiên",
+        "linh_vuc": "Môi trường & Tự nhiên",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Kỷ niệm Ngày Trái Đất đầu tiên — Khởi phát phong trào bảo vệ môi trường toàn cầu (22/04/1970).",
+        "image_slug": "ngay-trai-dat-earth-day-22-04-1970",
+        "quote": "Chúng ta không thừa kế Trái Đất từ tổ tiên mà đang vay mượn nó từ thế hệ con cháu.",
+        "tac_gia": "Phong trào Môi trường Quốc tế",
+        "mo_ta": "Ngày 22/04/1970, khoảng 20 triệu người trên khắp nước Mỹ xuống đường hưởng ứng Ngày Trái Đất đầu tiên do Thượng nghị sĩ Gaylord Nelson khởi xướng nhằm kêu gọi bảo vệ không khí, nguồn nước và hệ sinh thái.\nTừ đó đến nay, Ngày Trái Đất được hơn 190 quốc gia hưởng ứng hằng năm, thúc đẩy nhiều đạo luật môi trường và cam kết ứng phó biến đổi khí hậu toàn cầu.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "EarthDay.org — The History of Earth Day",
+                "url": "https://www.earthday.org/history/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Earth Day",
+                "url": "https://en.wikipedia.org/wiki/Earth_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-01-05-1886",
+        "day": 1,
+        "month": 5,
+        "nam": "1886",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Quốc tế Lao động",
+        "linh_vuc": "Lịch sử thế giới & Xã hội",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Kỷ niệm Ngày Quốc tế Lao động (01/05/1886).",
+        "image_slug": "ngay-quoc-te-lao-dong-01-05-1886",
+        "quote": "Ngày làm việc 8 giờ là dấu mốc lớn mở ra kỷ nguyên bảo vệ quyền lợi người lao động toàn cầu.",
+        "tac_gia": "Phong trào Công nhân Quốc tế",
+        "mo_ta": "Ngày 01/05/1886, hàng trăm nghìn công nhân tại Chicago và nhiều thành phố lớn của Mỹ đã tổng bãi công đòi thực hiện chế độ ngày làm việc 8 giờ. Sự kiện Haymarket diễn ra ngay sau đó trở thành biểu tượng đấu tranh cho quyền lợi chính đáng của giai cấp công nhân.\nNăm 1889, Đại hội thành lập Quốc tế thứ hai tại Paris đã quyết định lấy ngày 1 tháng 5 hằng năm làm Ngày Quốc tế Lao động để tôn vinh sức lao động và tinh thần đoàn kết trên toàn thế giới.",
+        "historical_sources": [
+            {
+                "type": "history",
+                "name": "Encyclopædia Britannica — May Day (International Observance)",
+                "url": "https://www.britannica.com/topic/May-Day-international-observance"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — International Workers' Day",
+                "url": "https://en.wikipedia.org/wiki/International_Workers%27_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-08-05-1945",
+        "day": 8,
+        "month": 5,
+        "nam": "1945",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Chiến thắng Phát xít tại châu Âu (V-E Day)",
+        "linh_vuc": "Lịch sử thế giới",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Phát xít Đức đầu hàng vô điều kiện tại châu Âu (08/05/1945).",
+        "image_slug": "ngay-chien-thang-phat-xit-chau-au-08-05-1945",
+        "quote": "Chiến thắng chủ nghĩa phát xít đã mở ra trật tự hòa bình mới và thúc đẩy phong trào giải phóng dân tộc khắp năm châu.",
+        "tac_gia": "Lịch sử Thế giới Hiện đại",
+        "mo_ta": "Đêm 08/05/1945 (rạng sáng 09/05 theo giờ Moscow), đại diện nước Đức Quốc xã chính thức ký văn kiện đầu hàng vô điều kiện trước quân Đồng minh, chấm dứt hoàn toàn Thế chiến II trên chiến trường châu Âu.\nThắng lợi lịch sử này không chỉ kết thúc cuộc chiến đẫm máu nhất châu lục mà còn tạo thời cơ trực tiếp cho phong trào giành độc lập tại nhiều quốc gia thuộc địa, trong đó có Cách mạng Tháng Tám 1945 của Việt Nam.",
+        "historical_sources": [
+            {
+                "type": "history",
+                "name": "Encyclopædia Britannica — V-E Day",
+                "url": "https://www.britannica.com/event/V-E-Day"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Victory in Europe Day",
+                "url": "https://en.wikipedia.org/wiki/Victory_in_Europe_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-14-05-1796",
+        "day": 14,
+        "month": 5,
+        "nam": "1796",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Mũi tiêm vắc-xin đậu mùa đầu tiên trên thế giới",
+        "linh_vuc": "Y học",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Bác sĩ Edward Jenner tiêm thử nghiệm vắc-xin đậu mùa thành công (14/05/1796).",
+        "image_slug": "edward-jenner-vac-xin-dau-mua-14-05-1796",
+        "quote": "Phòng bệnh chủ động bằng miễn dịch là bước ngoặt cứu sống hàng trăm triệu sinh mạng nhân loại.",
+        "tac_gia": "Lịch sử Y học Thế giới",
+        "mo_ta": "Ngày 14/05/1796, bác sĩ người Anh Edward Jenner đã thực hiện thành công mũi tiêm chủng đầu tiên bằng dịch đậu bò cho cậu bé James Phipps, chứng minh khả năng tạo miễn dịch trước bệnh đậu mùa nguy hiểm.\nPhát minh của ông đã đặt nền móng cho ngành miễn dịch học và chiến dịch tiêm chủng toàn cầu, giúp nhân loại chính thức thanh toán hoàn toàn căn bệnh đậu mùa vào năm 1980.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Tổ chức Y tế Thế giới (WHO) — History of Smallpox Vaccination",
+                "url": "https://www.who.int/news-room/spotlight/history-of-vaccination/history-of-smallpox-vaccination"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Edward Jenner",
+                "url": "https://en.wikipedia.org/wiki/Edward_Jenner"
+            }
+        ]
+    },
+    {
+        "id": "we-29-05-1953",
+        "day": 29,
+        "month": 5,
+        "nam": "1953",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Chinh phục đỉnh Everest lần đầu tiên",
+        "linh_vuc": "Thám hiểm & Địa lý",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Edmund Hillary và Tenzing Norgay đặt chân lên đỉnh Everest (29/05/1953).",
+        "image_slug": "chinh-phuc-dinh-everest-29-05-1953",
+        "quote": "Không phải ngọn núi mà chính giới hạn của bản thân mới là điều chúng ta cần chinh phục.",
+        "tac_gia": "Sir Edmund Hillary",
+        "mo_ta": "Lúc 11 giờ 30 phút ngày 29/05/1953, nhà thám hiểm người New Zealand Edmund Hillary và người dẫn đường Sherpa Tenzing Norgay trở thành hai người đầu tiên được xác nhận đặt chân lên nóc nhà thế giới — đỉnh Everest cao 8.848 mét.\nKỳ tích này mở ra chương mới cho lịch sử thám hiểm địa lý và trở thành biểu tượng cho ý chí bền bỉ, tinh thần đồng đội vượt qua giới hạn khắc nghiệt của thiên nhiên.",
+        "historical_sources": [
+            {
+                "type": "history",
+                "name": "Encyclopædia Britannica — Sir Edmund Hillary",
+                "url": "https://www.britannica.com/biography/Edmund-Hillary"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — 1953 British Mount Everest expedition",
+                "url": "https://en.wikipedia.org/wiki/1953_British_Mount_Everest_expedition"
+            }
+        ]
+    },
+    {
+        "id": "we-05-06-1972",
+        "day": 5,
+        "month": 6,
+        "nam": "1972",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Môi trường Thế giới (Hội nghị Stockholm)",
+        "linh_vuc": "Môi trường & Tự nhiên",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Khai mạc Hội nghị Liên Hợp Quốc về Môi trường Con người tại Stockholm — Ngày Môi trường Thế giới (05/06/1972).",
+        "image_slug": "ngay-moi-truong-the-gioi-05-06-1972",
+        "quote": "Chỉ có một Trái Đất duy nhất — phát triển kinh tế phải đi đôi với hài hòa tự nhiên.",
+        "tac_gia": "Hội nghị Stockholm 1972",
+        "mo_ta": "Ngày 05/06/1972, Hội nghị Liên Hợp Quốc về Môi trường Con người khai mạc tại Stockholm (Thụy Điển) với sự tham gia của hơn 110 quốc gia, đánh dấu lần đầu tiên vấn đề môi trường được đặt lên chương trình nghị sự toàn cầu.\nTừ hội nghị này, Chương trình Môi trường Liên Hợp Quốc (UNEP) ra đời và ngày 05/06 hằng năm trở thành Ngày Môi trường Thế giới.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — World Environment Day",
+                "url": "https://www.un.org/en/observances/environment-day"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — World Environment Day",
+                "url": "https://en.wikipedia.org/wiki/World_Environment_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-26-06-1945",
+        "day": 26,
+        "month": 6,
+        "nam": "1945",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ký kết Hiến chương Liên Hợp Quốc",
+        "linh_vuc": "Ngoại giao & Tổ chức Quốc tế",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Đại diện 50 quốc gia ký Hiến chương Liên Hợp Quốc tại San Francisco (26/06/1945).",
+        "image_slug": "ky-ket-hien-chuong-lien-hop-quoc-26-06-1945",
+        "quote": "Cùng chung tay giải cứu các thế hệ mai sau khỏi thảm họa chiến tranh.",
+        "tac_gia": "Lời mở đầu Hiến chương Liên Hợp Quốc",
+        "mo_ta": "Ngày 26/06/1945 tại San Francisco (Mỹ), đại diện 50 quốc gia đã ký thông qua Hiến chương Liên Hợp Quốc (Ba Lan ký bổ sung ngay sau đó thành 51 nước sáng lập), đặt nền móng pháp lý cho tổ chức đa phương lớn nhất hành tinh.\nVăn kiện xác lập các nguyên tắc cốt lõi về tôn trọng chủ quyền, bình đẳng giữa các dân tộc và giải quyết tranh chấp bằng biện pháp hòa bình.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — Charter of the United Nations",
+                "url": "https://www.un.org/en/about-us/un-charter"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Charter of the United Nations",
+                "url": "https://en.wikipedia.org/wiki/Charter_of_the_United_Nations"
+            }
+        ]
+    },
+    {
+        "id": "we-14-07-1789",
+        "day": 14,
+        "month": 7,
+        "nam": "1789",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Sự kiện chiếm ngục Bastille — Mở đầu Cách mạng Pháp",
+        "linh_vuc": "Lịch sử thế giới",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Quần chúng Paris chiếm pháo đài Bastille, mở đầu Cách mạng tư sản Pháp (14/07/1789).",
+        "image_slug": "chiem-nguc-bastille-14-07-1789",
+        "quote": "Tự do — Bình đẳng — Bác ái đã lan tỏa thành tư tưởng dân quyền phổ quát của thời đại mới.",
+        "tac_gia": "Lịch sử Cận đại Thế giới",
+        "mo_ta": "Ngày 14/07/1789, quần chúng nhân dân Paris tấn công và làm chủ pháo đài - nhà tù Bastille, biểu tượng của chế độ quân chủ chuyên chế phong kiến tại Pháp.\nCuộc Cách mạng Pháp 1789 sau đó dẫn đến Tuyên ngôn Nhân quyền và Dân quyền, làm lung lay trật tự phong kiến khắp châu Âu và ảnh hưởng sâu rộng đến nền chính trị hiện đại.",
+        "historical_sources": [
+            {
+                "type": "history",
+                "name": "Encyclopædia Britannica — Storming of the Bastille",
+                "url": "https://www.britannica.com/event/Storming-of-the-Bastille"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Storming of the Bastille",
+                "url": "https://en.wikipedia.org/wiki/Storming_of_the_Bastille"
+            }
+        ]
+    },
+    {
+        "id": "we-20-07-1969",
+        "day": 20,
+        "month": 7,
+        "nam": "1969",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Tàu Apollo 11 đặt chân lên Mặt Trăng",
+        "linh_vuc": "Khoa học & Vũ trụ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Tàu Apollo 11 hạ cánh xuống Mặt Trăng, Neil Armstrong đặt bước chân đầu tiên (20/07/1969).",
+        "image_slug": "apollo-11-dat-chan-len-mat-trang-20-07-1969",
+        "quote": "Đây là một bước đi nhỏ của một con người, nhưng là bước nhảy vọt vĩ đại của nhân loại.",
+        "tac_gia": "Neil Armstrong",
+        "mo_ta": "Ngày 20/07/1969, khoang đổ bộ Eagle của tàu vũ trụ Apollo 11 đáp xuống Biển Tĩnh Lặng trên Mặt Trăng. Vài giờ sau, phi hành gia Neil Armstrong và Buzz Aldrin trở thành những con người đầu tiên bước đi trên bề mặt một thiên thể ngoài Trái Đất trước sự theo dõi của hàng trăm triệu khán giả truyền hình.\nThành tựu này là đỉnh cao của khoa học kỹ thuật thế kỷ XX và chứng minh khát vọng vươn tới những chân trời xa nhất của con người.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "NASA — Apollo 11 Mission Overview",
+                "url": "https://www.nasa.gov/missions/apollo/apollo-11/apollo-11-mission-overview/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Apollo 11",
+                "url": "https://en.wikipedia.org/wiki/Apollo_11"
+            }
+        ]
+    },
+    {
+        "id": "we-06-08-1991",
+        "day": 6,
+        "month": 8,
+        "nam": "1991",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Trang web công khai đầu tiên trên thế giới ra đời",
+        "linh_vuc": "Khoa học & Công nghệ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Tim Berners-Lee công bố trang web đầu tiên của World Wide Web ra công chúng (06/08/1991).",
+        "image_slug": "trang-web-dau-tien-ra-doi-06-08-1991",
+        "quote": "Chỉ từ một trang siêu văn bản giản dị, hàng tỷ website đã nảy nở kết nối toàn nhân loại.",
+        "tac_gia": "Lịch sử World Wide Web",
+        "mo_ta": "Ngày 06/08/1991, Tim Berners-Lee đăng tải bản tóm tắt dự án World Wide Web lên diễn đàn alt.hypertext, chính thức mở công khai trang web đầu tiên trên thế giới chạy tại máy chủ CERN.\nSự kiện này giúp mọi người dùng Internet bên ngoài phòng thí nghiệm có thể truy cập trình duyệt và tạo trang web của riêng mình, đặt nền móng cho nền kinh tế số hiện đại.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "CERN — The birth of the Web",
+                "url": "https://home.cern/science/computing/the-birth-of-the-web/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — World Wide Web",
+                "url": "https://en.wikipedia.org/wiki/World_Wide_Web"
+            }
+        ]
+    },
+    {
+        "id": "we-08-08-1967",
+        "day": 8,
+        "month": 8,
+        "nam": "1967",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Thành lập Hiệp hội các quốc gia Đông Nam Á (ASEAN)",
+        "linh_vuc": "Ngoại giao & Tổ chức Quốc tế",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Ký Tuyên bố Bangkok, chính thức thành lập Hiệp hội các quốc gia Đông Nam Á — ASEAN (08/08/1967).",
+        "image_slug": "thanh-lap-asean-08-08-1967",
+        "quote": "Một Tầm nhìn, Một Bản sắc, Một Cộng đồng vì hòa bình và thịnh vượng Đông Nam Á.",
+        "tac_gia": "Hiệp hội các quốc gia Đông Nam Á (ASEAN)",
+        "mo_ta": "Ngày 08/08/1967 tại Bangkok (Thái Lan), năm quốc gia sáng lập gồm Indonesia, Malaysia, Philippines, Singapore và Thái Lan đã ký Tuyên bố Bangkok, thành lập Hiệp hội các quốc gia Đông Nam Á (ASEAN).\nViệt Nam chính thức gia nhập ASEAN ngày 28/07/1995 và đóng vai trò tích cực trong việc xây dựng cộng đồng khu vực gắn kết, hòa bình và phát triển bền vững.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Ban Thư ký ASEAN — The Founding of ASEAN (1967)",
+                "url": "https://asean.org/the-founding-of-asean/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — ASEAN",
+                "url": "https://en.wikipedia.org/wiki/ASEAN"
+            }
+        ]
+    },
+    {
+        "id": "we-02-09-1945",
+        "day": 2,
+        "month": 9,
+        "nam": "1945",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Chiến tranh Thế giới thứ II chính thức kết thúc",
+        "linh_vuc": "Lịch sử thế giới",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Nhật Bản ký văn kiện đầu hàng trên chiến hạm USS Missouri, kết thúc Thế chiến II (02/09/1945).",
+        "image_slug": "ket-thuc-the-chien-ii-02-09-1945",
+        "quote": "Hòa bình toàn cầu được đánh đổi bằng sự hy sinh to lớn của hàng chục triệu sinh mạng.",
+        "tac_gia": "Lịch sử Thế giới Hiện đại",
+        "mo_ta": "Sáng 02/09/1945 trên vịnh Tokyo, đại diện Đế quốc Nhật Bản chính thức ký văn kiện đầu hàng vô điều kiện trước lực lượng Đồng minh trên boong chiến hạm USS Missouri, khép lại cuộc chiến tranh lớn và tàn khốc nhất trong lịch sử nhân loại.\nCùng ngày lịch sử này tại Quảng trường Ba Đình, Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa.",
+        "historical_sources": [
+            {
+                "type": "archive",
+                "name": "U.S. National Archives — Surrender of Japan (1945)",
+                "url": "https://www.archives.gov/milestone-documents/surrender-of-japan"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Surrender of Japan",
+                "url": "https://en.wikipedia.org/wiki/Surrender_of_Japan"
+            }
+        ]
+    },
+    {
+        "id": "we-28-09-1928",
+        "day": 28,
+        "month": 9,
+        "nam": "1928",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Phát hiện thuốc kháng sinh Penicillin",
+        "linh_vuc": "Y học",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Bác sĩ Alexander Fleming tình cờ phát hiện nấm mốc Penicillium diệt khuẩn (28/09/1928).",
+        "image_slug": "alexander-fleming-phat-hien-penicillin-28-09-1928",
+        "quote": "Đôi khi tự nhiên trao cơ hội ngẫu nhiên, nhưng chỉ trí tuệ nhạy bén mới biến nó thành kỳ tích cứu người.",
+        "tac_gia": "Lịch sử Y học Thế giới",
+        "mo_ta": "Ngày 28/09/1928 tại Bệnh viện St. Mary (London), nhà vi khuẩn học Alexander Fleming phát hiện một cụm nấm mốc Penicillium notatum trên đĩa nuôi cấy có khả năng tiêu diệt hoàn toàn vi khuẩn tụ cầu xung quanh.\nĐược Howard Florey và Ernst Chain tinh chế sản xuất đại trà vào thập niên 1940, Penicillin đã mở ra kỷ nguyên kháng sinh, cứu sống hàng trăm triệu người khỏi các bệnh nhiễm trùng chết người.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "The Nobel Prize — Sir Alexander Fleming Facts",
+                "url": "https://www.nobelprize.org/prizes/medicine/1945/fleming/facts/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Penicillin",
+                "url": "https://en.wikipedia.org/wiki/Penicillin"
+            }
+        ]
+    },
+    {
+        "id": "we-04-10-1957",
+        "day": 4,
+        "month": 10,
+        "nam": "1957",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Phóng vệ tinh nhân tạo đầu tiên Sputnik 1",
+        "linh_vuc": "Khoa học & Vũ trụ",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Liên Xô phóng thành công vệ tinh nhân tạo Sputnik 1, mở ra Kỷ nguyên Vũ trụ (04/10/1957).",
+        "image_slug": "phong-ve-tinh-sputnik-1-04-10-1957",
+        "quote": "Những tín hiệu vô tuyến nhỏ bé từ Sputnik 1 đã vang vọng khắp địa cầu như lời chào của kỷ nguyên mới.",
+        "tac_gia": "Lịch sử Khám phá Không gian",
+        "mo_ta": "Ngày 04/10/1957, Liên Xô phóng thành công vệ tinh nhân tạo đầu tiên của nhân loại mang tên Sputnik 1 lên quỹ đạo thấp của Trái Đất. Quả cầu kim loại nặng 83,6 kg liên tục phát tín hiệu vô tuyến suốt 21 ngày.\nSự kiện chấn động này mở đầu Kỷ nguyên Vũ trụ, tạo tiền đề cho hệ thống vệ tinh viễn thông, dự báo thời tiết và định vị GPS toàn cầu ngày nay.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "NASA — Sputnik 1: Dawn of the Space Age",
+                "url": "https://www.nasa.gov/image-article/sputnik-1/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Sputnik 1",
+                "url": "https://en.wikipedia.org/wiki/Sputnik_1"
+            }
+        ]
+    },
+    {
+        "id": "we-24-10-1945",
+        "day": 24,
+        "month": 10,
+        "nam": "1945",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Ngày Liên Hợp Quốc (Hiến chương chính thức có hiệu lực)",
+        "linh_vuc": "Ngoại giao & Tổ chức Quốc tế",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Hiến chương Liên Hợp Quốc chính thức có hiệu lực — Kỷ niệm Ngày Liên Hợp Quốc (24/10/1945).",
+        "image_slug": "ngay-lien-hop-quoc-24-10-1945",
+        "quote": "Đối thoại và hợp tác quốc tế là nền tảng bền vững nhất cho hòa bình nhân loại.",
+        "tac_gia": "Liên Hợp Quốc (UN)",
+        "mo_ta": "Ngày 24/10/1945, sau khi đa số các quốc gia sáng lập hoàn tất thủ tục phê chuẩn, Hiến chương Liên Hợp Quốc chính thức có hiệu lực, đánh dấu sự ra đời chính thức của Tổ chức Liên Hợp Quốc.\nTừ năm 1948, ngày 24/10 hằng năm được tổ chức trên toàn thế giới nhằm đề cao mục tiêu gìn giữ hòa bình, phát triển bền vững và hỗ trợ nhân đạo.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — United Nations Day (24 October)",
+                "url": "https://www.un.org/en/observances/un-day"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — United Nations Day",
+                "url": "https://en.wikipedia.org/wiki/United_Nations_Day"
+            }
+        ]
+    },
+    {
+        "id": "we-09-11-1989",
+        "day": 9,
+        "month": 11,
+        "nam": "1989",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Bức tường Berlin sụp đổ",
+        "linh_vuc": "Lịch sử thế giới",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Bức tường Berlin mở cửa và sụp đổ sau 28 năm chia cắt (09/11/1989).",
+        "image_slug": "buc-tuong-berlin-sup-do-09-11-1989",
+        "quote": "Không bức tường bê tông nào có thể ngăn cản mãi khát vọng đoàn tụ và tự do của con người.",
+        "tac_gia": "Lịch sử Thế giới Hiện đại",
+        "mo_ta": "Đêm 09/11/1989, các cửa khẩu dọc Bức tường Berlin được mở toang, hàng trăm nghìn người dân Đông và Tây Berlin ùa ra ôm chầm lấy nhau trong niềm xúc động sau 28 năm bị chia cắt.\nSự kiện trở thành biểu tượng cho sự chấm dứt Chiến tranh Lạnh và mở đường cho nước Đức chính thức thống nhất vào ngày 03/10/1990.",
+        "historical_sources": [
+            {
+                "type": "history",
+                "name": "Encyclopædia Britannica — Berlin Wall",
+                "url": "https://www.britannica.com/topic/Berlin-Wall"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Fall of the Berlin Wall",
+                "url": "https://en.wikipedia.org/wiki/Fall_of_the_Berlin_Wall"
+            }
+        ]
+    },
+    {
+        "id": "we-16-11-1945",
+        "day": 16,
+        "month": 11,
+        "nam": "1945",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Thành lập Tổ chức UNESCO",
+        "linh_vuc": "Văn hóa, Giáo dục & Di sản",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Ký Hiến chương thành lập Tổ chức Giáo dục, Khoa học và Văn hóa Liên Hợp Quốc — UNESCO (16/11/1945).",
+        "image_slug": "thanh-lap-unesco-16-11-1945",
+        "quote": "Bởi chiến tranh bắt nguồn trong tâm trí con người, nên thành lũy hòa bình cũng phải được xây dựng từ chính tâm trí con người.",
+        "tac_gia": "Hiến chương UNESCO (1945)",
+        "mo_ta": "Ngày 16/11/1945 tại London, đại diện 37 quốc gia ký Hiến chương thành lập Tổ chức Giáo dục, Khoa học và Văn hóa Liên Hợp Quốc (UNESCO).\nSuốt nhiều thập kỷ, UNESCO giữ vai trò tiên phong trong bảo tồn di sản văn hóa - thiên nhiên thế giới, thúc đẩy giáo dục phổ cập và đối thoại văn hóa giữa các dân tộc, trong đó Việt Nam sở hữu nhiều di sản được ghi danh.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "UNESCO — UNESCO in brief",
+                "url": "https://www.unesco.org/en/brief"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — UNESCO",
+                "url": "https://en.wikipedia.org/wiki/UNESCO"
+            }
+        ]
+    },
+    {
+        "id": "we-10-12-1901",
+        "day": 10,
+        "month": 12,
+        "nam": "1901",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Lễ trao giải Nobel đầu tiên trong lịch sử",
+        "linh_vuc": "Khoa học, Văn hóa & Hòa bình",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Tổ chức Lễ trao giải thưởng Nobel lần đầu tiên tại Stockholm và Oslo (10/12/1901).",
+        "image_slug": "le-trao-giai-nobel-dau-tien-10-12-1901",
+        "quote": "Tôn vinh những trí tuệ mang lại lợi ích lớn nhất cho nhân loại trên con đường khoa học và hòa bình.",
+        "tac_gia": "Di chúc Alfred Nobel",
+        "mo_ta": "Ngày 10/12/1901, đúng dịp kỷ niệm 5 năm ngày mất của nhà phát minh người Thụy Điển Alfred Nobel, lễ trao giải thưởng Nobel đầu tiên đã diễn ra trang trọng ở 5 hạng mục: Vật lý, Hóa học, Y học, Văn học và Hòa bình.\nNhững chủ nhân đầu tiên như Wilhelm Röntgen (tia X) hay Henry Dunant (sáng lập Hội Chữ thập đỏ) đã khởi đầu truyền thống tôn vinh các thành tựu xuất sắc nhất của nhân loại suốt hơn một thế kỷ qua.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "The Nobel Prize — The very first Nobel Prizes (1901)",
+                "url": "https://www.nobelprize.org/prizes/themes/the-very-first-nobel-prizes/"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — 1901 Nobel Prizes",
+                "url": "https://vi.wikipedia.org/wiki/Gi%E1%BA%A3i_Nobel"
+            }
+        ]
+    },
+    {
+        "id": "we-10-12-1948",
+        "day": 10,
+        "month": 12,
+        "nam": "1948",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Tuyên ngôn Quốc tế Nhân quyền",
+        "linh_vuc": "Xã hội & Nhân quyền",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Liên Hợp Quốc thông qua Tuyên ngôn Quốc tế Nhân quyền (10/12/1948).",
+        "image_slug": "tuyen-ngon-quoc-te-nhan-quyen-10-12-1948",
+        "quote": "Mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và các quyền.",
+        "tac_gia": "Điều 1 — Tuyên ngôn Quốc tế Nhân quyền",
+        "mo_ta": "Ngày 10/12/1948 tại Paris, Đại hội đồng Liên Hợp Quốc đã chính thức thông qua Tuyên ngôn Quốc tế Nhân quyền gồm 30 điều khoản nền tảng về quyền tự do, bình đẳng và nhân phẩm của mọi công dân toàn cầu.\nĐây là văn kiện pháp lý - đạo lý quan trọng hàng đầu của thế kỷ XX, được dịch ra hơn 500 ngôn ngữ và trở thành thước đo chung cho các công ước quốc tế hiện đại.",
+        "historical_sources": [
+            {
+                "type": "official",
+                "name": "Liên Hợp Quốc (UN) — Universal Declaration of Human Rights",
+                "url": "https://www.un.org/en/about-us/universal-declaration-of-human-rights"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Universal Declaration of Human Rights",
+                "url": "https://en.wikipedia.org/wiki/Universal_Declaration_of_Human_Rights"
+            }
+        ]
+    },
+    {
+        "id": "we-17-12-1903",
+        "day": 17,
+        "month": 12,
+        "nam": "1903",
+        "ngay_sinh": "Không có",
+        "nam_sinh": "Không có",
+        "ngay_mat": "Không có",
+        "nam_mat": "Không có",
+        "ten": "Chuyến bay có động cơ đầu tiên của anh em nhà Wright",
+        "linh_vuc": "Khoa học & Hàng không",
+        "category_id": "world-events",
+        "is_international": true,
+        "hien_thi_nhan_dip": "Anh em nhà Wright thực hiện chuyến bay có động cơ đầu tiên (17/12/1903).",
+        "image_slug": "anh-em-nha-wright-chuyen-bay-dau-tien-17-12-1903",
+        "quote": "Nếu con người thực sự kiên trì trước bầu trời, khoảng cách giữa các châu lục sẽ không còn là rào cản.",
+        "tac_gia": "Lịch sử Hàng không Thế giới",
+        "mo_ta": "Ngày 17/12/1903 tại đồi cát Kitty Hawk (Bắc Carolina, Mỹ), hai anh em Orville và Wilbur Wright đã điều khiển chiếc máy bay Flyer thực hiện thành công 4 chuyến bay có động cơ và có kiểm soát đầu tiên trong lịch sử.\nDù chuyến bay đầu chỉ kéo dài 12 giây trên quãng đường 36 mét, sự kiện này đã chính thức khai sinh ngành hàng không hiện đại, làm thay đổi hoàn toàn cách nhân loại kết nối thế giới.",
+        "historical_sources": [
+            {
+                "type": "archive",
+                "name": "Smithsonian National Air and Space Museum — 1903 Wright Flyer",
+                "url": "https://airandspace.si.edu/collection-objects/1903-wright-flyer/nasm_A19610048000"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia — Wright brothers",
+                "url": "https://en.wikipedia.org/wiki/Wright_brothers"
+            }
+        ]
+    }
+]

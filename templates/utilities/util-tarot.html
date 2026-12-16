@@ -9,13 +9,14 @@
             </span>
             <h2 class="util-card__title">Rút Bài Tarot Nhận Thông Điệp</h2>
             <p class="util-card__sub">
-                Tĩnh tâm, chạm trực tiếp vào 1 lá bài trên quạt hoặc nhấn Tráo Bài để lật mở 3D lá bài của bạn
+                Bấm Tráo Bộ Bài để xào đều 78 lá rồi chạm chọn trực tiếp 1 lá trên quạt để lật mở 3D, không bị tráo lại
+                khi đổi lá
             </p>
         </div>
         <span class="util-card__tag" id="tr-head-badge">78 Lá Rider-Waite</span>
     </header>
 
-    <!-- ==================== TẦNG 1: SÂN KHẤU QUẠT BÀI 9 LÁ ==================== -->
+    <!-- ==================== TẦNG 1: SÂN KHẤU QUẠT BÀI 9 LÁ (TÁCH TRÁO & RÚT) ==================== -->
     <div class="util-tr-deck-bar">
         <div class="util-tarot-fan" id="tr-deck-fan" data-deck-state="idle" role="group"
             aria-label="Chọn 1 lá bài Tarot đang úp">
@@ -39,7 +40,7 @@
                 <img src="./assets/images/tarot/back.webp" alt="" aria-hidden="true" width="800" height="1200"
                     loading="lazy" decoding="async" />
             </button>
-            <button type="button" class="util-tarot-back is-picked" data-fan-idx="4" aria-pressed="true"
+            <button type="button" class="util-tarot-back" data-fan-idx="4" aria-pressed="false"
                 aria-label="Chọn lá bài số 5">
                 <img src="./assets/images/tarot/back.webp" alt="" aria-hidden="true" width="800" height="1200"
                     loading="lazy" decoding="async" />
@@ -66,13 +67,22 @@
             </button>
         </div>
 
+        <p class="util-tr-deck-status" id="tr-deck-status" aria-live="polite">
+            Bộ bài 78 lá đã trải sẵn — chạm chọn 1 lá trên quạt để lật mở, hoặc bấm Tráo Bộ Bài để làm ván mới
+        </p>
+
         <div class="util-divination-actions">
-            <button type="button" class="btn util-btn util-btn--primary" id="tr-draw-btn">
-                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="util-btn__svg-icon" />
-                <span>Tráo Bài &amp; Rút Lá Mới</span>
+            <button type="button" class="btn util-btn util-btn--primary" id="tr-shuffle-btn">
+                <i class="util-ico util-ico--shuffle" aria-hidden="true"></i>
+                <span>Tráo Bộ Bài</span>
+            </button>
+            <button type="button" class="btn util-btn util-btn--secondary" id="tr-draw-btn">
+                <i class="util-ico util-ico--sparkle" aria-hidden="true"></i>
+                <span>Rút Ngẫu Nhiên</span>
             </button>
             <a href="#tr-catalog-section" class="btn util-btn util-btn--outline" id="tr-jump-catalog-btn">
-                <span>Tra cứu 78 Lá Tarot &#8595;</span>
+                <span>Tra cứu 78 Lá Tarot</span>
+                <i class="util-ico util-ico--sm util-ico--arrow-down" aria-hidden="true"></i>
             </a>
         </div>
 
@@ -83,14 +93,14 @@
         </div>
     </div>
 
-    <!-- ==================== TẦNG 2: BENTO KẾT QUẢ KHÓA PHẲNG 2 CỘT ==================== -->
+    <!-- ==================== TẦNG 2: BENTO KẾT QUẢ KHÓA PHẲNG 2 CỘT (GIỮ NGUYÊN TỶ LỆ) ==================== -->
     <article class="util-tarot-bento" id="tr-result-box" aria-live="polite" aria-atomic="true" data-card-id="14"
         data-arcana="major" data-element="fire" data-orientation="upright" itemscope
         itemtype="https://schema.org/VisualArtwork">
         <meta itemprop="artform" content="Tarot Card Illustration 800x1200" />
         <meta itemprop="keywords" id="tr-schema-keywords" content="Cân bằng, Kiên nhẫn, Dung hòa" />
 
-        <!-- CỘT TRÁI: KHỐI BENTO LÁ BÀI 3D + GẠT XUÔI/NGƯỢC + NÚT HÀNH ĐỘNG -->
+        <!-- CỘT TRÁI: KHỐI BENTO LÁ BÀI 3D + GẠT XUÔI/NGƯỢC TRƯỢT MƯỢT + NÚT HÀNH ĐỘNG -->
         <div class="util-tr-poster-col">
             <figure class="util-tarot-stage" id="tr-card-art" data-flipped="true" data-orientation="upright"
                 data-tarot-zoom="current" role="button" tabindex="0" aria-haspopup="dialog"
@@ -107,40 +117,44 @@
                     </div>
                 </div>
                 <figcaption class="util-ic-poster__zoom" aria-hidden="true">
-                    <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                    <i class="util-ico util-ico--sm util-ico--search" aria-hidden="true"></i>
                     <span>Phóng to lá bài</span>
                 </figcaption>
             </figure>
 
-            <div class="util-tr-orient-switch" role="group" aria-label="Chuyển đổi góc nhìn Xuôi hoặc Ngược">
+            <div class="util-tr-orient-switch" id="tr-orient-switch" data-active-orient="upright" role="group"
+                aria-label="Chuyển đổi góc nhìn Xuôi hoặc Ngược">
                 <button type="button" class="util-tr-orient-switch__btn is-active" data-tr-orient="upright"
                     aria-pressed="true">
-                    ✦ Chiều Xuôi
+                    <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                    <span>Chiều Xuôi</span>
                 </button>
                 <button type="button" class="util-tr-orient-switch__btn" data-tr-orient="reversed" aria-pressed="false">
-                    ↺ Chiều Ngược
+                    <i class="util-ico util-ico--sm util-ico--rotate-ccw" aria-hidden="true"></i>
+                    <span>Chiều Ngược</span>
                 </button>
             </div>
 
             <div class="util-ic-poster-actions">
                 <button type="button" class="btn util-btn util-btn--outline util-btn--sm" data-tarot-modal="current">
-                    <span class="util-ico util-ico--search" aria-hidden="true"></span>
+                    <i class="util-ico util-ico--sm util-ico--search" aria-hidden="true"></i>
                     <span>Xem nhanh</span>
                 </button>
                 <a href="./tarot-detail.html?slug=14-temperance&orient=upright"
                     class="btn util-btn util-btn--primary util-btn--sm" id="tr-detail-page-link">
-                    <span>Trang chi tiết &#8594;</span>
+                    <span>Trang chi tiết</span>
+                    <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
 
-        <!-- CỘT PHẢI: BẢNG LUẬN GIẢI LIỀN MẠCH (KHÔNG KHOẢNG TRỐNG RỜI RẠC) -->
+        <!-- CỘT PHẢI: BẢNG LUẬN GIẢI ĐẦY ĐẶN (2x2 KHÍA CẠNH + DẢI 4 THÔNG SỐ NHANH + TẦNG PHỤ) -->
         <div class="util-iching-cards-stack">
-            <!-- Bảng chính: Định danh + Tóm tắt + Công việc + Thông điệp -->
             <div class="util-div-detail-card util-tr-reading-sheet">
                 <div class="util-div-detail-card__head">
                     <span class="util-iching-result__num" id="tr-card-orientation" data-orientation="upright">
-                        ✦ Lá bài Xuôi (Upright)
+                        <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                        <span>Lá bài Xuôi (Upright)</span>
                     </span>
                     <div class="util-tr-meta-pills">
                         <span class="util-tr-pill" id="tr-card-suit-pill">Bộ Ẩn Chính</span>
@@ -160,6 +174,7 @@
                     <p id="tr-card-message"></p>
                 </div>
 
+                <!-- Lưới 2x2 Khía Cạnh Đọc Bài -->
                 <div class="util-tr-aspects-grid">
                     <div class="util-tr-aspect-box">
                         <span class="util-tr-section-label">Tóm Tắt Năng Lượng</span>
@@ -170,6 +185,36 @@
                         <span class="util-tr-section-label">Công Việc &amp; Tài Chính</span>
                         <p id="tr-card-career"></p>
                     </div>
+
+                    <div class="util-tr-aspect-box">
+                        <span class="util-tr-section-label">Hướng Ứng Dụng Thực Tế</span>
+                        <p id="tr-card-practice"></p>
+                    </div>
+
+                    <div class="util-tr-aspect-box util-tr-aspect-box--caution">
+                        <span class="util-tr-section-label" id="tr-card-caution-label">Điểm Cần Lưu Tâm</span>
+                        <p id="tr-card-caution"></p>
+                    </div>
+                </div>
+
+                <!-- Dải 4 Thông Số Nhanh (đồng bộ phong cách Kinh Dịch, khóa phẳng chiều cao cột phải) -->
+                <div class="util-tr-stats-strip" aria-label="Thông số nhanh của lá bài">
+                    <div class="util-tr-stat-tile">
+                        <span>Dòng khí lá bài</span>
+                        <strong id="tr-stat-flow">Thuận dòng • Mở rộng</strong>
+                    </div>
+                    <div class="util-tr-stat-tile">
+                        <span>Tầng biểu tượng</span>
+                        <strong id="tr-stat-tier">Ẩn Chính • Bước ngoặt</strong>
+                    </div>
+                    <div class="util-tr-stat-tile">
+                        <span>Nhịp hành động</span>
+                        <strong id="tr-stat-rhythm">Lửa • Tiên phong</strong>
+                    </div>
+                    <div class="util-tr-stat-tile">
+                        <span>Gợi ý Có / Không</span>
+                        <strong id="tr-stat-yesno">Thuận lợi (Có)</strong>
+                    </div>
                 </div>
             </div>
 
@@ -177,9 +222,14 @@
             <div class="util-tr-secondary-grid">
                 <div class="util-div-detail-card util-tr-contrast-card">
                     <div class="util-div-detail-card__head">
-                        <strong id="tr-alt-orient-title">↺ Góc nhìn khi lá Ngược</strong>
-                        <button type="button" class="util-tr-flip-link" id="tr-alt-orient-btn">Xem chi tiết
-                            &#8594;</button>
+                        <strong class="util-tr-inline-heading" id="tr-alt-orient-title">
+                            <i class="util-ico util-ico--sm util-ico--rotate-ccw" aria-hidden="true"></i>
+                            <span>Góc nhìn khi lá Ngược</span>
+                        </strong>
+                        <button type="button" class="util-tr-flip-link" id="tr-alt-orient-btn">
+                            <span>Đảo sang chiều Ngược</span>
+                            <i class="util-ico util-ico--sm util-ico--rotate-ccw" aria-hidden="true"></i>
+                        </button>
                     </div>
                     <p id="tr-alt-orient-summary"></p>
                     <div class="util-tr-alt-kws" id="tr-alt-orient-keywords"></div>
@@ -193,14 +243,15 @@
         </div>
     </article>
 
-    <!-- ==================== TẦNG 3: BẢNG TRA CỨU 78 LÁ BÀI (LƯỚI 4 CỘT KHUNG VIỀN) ==================== -->
+    <!-- ==================== TẦNG 3: BẢNG TRA CỨU 78 LÁ BÀI (LƯỚI 4 CỘT + TOOLTIP GIẢI THÍCH NHANH) ==================== -->
     <section class="util-tarot-catalog" id="tr-catalog-section" aria-labelledby="tr-catalog-heading">
         <header class="util-card__head">
             <div>
-                <h3 class="util-card__title" id="tr-catalog-heading">Bảng Tra Cứu Trọn Bộ 78 Lá Bài Tarot (Rider-Waite)
+                <h3 class="util-card__title" id="tr-catalog-heading">
+                    Bảng Tra Cứu Trọn Bộ 78 Lá Bài Tarot (Rider-Waite)
                 </h3>
                 <p class="util-card__sub">
-                    Bấm vào bất kỳ lá bài nào để xem nhanh trong hộp thoại hoặc giữ Ctrl + Click để mở thẳng trang chi
+                    Rê chuột xem nhanh ý nghĩa từng lá, bấm để mở hộp thoại hoặc giữ Ctrl + Click để mở thẳng trang chi
                     tiết
                 </p>
             </div>

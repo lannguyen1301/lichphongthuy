@@ -4,13 +4,19 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, follow" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description"
+        content="Tạo tài khoản Lịch Phong Thủy miễn phí để lưu hồ sơ bản mệnh, Bát Tự, Tử Vi, Thần Số Học, ngày giỗ Âm lịch và lịch ăn chay cá nhân." />
     <title>Đăng Ký Tài Khoản - Lịch Phong Thủy</title>
+
+    <!-- Favicon & Manifest -->
     <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
     <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Scripts -->
     <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
     <link rel="stylesheet" href="./assets/css/main.css" />
     <script src="./assets/js/script.js"></script>
@@ -38,12 +44,10 @@
                             <span>Khởi Tạo Hồ Sơ Bản Mệnh</span>
                         </span>
 
-                        <h1 class="auth-hero__title" itemprop="name">
-                            Tạo Tài Khoản<br />Lịch Phong Thủy
-                        </h1>
+                        <h1 class="auth-hero__title" itemprop="name">Tạo Tài Khoản<br />Lịch Phong Thủy</h1>
                         <p class="auth-hero__desc">
-                            Thiết lập nhanh tên hiển thị, ngày sinh Dương lịch và Bản mệnh Ngũ Hành để đồng bộ giao
-                            diện cũng như cá nhân hóa lá số Bát Tự.
+                            Đăng ký nhanh chỉ trong 30 giây — sau đó thiết lập ngày giờ sinh trong Hồ sơ để tự động
+                            đồng bộ Ngũ Hành, Bát Tự, Tử Vi và Thần Số Học.
                         </p>
                     </div>
 
@@ -51,29 +55,29 @@
                         <li class="auth-hero__perk">
                             <span class="auth-hero__perk-icon" aria-hidden="true">01</span>
                             <div>
-                                <strong>Chọn Bản Mệnh Ngũ Hành</strong>
-                                <p>Giao diện toàn trang tự động chuyển sang Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
+                                <strong>Tự động đồng bộ Bản Mệnh &amp; Theme</strong>
+                                <p>Nhập ngày giờ sinh 1 lần trong Hồ sơ để tự tính Niên mệnh, Dụng Thần và đổi màu.</p>
                             </div>
                         </li>
                         <li class="auth-hero__perk">
                             <span class="auth-hero__perk-icon" aria-hidden="true">02</span>
                             <div>
-                                <strong>Kiểm tra độ mạnh mật khẩu trực quan</strong>
-                                <p>Đánh giá bảo mật theo thời gian thực ngay khi gõ bằng thẻ chuẩn HTML5.</p>
+                                <strong>Bản Đồ Huyền Học Đông – Tây trọn bộ</strong>
+                                <p>Tứ Trụ, Tử Vi cơ bản, 4 Hạn Năm, 6 chỉ số Thần Số Học và Nhật ký Gieo quẻ.</p>
                             </div>
                         </li>
                         <li class="auth-hero__perk">
                             <span class="auth-hero__perk-icon" aria-hidden="true">03</span>
                             <div>
-                                <strong>Lưu trữ cục bộ an toàn</strong>
-                                <p>Quản lý hồ sơ, người thân và mật khẩu ngay trong trang Cá nhân.</p>
+                                <strong>Lưu trữ an toàn &amp; Sao lưu JSON</strong>
+                                <p>Quản lý người thân, ngày giỗ Âm lịch, lịch ăn chay và xuất sang Google Calendar.</p>
                             </div>
                         </li>
                     </ul>
 
                     <footer class="auth-hero__foot">
                         <a href="./index.html" class="auth-hero__back-link" title="Quay về trang chủ xem Lịch Tháng">
-                            <span aria-hidden="true">&#8592;</span>
+                            <i class="util-ico util-ico--sm util-ico--arrow-left" aria-hidden="true"></i>
                             <span>Quay về trang Lịch chính</span>
                         </a>
 
@@ -82,7 +86,7 @@
                     </footer>
                 </aside>
 
-                <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG KÝ -->
+                <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG KÝ GỌN 4 TRƯỜNG + ĐĂNG KÝ NHANH MẠNG XÃ HỘI -->
                 <section class="auth-card" aria-labelledby="signup-heading">
                     <header class="auth-card__head">
                         <span class="auth-card__eyebrow">Thành viên mới</span>
@@ -97,24 +101,14 @@
                     </div>
 
                     <form class="auth-form" id="form-signup" data-auth-form="signup" novalidate>
-                        <div class="auth-form__row-2">
-                            <div class="auth-form__group">
-                                <label for="signup-name" class="auth-form__label">Họ và tên hiển thị</label>
-                                <div class="auth-form__input-wrap">
-                                    <input type="text" id="signup-name" name="fullname" class="auth-form__input"
-                                        placeholder="Ví dụ: Minh Khôi" autocomplete="name" required aria-invalid="false"
-                                        aria-describedby="signup-name-error" />
-                                </div>
-                                <p class="auth-form__error" id="signup-name-error" role="alert" hidden></p>
+                        <div class="auth-form__group">
+                            <label for="signup-name" class="auth-form__label">Họ và tên hiển thị</label>
+                            <div class="auth-form__input-wrap">
+                                <input type="text" id="signup-name" name="fullname" class="auth-form__input"
+                                    placeholder="Ví dụ: Nguyễn Minh Khôi" autocomplete="name" required
+                                    aria-invalid="false" aria-describedby="signup-name-error" />
                             </div>
-
-                            <div class="auth-form__group">
-                                <label for="signup-birthdate" class="auth-form__label">Ngày sinh (Tùy chọn)</label>
-                                <div class="auth-form__input-wrap">
-                                    <input type="date" id="signup-birthdate" name="birthdate" class="auth-form__input"
-                                        autocomplete="bday" title="Dùng để mở nhanh Lá số Bát Tự từ Profile" />
-                                </div>
-                            </div>
+                            <p class="auth-form__error" id="signup-name-error" role="alert" hidden></p>
                         </div>
 
                         <div class="auth-form__group">
@@ -125,41 +119,6 @@
                                     aria-invalid="false" aria-describedby="signup-email-error" />
                             </div>
                             <p class="auth-form__error" id="signup-email-error" role="alert" hidden></p>
-                        </div>
-
-                        <div class="auth-form__group">
-                            <span class="auth-form__label" id="signup-element-label">
-                                Bản Mệnh Ngũ Hành (Tự động đổi màu giao diện)
-                            </span>
-                            <div class="auth-elements" role="group" aria-labelledby="signup-element-label"
-                                id="signup-element-group" data-element-picker="signup-element-input">
-                                <button type="button" class="auth-elements__btn" data-select-element="metal"
-                                    aria-pressed="false" title="Mệnh Kim (Vàng kim)">
-                                    <img src="./assets/icons/metal.svg" alt="" aria-hidden="true" />
-                                    <span>Kim</span>
-                                </button>
-                                <button type="button" class="auth-elements__btn" data-select-element="wood"
-                                    aria-pressed="false" title="Mệnh Mộc (Xanh lục bảo)">
-                                    <img src="./assets/icons/wood.svg" alt="" aria-hidden="true" />
-                                    <span>Mộc</span>
-                                </button>
-                                <button type="button" class="auth-elements__btn" data-select-element="water"
-                                    aria-pressed="false" title="Mệnh Thủy (Xanh đại dương)">
-                                    <img src="./assets/icons/water.svg" alt="" aria-hidden="true" />
-                                    <span>Thủy</span>
-                                </button>
-                                <button type="button" class="auth-elements__btn" data-select-element="fire"
-                                    aria-pressed="false" title="Mệnh Hỏa (Đỏ chu sa)">
-                                    <img src="./assets/icons/fire.svg" alt="" aria-hidden="true" />
-                                    <span>Hỏa</span>
-                                </button>
-                                <button type="button" class="auth-elements__btn is-active" data-select-element="earth"
-                                    aria-pressed="true" title="Mệnh Thổ (Cam đất)">
-                                    <img src="./assets/icons/earth.svg" alt="" aria-hidden="true" />
-                                    <span>Thổ</span>
-                                </button>
-                            </div>
-                            <input type="hidden" id="signup-element-input" name="element" value="earth" />
                         </div>
 
                         <div class="auth-form__group">
@@ -182,11 +141,14 @@
                                 </button>
                             </div>
 
-                            <div class="auth-strength">
-                                <meter id="signup-pw-meter" class="auth-strength__meter" min="0" max="4" low="2"
-                                    high="3" optimum="4" value="0">
-                                    0/4
-                                </meter>
+                            <div class="auth-strength" id="signup-pw-strength" data-strength="0">
+                                <div class="auth-strength__bars" id="signup-pw-bars" role="progressbar"
+                                    aria-label="Độ mạnh mật khẩu" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                                    <span class="auth-strength__seg"></span>
+                                    <span class="auth-strength__seg"></span>
+                                    <span class="auth-strength__seg"></span>
+                                    <span class="auth-strength__seg"></span>
+                                </div>
                                 <span class="auth-strength__label" id="signup-pw-strength-text" aria-live="polite">
                                     Độ mạnh mật khẩu: Chưa nhập
                                 </span>
@@ -217,7 +179,7 @@
 
                         <div class="auth-form__options">
                             <label class="auth-form__check">
-                                <input type="checkbox" id="signup-terms" name="terms" required
+                                <input type="checkbox" id="signup-terms" name="terms" required aria-invalid="false"
                                     aria-describedby="signup-terms-error" />
                                 <span>
                                     Tôi đồng ý với
@@ -232,9 +194,51 @@
                         </div>
 
                         <button type="submit" class="btn auth-form__submit">
-                            <span>Tạo tài khoản &amp; Vào trang chủ</span>
-                            <span aria-hidden="true">&#8594;</span>
+                            <span>Tạo tài khoản &amp; Thiết lập Hồ sơ</span>
+                            <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
                         </button>
+
+                        <!-- Đăng ký nhanh bằng Mạng xã hội -->
+                        <div class="auth-divider" aria-hidden="true">
+                            <span>Hoặc đăng ký nhanh với</span>
+                        </div>
+
+                        <div class="auth-social" role="group" aria-label="Đăng ký nhanh bằng tài khoản liên kết">
+                            <button type="button" class="btn auth-social__btn auth-social__btn--google"
+                                data-auth-provider="google">
+                                <svg class="auth-social__icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path fill="#4285F4"
+                                        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z" />
+                                    <path fill="#34A853"
+                                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.02c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.11A12 12 0 0 0 12 24z" />
+                                    <path fill="#FBBC05"
+                                        d="M5.28 14.26A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.26V6.63H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.37l3.99-3.11z" />
+                                    <path fill="#EA4335"
+                                        d="M12 4.77c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.63l3.99 3.11c.95-2.85 3.6-4.97 6.72-4.97z" />
+                                </svg>
+                                <span>Đăng ký nhanh với Google</span>
+                            </button>
+
+                            <div class="auth-social__row">
+                                <button type="button" class="btn auth-social__btn auth-social__btn--facebook"
+                                    data-auth-provider="facebook">
+                                    <svg class="auth-social__icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="#1877F2"
+                                            d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07z" />
+                                    </svg>
+                                    <span>Facebook</span>
+                                </button>
+
+                                <button type="button" class="btn auth-social__btn auth-social__btn--x"
+                                    data-auth-provider="x">
+                                    <svg class="auth-social__icon" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path fill="currentColor"
+                                            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                    </svg>
+                                    <span>X (Twitter)</span>
+                                </button>
+                            </div>
+                        </div>
                     </form>
                 </section>
             </div>

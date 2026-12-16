@@ -1,22 +1,32 @@
 // assets/js/header.js
 // Chuyên trách Header: Sticky Scroll, Đồng hồ + Vòng sáng dạ quang 60s,
-// Thời tiết Open-Meteo (Bento Tooltip + Popover + Tìm kiếm thành phố toàn cầu + Tab VN/Quốc tế + Micro-toast),
-// Tìm kiếm nhanh (Ctrl + K tự khởi tạo Singleton trên body), Dropdown Ngôn ngữ & Theme Ngũ hành
+// Thời tiết Open-Meteo (chống race condition, Reverse Geocoding 2 tầng, Popover, tìm toàn cầu, Micro-toast),
+// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load Lễ Tết, 24 Thành phố, 24 Tiết Khí, ngày/năm),
+// Dropdown Ngôn ngữ & Theme Ngũ hành chuẩn A11y
 (() => {
     const THEME_STORAGE_KEY = "feng_shui_theme";
     const WX_CITY_KEY = "feng_shui_weather_city";
     const WX_CACHE_KEY = "feng_shui_weather_cache_v1";
     const WX_TOAST_SESSION_KEY = "feng_shui_weather_toast_seen";
     const WX_CACHE_TTL_MS = 20 * 60 * 1000;
+    const LEGACY_GPS_LABEL = "Vị trí của bạn";
 
     let isHeaderGlobalBound = false;
     let clockTimer = null;
     let weatherToastTimer = null;
     let weatherSearchTimer = null;
+    let weatherFetchSeq = 0;
+    let weatherSearchSeq = 0;
     let activeWeatherRegion = "vn";
     let activeSearchIdx = 0;
     let currentSearchItems = [];
     let lastFocusedBeforeSearch = null;
+
+    // Kho dữ liệu tìm sâu (lazy-load lần đầu mở Ctrl + K)
+    let deepSearchLoaded = false;
+    let deepSearchPromise = null;
+    let deepHolidayItems = [];
+    let deepCityItems = [];
 
     const pad = (n) => String(n).padStart(2, "0");
 
@@ -36,6 +46,23 @@
             .replace(/Đ/g, "D")
             .toLowerCase()
             .trim();
+
+    const toSlug = (str) =>
+        normalizeText(str)
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
+
+    const fetchJsonWithTimeout = async (url, timeoutMs = 5500) => {
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+        try {
+            const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        } finally {
+            if (timer) clearTimeout(timer);
+        }
+    };
 
     // ==================== 1. THEME NGŨ HÀNH ====================
     const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "earth";
@@ -68,6 +95,7 @@
     };
 
     const updateHeaderClock = () => {
+        if (document.hidden) return;
         const dateEl = document.getElementById("current-date");
         const timeEl = document.getElementById("current-time");
         if (!dateEl || !timeEl) return;
@@ -86,7 +114,7 @@
         timeEl.setAttribute("datetime", `${hh}:${min}:${ss}`);
     };
 
-    // ==================== 3. DỰ BÁO THỜI TIẾT OPEN-METEO (TOÀN CẦU + UV / AQI / MƯA) ====================
+    // ==================== 3. DỰ BÁO THỜI TIẾT OPEN-METEO (TOÀN CẦU + REVERSE GEOCODING) ====================
     const WEATHER_REGIONS = {
         vn: [
             { id: "hcm", shortName: "TP. HCM", name: "TP. Hồ Chí Minh", lat: 10.8231, lon: 106.6297, region: "vn" },
@@ -107,6 +135,73 @@
     };
 
     const ALL_PRESET_CITIES = [...WEATHER_REGIONS.vn, ...WEATHER_REGIONS.intl];
+
+    const formatUniquePlaceLabel = (candidates = []) => {
+        const picked = [];
+        for (const raw of candidates) {
+            const clean = String(raw || "")
+                .replace(/^(Tỉnh|Thành phố|TP\.)\s+/i, (m) => (/^TP\./i.test(m) ? "TP. " : ""))
+                .trim();
+            if (!clean) continue;
+            const norm = normalizeText(clean);
+            const isDup = picked.some((existing) => {
+                const exNorm = normalizeText(existing);
+                return exNorm === norm || exNorm.includes(norm) || norm.includes(exNorm);
+            });
+            if (!isDup) picked.push(clean);
+            if (picked.length >= 2) break;
+        }
+        return picked.join(", ");
+    };
+
+    const reverseGeocodeCoords = async (lat, lon) => {
+        try {
+            const bdcUrl =
+                `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}` +
+                `&longitude=${encodeURIComponent(lon)}&localityLanguage=vi`;
+            const data = await fetchJsonWithTimeout(bdcUrl, 5000);
+            const cc = String(data.countryCode || "").toUpperCase();
+            const isVn = cc === "VN";
+            const label = isVn
+                ? formatUniquePlaceLabel([data.locality, data.city, data.principalSubdivision])
+                : formatUniquePlaceLabel([data.city || data.locality, data.principalSubdivision, data.countryName]);
+
+            if (label) {
+                return { name: label, region: isVn ? "vn" : "intl" };
+            }
+        } catch (err) {
+            // Chuyển sang tầng dự phòng Nominatim
+        }
+
+        try {
+            const nomUrl =
+                `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}` +
+                `&lon=${encodeURIComponent(lon)}&accept-language=vi&zoom=13`;
+            const data = await fetchJsonWithTimeout(nomUrl, 5500);
+            const addr = data.address || {};
+            const cc = String(addr.country_code || "").toUpperCase();
+            const isVn = cc === "VN";
+            const localPart =
+                addr.suburb || addr.quarter || addr.city_district || addr.town || addr.village || addr.county || "";
+            const regionPart = addr.city || addr.state || addr.province || "";
+            const label = isVn
+                ? formatUniquePlaceLabel([localPart, regionPart])
+                : formatUniquePlaceLabel([addr.city || localPart, addr.country || regionPart]);
+
+            if (label) {
+                return { name: label, region: isVn ? "vn" : "intl" };
+            }
+        } catch (err) {
+            // Dùng fallback tọa độ gọn bên dưới
+        }
+
+        const latDir = lat >= 0 ? "N" : "S";
+        const lonDir = lon >= 0 ? "E" : "W";
+        return {
+            name: `Vị trí hiện tại (${Math.abs(lat).toFixed(2)}°${latDir}, ${Math.abs(lon).toFixed(2)}°${lonDir})`,
+            region: "vn",
+        };
+    };
 
     const mapWmoWeather = (code, isDay = 1) => {
         const c = Number(code);
@@ -229,10 +324,13 @@
 
     const evaluateWeatherAlert = (data) => {
         const wmo = mapWmoWeather(data.weatherCode, data.isDay);
-        const uv = Number(data.uvIndex || 0);
-        const aqi = Number(data.usAqi || 0);
+        const hasUv = data.uvIndex != null && Number.isFinite(Number(data.uvIndex));
+        const hasAqi = data.usAqi != null && Number.isFinite(Number(data.usAqi));
+        const uv = hasUv ? Number(data.uvIndex) : 0;
+        const aqi = hasAqi ? Number(data.usAqi) : 0;
         const rainProb = Number(data.rainProb || 0);
-        const feels = Number(data.apparentTemp || data.temp || 0);
+        const feels = Number(data.apparentTemp ?? data.temp ?? 0);
+        const pm25Text = data.pm25 != null ? `, PM2.5 ${data.pm25} µg/m³` : "";
 
         if (wmo.kind === "storm") {
             return {
@@ -242,15 +340,15 @@
                 advice: "Khu vực đang có mưa dông hoặc sấm sét. Nên tránh trú nơi an toàn, hạn chế di chuyển và rút thiết bị điện nếu cần.",
             };
         }
-        if (aqi >= 150) {
+        if (hasAqi && aqi >= 150) {
             return {
                 severity: "danger",
                 pill: `AQI xấu (${Math.round(aqi)})`,
                 toast: `Không khí xấu (AQI ${Math.round(aqi)}) — Nên đeo khẩu trang lọc bụi`,
-                advice: `Chất lượng không khí ở mức xấu (AQI ${Math.round(aqi)}, PM2.5 ${data.pm25} µg/m³). Nên đeo khẩu trang lọc bụi mịn và hạn chế vận động mạnh ngoài trời.`,
+                advice: `Chất lượng không khí ở mức xấu (AQI ${Math.round(aqi)}${pm25Text}). Nên đeo khẩu trang lọc bụi mịn và hạn chế vận động mạnh ngoài trời.`,
             };
         }
-        if (uv >= 11) {
+        if (hasUv && uv >= 11) {
             return {
                 severity: "danger",
                 pill: `UV cực cao (${uv.toFixed(1)})`,
@@ -258,7 +356,7 @@
                 advice: `Chỉ số tia UV đạt mức cực cao (${uv.toFixed(1)}). Tránh phơi nắng trực tiếp giai đoạn giữa trưa, dùng kem chống nắng, kính râm và áo dài tay.`,
             };
         }
-        if (uv >= 8) {
+        if (hasUv && uv >= 8) {
             return {
                 severity: "warn",
                 pill: `UV cao (${uv.toFixed(1)})`,
@@ -266,12 +364,12 @@
                 advice: `Tia UV hiện ở mức cao (${uv.toFixed(1)}). Nên che chắn kỹ, mang kính râm và uống đủ nước khi di chuyển ngoài trời.`,
             };
         }
-        if (aqi >= 101) {
+        if (hasAqi && aqi >= 101) {
             return {
                 severity: "warn",
                 pill: `Bụi mịn cao (AQI ${Math.round(aqi)})`,
                 toast: `Bụi mịn tăng cao (AQI ${Math.round(aqi)}) — Nhóm nhạy cảm nên đeo khẩu trang`,
-                advice: `Không khí kém cho nhóm nhạy cảm (AQI ${Math.round(aqi)}, PM2.5 ${data.pm25} µg/m³). Nên đeo khẩu trang khi ra đường giờ cao điểm.`,
+                advice: `Không khí kém cho nhóm nhạy cảm (AQI ${Math.round(aqi)}${pm25Text}). Nên đeo khẩu trang khi ra đường giờ cao điểm.`,
             };
         }
         if (wmo.kind === "heavy-rain" || wmo.kind === "rain" || rainProb >= 60) {
@@ -293,11 +391,15 @@
                 advice: `Nhiệt độ cảm nhận lên tới ${Math.round(feels)}°C. Nên bổ sung nước thường xuyên và tránh hoạt động gắng sức dưới nắng gắt.`,
             };
         }
+        const okMetrics = [];
+        if (hasUv) okMetrics.push(`UV ${uv.toFixed(1)}`);
+        if (hasAqi) okMetrics.push(`AQI ${Math.round(aqi)}`);
+        const okSuffix = okMetrics.length ? ` (${okMetrics.join(", ")})` : "";
         return {
             severity: "ok",
             pill: "Thời tiết dễ chịu",
             toast: "",
-            advice: `Thời tiết tương đối thuận lợi cho việc xuất hành và sinh hoạt thường ngày (UV ${uv.toFixed(1)}, AQI ${Math.round(aqi)}).`,
+            advice: `Thời tiết tương đối thuận lợi cho việc xuất hành và sinh hoạt thường ngày${okSuffix}.`,
         };
     };
 
@@ -376,14 +478,21 @@
             triggerEl.appendChild(tipEl);
         }
 
+        const uvText = data.uvIndex != null ? Number(data.uvIndex).toFixed(1) : "--";
+        const aqiText = data.usAqi != null ? String(Math.round(data.usAqi)) : "--";
+
         tipEl.innerHTML = `
             <strong class="bento-tooltip__title">
-                ✦ ${escapeHtml(data.cityName)} • ${Math.round(data.temp)}°C (${escapeHtml(wmo.label)})
+                <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                <span>${escapeHtml(data.cityName)} • ${Math.round(data.temp)}°C (${escapeHtml(wmo.label)})</span>
             </strong>
             <span class="bento-tooltip__desc">
-                ${escapeHtml(alertInfo.pill)} • UV ${Number(data.uvIndex).toFixed(1)} • AQI ${Math.round(data.usAqi)} • Mưa ${Math.round(data.rainProb)}%
+                ${escapeHtml(alertInfo.pill)} • UV ${uvText} • AQI ${aqiText} • Mưa ${Math.round(data.rainProb)}%
             </span>
-            <span class="bento-tooltip__tag">✦ Bấm để xem chi tiết &amp; đổi thành phố &#8594;</span>
+            <span class="bento-tooltip__tag">
+                <span>Bấm để xem chi tiết &amp; đổi thành phố</span>
+                <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
+            </span>
         `;
     };
 
@@ -394,7 +503,6 @@
         const wmo = mapWmoWeather(data.weatherCode, data.isDay);
         const alertInfo = evaluateWeatherAlert(data);
 
-        // Đoạn 1: Gắn cả mức cảnh báo và loại thời tiết để CSS chạy animation
         root.dataset.severity = alertInfo.severity;
         root.dataset.wxKind = wmo.kind;
 
@@ -415,13 +523,23 @@
             if (el) el.textContent = text;
         };
 
-        // Đoạn 2: Phân mức UV dạng if/else ngắn gọn thay cho 1 dòng dài
-        const uvVal = Number(data.uvIndex || 0);
-        let uvLevel = "Thấp";
-        if (uvVal >= 11) uvLevel = "Cực hại";
-        else if (uvVal >= 8) uvLevel = "Rất cao";
-        else if (uvVal >= 6) uvLevel = "Cao";
-        else if (uvVal >= 3) uvLevel = "Trung bình";
+        let uvDisplay = "--";
+        if (data.uvIndex != null && Number.isFinite(Number(data.uvIndex))) {
+            const uvVal = Number(data.uvIndex);
+            let uvLevel = "Thấp";
+            if (uvVal >= 11) uvLevel = "Cực hại";
+            else if (uvVal >= 8) uvLevel = "Rất cao";
+            else if (uvVal >= 6) uvLevel = "Cao";
+            else if (uvVal >= 3) uvLevel = "Trung bình";
+            uvDisplay = `${uvVal.toFixed(1)} • ${uvLevel}`;
+        }
+
+        const aqiDisplay =
+            data.usAqi != null && Number.isFinite(Number(data.usAqi))
+                ? data.pm25 != null
+                    ? `${Math.round(data.usAqi)} • ${data.pm25} µg/m³`
+                    : `${Math.round(data.usAqi)}`
+                : "--";
 
         setEl("header-weather-city", data.cityName);
         setEl("header-weather-desc", wmo.label);
@@ -429,8 +547,8 @@
         setEl("header-weather-feels", `Cảm nhận: ${Math.round(data.apparentTemp)}°C`);
         setEl("header-weather-status-pill", alertInfo.pill);
         setEl("header-weather-rain", `${Math.round(data.rainProb)}% (3 giờ tới)`);
-        setEl("header-weather-uv", `${uvVal.toFixed(1)} • ${uvLevel}`);
-        setEl("header-weather-aqi", `${Math.round(data.usAqi)} • ${data.pm25} µg/m³`);
+        setEl("header-weather-uv", uvDisplay);
+        setEl("header-weather-aqi", aqiDisplay);
         setEl("header-weather-wind", `${Math.round(data.humidity)}% • ${Math.round(data.windSpeed)} km/h`);
         setEl("header-weather-advice", alertInfo.advice);
 
@@ -461,11 +579,15 @@
     };
 
     const fetchWeatherForCity = async (cityObj, { forceRefresh = false, allowToast = true } = {}) => {
+        const reqId = ++weatherFetchSeq;
         const cityKey = `${cityObj.lat.toFixed(2)},${cityObj.lon.toFixed(2)}`;
+
         if (!forceRefresh) {
             const cached = readWeatherCache(cityKey);
             if (cached) {
-                renderWeatherUI(cached, { allowToast });
+                const syncedCache =
+                    cityObj.name && cached.cityName !== cityObj.name ? { ...cached, cityName: cityObj.name } : cached;
+                renderWeatherUI(syncedCache, { allowToast });
                 return;
             }
         }
@@ -473,24 +595,33 @@
         const forecastUrl =
             `https://api.open-meteo.com/v1/forecast?latitude=${cityObj.lat}&longitude=${cityObj.lon}` +
             `&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day` +
-            `&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
+            `&hourly=precipitation_probability&forecast_days=2&timezone=auto`;
 
         const airUrl =
             `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${cityObj.lat}&longitude=${cityObj.lon}` +
             `&current=us_aqi,pm2_5,uv_index&timezone=auto`;
 
         try {
-            const [fRes, aRes] = await Promise.all([fetch(forecastUrl), fetch(airUrl)]);
-            if (!fRes.ok) throw new Error("Forecast error");
-            const fJson = await fRes.json();
-            const aJson = aRes.ok ? await aRes.json() : {};
+            const [fJson, aJson] = await Promise.all([
+                fetchJsonWithTimeout(forecastUrl, 6500),
+                fetchJsonWithTimeout(airUrl, 6500).catch(() => ({})),
+            ]);
+
+            // Bỏ qua phản hồi cũ nếu người dùng đã chọn thành phố khác trong lúc đang tải
+            if (reqId !== weatherFetchSeq) return;
 
             const cur = fJson.current || {};
             const air = aJson.current || {};
 
-            const nowHour = new Date().getHours();
+            const hourlyTimes = Array.isArray(fJson.hourly?.time) ? fJson.hourly.time : [];
+            const curHourPrefix = typeof cur.time === "string" ? cur.time.slice(0, 13) : "";
+            const matchedHourIdx = curHourPrefix
+                ? hourlyTimes.findIndex((t) => String(t).startsWith(curHourPrefix))
+                : -1;
+            const startHourIdx = matchedHourIdx >= 0 ? matchedHourIdx : new Date().getHours();
+
             const probs = Array.isArray(fJson.hourly?.precipitation_probability)
-                ? fJson.hourly.precipitation_probability.slice(nowHour, nowHour + 3)
+                ? fJson.hourly.precipitation_probability.slice(startHourIdx, startHourIdx + 3)
                 : [];
             const maxRainProb = probs.length ? Math.max(...probs.map((v) => Number(v) || 0)) : 0;
 
@@ -505,9 +636,9 @@
                 windSpeed: Number(cur.wind_speed_10m ?? 0),
                 isDay: Number(cur.is_day ?? 1),
                 rainProb: maxRainProb,
-                usAqi: Number(air.us_aqi ?? 35),
-                pm25: Number(air.pm2_5 ?? 10).toFixed(1),
-                uvIndex: Number(air.uv_index ?? 0),
+                usAqi: air.us_aqi != null ? Number(air.us_aqi) : null,
+                pm25: air.pm2_5 != null ? Number(air.pm2_5).toFixed(1) : null,
+                uvIndex: air.uv_index != null ? Number(air.uv_index) : null,
                 fetchedAt: Date.now(),
             };
 
@@ -518,6 +649,7 @@
             }
             renderWeatherUI(payload, { allowToast });
         } catch (err) {
+            if (reqId !== weatherFetchSeq) return;
             const descEl = document.getElementById("header-weather-desc");
             if (descEl) descEl.textContent = "Không thể kết nối máy chủ thời tiết";
         }
@@ -527,6 +659,7 @@
         const listEl = document.getElementById("header-weather-search-results");
         if (!listEl) return;
 
+        const reqId = ++weatherSearchSeq;
         const q = query.trim();
         if (q.length < 2) {
             listEl.hidden = true;
@@ -539,9 +672,9 @@
 
         try {
             const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=5&language=vi&format=json`;
-            const res = await fetch(url);
-            if (!res.ok) throw new Error("Geocoding failed");
-            const json = await res.json();
+            const json = await fetchJsonWithTimeout(url, 6000);
+            if (reqId !== weatherSearchSeq) return;
+
             const items = Array.isArray(json.results) ? json.results : [];
 
             if (!items.length) {
@@ -573,6 +706,7 @@
                 })
                 .join("");
         } catch (err) {
+            if (reqId !== weatherSearchSeq) return;
             listEl.innerHTML = `<li class="header__weather-search-empty">Lỗi kết nối dịch vụ tìm kiếm địa điểm</li>`;
         }
     };
@@ -603,7 +737,6 @@
             if (!dropdown.open && searchList) searchList.hidden = true;
         });
 
-        // Chuyển tab Việt Nam | Quốc tế
         document.getElementById("header-weather-region-tabs")?.addEventListener("click", (e) => {
             const tab = e.target.closest("[data-wx-region]");
             if (!tab) return;
@@ -611,7 +744,6 @@
             renderWeatherCitiesChips(getSavedWeatherCity().id);
         });
 
-        // Chọn 1 trong 6 thành phố nhanh
         document.getElementById("header-weather-cities")?.addEventListener("click", (e) => {
             const chip = e.target.closest("[data-wx-city-id]");
             if (!chip) return;
@@ -621,11 +753,11 @@
             fetchWeatherForCity(found, { forceRefresh: false, allowToast: false });
         });
 
-        // Ô tìm kiếm thành phố toàn cầu (debounce 320ms)
         searchInput?.addEventListener("input", () => {
             clearTimeout(weatherSearchTimer);
             const val = searchInput.value;
             if (val.trim().length < 2) {
+                weatherSearchSeq += 1;
                 if (searchList) searchList.hidden = true;
                 return;
             }
@@ -649,35 +781,88 @@
             fetchWeatherForCity(customCity, { forceRefresh: true, allowToast: false });
         });
 
-        document.getElementById("header-weather-refresh-btn")?.addEventListener("click", () => {
-            fetchWeatherForCity(getSavedWeatherCity(), { forceRefresh: true, allowToast: false });
+        document.getElementById("header-weather-refresh-btn")?.addEventListener("click", async (e) => {
+            const btn = e.currentTarget;
+            if (btn.disabled) return;
+
+            if (!btn.dataset.defaultHtml) {
+                btn.dataset.defaultHtml = btn.innerHTML;
+            }
+
+            btn.disabled = true;
+            btn.classList.remove("is-done", "is-error");
+            btn.classList.add("is-loading");
+            btn.innerHTML = `<span>Đang làm mới</span><i class="header__weather-ico header__weather-ico--refresh is-spinning" aria-hidden="true"></i>`;
+
+            const minDelay = new Promise((resolve) => setTimeout(resolve, 450));
+            await Promise.all([
+                fetchWeatherForCity(getSavedWeatherCity(), { forceRefresh: true, allowToast: false }),
+                minDelay,
+            ]);
+
+            const descText = document.getElementById("header-weather-desc")?.textContent || "";
+            const isFailed = descText.includes("Không thể kết nối");
+
+            btn.classList.remove("is-loading");
+            btn.classList.add(isFailed ? "is-error" : "is-done");
+            btn.innerHTML = isFailed
+                ? `<span>Lỗi kết nối</span><i class="header__weather-ico header__weather-ico--refresh" aria-hidden="true"></i>`
+                : `<span>Đã cập nhật</span><i class="header__weather-ico header__weather-ico--check" aria-hidden="true"></i>`;
+
+            setTimeout(() => {
+                btn.classList.remove("is-done", "is-error");
+                btn.innerHTML = btn.dataset.defaultHtml;
+                btn.disabled = false;
+            }, 1800);
         });
 
         document.getElementById("header-weather-gps-btn")?.addEventListener("click", (e) => {
             const btn = e.currentTarget;
-            if (!navigator.geolocation) return;
+            const labelEl = btn.querySelector("span") || btn;
+            const descEl = document.getElementById("header-weather-desc");
+
+            if (!navigator.geolocation) {
+                if (descEl) descEl.textContent = "Trình duyệt không hỗ trợ định vị vị trí";
+                return;
+            }
+
             btn.disabled = true;
-            btn.textContent = "Đang định vị...";
+            labelEl.textContent = "Đang định vị...";
+
             navigator.geolocation.getCurrentPosition(
-                (pos) => {
+                async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    const place = await reverseGeocodeCoords(lat, lon);
                     const gpsCity = {
                         id: "gps",
-                        name: "Vị trí của bạn",
-                        lat: pos.coords.latitude,
-                        lon: pos.coords.longitude,
-                        region: "vn",
+                        name: place.name,
+                        lat,
+                        lon,
+                        region: place.region,
                     };
                     saveWeatherCity(gpsCity);
-                    fetchWeatherForCity(gpsCity, { forceRefresh: true, allowToast: false }).finally(() => {
+                    syncWeatherRegionTabs(gpsCity.region);
+                    try {
+                        await fetchWeatherForCity(gpsCity, { forceRefresh: true, allowToast: false });
+                    } finally {
                         btn.disabled = false;
-                        btn.textContent = "Vị trí tôi";
-                    });
+                        labelEl.textContent = "Vị trí tôi";
+                    }
                 },
-                () => {
+                (err) => {
                     btn.disabled = false;
-                    btn.textContent = "Vị trí tôi";
+                    labelEl.textContent = "Vị trí tôi";
+                    if (!descEl) return;
+                    if (err?.code === 1) {
+                        descEl.textContent = "Bạn đang chặn quyền vị trí — hãy cho phép Location trên trình duyệt";
+                    } else if (err?.code === 3) {
+                        descEl.textContent = "Hết thời gian định vị — thử bấm lại hoặc tìm thành phố bên dưới";
+                    } else {
+                        descEl.textContent = "Không lấy được vị trí hiện tại — hãy chọn thành phố bên dưới";
+                    }
                 },
-                { timeout: 8000 },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 },
             );
         });
 
@@ -694,9 +879,100 @@
         syncWeatherRegionTabs(initialCity.region || "vn");
         renderWeatherCitiesChips(initialCity.id);
         fetchWeatherForCity(initialCity, { forceRefresh: false, allowToast: true });
+
+        if (initialCity.id === "gps" && initialCity.name === LEGACY_GPS_LABEL) {
+            reverseGeocodeCoords(initialCity.lat, initialCity.lon).then((place) => {
+                if (!place?.name || place.name === LEGACY_GPS_LABEL) return;
+                const upgraded = { ...initialCity, name: place.name, region: place.region };
+                saveWeatherCity(upgraded);
+                syncWeatherRegionTabs(upgraded.region);
+                fetchWeatherForCity(upgraded, { forceRefresh: false, allowToast: false });
+            });
+        }
     };
 
-    // ==================== 4. TÌM KIẾM NHANH (CTRL + K — SINGLETON GẮN TRÊN BODY) ====================
+    // ==================== 4. TÌM KIẾM NHANH (CTRL + K — SINGLETON + TÌM SÂU 5 KHO DỮ LIỆU) ====================
+    // Đối chiếu và chỉnh đúng đường dẫn file data + kiểu link (?slug= hoặc ?id=) tại đây
+    const DEEP_SEARCH_CONFIG = {
+        holidaysVnUrl: "./api/holidays/vietnam.json",
+        holidaysBudUrl: "./api/holidays/buddhism.json",
+        worldCitiesUrl: "./api/world-cities.json",
+
+        iching: {
+            url: "./api/iching-cards.json",
+            detailPage: "./iching-detail.html",
+            paramKey: "slug", // Đổi thành "id" nếu trang chi tiết nhận ?id=1
+        },
+        tarot: {
+            url: "./api/tarot.json", // Để nguyên nếu có file JSON; nếu dùng tarot.js sẽ tự dự phòng qua biến global bên dưới
+            globalCandidates: ["TAROT_CARDS", "TAROT_DATA", "TarotData", "tarotCards"],
+            detailPage: "./tarot-detail.html",
+            paramKey: "slug", // Đổi thành "id" nếu trang chi tiết nhận ?id=0
+        },
+        numerology: {
+            url: "./api/numerology-cards.json",
+            detailPage: "./numerology-detail.html", // Nếu mở trong utilities.html thì đổi hàm buildHref bên dưới
+            paramKey: "slug", // Đổi thành "id" hoặc "number" tùy cách numerology-detail.html đọc URL
+        },
+    };
+
+    let deepIchingItems = [];
+    let deepTarotItems = [];
+    let deepNumerologyItems = [];
+
+    const extractCollection = (payload) => {
+        if (Array.isArray(payload)) return payload;
+        if (!payload || typeof payload !== "object") return [];
+        for (const key of ["cards", "items", "data", "hexagrams", "list", "results"]) {
+            if (Array.isArray(payload[key])) return payload[key];
+        }
+        const vals = Object.values(payload);
+        return vals.length && vals.every((v) => v && typeof v === "object") ? vals : [];
+    };
+
+    const pickLocalizedText = (val) => {
+        if (typeof val === "string") return val.trim();
+        if (val && typeof val === "object") {
+            return String(val.vi || val.vn || val.en || val.label || "").trim();
+        }
+        return "";
+    };
+
+    const joinKeywordList = (...sources) => {
+        const out = [];
+        sources.forEach((src) => {
+            if (Array.isArray(src)) {
+                src.forEach((v) => {
+                    const txt = pickLocalizedText(v);
+                    if (txt) out.push(txt);
+                });
+            } else {
+                const txt = pickLocalizedText(src);
+                if (txt) out.push(txt);
+            }
+        });
+        return out.join(", ");
+    };
+
+    const buildDetailHref = (cfg, raw, fallbackSlug) => {
+        const paramVal =
+            cfg.paramKey === "id"
+                ? (raw.id ?? raw.number ?? fallbackSlug)
+                : cfg.paramKey === "number"
+                  ? (raw.number ?? raw.id ?? fallbackSlug)
+                  : raw.slug || raw.id || fallbackSlug;
+        return `${cfg.detailPage}?${encodeURIComponent(cfg.paramKey)}=${encodeURIComponent(String(paramVal))}`;
+    };
+
+    const scoreSearchItem = (item, normQ) => {
+        const normTitle = normalizeText(item.title);
+        if (normTitle === normQ) return 100;
+        if (normTitle.startsWith(normQ)) return 80;
+        if (normTitle.includes(normQ)) return 60;
+        if (item.searchKey && item.searchKey.includes(normQ)) return 30;
+        return 0;
+    };
+
     const STATIC_SEARCH_ITEMS = [
         {
             group: "Trang & Công cụ",
@@ -716,6 +992,14 @@
         },
         {
             group: "Trang & Công cụ",
+            title: "Lịch Tuần Phong Thủy",
+            sub: "Chọn ngày vàng theo việc, biểu đồ nhịp cát khí 7 ngày & nhắc việc",
+            badge: "Lịch tuần",
+            href: "./week.html",
+            keywords: "lich tuan 7 ngay chon ngay vang khai truong ky ket nhac viec",
+        },
+        {
+            group: "Trang & Công cụ",
             title: "Lịch Năm (12 Tháng & 24 Tiết Khí)",
             sub: "Tổng quan vận niên, bộ lọc lễ Tết, Mùng 1 & Rằm cả năm",
             badge: "Lịch năm",
@@ -724,27 +1008,83 @@
         },
         {
             group: "Trang & Công cụ",
-            title: "Lập Lá Số Bát Tự (Tứ Trụ)",
-            sub: "Tính Năm – Tháng – Ngày – Giờ, Ngũ Hành & Dụng Thần",
-            badge: "Huyền học",
-            href: "./bazi.html",
-            keywords: "bat tu tu tru la so ngu hanh dung than menh",
+            title: "Sự Kiện & Lễ Tết Trong Năm",
+            sub: "Đồng hồ đếm ngược lễ Tết, lịch nghỉ lễ, mẹo ghép phép & lời chúc",
+            badge: "Lễ Tết",
+            href: "./festival.html",
+            keywords: "su kien le tet dem nguoc nghi le ghep phep tet nguyen dan gio to trung thu vu lan",
         },
         {
             group: "Trang & Công cụ",
-            title: "Đồng Hồ 12 Canh Giờ",
-            sub: "Tra cứu giờ Hoàng Đạo / Hắc Đạo, 12 con giáp theo thời gian thực",
+            title: "Đồng Hồ 12 Canh Giờ & Giờ Quốc Tế",
+            sub: "Tra cứu giờ Hoàng Đạo / Hắc Đạo, 12 con giáp & 24 thành phố toàn cầu",
             badge: "Canh giờ",
             href: "./clock.html",
-            keywords: "dong ho 12 canh gio gio hoang dao gio hac dao ty suu dan mao",
+            keywords: "dong ho 12 canh gio gio hoang dao gio hac dao ty suu dan mao gio quoc te",
         },
         {
             group: "Trang & Công cụ",
-            title: "Kho Tiện Ích & Huyền Học",
-            sub: "Kinh Dịch, Thần Số Học, Từ điển cổ học & tiện ích tra cứu",
+            title: "Lập Lá Số Bát Tự (Tứ Trụ)",
+            sub: "Tính Năm – Tháng – Ngày – Giờ, Ngũ Hành, Dụng Thần & 8 Đại Vận",
+            badge: "Huyền học",
+            href: "./bazi.html",
+            keywords: "bat tu tu tru la so ngu hanh dung than menh dai van",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "Gieo Quẻ Kinh Dịch (64 Quẻ)",
+            sub: "Gieo 3 đồng xu Lục Hào, Hào Động, Quẻ Biến & tra cứu 64 lá bài",
+            badge: "Kinh Dịch",
+            href: "./utilities.html#divination/iching",
+            keywords: "kinh dich 64 que gieo que luc hao hao dong que bien chu dich",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "Rút Bài Tarot (78 Lá Rider-Waite)",
+            sub: "Tráo quạt 9 lá, lật 3D Xuôi/Ngược & tra cứu trọn bộ 78 lá",
+            badge: "Tarot",
+            href: "./utilities.html#divination/tarot",
+            keywords: "tarot rut bai 78 la rider waite bo an chinh an phu",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "Thần Số Học Pythagoras (60 Lá)",
+            sub: "Con số Chủ Đạo, Biểu đồ 3x3, 8 Mũi tên & Lịch năng lượng ngày",
+            badge: "Thần số học",
+            href: "./utilities.html#numerology/num-personal",
+            keywords: "than so hoc pythagoras so chu dao duong doi bieu do ngay sinh 60 la",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "12 Cung Hoàng Đạo (Horoscope)",
+            sub: "Tra cứu cung theo ngày sinh, nguyên tố, hành tinh & vận trình hôm nay",
+            badge: "Hoàng đạo",
+            href: "./utilities.html#horoscope",
+            keywords: "cung hoang dao horoscope chiem tinh 12 cung ma ket bach duong kim nguu",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "Từ Điển Cổ Học & Nạp Âm",
+            sub: "Tra cứu 60 Hoa Giáp, Nạp Âm Ngũ Hành, Bát Quái & thuật ngữ phong thủy",
+            badge: "Từ điển",
+            href: "./utilities.html#fengshui",
+            keywords: "tu dien co hoc nap am hoa giap bat quai phong thuy ngu hanh",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "Tính Khoảng Cách & Đếm Ngày Công",
+            sub: "Đếm số ngày giữa 2 mốc, cộng/trừ ngày & tính ngày công hành chính VN",
             badge: "Tiện ích",
-            href: "./utilities.html",
-            keywords: "tien ich utilities kinh dich than so hoc tu dien co hoc",
+            href: "./utilities.html#datediff",
+            keywords: "dem ngay khoang cach cong ngay tinh thoi gian ngay cong van phong",
+        },
+        {
+            group: "Trang & Công cụ",
+            title: "Biểu Đồ Nhịp Sinh Học (Biorhythm)",
+            sub: "Dự báo chu kỳ Thể chất, Cảm xúc & Trí tuệ trong 30 ngày tới",
+            badge: "Tiện ích",
+            href: "./utilities.html#biorhythm",
+            keywords: "nhip sinh hoc biorhythm the chat cam xuc tri tue chu ky",
         },
         {
             group: "Hành động nhanh",
@@ -772,14 +1112,6 @@
         },
         {
             group: "Lễ & Dấu mốc phổ biến",
-            title: "Tết Nguyên Đán & Nghỉ Lễ Trong Năm",
-            sub: "Xem nhanh toàn bộ ngày lễ lớn và đếm ngược trên Lịch Năm",
-            badge: "Lễ Tết",
-            href: "./year.html",
-            keywords: "tet nguyen dan mung 1 tet gio to hung vuong trung thu vu lan 30/4 2/9",
-        },
-        {
-            group: "Lễ & Dấu mốc phổ biến",
             title: "Bảng 24 Tiết Khí Trong Năm",
             sub: "Lập Xuân, Thanh Minh, Hạ Chí, Lập Thu, Đông Chí...",
             badge: "Tiết khí",
@@ -789,8 +1121,225 @@
         },
     ];
 
+    const loadTarotSource = async () => {
+        // Ưu tiên 1: Nạp file JSON nếu đã cấu hình và tồn tại
+        if (DEEP_SEARCH_CONFIG.tarot.url) {
+            try {
+                const json = await fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.tarot.url, 4500);
+                const list = extractCollection(json);
+                if (list.length) return list;
+            } catch (err) {
+                // Chuyển sang kiểm tra biến global từ tarot.js
+            }
+        }
+
+        // Ưu tiên 2: Đọc từ biến global nếu trang đang nạp assets/js/data/tarot.js
+        for (const globalName of DEEP_SEARCH_CONFIG.tarot.globalCandidates || []) {
+            const candidate = window[globalName];
+            const list = extractCollection(candidate);
+            if (list.length) return list;
+        }
+        return [];
+    };
+
+    const normalizeIchingRecords = (rawList) =>
+        extractCollection(rawList)
+            .map((raw, idx) => {
+                if (!raw || typeof raw !== "object") return null;
+                const num = raw.number ?? (typeof raw.id === "number" ? raw.id : idx + 1);
+                const nameVi = raw.ten_que || pickLocalizedText(raw.name) || raw.title || "";
+                if (!nameVi) return null;
+
+                const nameEn = typeof raw.name === "object" ? raw.name.en || "" : raw.en_name || "";
+                const han = raw.han_tu || raw.chinese || (typeof raw.name === "object" ? raw.name.han || "" : "");
+                const status = raw.trang_thai || raw.status || raw.fortune || "";
+                const nature = raw.tuong_que || raw.nature || raw.thuong_ha || "";
+                const keywords = joinKeywordList(raw.tu_khoa, raw.keywords);
+                const summary = raw.summary || raw.loi_khuyen || raw.meaning || "";
+                const slug = raw.slug || `${pad(num)}-${toSlug(nameVi)}`;
+
+                const subParts = [nature, keywords || summary].filter(Boolean);
+                return {
+                    group: "Kinh Dịch (64 Quẻ)",
+                    title: `Quẻ ${pad(num)}: ${nameVi}${han ? ` (${han})` : ""}`,
+                    sub: subParts.join(" • ") || "Xem tượng quẻ, hào từ và lời khuyên ứng dụng",
+                    badge: status || "Kinh Dịch",
+                    href: buildDetailHref(DEEP_SEARCH_CONFIG.iching, raw, slug),
+                    searchKey: normalizeText(
+                        `que ${num} ${pad(num)} ${nameVi} ${nameEn} ${han} ${raw.ma_hao || ""} ${nature} ${status} ${keywords} ${summary}`,
+                    ),
+                };
+            })
+            .filter(Boolean);
+
+    const normalizeTarotRecords = (rawList) =>
+        extractCollection(rawList)
+            .map((raw, idx) => {
+                if (!raw || typeof raw !== "object") return null;
+                const nameVi = pickLocalizedText(raw.name) || raw.title_vi || raw.title || "";
+                const nameEn = typeof raw.name === "object" ? raw.name.en || "" : raw.name_en || raw.en || "";
+                const mainTitle =
+                    nameVi && nameEn && normalizeText(nameVi) !== normalizeText(nameEn)
+                        ? `${nameVi} (${nameEn})`
+                        : nameVi || nameEn;
+                if (!mainTitle) return null;
+
+                const num = raw.number ?? idx;
+                const roman = raw.roman || "";
+                const arcana = raw.arcana || raw.suit || raw.group || "Tarot";
+                const keywords = joinKeywordList(raw.keywords, raw.upright?.keywords, raw.reversed?.keywords);
+                const summary =
+                    pickLocalizedText(raw.summary) ||
+                    pickLocalizedText(raw.upright?.summary) ||
+                    pickLocalizedText(raw.upright?.message) ||
+                    "";
+                const slug =
+                    raw.slug || (typeof raw.id === "string" ? raw.id : `${pad(num)}-${toSlug(nameEn || nameVi)}`);
+
+                return {
+                    group: "Tarot (78 Lá)",
+                    title: roman ? `${roman}. ${mainTitle}` : mainTitle,
+                    sub: summary || keywords || "Xem luận giải lá xuôi, lá ngược và thông điệp",
+                    badge: typeof arcana === "string" ? arcana : "Tarot",
+                    href: buildDetailHref(DEEP_SEARCH_CONFIG.tarot, raw, slug),
+                    searchKey: normalizeText(
+                        `tarot ${roman} ${num} ${pad(num)} ${nameVi} ${nameEn} ${arcana} ${raw.element || ""} ${keywords} ${summary}`,
+                    ),
+                };
+            })
+            .filter(Boolean);
+
+    const normalizeNumerologyRecords = (rawList) =>
+        extractCollection(rawList)
+            .map((raw, idx) => {
+                if (!raw || typeof raw !== "object") return null;
+                const title = pickLocalizedText(raw.title) || pickLocalizedText(raw.name) || raw.ten_the || "";
+                if (!title) return null;
+
+                const num = raw.number ?? raw.so ?? raw.code ?? idx + 1;
+                const groupTag = pickLocalizedText(raw.category) || pickLocalizedText(raw.group) || "Thần số học";
+                const keywords = joinKeywordList(raw.keywords, raw.tu_khoa);
+                const summary =
+                    pickLocalizedText(raw.summary) ||
+                    pickLocalizedText(raw.message) ||
+                    pickLocalizedText(raw.meaning) ||
+                    "";
+                const slug = raw.slug || (typeof raw.id === "string" ? raw.id : `${pad(num)}-${toSlug(title)}`);
+
+                const titleHasNumber = new RegExp(`\\b${num}\\b`).test(title);
+                return {
+                    group: "Thần Số Học (60 Lá)",
+                    title: titleHasNumber ? title : `Số ${num} • ${title}`,
+                    sub: summary || keywords || "Xem thông điệp năng lượng, điểm mạnh và bài học",
+                    badge: groupTag,
+                    href: buildDetailHref(DEEP_SEARCH_CONFIG.numerology, raw, slug),
+                    searchKey: normalizeText(
+                        `than so hoc so ${num} ${pad(num)} ${title} ${groupTag} ${keywords} ${summary}`,
+                    ),
+                };
+            })
+            .filter(Boolean);
+
+    // Tải lười (lazy-load) toàn bộ 5 kho dữ liệu ở lần đầu bấm Ctrl + K
+    const ensureDeepSearchIndexLoaded = () => {
+        if (deepSearchLoaded) return Promise.resolve();
+        if (deepSearchPromise) return deepSearchPromise;
+
+        deepSearchPromise = Promise.all([
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.holidaysVnUrl, 4500).catch(() => []),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.holidaysBudUrl, 4500).catch(() => []),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.worldCitiesUrl, 4500).catch(() => []),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.iching.url, 4500).catch(() => []),
+            loadTarotSource().catch(() => []),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.numerology.url, 4500).catch(() => []),
+        ])
+            .then(([vnHolidays, budHolidays, cities, ichingRaw, tarotRaw, numerologyRaw]) => {
+                const seenSlugs = new Set();
+                const allHolidays = [...extractCollection(vnHolidays), ...extractCollection(budHolidays)];
+
+                deepHolidayItems = [];
+                allHolidays.forEach((raw) => {
+                    if (!raw || typeof raw !== "object") return;
+                    const title = raw.name?.vi || raw.short_label || "";
+                    if (!title) return;
+                    const slug = raw.slug || toSlug(title);
+                    if (!slug || seenSlugs.has(slug)) return;
+                    seenSlugs.add(slug);
+
+                    const calTag =
+                        raw.tradition === "buddhism"
+                            ? "Phật giáo"
+                            : raw.calendar_type === "lunar"
+                              ? "Lễ Âm lịch"
+                              : raw.is_day_off
+                                ? "Nghỉ lễ"
+                                : "Lễ Dương lịch";
+                    const dateHint =
+                        raw.day && raw.month
+                            ? `${pad(raw.day)}/${pad(raw.month)} ${raw.calendar_type === "lunar" ? "ÂL" : "DL"}`
+                            : "";
+                    const summary = raw.summary || `Xem đếm ngược, phong tục và lời chúc cho ${title}`;
+
+                    deepHolidayItems.push({
+                        group: "Lễ Tết & Sự kiện",
+                        title,
+                        sub: dateHint ? `${dateHint} — ${summary}` : summary,
+                        badge: calTag,
+                        href: `./festival.html?event=${encodeURIComponent(slug)}`,
+                        searchKey: normalizeText(`${title} ${raw.short_label || ""} ${dateHint} ${summary}`),
+                    });
+                });
+
+                deepCityItems = extractCollection(cities)
+                    .filter((c) => c && c.id && c.name)
+                    .map((c) => ({
+                        group: "Giờ Quốc Tế",
+                        title: `Giờ ${c.name}, ${c.country || ""}`.replace(/,\s*$/, ""),
+                        sub: `${c.region || "Quốc tế"} • Múi giờ ${c.tz || ""} • Xem đồng hồ & 12 canh giờ`,
+                        badge: "Đồng hồ",
+                        href: `./clock.html?city=${encodeURIComponent(c.id)}`,
+                        searchKey: normalizeText(
+                            `${c.name} ${c.country || ""} ${c.region || ""} ${(c.landmarks || []).join(" ")}`,
+                        ),
+                    }));
+
+                deepIchingItems = normalizeIchingRecords(ichingRaw);
+                deepTarotItems = normalizeTarotRecords(tarotRaw);
+                deepNumerologyItems = normalizeNumerologyRecords(numerologyRaw);
+
+                deepSearchLoaded = true;
+
+                // Cập nhật lại kết quả ngay nếu hộp thoại đang mở và người dùng đã gõ từ khóa
+                const modal = document.getElementById("quick-search-modal");
+                const input = modal?.querySelector("#quick-search-input");
+                if (modal && !modal.hidden && input && input.value.trim().length >= 2) {
+                    renderQuickSearchResults(input.value);
+                }
+            })
+            .catch(() => {
+                deepSearchPromise = null;
+            });
+
+        return deepSearchPromise;
+    };
+
+    // Hàm kiểm tra nhanh trong Console: gõ QuickSearchDebug() sau khi bấm Ctrl + K
+    window.QuickSearchDebug = () => ({
+        loaded: deepSearchLoaded,
+        holidays: deepHolidayItems.length,
+        cities: deepCityItems.length,
+        iching: deepIchingItems.length,
+        tarot: deepTarotItems.length,
+        numerology: deepNumerologyItems.length,
+    });
+
     const ensureQuickSearchModal = () => {
-        let modal = document.getElementById("quick-search-modal");
+        const allModals = Array.from(document.querySelectorAll("#quick-search-modal"));
+        let modal = allModals.find((el) => el.dataset.searchBound === "true") || allModals[0] || null;
+
+        allModals.forEach((el) => {
+            if (el !== modal) el.remove();
+        });
 
         if (!modal) {
             const wrapper = document.createElement("div");
@@ -807,7 +1356,7 @@
                     <div class="quick-search__dialog" role="document">
                         <div class="quick-search__bar">
                             <label for="quick-search-input" id="quick-search-label" class="clock-page__sr-only">
-                                Tìm kiếm nhanh ngày, năm, tiết khí, lễ Tết và tiện ích
+                                Tìm kiếm nhanh ngày, năm, tiết khí, lễ Tết, Kinh Dịch, Tarot và Thần Số Học
                             </label>
                             <img
                                 src="./assets/icons/search.svg"
@@ -819,7 +1368,7 @@
                                 type="search"
                                 id="quick-search-input"
                                 class="quick-search__input"
-                                placeholder="Gõ ngày (VD: 15/08/2026), năm (2027), tiết khí, Bát Tự, lễ Tết..."
+                                placeholder="Gõ ngày (15/08), năm, lễ Tết, quẻ Kinh Dịch, lá Tarot, Thần Số Học..."
                                 autocomplete="off"
                                 spellcheck="false"
                             />
@@ -858,8 +1407,8 @@
         if (modal.dataset.searchBound !== "true") {
             modal.dataset.searchBound = "true";
 
-            modal.querySelector("#quick-search-close")?.addEventListener("click", closeQuickSearch);
-            modal.querySelector("#quick-search-backdrop")?.addEventListener("click", closeQuickSearch);
+            modal.querySelector("#quick-search-close")?.addEventListener("click", () => closeQuickSearch());
+            modal.querySelector("#quick-search-backdrop")?.addEventListener("click", () => closeQuickSearch());
 
             const input = modal.querySelector("#quick-search-input");
             input?.addEventListener("input", () => renderQuickSearchResults(input.value));
@@ -889,15 +1438,24 @@
         return modal;
     };
 
+    const filterTopMatches = (list, normQ, limit = 4) =>
+        list
+            .map((item) => ({ item, score: scoreSearchItem(item, normQ) }))
+            .filter((entry) => entry.score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, limit)
+            .map((entry) => entry.item);
+
     const buildDynamicSearchItems = (rawQuery) => {
         const q = rawQuery.trim();
         const dynamic = [];
 
-        const dmy = q.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/);
+        // Hỗ trợ gõ ngày dạng dd/mm/yyyy hoặc gõ nhanh dd/mm (tự lấy năm hiện tại)
+        const dmy = q.match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}))?$/);
         if (dmy) {
             const d = Number(dmy[1]);
             const m = Number(dmy[2]);
-            const y = Number(dmy[3]);
+            const y = dmy[3] ? Number(dmy[3]) : new Date().getFullYear();
             if (y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= new Date(y, m, 0).getDate()) {
                 const iso = `${y}-${pad(m)}-${pad(d)}`;
                 let lunarSub = `Mở trang Chi Tiết Ngày ${pad(d)}/${pad(m)}/${y}`;
@@ -965,20 +1523,41 @@
                   normalizeText(`${it.title} ${it.sub} ${it.keywords || ""}`).includes(normQ),
               );
 
-        return [...dynamic, ...matchedStatic].slice(0, 10);
+        let matchedDeep = [];
+        if (normQ.length >= 2) {
+            matchedDeep = [
+                ...filterTopMatches(deepHolidayItems, normQ, 4),
+                ...filterTopMatches(deepIchingItems, normQ, 4),
+                ...filterTopMatches(deepTarotItems, normQ, 4),
+                ...filterTopMatches(deepNumerologyItems, normQ, 4),
+                ...filterTopMatches(deepCityItems, normQ, 3),
+            ];
+        }
+
+        return [...dynamic, ...matchedStatic, ...matchedDeep].slice(0, 16);
     };
 
     const executeSearchItem = (item) => {
         if (!item) return;
-        closeQuickSearch();
+
+        const opensAnotherOverlay =
+            item.action === "open-converter" || item.action === "open-weather" || item.action === "open-solar-term";
+        closeQuickSearch({ restoreFocus: !opensAnotherOverlay });
 
         if (item.action === "open-converter") {
-            document.getElementById("widget-trigger-btn")?.click();
+            if (typeof window.openConverterModal === "function") {
+                window.openConverterModal(true);
+            } else {
+                document.getElementById("widget-trigger-btn")?.click();
+            }
             return;
         }
         if (item.action === "open-weather") {
             const wxDrop = document.getElementById("header-weather-dropdown");
-            if (wxDrop) wxDrop.open = true;
+            if (wxDrop) {
+                wxDrop.open = true;
+                wxDrop.querySelector("summary")?.focus();
+            }
             return;
         }
         if (item.action === "open-solar-term" && window.SolarTermsShared?.openTermModal) {
@@ -998,7 +1577,7 @@
         activeSearchIdx = 0;
 
         if (!currentSearchItems.length) {
-            listEl.innerHTML = `<li class="quick-search__empty">Không tìm thấy kết quả khớp "${escapeHtml(query)}". Thử gõ ngày dạng <b>15/08/2026</b> hoặc năm <b>2027</b>.</li>`;
+            listEl.innerHTML = `<li class="quick-search__empty">Không tìm thấy kết quả khớp "${escapeHtml(query)}". Thử gõ ngày <b>15/08</b>, tên lễ Tết, <b>Càn Vi Thiên</b>, <b>The Fool</b> hoặc <b>Số 9</b>.</li>`;
             return;
         }
 
@@ -1061,6 +1640,8 @@
         document.body.style.overflow = "hidden";
         trigger?.setAttribute("aria-expanded", "true");
 
+        ensureDeepSearchIndexLoaded();
+
         if (input) {
             input.value = "";
             renderQuickSearchResults("");
@@ -1068,7 +1649,7 @@
         }
     };
 
-    const closeQuickSearch = () => {
+    const closeQuickSearch = ({ restoreFocus = true } = {}) => {
         const modal = document.getElementById("quick-search-modal");
         const trigger = document.getElementById("header-search-trigger");
         if (!modal || modal.hidden) return;
@@ -1076,10 +1657,10 @@
         modal.hidden = true;
         document.body.style.overflow = "";
         trigger?.setAttribute("aria-expanded", "false");
-        if (lastFocusedBeforeSearch && typeof lastFocusedBeforeSearch.focus === "function") {
+        if (restoreFocus && lastFocusedBeforeSearch && typeof lastFocusedBeforeSearch.focus === "function") {
             lastFocusedBeforeSearch.focus();
-            lastFocusedBeforeSearch = null;
         }
+        lastFocusedBeforeSearch = null;
     };
 
     // ==================== 5. KHỞI TẠO HEADER & SỰ KIỆN TOÀN CỤC ====================
@@ -1090,11 +1671,16 @@
         const activeTheme = document.documentElement.getAttribute("data-theme") || "earth";
         const dropdowns = header.querySelectorAll(".js-header-dropdown");
         const themeBtns = header.querySelectorAll(".header__theme-btn");
+        const langLinks = header.querySelectorAll(".header__lang-link[data-lang]");
 
         header.classList.toggle("header--scrolled", window.scrollY > 10);
 
         dropdowns.forEach((current) => {
+            const summary = current.querySelector("summary");
+            if (summary) summary.setAttribute("aria-expanded", String(current.open));
+
             current.ontoggle = () => {
+                summary?.setAttribute("aria-expanded", String(current.open));
                 if (current.open) {
                     document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((other) => {
                         if (other !== current) other.removeAttribute("open");
@@ -1112,6 +1698,30 @@
                 applyTheme(btn.dataset.theme);
                 btn.closest("details")?.removeAttribute("open");
             };
+        });
+
+        // Chặn nhảy hash #! ở Dropdown Ngôn ngữ & nhường quyền cho i18n nếu có
+        langLinks.forEach((link) => {
+            if (link.dataset.langBound === "true") return;
+            link.dataset.langBound = "true";
+            link.addEventListener("click", (e) => {
+                e.preventDefault();
+                const langCode = link.dataset.lang || "vi";
+                if (typeof window.setFengShuiLang === "function") {
+                    window.setFengShuiLang(langCode);
+                } else {
+                    const currentLabel = document.getElementById("header-lang-current");
+                    if (currentLabel) currentLabel.textContent = link.textContent.trim();
+                    langLinks.forEach((l) => {
+                        const isMatch = l === link;
+                        l.classList.toggle("header__lang-link--active", isMatch);
+                        if (isMatch) l.setAttribute("aria-current", "true");
+                        else l.removeAttribute("aria-current");
+                    });
+                    window.dispatchEvent(new CustomEvent("lang-changed", { detail: { lang: langCode } }));
+                }
+                link.closest("details")?.removeAttribute("open");
+            });
         });
 
         syncOrbitPhase();
@@ -1137,6 +1747,10 @@
             },
             { passive: true },
         );
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) updateHeaderClock();
+        });
 
         document.addEventListener("click", (e) => {
             if (e.target.closest("#header-search-trigger")) {

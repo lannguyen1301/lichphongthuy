@@ -1,5 +1,5 @@
 // scss/pages/utilities/_util-iching.scss
-// Mục 4.1: Kinh Dịch 64 Quẻ (3 Xu SVG 3D, Đồ hình 6 Hào, Lưới 4 cột Variant 2B) + Khung Bento chung Bộ bài
+// Mục 4.1: Kinh Dịch 64 Quẻ (3 Xu SVG 3D, Đồ hình 6 Hào + Hào Động/Quẻ Biến, Lưới 4 cột Variant 2B)
 @use "../../abstracts" as abs;
 
 // ==========================================================================
@@ -133,7 +133,7 @@
 }
 
 // ==========================================================================
-// KINH DỊCH 64 QUẺ: 3 ĐỒNG XU + ĐỒ HÌNH 6 HÀO + 4 THÔNG SỐ + BỘ MÀU ẤN TRIỆN
+// KINH DỊCH 64 QUẺ: 3 ĐỒNG XU + ĐỒ HÌNH 6 HÀO + HÀO ĐỘNG / QUẺ BIẾN
 // ==========================================================================
 .util-iching-bento {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -349,7 +349,7 @@
 
 .util-ic-structure-box {
     justify-content: flex-start;
-    gap: 1.2rem;
+    gap: 1rem;
 }
 
 .util-ic-structure-card__code {
@@ -374,7 +374,7 @@
 
 .util-ic-hao-row {
     display: grid;
-    grid-template-columns: 2.4rem 1fr 4.4rem;
+    grid-template-columns: 2.6rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.8rem;
 
@@ -383,11 +383,86 @@
         font-size: 1.15rem;
         font-weight: 800;
         color: var(--text-muted);
+        white-space: nowrap;
     }
 
     &__type {
-        text-align: right;
+        @extend %inlineFlexCenter;
+        justify-content: flex-end;
+        gap: 0.45rem;
         color: var(--primary-color);
+    }
+
+    &__dot {
+        width: 0.65rem;
+        height: 0.65rem;
+        border-radius: 50%;
+        background-color: var(--ic-accent, var(--primary-color));
+        animation: utilHolidayDotPulse 1.8s ease-out infinite;
+    }
+
+    &.is-moving {
+        .util-ic-hao-row__num,
+        .util-ic-hao-row__type {
+            color: var(--ic-accent, var(--primary-color));
+        }
+
+        .util-hex-line span {
+            background-color: var(--ic-accent, var(--primary-color));
+            box-shadow: 0 0 0.8rem color-mix(in srgb, var(--ic-accent, var(--primary-color)) 45%, transparent);
+        }
+    }
+}
+
+.util-ic-changed-bar {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.4rem;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__meta,
+    &__note {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        gap: 0.45rem;
+        padding: 0.35rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid var(--primary-color);
+        color: var(--primary-color);
+        font-size: 1.18rem;
+        font-weight: 800;
+        cursor: pointer;
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        &--back {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            color: var(--text-color);
+
+            &:hover,
+            &:focus-visible {
+                border-color: var(--primary-color);
+                background-color: var(--primary-color);
+                color: #ffffff;
+            }
+        }
     }
 }
 
@@ -587,9 +662,29 @@
     }
 }
 
+// Trạng thái trống full bề ngang lưới 4 cột (dùng chung Kinh Dịch, Tarot, Thần Số Học)
+.util-catalog-empty {
+    grid-column: 1 / -1;
+    @extend %flexColumnCenterAll;
+    gap: 1.2rem;
+    padding: 3.6rem 2rem;
+    text-align: center;
+    background-color: var(--bg-surface);
+    border: 1.5px dashed var(--border-color);
+    border-radius: 2rem;
+
+    p {
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
 .util-hex-card,
 .util-tr-card {
     @extend %flexColumn;
+    position: relative;
+    overflow: visible;
     gap: 1rem;
     padding: 1rem;
     background-color: var(--body-bg);
@@ -598,6 +693,22 @@
     text-align: left;
     cursor: pointer;
     @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        z-index: 25;
+    }
+
+    &.has-bento-tooltip--delayed {
+        .bento-tooltip {
+            transition-delay: 0s;
+        }
+
+        &:hover .bento-tooltip,
+        &:focus-visible .bento-tooltip {
+            transition-delay: 0.18s;
+        }
+    }
 
     &:hover,
     &:focus-visible,
@@ -768,6 +879,7 @@
 @media (prefers-reduced-motion: reduce) {
     .util-coin__inner,
     .util-hex-line,
+    .util-ic-hao-row__dot,
     .util-iching-bento.is-sliding .util-iching-cards-stack {
         animation: none !important;
         transition-duration: 0.01ms !important;

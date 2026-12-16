@@ -1,17 +1,45 @@
 // assets/js/utilities/util-divination.js
-// Chuyên trách duy nhất Mục 6: 12 Cung Hoàng Đạo (Horoscope SVG 128x128 + Custom Bento Picker)
-// Kinh Dịch & Tarot đã tách độc lập sang util-iching.js và util-tarot.js
+// Chuyên trách Mục 6: 12 Cung Hoàng Đạo (Horoscope SVG 128x128 + .bento-picker chuẩn + kẹp ngày hợp lệ)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
 
-    const { HOROSCOPE_ICON_DIR, pad, setText, setHtml, buildBentoTooltipHtml, fetchJsonSafe, openUtilModal } = Hub;
+    const {
+        HOROSCOPE_ICON_DIR,
+        pad,
+        escapeHtml,
+        setText,
+        setHtml,
+        buildBentoTooltipHtml,
+        fetchJsonSafe,
+        openUtilModal,
+    } = Hub;
 
     const HS_ELEMENT_VI = {
         fire: "Nguyên tố Lửa",
         earth: "Nguyên tố Đất",
         air: "Nguyên tố Khí",
         water: "Nguyên tố Nước",
+    };
+
+    const SOLAR_MONTH_META = [
+        "Đông • Sửu",
+        "Xuân • Dần",
+        "Xuân • Mão",
+        "Xuân • Thìn",
+        "Hạ • Tỵ",
+        "Hạ • Ngọ",
+        "Hạ • Mùi",
+        "Thu • Thân",
+        "Thu • Dậu",
+        "Thu • Tuất",
+        "Đông • Hợi",
+        "Đông • Tý",
+    ];
+
+    const getMaxDayOfMonth = (month) => {
+        // Dùng năm nhuận 2024 để vẫn cho phép chọn ngày sinh 29/02, nhưng chặn 30/02, 31/02, 31/04...
+        return new Date(2024, Number(month) || 1, 0).getDate();
     };
 
     const getDailyHoroscopeMessage = (sign, date = new Date()) => {
@@ -80,13 +108,13 @@
 
     const buildHoroscopeImgHtml = (signKey, extraClass = "") => `
         <img
-            src="${HOROSCOPE_ICON_DIR}/${signKey}.svg"
+            src="${HOROSCOPE_ICON_DIR}/${escapeHtml(signKey)}.svg"
             alt=""
             width="128"
             height="128"
             loading="lazy"
             decoding="async"
-            ${extraClass ? `class="${extraClass}"` : ""}
+            ${extraClass ? `class="${escapeHtml(extraClass)}"` : ""}
         />
     `;
 
@@ -108,28 +136,51 @@
     };
 
     const renderHsPickers = () => {
+        const maxDays = getMaxDayOfMonth(hsMonth);
+        if (hsDay > maxDays) hsDay = maxDays;
+
         setText("hs-day-text", `Ngày ${pad(hsDay)}`);
         setText("hs-month-text", `Tháng ${pad(hsMonth)}`);
 
         const dList = document.getElementById("hs-day-list");
         if (dList) {
-            let html = "";
-            for (let d = 1; d <= 31; d++) {
-                const isSel = d === hsDay;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-hs-day="${d}">${pad(d)}</button></li>`;
+            if (typeof window.BentoPicker?.renderDaysHtml === "function") {
+                dList.innerHTML = window.BentoPicker.renderDaysHtml({
+                    selectedDay: hsDay,
+                    maxDays,
+                    totalSlots: maxDays,
+                    dataAttr: "data-hs-day",
+                });
+            } else {
+                let html = "";
+                for (let d = 1; d <= maxDays; d++) {
+                    const isSel = d === hsDay;
+                    html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-hs-day="${d}">${pad(d)}</button></li>`;
+                }
+                dList.innerHTML = html;
             }
-            dList.innerHTML = html;
         }
 
         const mList = document.getElementById("hs-month-list");
         if (mList) {
-            let html = "";
-            for (let m = 1; m <= 12; m++) {
-                const isSel = m === hsMonth;
-                html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bazi-picker__option ${isSel ? "is-selected" : ""}" data-hs-month="${m}">Tháng ${pad(m)}</button></li>`;
+            if (typeof window.BentoPicker?.renderMonthsHtml === "function") {
+                mList.innerHTML = window.BentoPicker.renderMonthsHtml({
+                    selectedMonth: hsMonth,
+                    metaList: SOLAR_MONTH_META,
+                    dataAttr: "data-hs-month",
+                });
+            } else {
+                let html = "";
+                for (let m = 1; m <= 12; m++) {
+                    const isSel = m === hsMonth;
+                    html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option bento-picker__option--stack ${isSel ? "is-selected" : ""}" data-hs-month="${m}"><span>Tháng ${pad(m)}</span><small>${SOLAR_MONTH_META[m - 1]}</small></button></li>`;
+                }
+                mList.innerHTML = html;
             }
-            mList.innerHTML = html;
         }
+
+        const panel = document.getElementById("panel-horoscope");
+        if (panel) window.BentoPicker?.bind(panel);
     };
 
     const renderHoroscopeSign = (sign) => {
@@ -146,24 +197,26 @@
         setText("hs-sign-element", `${targetSign.element} • Linh vật: ${targetSign.mascot}`);
         setText("hs-sign-name", targetSign.name);
         setText("hs-sign-traits", targetSign.traits);
-        setHtml("hs-sign-daily", `<strong>Luận giải năng lượng hôm nay:</strong> ${dailyWithLucky}`);
+        setHtml("hs-sign-daily", `<strong>Luận giải năng lượng hôm nay:</strong> ${escapeHtml(dailyWithLucky)}`);
 
         const grid = document.getElementById("hs-signs-grid");
         if (grid) {
-            grid.innerHTML = HOROSCOPE_SIGNS.map((s) => {
+            grid.innerHTML = HOROSCOPE_SIGNS.map((s, idx) => {
                 const isSel = s.key === targetSign.key;
                 const shortName = s.shortName || (typeof s.name === "string" ? s.name.split("(")[0].trim() : "");
                 const shortElem =
                     s.shortElement || (typeof s.element === "string" ? s.element.split("•")[0].trim() : "");
+                const col = idx % 4;
+                const edgeCls = col === 0 ? " has-bento-tooltip--left" : col === 3 ? " has-bento-tooltip--right" : "";
 
                 return `
                     <article
-                        class="util-bento-item ${isSel ? "is-current-highlight" : ""} has-bento-tooltip"
-                        data-sign-key="${s.key}"
+                        class="util-bento-item ${isSel ? "is-current-highlight" : ""} has-bento-tooltip${edgeCls}"
+                        data-sign-key="${escapeHtml(s.key)}"
                         role="button"
                         tabindex="0"
                         aria-pressed="${isSel}"
-                        aria-label="${s.name}, ${s.dates}, ${shortElem}"
+                        aria-label="${escapeHtml(s.name)}, ${escapeHtml(s.dates)}, ${escapeHtml(shortElem)}"
                     >
                         <span class="util-bento-item__bg-wrap" aria-hidden="true">
                             ${buildHoroscopeImgHtml(s.key, "util-bento-item__watermark")}
@@ -172,18 +225,22 @@
                             <span class="util-bento-item__icon-box util-bento-item__icon-box--filtered" aria-hidden="true">
                                 ${buildHoroscopeImgHtml(s.key)}
                             </span>
-                            <span class="util-bento-item__badge">${s.dates}</span>
+                            <span class="util-bento-item__badge">${escapeHtml(s.dates)}</span>
                         </div>
                         <div class="util-bento-item__body">
-                            <strong class="util-bento-item__title">${shortName}</strong>
-                            <span class="util-bento-item__sub">${s.mascot}</span>
+                            <strong class="util-bento-item__title">${escapeHtml(shortName)}</strong>
+                            <span class="util-bento-item__sub">${escapeHtml(s.mascot)}</span>
                         </div>
-                        <p class="util-bento-item__desc">${s.traits}</p>
+                        <p class="util-bento-item__desc">${escapeHtml(s.traits)}</p>
                         <footer class="util-bento-item__foot">
-                            <span>${shortElem}</span>
-                            <span aria-hidden="true">&#8594;</span>
+                            <span>${escapeHtml(shortElem)}</span>
+                            <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
                         </footer>
-                        ${buildBentoTooltipHtml(s.name, `${s.element}. ${s.daily}`, `✦ Bấm để mở luận giải ${s.name}`)}
+                        ${buildBentoTooltipHtml(
+                            escapeHtml(s.name),
+                            escapeHtml(`${s.element}. ${s.daily}`),
+                            `Bấm để mở luận giải ${escapeHtml(s.name)}`,
+                        )}
                     </article>
                 `;
             }).join("");
@@ -204,7 +261,7 @@
         openUtilModal({
             category: "Chiêm Tinh Học Horoscope",
             title: `${found.name} • ${found.mascot}`,
-            visualHtml: `${buildHoroscopeImgHtml(found.key)}<strong>${found.dates}</strong>`,
+            visualHtml: `${buildHoroscopeImgHtml(found.key)}<strong>${escapeHtml(found.dates)}</strong>`,
             isFilteredVisual: true,
             pills: [found.dates, found.element, found.mascot],
             box1Title: "Đặc trưng tính cách & Bản mệnh",
@@ -231,22 +288,16 @@
         const dayDropdown = document.getElementById("hs-day-dropdown");
         const monthDropdown = document.getElementById("hs-month-dropdown");
 
-        dayDropdown?.addEventListener("toggle", () => {
-            if (dayDropdown.open) monthDropdown?.removeAttribute("open");
-        });
-
-        monthDropdown?.addEventListener("toggle", () => {
-            if (monthDropdown.open) dayDropdown?.removeAttribute("open");
-        });
-
         dayDropdown?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-hs-day]");
             if (!btn) return;
             e.stopPropagation();
             hsDay = Number(btn.dataset.hsDay);
             dayDropdown.removeAttribute("open");
+            dayDropdown.querySelector("summary")?.setAttribute("aria-expanded", "false");
             renderHsPickers();
             renderHoroscopeSign(getSignByMonthDay(hsMonth, hsDay));
+            dayDropdown.querySelector("summary")?.focus();
         });
 
         monthDropdown?.addEventListener("click", (e) => {
@@ -255,8 +306,10 @@
             e.stopPropagation();
             hsMonth = Number(btn.dataset.hsMonth);
             monthDropdown.removeAttribute("open");
+            monthDropdown.querySelector("summary")?.setAttribute("aria-expanded", "false");
             renderHsPickers();
             renderHoroscopeSign(getSignByMonthDay(hsMonth, hsDay));
+            monthDropdown.querySelector("summary")?.focus();
         });
     });
 })();

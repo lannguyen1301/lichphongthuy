@@ -1,6 +1,6 @@
 // assets/js/footer.js
 // Chuyên trách Footer (Bento 2 tầng): Đổi nhanh 5 Bản mệnh, Form nhận lịch có trạng thái lỗi/thành công,
-// Mở Modal Đổi Ngày & Nút cuộn đầu trang — tương thích nạp động qua template-loaded
+// Mở Modal Đổi Ngày & Nút cuộn đầu trang — an toàn khi script.js ghi đè innerHTML sau cache
 (() => {
     const syncFooterThemeDots = (activeTheme) => {
         document.querySelectorAll(".footer__element-dot").forEach((dot) => {
@@ -12,16 +12,16 @@
 
     const initFooter = () => {
         const footer = document.getElementById("footer");
-        if (!footer || !footer.querySelector(".footer__top-tier")) return;
+        const topTier = footer?.querySelector(".footer__top-tier");
+        if (!footer || !topTier) return;
 
         const activeTheme = document.documentElement.getAttribute("data-theme") || "earth";
         syncFooterThemeDots(activeTheme);
 
-        // Chặn gắn trùng listener khi nhiều template cùng phát sự kiện template-loaded
-        if (footer.dataset.footerBound === "true") return;
-        footer.dataset.footerBound = "true";
+        // Gắn cờ lên nút con bên trong (topTier) để tự re-bind nếu script.js cập nhật lại footer.innerHTML
+        if (topTier.dataset.footerBound === "true") return;
+        topTier.dataset.footerBound = "true";
 
-        // Cập nhật năm hiện tại ở thanh bản quyền
         const yearEl = document.getElementById("footer-year");
         if (yearEl) {
             const currentYear = String(new Date().getFullYear());
@@ -29,7 +29,6 @@
             yearEl.setAttribute("datetime", currentYear);
         }
 
-        // 1. Đổi nhanh 5 Bản mệnh Ngũ Hành
         footer.querySelectorAll(".footer__element-dot").forEach((dot) => {
             dot.addEventListener("click", () => {
                 if (typeof window.setFengShuiTheme === "function") {
@@ -38,13 +37,11 @@
             });
         });
 
-        // 2. Cuộn mượt lên đầu trang
         const scrollTopBtn = footer.querySelector('[data-footer-action="scroll-top"]');
         scrollTopBtn?.addEventListener("click", () => {
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
-        // 3. Mở Modal Đổi Ngày Âm ⇄ Dương
         const converterBtn = footer.querySelector('[data-footer-action="open-converter"]');
         converterBtn?.addEventListener("click", () => {
             if (typeof window.openConverterModal === "function") {
@@ -54,7 +51,6 @@
             }
         });
 
-        // 4. Xử lý Form nhận lịch ngày tốt (Phân biệt màu lỗi / thành công + aria-invalid)
         const newsletterForm = document.getElementById("footer-newsletter-form");
         const emailInput = document.getElementById("footer-email");
         const feedbackEl = document.getElementById("footer-form-feedback");

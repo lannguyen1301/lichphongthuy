@@ -1,5 +1,5 @@
 // scss/pages/utilities/_util-calendar.scss
-// Mục 2, 3 & 7: Đổi Ngày Âm-Dương, 24 Tiết Khí (SolarTermsShared), Tính Khoảng Cách Thời Gian & Bento Item dùng chung
+// Mục 2, 3 & 7: Đổi Ngày Âm-Dương, 24 Tiết Khí (SolarTermsShared), Bento 12 Cột Tính Thời Gian & Ngày Công
 @use "../../abstracts" as abs;
 
 .util-form-grid--3cols {
@@ -51,6 +51,7 @@
         border-radius: 99.9rem;
         background-color: var(--border-color);
         cursor: pointer;
+        @extend %flexItemFixed;
         transition:
             background-color 0.25s ease,
             box-shadow 0.25s ease;
@@ -146,10 +147,15 @@
         cursor: pointer;
         @extend %transInteractive;
 
-        &:hover,
-        &:focus-visible {
+        &:hover:not(:disabled),
+        &:focus-visible:not(:disabled) {
             border-color: var(--primary-color);
             color: var(--primary-color);
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
         }
     }
 
@@ -193,7 +199,6 @@
     }
 }
 
-// Thẻ Bento Item (dùng cho Đổi ngày, 24 Tiết Khí, 12 Cung Hoàng Đạo & Từ điển Cổ học)
 .util-bento-item {
     @extend %bentoSubCard;
     @extend %flexColumn;
@@ -210,6 +215,10 @@
     text-align: left;
     cursor: pointer;
     @extend %transInteractive;
+
+    &--reveal {
+        animation: utilCardReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+    }
 
     &.is-current-highlight {
         background-color: var(--primary-soft-bg, var(--body-bg));
@@ -353,7 +362,7 @@
 }
 
 // ==========================================================================
-// MỤC 7: TÍNH KHOẢNG CÁCH & CỘNG / TRỪ NGÀY
+// MỤC 7: BENTO 12 CỘT BẤT ĐỐI XỨNG, NGÀY CÔNG & NGÀY QUAN TRỌNG
 // ==========================================================================
 .util-inline-custom-pickers,
 .util-inline-birth-picker {
@@ -365,15 +374,32 @@
 .util-date-picker-card {
     @extend %bentoSubCard;
     @extend %flexColumn;
-    gap: 1rem;
+    gap: 1.1rem;
     padding: 1.8rem 2rem;
     border-width: 1.5px;
     border-radius: 2rem;
 
-    .util-inline-custom-pickers {
+    &.is-swapped {
+        animation: utilSwapFlash 0.65s ease-out;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    > .util-inline-custom-pickers {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
         gap: 1rem;
+        width: 100%;
+
+        > .bento-picker {
+            width: 100%;
+            min-width: 0;
+        }
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
@@ -381,7 +407,35 @@
     }
 
     .bento-picker__summary {
+        width: 100%;
         background-color: var(--body-bg);
+    }
+}
+
+.util-quick-date-chips {
+    @extend %flexWrapGap;
+    gap: 0.5rem;
+}
+
+.util-mini-chip {
+    @extend %inlineFlexCenter;
+    height: 2.7rem;
+    padding: 0 0.95rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    @extend %textNoWrap;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        transform: translateY(-1px);
     }
 }
 
@@ -389,41 +443,295 @@
     @extend %flexItemCenter;
     flex-wrap: wrap;
     gap: 0.9rem;
+
+    #dd-swap-btn.is-spinning .util-btn__icon {
+        animation: utilRepeatSpin 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 }
 
-.util-diff-breakdown {
+.util-office-bar {
     @extend %flexBetween;
     flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1.4rem 2rem;
+    gap: 1.2rem;
+    padding: 1.2rem 1.6rem;
     border-radius: 1.8rem;
-    background-color: var(--primary-soft-bg, var(--bg-surface));
-    border: 1.5px solid color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
 
-    &__tag {
-        @extend %pillBadge;
-        padding: 0.35rem 1.2rem;
+    &__group {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__label {
+        font-size: 1.22rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+    }
+
+    &__seg {
         background-color: var(--body-bg);
-        border: 1px solid var(--border-color);
-        font-size: 1.2rem;
-        color: var(--primary-color);
+        min-width: 18rem;
+
+        &--wide {
+            min-width: min(100%, 42rem);
+        }
+    }
+
+    &__toggles {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+    }
+}
+
+.util-office-toggle {
+    @extend %inlineFlexCenter;
+    gap: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+
+    &__text {
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// ==================== LƯỚI BENTO 12 CỘT BẤT ĐỐI XỨNG (.util-dd-bento) ====================
+.util-dd-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.5rem;
+
+    &.is-entering &__item {
+        animation: utilBentoPopIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--bento-delay, 0ms) both;
+    }
+}
+
+// 1. HERO CARD (5 cột x 2 hàng) — Điểm nhấn trung tâm Bento
+.util-dd-hero {
+    grid-column: span 5;
+    grid-row: span 2;
+    position: relative;
+    overflow: hidden;
+    @extend %flexColumn;
+    justify-content: space-between;
+    gap: 1.8rem;
+    padding: 2.2rem 2.4rem;
+    border-radius: 2.4rem;
+    background: linear-gradient(
+        135deg,
+        var(--primary-color) 0%,
+        color-mix(in srgb, var(--primary-hover, var(--primary-color)) 82%, #0f172a) 100%
+    );
+    color: #ffffff;
+    box-shadow: 0 1.2rem 2.8rem color-mix(in srgb, var(--primary-color) 28%, var(--shadow-color));
+    @extend %transInteractive;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 55%;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.16) 50%, transparent 100%);
+        pointer-events: none;
+        animation: utilHeroShimmer 5.6s ease-in-out infinite;
+    }
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 1.6rem 3.4rem color-mix(in srgb, var(--primary-color) 36%, var(--shadow-color));
+    }
+
+    &__top,
+    &__center,
+    &__foot {
+        position: relative;
+        z-index: 2;
+    }
+
+    &__top {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__pill {
+        @extend %inlineFlexCenter;
+        gap: 0.7rem;
+        padding: 0.4rem 1.15rem;
+        border-radius: 99.9rem;
+        background-color: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: #ffffff;
+        backdrop-filter: blur(6px);
+    }
+
+    &__dot {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        background-color: #ffffff;
+        animation: utilDotPulse 2s ease-out infinite;
+    }
+
+    &__range {
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.88);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__center {
+        @extend %flexColumn;
+        gap: 1.1rem;
+    }
+
+    &__num-row {
+        display: flex;
+        align-items: baseline;
+        gap: 1rem;
     }
 
     &__val {
-        font-size: 1.9rem;
+        display: inline-block;
+        font-size: clamp(4.6rem, 4.8vw, 6.2rem);
         font-weight: 800;
-        color: var(--text-color);
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        color: #ffffff;
         font-variant-numeric: tabular-nums;
+
+        &.is-pulsing {
+            animation: utilNumPulse 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    }
+
+    &__unit {
+        font-size: 1.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    &__breakdown {
+        @extend %inlineFlexCenter;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        width: fit-content;
+        padding: 0.65rem 1.3rem;
+        border-radius: 1.3rem;
+        background-color: rgba(15, 23, 42, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 1.32rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.92);
+
+        strong {
+            font-weight: 800;
+            color: #ffffff;
+        }
+    }
+
+    &__foot {
+        @extend %flexColumn;
+        gap: 0.7rem;
+    }
+
+    &__legend {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.88);
+    }
+
+    &__watermark {
+        position: absolute;
+        right: -1.4rem;
+        bottom: -1.6rem;
+        width: 15rem;
+        height: 15rem;
+        opacity: 0.14;
+        filter: brightness(0) invert(1);
+        pointer-events: none;
+        animation: utilWatermarkFloat 6.5s ease-in-out infinite;
+    }
+
+    @include abs.screen(lg) {
+        grid-column: 1 / -1;
+        grid-row: auto;
     }
 }
 
-.util-diff-stats-grid {
+.util-dd-ratio-bar {
+    display: flex;
+    width: 100%;
+    height: 0.75rem;
+    border-radius: 99.9rem;
+    background-color: rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+    gap: 2px;
+
+    &__seg {
+        display: block;
+        width: 0;
+        height: 100%;
+        transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+        &--work {
+            background-color: #ffffff;
+        }
+
+        &--weekend {
+            background-color: rgba(255, 255, 255, 0.45);
+        }
+
+        &--holiday {
+            background-color: #fde047;
+        }
+    }
+}
+
+// 2. CỤM PHẢI (7 cột): Nhịp 3 thẻ trên / 2 thẻ rộng dưới
+.util-dd-cycles {
+    grid-column: span 7;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.4rem;
 
-    @include abs.screen(md) {
+    @include abs.screen(lg) {
+        grid-column: 1 / -1;
+    }
+
+    @include abs.screen(sm) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > :last-child {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+.util-dd-convert {
+    grid-column: span 7;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(lg) {
+        grid-column: 1 / -1;
     }
 
     @include abs.screen(sm) {
@@ -437,34 +745,163 @@
     position: relative;
     overflow: hidden;
     justify-content: space-between;
-    min-height: 13.6rem;
-    gap: 0.6rem;
-    padding: 2rem 2.2rem;
+    min-height: 12rem;
+    gap: 0.8rem;
+    padding: 1.8rem 2rem;
     border-width: 1.5px;
-    border-radius: 2.2rem;
+    border-radius: 2rem;
     @extend %transInteractive;
-
-    &--highlight {
-        background-color: var(--primary-soft-bg, var(--body-bg));
-        border: 2px solid var(--primary-color);
-    }
 
     &:hover {
         border-color: var(--primary-color);
-        transform: translateY(-2px);
+        background-color: var(--body-bg);
+        transform: translateY(-3px);
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    }
+
+    &--wide {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        min-height: 10.2rem;
+    }
+
+    &__info {
+        @extend %flexColumn;
+        gap: 0.6rem;
+        min-width: 0;
     }
 
     &__tag {
         @extend %pillBadge;
         width: fit-content;
-        padding: 0.25rem 0.9rem;
+        padding: 0.28rem 1rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
         font-size: 1.15rem;
         color: var(--text-muted);
     }
 
-    strong {
+    &__val {
+        font-size: clamp(2.4rem, 2.3vw, 3.3rem);
+        font-weight: 800;
+        line-height: 1;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &--wide &__val {
+        margin-left: auto;
+        text-align: right;
+    }
+
+    &__unit {
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+// 3. HÀNG 3 BENTO (4 cột Làm việc | 3 cột Cuối tuần | 5 cột Ngày Quan Trọng)
+.util-office-card {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
+    gap: 1.1rem;
+    padding: 2rem 2.2rem;
+    border-width: 1.5px;
+    border-radius: 2.2rem;
+    min-width: 0;
+    @extend %transInteractive;
+
+    &:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-3px);
+        box-shadow: 0 1rem 2.4rem var(--shadow-color);
+    }
+
+    &--primary {
+        grid-column: span 4;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border-color: color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
+
+        @include abs.screen(lg) {
+            grid-column: span 6;
+        }
+
+        @include abs.screen(sm) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &--weekend {
+        grid-column: span 3;
+
+        @include abs.screen(lg) {
+            grid-column: span 6;
+        }
+
+        @include abs.screen(sm) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &--milestones {
+        grid-column: span 5;
+        background: linear-gradient(180deg, var(--primary-soft-bg, var(--bg-surface)) 0%, var(--bg-surface) 45%);
+        border: 1.5px solid color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+
+        @include abs.screen(lg) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__head {
+        @extend %flexBetween;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    &__tag {
+        @extend %pillBadge;
+        width: fit-content;
+        padding: 0.3rem 1.05rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.16rem;
+        color: var(--primary-color);
+
+        &--star {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__pct {
+        @extend %pillBadge;
+        padding: 0.24rem 0.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__count {
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__metric {
+        display: flex;
+        align-items: baseline;
+        gap: 0.7rem;
+    }
+
+    &__val {
         font-size: 3.6rem;
         font-weight: 800;
         line-height: 1;
@@ -472,11 +909,186 @@
         font-variant-numeric: tabular-nums;
     }
 
-    span:last-child {
+    &__unit {
         font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-color);
+        font-weight: 700;
+        color: var(--text-muted);
     }
+
+    &__bar {
+        position: relative;
+        width: 100%;
+        height: 0.75rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+
+        &-fill {
+            position: relative;
+            display: block;
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background-color: var(--primary-color);
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+
+            &--animated::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                width: 45%;
+                background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+                animation: utilBarSheen 2.8s ease-in-out infinite;
+            }
+
+            &--muted {
+                background-color: color-mix(in srgb, var(--primary-color) 48%, var(--text-muted));
+            }
+        }
+    }
+
+    &__sub {
+        font-size: 1.24rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    &__meta {
+        margin-top: auto;
+        font-size: 1.28rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+}
+
+// Danh sách Ngày Quan Trọng & Lễ Tết nổi bật (bấm mở trực tiếp ngày)
+.util-milestone-list {
+    @extend %flexColumn;
+    gap: 0.7rem;
+}
+
+.util-milestone-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 1.1rem;
+    border-radius: 1.3rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    text-decoration: none;
+    color: var(--text-color);
+    animation: utilMilestoneIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--ms-delay, 0ms) both;
+    @extend %transInteractive;
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--primary-color);
+        transform: translateX(4px);
+        box-shadow: 0 0.5rem 1.4rem var(--shadow-color);
+
+        .util-milestone-row__arrow {
+            transform: translateX(3px);
+            color: var(--primary-color);
+        }
+    }
+
+    &--holiday {
+        background-color: var(--primary-soft-bg, var(--body-bg));
+        border-color: color-mix(in srgb, var(--primary-color) 50%, var(--border-color));
+    }
+
+    &__date {
+        @extend %inlineFlexCenter;
+        gap: 0.45rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: 0.85rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-variant-numeric: tabular-nums;
+
+        strong {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        small {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    }
+
+    &--holiday &__date {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+
+        strong,
+        small {
+            color: #ffffff;
+        }
+    }
+
+    &__name {
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-color);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__badge {
+        @extend %inlineFlexCenter;
+        gap: 0.5rem;
+        padding: 0.25rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+    }
+
+    &--holiday &__badge {
+        background-color: var(--body-bg);
+        border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+        color: var(--primary-color);
+    }
+
+    &__dot {
+        width: 0.65rem;
+        height: 0.65rem;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        animation: utilHolidayDotPulse 1.8s ease-out infinite;
+    }
+
+    &__arrow {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        transition:
+            transform 0.2s ease,
+            color 0.2s ease;
+    }
+}
+
+.util-milestone-empty,
+.util-milestone-more {
+    padding: 0.85rem 1.1rem;
+    border-radius: 1.2rem;
+    background-color: var(--body-bg);
+    border: 1px dashed var(--border-color);
+    font-size: 1.22rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
 }
 
 .util-as-presets {
@@ -503,6 +1115,8 @@
     &__main {
         @extend %flexColumn;
         gap: 0.45rem;
+        flex: 1 1 32rem;
+        min-width: 0;
     }
 
     &__tag {
@@ -523,10 +1137,43 @@
         font-weight: 600;
         color: var(--text-muted);
     }
+
+    &__alert {
+        margin-top: 0.4rem;
+        padding: 0.7rem 1.1rem;
+        border-radius: 1.1rem;
+        background-color: var(--status-warn-bg, var(--body-bg));
+        border: 1px solid var(--status-warn-border, var(--primary-color));
+        color: var(--status-warn-text, var(--text-color));
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.45;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__actions {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .util-bento-item__icon-box img {
+    .util-bento-item--reveal,
+    .util-bento-item__icon-box img,
+    .util-date-picker-card.is-swapped,
+    .util-diff-actions #dd-swap-btn.is-spinning .util-btn__icon,
+    .util-dd-bento.is-entering .util-dd-bento__item,
+    .util-dd-hero::before,
+    .util-dd-hero__dot,
+    .util-dd-hero__val.is-pulsing,
+    .util-dd-hero__watermark,
+    .util-office-card__bar-fill--animated::after,
+    .util-milestone-row,
+    .util-milestone-row__dot {
         animation: none !important;
         transition-duration: 0.01ms !important;
     }

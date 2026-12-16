@@ -10,7 +10,7 @@
         <header class="clock-hero__header">
             <div class="clock-hero__status-group">
                 <button type="button" class="clock-hero__status-pill has-bento-tooltip" id="clock-branch-pill"
-                    data-fortune="good" aria-haspopup="dialog"
+                    data-fortune="good" aria-haspopup="dialog" aria-controls="clock-pillar-modal"
                     title="Rê chuột xem gợi ý hành sự lúc này hoặc bấm để mở luận giải chi tiết">
                     <img src="./assets/icons/fengshui/hoang-dao.svg" alt="" aria-hidden="true"
                         class="clock-hero__status-icon" id="clock-branch-status-icon" />
@@ -132,7 +132,8 @@
                     <img src="./assets/icons/weather/location-pin.svg" alt="" aria-hidden="true"
                         class="clock-hero__coord-icon" id="clock-coord-icon" />
                     <span id="clock-coord-text">10.78°N, 106.70°E • TP. Hồ Chí Minh</span>
-                    <span class="clock-hero__coord-ext" aria-hidden="true">&#8599;</span>
+                    <span class="clock-hero__coord-ext" aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right"
+                            aria-hidden="true"></i></span>
                 </a>
             </div>
         </div>
@@ -185,7 +186,7 @@
         <div class="col-5 col-lg-12">
             <article class="clock-location-card" aria-label="Thông tin địa danh, năng lượng và gợi ý hành sự theo giờ"
                 itemscope itemtype="https://schema.org/Place">
-                <div itemprop="geo" itemscope itemtype="https://schema.org/GeoCoordinates" hidden>
+                <div itemprop="geo" itemscope itemtype="https://schema.org/GeoCoordinates">
                     <meta itemprop="latitude" id="schema-lat" content="10.7769" />
                     <meta itemprop="longitude" id="schema-lon" content="106.7009" />
                 </div>
@@ -199,7 +200,8 @@
                             <img src="./assets/icons/weather/location-pin.svg" alt="" aria-hidden="true"
                                 class="clock-location-card__map-icon" />
                             <span>Bản đồ</span>
-                            <span aria-hidden="true">&#8599;</span>
+                            <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right"
+                                    aria-hidden="true"></i></span>
                         </a>
                     </div>
 
@@ -260,11 +262,12 @@
 
                     <div class="clock-advice-box__foot">
                         <a href="./sign-in.html" class="clock-advice-box__cta" id="clock-advice-guest-cta">
-                            Đăng nhập để xem lời khuyên riêng theo tuổi &amp; mệnh &#8594;
+                            Đăng nhập để xem lời khuyên riêng theo tuổi &amp; mệnh <i class="ui-ico ui-ico--arrow-right"
+                                aria-hidden="true"></i>
                         </a>
                         <button type="button" class="clock-advice-box__detail-btn" id="clock-advice-modal-btn"
-                            aria-haspopup="dialog">
-                            Luận giải đầy đủ &#8599;
+                            aria-haspopup="dialog" aria-controls="clock-pillar-modal">
+                            Luận giải đầy đủ <i class="ui-ico ui-ico--arrow-up-right" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -305,6 +308,7 @@
                     <!-- 1. Trụ Giờ -->
                     <article class="clock-pillar-card clock-pillar-card--highlight" data-pillar="hour"
                         data-pillar-modal="hour" role="button" tabindex="0" aria-haspopup="dialog"
+                        aria-controls="clock-pillar-modal"
                         title="Bấm để xem giải thích Trụ Giờ tức thời & gợi ý hành sự">
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Giờ</span>
@@ -328,7 +332,8 @@
                             <span class="clock-pillar-card__napam" id="pillar-hour-napam">Hành: Trường Lưu Thủy</span>
                             <div class="clock-pillar-card__foot-right">
                                 <span class="clock-pillar-card__badge" id="pillar-hour-fortune">Hoàng Đạo</span>
-                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết <i
+                                        class="ui-ico ui-ico--arrow-up-right" aria-hidden="true"></i></span>
                             </div>
                         </footer>
 
@@ -338,7 +343,7 @@
 
                     <!-- 2. Trụ Ngày -->
                     <article class="clock-pillar-card" data-pillar="day" data-pillar-modal="day" role="button"
-                        tabindex="0" aria-haspopup="dialog"
+                        tabindex="0" aria-haspopup="dialog" aria-controls="clock-pillar-modal"
                         title="Bấm để xem giải thích Trụ Ngày tức thời trong Bát Tự">
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Ngày</span>
@@ -362,7 +367,8 @@
                             <span class="clock-pillar-card__napam" id="pillar-day-napam">Hành: Thoa Xuyến Kim</span>
                             <div class="clock-pillar-card__foot-right">
                                 <span class="clock-pillar-card__badge" id="pillar-day-lunar">Ngày 25/10 ÂL</span>
-                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết <i
+                                        class="ui-ico ui-ico--arrow-up-right" aria-hidden="true"></i></span>
                             </div>
                         </footer>
 
@@ -372,7 +378,7 @@
 
                     <!-- 3. Trụ Tháng -->
                     <article class="clock-pillar-card" data-pillar="month" data-pillar-modal="month" role="button"
-                        tabindex="0" aria-haspopup="dialog"
+                        tabindex="0" aria-haspopup="dialog" aria-controls="clock-pillar-modal"
                         title="Bấm để xem giải thích Trụ Tháng tức thời trong Bát Tự">
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Tháng</span>
@@ -394,7 +400,8 @@
                             <span class="clock-pillar-card__napam" id="pillar-month-napam">Hành: Bình Địa Mộc</span>
                             <div class="clock-pillar-card__foot-right">
                                 <span class="clock-pillar-card__badge" id="pillar-month-season">Mùa Đông</span>
-                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết <i
+                                        class="ui-ico ui-ico--arrow-up-right" aria-hidden="true"></i></span>
                             </div>
                         </footer>
 
@@ -404,7 +411,8 @@
 
                     <!-- 4. Trụ Năm -->
                     <article class="clock-pillar-card" data-pillar="year" data-pillar-modal="year" role="button"
-                        tabindex="0" aria-haspopup="dialog" title="Bấm để xem giải thích Trụ Năm tức thời trong Bát Tự">
+                        tabindex="0" aria-haspopup="dialog" aria-controls="clock-pillar-modal"
+                        title="Bấm để xem giải thích Trụ Năm tức thời trong Bát Tự">
                         <header class="clock-pillar-card__head">
                             <span class="clock-pillar-card__tag">Trụ Năm</span>
                             <span class="clock-pillar-card__range" id="pillar-year-solar">Năm 2026</span>
@@ -427,7 +435,8 @@
                             <span class="clock-pillar-card__napam" id="pillar-year-napam">Hành: Thiên Hà Thủy</span>
                             <div class="clock-pillar-card__foot-right">
                                 <span class="clock-pillar-card__badge" id="pillar-year-badge">Con Ngựa</span>
-                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết &#8599;</span>
+                                <span class="clock-pillar-card__hint" aria-hidden="true">Chi tiết <i
+                                        class="ui-ico ui-ico--arrow-up-right" aria-hidden="true"></i></span>
                             </div>
                         </footer>
 
@@ -443,7 +452,8 @@
     <section class="clock-zodiac-section" aria-label="Danh sách 12 Canh giờ Âm lịch trong ngày">
         <header class="clock-zodiac-section__header">
             <div>
-                <h2 class="clock-zodiac-section__title">12 Canh Giờ Trong Ngày (Tý &#8594; Hợi)</h2>
+                <h2 class="clock-zodiac-section__title">12 Canh Giờ Trong Ngày (Tý <i class="ui-ico ui-ico--arrow-right"
+                        aria-hidden="true"></i> Hợi)</h2>
                 <p class="clock-zodiac-section__sub">
                     Rê chuột vào từng canh giờ để xem nhanh việc nên/tránh &amp; hướng tốt; bấm để chọn soi chi tiết ở
                     tầng trên.
@@ -490,7 +500,7 @@
 
                 <button type="button" class="day-term-modal__close" id="clock-pillar-modal-close"
                     aria-label="Đóng hộp thoại giải thích" title="Đóng (Esc)">
-                    &#10005;
+                    <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                 </button>
             </header>
 
@@ -521,7 +531,7 @@
 
                 <a href="./bazi.html" class="btn day-term-modal__btn-seo" id="clock-pillar-modal-link">
                     <span id="clock-pillar-modal-link-label">Lập lá số Bát Tự cho khoảnh khắc này</span>
-                    <span aria-hidden="true">&#8594;</span>
+                    <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                 </a>
             </footer>
         </div>

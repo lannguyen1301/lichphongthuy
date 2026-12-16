@@ -1,4 +1,6 @@
 // assets/js/utilities/util-iching.js
+// Mục 4.1: Kinh Dịch 64 Quẻ — Gieo Lục Hào chuẩn 3 đồng xu (Hào Động & Quẻ Biến),
+// Lightbox dùng chung, tìm kiếm không dấu, Tooltip 64 lá & .util-ico
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
@@ -15,11 +17,14 @@
         setText,
         setAttr,
         resolveCardImageUrl,
+        buildBentoTooltipHtml,
         fetchJsonSafe,
         openUtilModal,
+        openCardLightbox,
     } = Hub;
 
     const ICHING_HISTORY_KEY = "feng_shui_util_iching_history_v1";
+    const REDUCE_MOTION = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
     const ELEMENT_LABEL_VN = {
         metal: "Hành Kim",
@@ -41,13 +46,58 @@
         58: "58-doai-vi-trach",
     };
 
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
     let mergedHexagrams = [];
+    let hexByCode = new Map();
     let currentHex = null;
     let statusFilter = "all";
     let elementFilter = "all";
     let isAnimating = false;
     let mouseEntropy = 19870113;
     let castHistoryIds = [];
+    let lastCastSession = null; // { primaryHex, changedHex, movingIndices, throws }
+
+    const getSecureUint32 = (extraSeed = 0) => {
+        if (window.crypto?.getRandomValues) {
+            const buf = new Uint32Array(1);
+            window.crypto.getRandomValues(buf);
+            return (buf[0] ^ mouseEntropy ^ extraSeed) >>> 0;
+        }
+        return (
+            (Math.floor(Math.random() * 0xffffffff) ^
+                mouseEntropy ^
+                extraSeed ^
+                Math.floor(performance.now() * 1000)) >>>
+            0
+        );
+    };
+
+    // Gieo chuẩn Lục Hào (3 đồng xu x 6 lần từ Hào 1 -> Hào 6)
+    // 6 = Lão Âm (0, động -> 1), 7 = Thiếu Dương (1), 8 = Thiếu Âm (0), 9 = Lão Dương (1, động -> 0)
+    const castSixLines = (clickSeed = 0) => {
+        const throws = [];
+        for (let h = 0; h < 6; h++) {
+            const rnd = getSecureUint32(clickSeed + h * 7919);
+            const coins = [
+                (rnd & 1) === 1 ? "yang" : "yin",
+                ((rnd >>> 1) & 1) === 1 ? "yang" : "yin",
+                ((rnd >>> 2) & 1) === 1 ? "yang" : "yin",
+            ];
+            const score = coins.reduce((sum, face) => sum + (face === "yang" ? 3 : 2), 0);
+            const bit = score === 7 || score === 9 ? 1 : 0;
+            const moving = score === 6 || score === 9;
+            throws.push({ hao: h + 1, coins, score, bit, moving });
+        }
+        return throws;
+    };
 
     const loadHistoryIds = () => {
         try {
@@ -75,10 +125,19 @@
     const getFallbackSvgUrl = (hex) => `${ICHING_ICON_DIR}/${hex.iconSlug}.svg`;
     const getDetailHref = (hex) => `./iching-detail.html?slug=${encodeURIComponent(hex.cardSlug)}&num=${hex.id}`;
 
+    const replaySlideAnim = () => {
+        if (REDUCE_MOTION()) return;
+        const resultBox = document.getElementById("ic-result-box");
+        if (!resultBox) return;
+        resultBox.classList.remove("is-sliding");
+        void resultBox.offsetWidth;
+        resultBox.classList.add("is-sliding");
+    };
+
     const mergeIchingDatasets = (baseList, cardList) => {
         if (!Array.isArray(cardList) || !cardList.length) {
             console.warn(
-                "[UtilIChing] ./api/iching-cards.json rỗng hoặc lỗi cú pháp JSON (hãy kiểm tra lại dấu phẩy/ngoặc trong file này). Đang dùng fallback tên file ảnh chuẩn.",
+                "[UtilIChing] ./api/iching-cards.json rỗng hoặc lỗi cú pháp JSON. Đang dùng fallback tên file ảnh chuẩn.",
             );
         }
 
@@ -130,6 +189,36 @@
                       ? card.tu_khoa
                       : base.keywords || [];
 
+            const lines =
+                Array.isArray(base.lines) && base.lines.length === 6
+                    ? base.lines.map((b) => (Number(b) ? 1 : 0))
+                    : String(card?.line_code || card?.ma_hao || base.code || "111111")
+                          .replace(/[^01]/g, "")
+                          .padEnd(6, "1")
+                          .slice(0, 6)
+                          .split("")
+                          .map(Number);
+
+            const lineCode = lines.join("");
+
+            const searchBlob = normalizeSearch(
+                [
+                    pad(id),
+                    String(id),
+                    base.name?.short || fullName,
+                    fullName,
+                    card?.alias || base.name?.alias || "",
+                    card?.chinese?.short || base.name?.hanzi || "",
+                    card?.chinese?.full || "",
+                    statusLabel,
+                    ELEMENT_LABEL_VN[element] || "",
+                    upper.name || "",
+                    lower.name || "",
+                    keywords.join(" "),
+                    hexagramImages.join(" "),
+                ].join(" "),
+            );
+
             return {
                 id,
                 numberStr: pad(id),
@@ -143,12 +232,8 @@
                 alias: card?.alias || base.name?.alias || "",
                 hanziShort: card?.chinese?.short || base.name?.hanzi || "",
                 hanziFull: card?.chinese?.full || card?.chinese?.short || base.name?.hanzi || "",
-                lines: Array.isArray(base.lines)
-                    ? base.lines
-                    : String(card?.line_code || card?.ma_hao || "111111")
-                          .split("")
-                          .map(Number),
-                lineCode: card?.line_code || card?.ma_hao || base.code || "111111",
+                lines,
+                lineCode,
                 upper: {
                     name: upper.name || "",
                     nature: upper.nature || "",
@@ -170,55 +255,18 @@
                 advice: card?.advice || card?.loi_khuyen || base.meaning?.advice || "",
                 cardImgUrl,
                 cardAlt: card?.artwork?.alt || `Thẻ bài Kinh Dịch Quẻ ${pad(id)}: ${fullName}`,
+                searchBlob,
             };
         });
     };
 
-    const openCardLightbox = (hex) => {
-        if (!hex) return;
-        let lightbox = document.getElementById("util-card-lightbox");
-        if (!lightbox) {
-            lightbox = document.createElement("div");
-            lightbox.id = "util-card-lightbox";
-            lightbox.className = "util-card-lightbox";
-            lightbox.setAttribute("role", "dialog");
-            lightbox.setAttribute("aria-modal", "true");
-            lightbox.innerHTML = `
-                <div class="util-card-lightbox__backdrop" data-lightbox-close></div>
-                <div class="util-card-lightbox__stage">
-                    <button type="button" class="util-card-lightbox__close" data-lightbox-close aria-label="Đóng ảnh phóng to">&times;</button>
-                    <img class="util-card-lightbox__img" alt="" width="${CARD_IMG_WIDTH}" height="${CARD_IMG_HEIGHT}" />
-                    <p class="util-card-lightbox__caption"></p>
-                </div>
-            `;
-            document.body.appendChild(lightbox);
-
-            lightbox.addEventListener("click", (e) => {
-                if (e.target.closest("[data-lightbox-close]")) {
-                    lightbox.classList.remove("is-open");
-                    document.body.style.overflow = "";
-                }
-            });
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && lightbox.classList.contains("is-open")) {
-                    lightbox.classList.remove("is-open");
-                    document.body.style.overflow = "";
-                }
-            });
-        }
-
-        const img = lightbox.querySelector(".util-card-lightbox__img");
-        const cap = lightbox.querySelector(".util-card-lightbox__caption");
-        if (img) {
-            img.src = hex.cardImgUrl;
-            img.alt = hex.cardAlt;
-        }
-        if (cap) {
-            cap.textContent = `Quẻ #${hex.numberStr} • ${hex.fullName}${hex.hanziFull ? ` (${hex.hanziFull})` : ""}`;
-        }
-
-        lightbox.classList.add("is-open");
-        document.body.style.overflow = "hidden";
+    const openHexLightbox = (hex) => {
+        if (!hex || typeof openCardLightbox !== "function") return;
+        const stageEl = document.getElementById("ic-hex-stage");
+        const isFallback = stageEl?.classList.contains("is-fallback-art");
+        const imgUrl = isFallback ? getFallbackSvgUrl(hex) : hex.cardImgUrl;
+        const caption = `Quẻ #${hex.numberStr} • ${hex.fullName}${hex.hanziFull ? ` (${hex.hanziFull})` : ""}`;
+        openCardLightbox(imgUrl, caption, { reversed: false, alt: hex.cardAlt });
     };
 
     const openIChingModal = (hex) => {
@@ -286,9 +334,77 @@
             .join("");
     };
 
-    const renderActiveHexagram = (hex) => {
+    // Hiển thị gọn thanh Quẻ Biến / Quẻ Tĩnh ngay bên trong khung Đồ Hình Lục Hào
+    const renderChangedHexBar = (hex, viewRole = "") => {
+        const structureBox = document.querySelector(".util-ic-structure-box");
+        if (!structureBox) return;
+
+        let bar = document.getElementById("ic-changed-hex-bar");
+        if (!bar) {
+            bar = document.createElement("div");
+            bar.id = "ic-changed-hex-bar";
+            bar.className = "util-ic-changed-bar";
+            structureBox.appendChild(bar);
+        }
+
+        if (!lastCastSession || !viewRole) {
+            bar.hidden = true;
+            bar.innerHTML = "";
+            return;
+        }
+
+        const { primaryHex, changedHex, movingIndices } = lastCastSession;
+
+        if (!movingIndices.length || !changedHex) {
+            bar.hidden = false;
+            bar.innerHTML = `
+                <span class="util-ic-changed-bar__note">
+                    Quẻ Tĩnh (không hào động — luận theo Quẻ Chính)
+                </span>
+            `;
+            return;
+        }
+
+        const movingLabel = movingIndices.map((idx) => `H${idx + 1}`).join(", ");
+        bar.hidden = false;
+
+        if (viewRole === "primary") {
+            bar.innerHTML = `
+                <span class="util-ic-changed-bar__meta">Động ${escapeHtml(movingLabel)}</span>
+                <button
+                    type="button"
+                    class="util-ic-changed-bar__btn"
+                    data-ic-switch-role="changed"
+                    title="Chuyển sang xem Quẻ Biến #${changedHex.numberStr} ${escapeHtml(changedHex.fullName)}"
+                >
+                    <span>Quẻ Biến: #${changedHex.numberStr} ${escapeHtml(changedHex.shortName)}</span>
+                    <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
+                </button>
+            `;
+        } else {
+            bar.innerHTML = `
+                <span class="util-ic-changed-bar__meta">Đang xem Quẻ Biến</span>
+                <button
+                    type="button"
+                    class="util-ic-changed-bar__btn util-ic-changed-bar__btn--back"
+                    data-ic-switch-role="primary"
+                    title="Quay lại Quẻ Chính #${primaryHex.numberStr} ${escapeHtml(primaryHex.fullName)}"
+                >
+                    <i class="util-ico util-ico--sm util-ico--arrow-left" aria-hidden="true"></i>
+                    <span>Về Quẻ Chính #${primaryHex.numberStr}</span>
+                </button>
+            `;
+        }
+    };
+
+    const renderActiveHexagram = (hex, { viewRole = "" } = {}) => {
         if (!hex) return;
         currentHex = hex;
+
+        const isViewingPrimaryCast =
+            Boolean(lastCastSession) && viewRole === "primary" && lastCastSession.primaryHex.id === hex.id;
+        const movingSet = isViewingPrimaryCast ? new Set(lastCastSession.movingIndices) : new Set();
+        const throwsMap = isViewingPrimaryCast ? new Map(lastCastSession.throws.map((t) => [t.hao - 1, t])) : new Map();
 
         const resultBox = document.getElementById("ic-result-box");
         const stageEl = document.getElementById("ic-hex-stage");
@@ -321,21 +437,34 @@
             visualLines.innerHTML = [...hex.lines]
                 .reverse()
                 .map((bit, revIdx) => {
-                    const bottomOrder = 5 - revIdx;
-                    const delay = (bottomOrder * 0.05).toFixed(2);
-                    const haoNum = 6 - revIdx;
+                    const bottomIdx = 5 - revIdx; // 0 = Hào 1 ... 5 = Hào 6
+                    const delay = (bottomIdx * 0.05).toFixed(2);
+                    const haoNum = bottomIdx + 1;
+                    const isMoving = movingSet.has(bottomIdx);
+                    const throwInfo = throwsMap.get(bottomIdx);
+                    const typeLabel = isMoving
+                        ? `${bit === 1 ? "Dương" : "Âm"} • ${throwInfo?.score || (bit === 1 ? 9 : 6)}`
+                        : bit === 1
+                          ? "Dương"
+                          : "Âm";
+
                     return `
-                        <div class="util-ic-hao-row">
+                        <div class="util-ic-hao-row ${isMoving ? "is-moving" : ""}">
                             <span class="util-ic-hao-row__num">H${haoNum}</span>
                             <div class="util-hex-line ${bit === 1 ? "util-hex-line--yang" : "util-hex-line--yin"}" style="animation-delay:${delay}s">
                                 ${bit === 1 ? "<span></span>" : "<span></span><span></span>"}
                             </div>
-                            <span class="util-ic-hao-row__type">${bit === 1 ? "Dương" : "Âm"}</span>
+                            <span class="util-ic-hao-row__type">
+                                ${isMoving ? '<i class="util-ic-hao-row__dot" aria-hidden="true"></i>' : ""}
+                                <span>${typeLabel}</span>
+                            </span>
                         </div>
                     `;
                 })
                 .join("");
         }
+
+        renderChangedHexBar(hex, viewRole);
 
         if (stageEl) {
             stageEl.dataset.hexNum = String(hex.id);
@@ -359,7 +488,8 @@
 
         const numBadge = document.getElementById("ic-hex-number");
         if (numBadge) {
-            numBadge.textContent = `Quẻ #${hex.numberStr} • ${hex.statusLabel}`;
+            const rolePrefix = viewRole === "changed" ? "Quẻ Biến • " : "";
+            numBadge.textContent = `${rolePrefix}Quẻ #${hex.numberStr} • ${hex.statusLabel}`;
             numBadge.dataset.statusCode = hex.statusCode;
         }
 
@@ -369,7 +499,10 @@
         const imagesWrap = document.getElementById("ic-hex-images");
         if (imagesWrap) {
             imagesWrap.innerHTML = hex.hexagramImages
-                .map((txt) => `<span class="util-ic-omen-pill">✦ ${escapeHtml(txt)}</span>`)
+                .map(
+                    (txt) =>
+                        `<span class="util-ic-omen-pill"><i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i><span>${escapeHtml(txt)}</span></span>`,
+                )
                 .join("");
             imagesWrap.hidden = !hex.hexagramImages.length;
         }
@@ -408,53 +541,49 @@
         const grid = document.getElementById("ic-catalog-grid");
         if (!grid) return;
 
-        const q = (document.getElementById("ic-search-input")?.value || "").trim().toLowerCase();
+        const qNorm = normalizeSearch(document.getElementById("ic-search-input")?.value || "");
         const filtered = mergedHexagrams.filter((h) => {
             if (statusFilter !== "all" && h.statusCode !== statusFilter) return false;
             if (elementFilter !== "all" && h.element !== elementFilter) return false;
-            if (!q) return true;
-            const haystack = [
-                h.numberStr,
-                String(h.id),
-                h.shortName,
-                h.fullName,
-                h.alias,
-                h.hanziShort,
-                h.hanziFull,
-                h.statusLabel,
-                h.elementLabel,
-                h.upper.name,
-                h.lower.name,
-                h.keywords.join(" "),
-                h.hexagramImages.join(" "),
-            ]
-                .join(" ")
-                .toLowerCase();
-            return haystack.includes(q);
+            if (!qNorm) return true;
+            return h.searchBlob.includes(qNorm);
         });
 
         setText("ic-catalog-count", `${filtered.length} / ${mergedHexagrams.length} quẻ`);
 
         if (!filtered.length) {
-            grid.innerHTML = `<p class="util-data-table__empty">Không tìm thấy quẻ Kinh Dịch nào khớp bộ lọc hiện tại.</p>`;
+            grid.innerHTML = `
+                <div class="util-catalog-empty">
+                    <p>Không tìm thấy quẻ Kinh Dịch nào khớp bộ lọc hiện tại.</p>
+                    <button type="button" class="btn util-btn util-btn--outline util-btn--sm" id="ic-reset-filter-btn">
+                        Đặt lại bộ lọc (64 quẻ)
+                    </button>
+                </div>
+            `;
             return;
         }
 
         grid.innerHTML = filtered
-            .map((h) => {
+            .map((h, idx) => {
                 const isCur = currentHex && currentHex.id === h.id;
                 const fallbackSvg = getFallbackSvgUrl(h);
+                const col = idx % 4;
+                const edgeCls = col === 0 ? " has-bento-tooltip--left" : col === 3 ? " has-bento-tooltip--right" : "";
+                const tipDesc =
+                    h.coupletOpening && h.coupletClosing
+                        ? `“${h.coupletOpening} — ${h.coupletClosing}”. ${h.advice || h.judgment}`
+                        : h.advice || h.judgment || h.symbolism;
 
                 return `
                     <a
                         href="${getDetailHref(h)}"
-                        class="util-hex-card ${isCur ? "is-current-highlight" : ""}"
+                        class="util-hex-card has-bento-tooltip has-bento-tooltip--delayed${edgeCls} ${isCur ? "is-current-highlight" : ""}"
                         data-hex-num="${h.id}"
                         data-element="${h.element}"
                         data-status-code="${h.statusCode}"
                         data-hybrid-modal="iching"
                         ${isCur ? 'aria-current="true"' : ""}
-                        title="Quẻ #${h.numberStr} ${escapeHtml(h.fullName)} — Bấm xem nhanh (Ctrl + Click mở trang chi tiết)"
+                        aria-label="Quẻ #${h.numberStr} ${escapeHtml(h.fullName)} (${escapeHtml(h.statusLabel)})"
                     >
                         <div class="util-hex-card__thumb">
                             <img
@@ -485,6 +614,12 @@
                                 ${h.hanziShort ? `<span class="util-hex-card__hanzi" lang="zh-Hant">${escapeHtml(h.hanziShort)}</span>` : ""}
                             </div>
                         </div>
+
+                        ${buildBentoTooltipHtml(
+                            `#${h.numberStr} ${escapeHtml(h.fullName)} • ${escapeHtml(h.statusLabel)}`,
+                            escapeHtml(tipDesc),
+                            "Bấm xem nhanh • Ctrl+Click mở chi tiết",
+                        )}
                     </a>
                 `;
             })
@@ -507,12 +642,7 @@
         }
 
         if (e.target.closest("[data-ic-zoom='current']")) {
-            if (currentHex) openCardLightbox(currentHex);
-            return true;
-        }
-
-        if (e.target.closest("[data-ic-modal='current']")) {
-            if (currentHex) openIChingModal(currentHex);
+            if (currentHex) openHexLightbox(currentHex);
             return true;
         }
 
@@ -533,6 +663,7 @@
         ]);
 
         mergedHexagrams = mergeIchingDatasets(baseData, cardData);
+        hexByCode = new Map(mergedHexagrams.map((h) => [h.lineCode, h]));
         if (!mergedHexagrams.length) return;
 
         const initialId = castHistoryIds[0] || 14;
@@ -545,6 +676,38 @@
                 (mouseEntropy ^ ((e.clientX * 31 + e.clientY * 17 + Math.floor(performance.now())) & 0xffffff)) >>> 0;
         });
 
+        // Chuyển qua lại giữa Quẻ Chính & Quẻ Biến + Nút đặt lại bộ lọc
+        subPanelEl.addEventListener("click", (e) => {
+            const roleBtn = e.target.closest("[data-ic-switch-role]");
+            if (roleBtn && lastCastSession) {
+                const role = roleBtn.dataset.icSwitchRole;
+                const targetHex = role === "changed" ? lastCastSession.changedHex : lastCastSession.primaryHex;
+                if (targetHex) {
+                    renderActiveHexagram(targetHex, { viewRole: role });
+                    replaySlideAnim();
+                }
+                return;
+            }
+
+            if (e.target.closest("#ic-reset-filter-btn")) {
+                const searchInput = document.getElementById("ic-search-input");
+                if (searchInput) searchInput.value = "";
+                statusFilter = "all";
+                elementFilter = "all";
+                document.querySelectorAll("#ic-status-filters [data-ic-status]").forEach((b) => {
+                    const isAll = b.dataset.icStatus === "all";
+                    b.classList.toggle("is-active", isAll);
+                    b.setAttribute("aria-pressed", String(isAll));
+                });
+                document.querySelectorAll("#ic-element-filters [data-ic-element]").forEach((b) => {
+                    const isAll = b.dataset.icElement === "all";
+                    b.classList.toggle("is-active", isAll);
+                    b.setAttribute("aria-pressed", String(isAll));
+                });
+                renderCatalog();
+            }
+        });
+
         document.getElementById("ic-jump-catalog-btn")?.addEventListener("click", (e) => {
             e.preventDefault();
             document.getElementById("ic-catalog-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -553,7 +716,7 @@
         document.getElementById("ic-hex-stage")?.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                if (currentHex) openCardLightbox(currentHex);
+                if (currentHex) openHexLightbox(currentHex);
             }
         });
 
@@ -562,47 +725,74 @@
             if (!btn) return;
             const picked = mergedHexagrams.find((h) => h.id === Number(btn.dataset.icHistoryId));
             if (picked) {
-                renderActiveHexagram(picked);
+                const matchedRole =
+                    lastCastSession?.primaryHex?.id === picked.id
+                        ? "primary"
+                        : lastCastSession?.changedHex?.id === picked.id
+                          ? "changed"
+                          : "";
+                renderActiveHexagram(picked, { viewRole: matchedRole });
+                replaySlideAnim();
                 document.getElementById("ic-result-box")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
             }
         });
 
-        document.getElementById("ic-cast-btn")?.addEventListener("click", (e) => {
+        const castBtn = document.getElementById("ic-cast-btn");
+        castBtn?.addEventListener("click", (e) => {
             if (isAnimating || !mergedHexagrams.length) return;
             isAnimating = true;
-
-            const coins = document.querySelectorAll("#ic-coins-stage .util-coin");
-            const resultBox = document.getElementById("ic-result-box");
-            resultBox?.classList.remove("is-sliding");
-            setText("ic-cast-state-text", "Đang gieo 3 đồng xu...");
-
-            coins.forEach((c) => {
-                c.classList.remove("is-tossing");
-                void c.offsetWidth;
-                c.classList.add("is-tossing");
-                c.dataset.face = Math.random() > 0.5 ? "yang" : "yin";
-            });
+            castBtn.disabled = true;
 
             const clickSeed = (e.clientX * 73 + e.clientY * 37 + Math.floor(performance.now() * 100)) >>> 0;
-            let chosenIdx = (mouseEntropy ^ clickSeed ^ Math.floor(Math.random() * 100000)) % mergedHexagrams.length;
-            if (mergedHexagrams.length > 1 && mergedHexagrams[chosenIdx].id === currentHex?.id) {
-                chosenIdx = (chosenIdx + 1) % mergedHexagrams.length;
-            }
-            const nextHex = mergedHexagrams[chosenIdx];
+            const throws = castSixLines(clickSeed);
+            const primaryCode = throws.map((t) => t.bit).join("");
+            const movingIndices = throws.reduce((acc, t, idx) => {
+                if (t.moving) acc.push(idx);
+                return acc;
+            }, []);
+            const changedCode = throws.map((t) => (t.moving ? (t.bit === 1 ? 0 : 1) : t.bit)).join("");
+
+            const primaryHex =
+                hexByCode.get(primaryCode) || mergedHexagrams[getSecureUint32(clickSeed) % mergedHexagrams.length];
+            const changedHex = movingIndices.length ? hexByCode.get(changedCode) || null : null;
+
+            const coins = document.querySelectorAll("#ic-coins-stage .util-coin");
+            const finalCoins = throws[5]?.coins || ["yang", "yin", "yang"];
+
+            document.getElementById("ic-result-box")?.classList.remove("is-sliding");
+            setText("ic-cast-state-text", "Đang gieo 3 đồng xu Lục Hào...");
+            Hub.playDivinationSound?.("coins");
+
+            coins.forEach((c, idx) => {
+                c.classList.remove("is-tossing");
+                void c.offsetWidth;
+                if (!REDUCE_MOTION()) c.classList.add("is-tossing");
+                c.dataset.face = finalCoins[idx] || "yang";
+            });
 
             const preload = new Image();
-            preload.src = nextHex.cardImgUrl;
+            preload.src = primaryHex.cardImgUrl;
 
+            const delayMs = REDUCE_MOTION() ? 60 : 820;
             setTimeout(() => {
                 coins.forEach((c) => c.classList.remove("is-tossing"));
-                castHistoryIds = [nextHex.id, ...castHistoryIds.filter((id) => id !== nextHex.id)].slice(0, 5);
+                castHistoryIds = [primaryHex.id, ...castHistoryIds.filter((id) => id !== primaryHex.id)].slice(0, 5);
                 saveHistoryIds(castHistoryIds);
 
-                renderActiveHexagram(nextHex);
-                setText("ic-cast-state-text", `Đã ứng Quẻ #${nextHex.numberStr} • ${nextHex.shortName}`);
-                resultBox?.classList.add("is-sliding");
+                lastCastSession = { primaryHex, changedHex, movingIndices, throws };
+                renderActiveHexagram(primaryHex, { viewRole: "primary" });
+                Hub.playDivinationSound?.("hexagram");
+
+                const moveSummary =
+                    movingIndices.length && changedHex
+                        ? ` • Động ${movingIndices.map((i) => `H${i + 1}`).join(", ")} → Biến #${changedHex.numberStr} ${changedHex.shortName}`
+                        : " • Quẻ Tĩnh (không hào động)";
+                setText("ic-cast-state-text", `Ứng Quẻ #${primaryHex.numberStr} ${primaryHex.shortName}${moveSummary}`);
+
+                replaySlideAnim();
+                castBtn.disabled = false;
                 isAnimating = false;
-            }, 820);
+            }, delayMs);
         });
 
         document.getElementById("ic-search-input")?.addEventListener("input", renderCatalog);

@@ -1,6 +1,10 @@
 // assets/js/numerology-detail.js
-// Đồng bộ schema ./api/numerology-cards.json — tái sử dụng window.AppUtils
+// Đồng bộ schema ./api/numerology-cards.json — tìm kiếm không dấu,
+// fallback ảnh nhiều tầng (hỗ trợ cả Style 2 & lá thiếu ảnh), màu 5 Hành & .util-ico
 (() => {
+    const App = window.AppUtils;
+    if (!App) return;
+
     const {
         pad,
         setText,
@@ -10,18 +14,30 @@
         bindActivateKey,
         bindShareButton,
         createLightbox,
-    } = window.AppUtils;
+    } = App;
 
     const CARD_IMG_EXT = "webp";
     const FALLBACK_IMG_EXT = "png";
 
-    // Bật true và điền thư mục ảnh Style 2 khi bộ thẻ thứ 2 sẵn sàng
+    // Bật true khi thư mục ảnh Style 2 (Celestial Midnight Gold) sẵn sàng
     const ENABLE_STYLE_SWITCH = false;
     const STYLE_STORAGE_KEY = "lpt_numerology_card_style";
     const STYLE_DIRS = {
         style1: "./assets/images/numerology",
         style2: "./assets/images/numerology-celestial",
     };
+
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
+    const ico = (name, size = "sm") =>
+        `<i class="util-ico${size ? ` util-ico--${size}` : ""} util-ico--${name}" aria-hidden="true"></i>`;
 
     const GROUP_META = {
         life_path: {
@@ -47,30 +63,35 @@
             label: "Nguyên tố Lửa",
             domain: "Ý chí, đam mê & khai phá",
             icon: "./assets/icons/fire.svg",
+            elKey: "fire",
             filtered: false,
         },
         water: {
             label: "Nguyên tố Nước",
             domain: "Trực giác, thấu cảm & chiều sâu",
             icon: "./assets/icons/water.svg",
+            elKey: "water",
             filtered: false,
         },
         air: {
             label: "Nguyên tố Khí",
             domain: "Sáng tạo, ngôn từ & linh hoạt",
             icon: "./assets/icons/sparkle.svg",
+            elKey: "",
             filtered: true,
         },
         earth: {
             label: "Nguyên tố Đất",
             domain: "Kỷ luật, nền tảng & thịnh vượng",
             icon: "./assets/icons/earth.svg",
+            elKey: "earth",
             filtered: false,
         },
         metal: {
             label: "Nguyên tố Kim",
             domain: "Tầm nhìn, tinh túy & bền vững",
             icon: "./assets/icons/metal.svg",
+            elKey: "metal",
             filtered: false,
         },
     };
@@ -90,6 +111,17 @@
         return `${STYLE_DIRS.style1}/${card.slug}.${ext}`;
     };
 
+    const getCardFallbackChain = (card) => {
+        const urls = [];
+        if (activeStyle === "style2" && ENABLE_STYLE_SWITCH) {
+            urls.push(getCardImgUrl(card, CARD_IMG_EXT, "style2"));
+            urls.push(getCardImgUrl(card, FALLBACK_IMG_EXT, "style2"));
+        }
+        urls.push(getCardImgUrl(card, CARD_IMG_EXT, "style1"));
+        urls.push(getCardImgUrl(card, FALLBACK_IMG_EXT, "style1"));
+        return [...new Set(urls.filter(Boolean))];
+    };
+
     const getDetailHref = (card) => `./numerology-detail.html?slug=${encodeURIComponent(card.slug)}&num=${card.number}`;
 
     const renderRelatedCards = (card) => {
@@ -103,7 +135,6 @@
             return;
         }
 
-        // Ưu tiên giữ lá gốc (1-9) nếu đang xem số hợp, sau đó lấy các số gần nhất
         const curIdx = sameRoot.findIndex((c) => c.id === card.id);
         const picked = [];
         const seen = new Set([card.id]);
@@ -114,8 +145,7 @@
             picked.push(rootCard);
         }
 
-        const offsets = [1, -1, 2, -2, 3, -3];
-        offsets.forEach((step) => {
+        [1, -1, 2, -2, 3, -3].forEach((step) => {
             if (picked.length >= 4) return;
             const candidate = sameRoot[(curIdx + step + sameRoot.length) % sameRoot.length];
             if (candidate && !seen.has(candidate.id)) {
@@ -124,17 +154,22 @@
             }
         });
 
+        const safeLetters = Array.isArray(card.letters) ? card.letters.join(" • ") : "";
         setText("nmd-related-heading", `Các Lá Bài Cùng Tần Số Gốc ${card.root_number}`);
         setText(
             "nmd-related-sub",
-            `Những sắc thái khác nhau cùng rút gọn về năng lượng gốc Số ${card.root_number} (${card.letters.join(" • ")})`,
+            safeLetters
+                ? `Những sắc thái khác nhau cùng rút gọn về năng lượng gốc Số ${card.root_number} (${safeLetters})`
+                : `Những sắc thái khác nhau cùng rút gọn về năng lượng gốc Số ${card.root_number}`,
         );
 
         gridEl.innerHTML = picked
             .slice(0, 4)
             .map((target) => {
-                const primaryUrl = getCardImgUrl(target, CARD_IMG_EXT);
-                const fallbackUrl = getCardImgUrl(target, FALLBACK_IMG_EXT, "style1");
+                const chain = getCardFallbackChain(target);
+                const primaryUrl = chain[0] || "";
+                const fallback1 = chain[1] || "";
+                const fallback2 = chain[2] || "";
                 const numStr = pad(target.number);
                 const groupLabel = target.group?.label || GROUP_META[target.group?.code]?.label || "";
 
@@ -153,7 +188,7 @@
                                 loading="lazy"
                                 decoding="async"
                                 class="num-rel-card__img"
-                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}"
+                                onerror="if(!this.dataset.fb&&'${fallback1}'){this.dataset.fb='1';this.src='${fallback1}';}else if(this.dataset.fb==='1'&&'${fallback2}'){this.dataset.fb='2';this.src='${fallback2}';}else{this.onerror=null;this.hidden=true;this.closest('.num-rel-card__thumb')?.classList.add('is-img-missing');}"
                             />
                             <span class="num-rel-card__badge">#${numStr} • ${escapeHtml(target.label)}</span>
                         </div>
@@ -170,32 +205,22 @@
     const renderSidebarList = () => {
         const listEl = document.getElementById("nmd-sidebar-list");
         const countEl = document.getElementById("nmd-sidebar-count");
-        const searchVal = (document.getElementById("nmd-sidebar-search")?.value || "").trim().toLowerCase();
+        const qNorm = normalizeSearch(document.getElementById("nmd-sidebar-search")?.value || "");
         if (!listEl) return;
 
         const filtered = numerologyCards.filter((c) => {
             const groupCode = c.group?.code || "compound";
             if (activeFilter !== "all" && groupCode !== activeFilter) return false;
-            if (searchVal) {
-                const haystack = [
-                    pad(c.number),
-                    String(c.number),
-                    c.label,
-                    c.title,
-                    c.archetype,
-                    c.planet,
-                    c.group?.label || "",
-                    (c.letters || []).join(" "),
-                    (c.keywords || []).join(" "),
-                ]
-                    .join(" ")
-                    .toLowerCase();
-                if (!haystack.includes(searchVal)) return false;
-            }
-            return true;
+            if (!qNorm) return true;
+            return c.__searchBlob.includes(qNorm);
         });
 
         if (countEl) countEl.textContent = `${filtered.length} lá`;
+
+        if (!filtered.length) {
+            listEl.innerHTML = `<p class="detail-sidebar__empty">Không tìm thấy lá Thần Số Học nào khớp từ khóa hiện tại.</p>`;
+            return;
+        }
 
         listEl.innerHTML = filtered
             .map((c) => {
@@ -248,7 +273,6 @@
             descMeta.content = `Luận giải Thần Số Học Số ${numStr} ${card.title} (${groupLabel} • ${card.archetype}): ${card.description}`;
         }
 
-        // Prev / Next
         const idx = numerologyCards.findIndex((c) => c.id === card.id);
         const prevCard = numerologyCards[(idx - 1 + numerologyCards.length) % numerologyCards.length];
         const nextCard = numerologyCards[(idx + 1) % numerologyCards.length];
@@ -268,7 +292,6 @@
             }
         }
 
-        // Badges Top Bar
         const groupBadge = document.getElementById("nmd-group-badge");
         if (groupBadge) {
             groupBadge.textContent = groupLabel;
@@ -276,36 +299,43 @@
         }
         setText("nmd-id-badge", `Số #${numStr} / ${numerologyCards.length}`);
 
-        // Hero Card Shell & Poster Image
         const cardShell = document.getElementById("nmd-card-shell");
         if (cardShell) {
             cardShell.dataset.groupCode = groupCode;
             cardShell.dataset.element = card.element || "fire";
+            cardShell.classList.remove("is-img-missing");
         }
 
-        const primarySrc = getCardImgUrl(card, CARD_IMG_EXT);
-        const fallbackSrc = getCardImgUrl(card, FALLBACK_IMG_EXT, "style1");
+        const posterEl = document.getElementById("nmd-poster-figure");
         const caption = card.artwork?.focal_object
             ? `Số ${numStr} • ${card.title} (${card.archetype}) — ${card.artwork.focal_object}`
             : `Số ${numStr} • ${card.title} (${card.archetype})`;
 
-        const heroImg = document.getElementById("nmd-hero-img");
-        if (heroImg) {
-            delete heroImg.dataset.fb;
-            heroImg.onerror = () => {
-                if (heroImg.dataset.fb) return;
-                heroImg.dataset.fb = "1";
-                heroImg.src = fallbackSrc;
-            };
-            heroImg.src = primarySrc;
-            heroImg.alt = card.artwork?.alt || `Lá bài Thần Số Học Số ${numStr} - ${card.title}`;
-        }
-
-        const posterEl = document.getElementById("nmd-poster-figure");
         if (posterEl) {
+            posterEl.classList.remove("is-img-missing");
             posterEl.dataset.caption = caption;
             posterEl.setAttribute("aria-label", `Phóng to ${caption}`);
             posterEl.title = `Bấm hoặc nhấn Enter để phóng to — ${caption}`;
+        }
+
+        const heroImg = document.getElementById("nmd-hero-img");
+        if (heroImg) {
+            const chain = getCardFallbackChain(card);
+            let step = 0;
+            heroImg.hidden = false;
+            heroImg.onerror = () => {
+                step++;
+                if (step < chain.length) {
+                    heroImg.src = chain[step];
+                    return;
+                }
+                heroImg.onerror = null;
+                heroImg.hidden = true;
+                posterEl?.classList.add("is-img-missing");
+                cardShell?.classList.add("is-img-missing");
+            };
+            heroImg.src = chain[0] || "";
+            heroImg.alt = card.artwork?.alt || `Lá bài Thần Số Học Số ${numStr} - ${card.title}`;
         }
 
         const keywordsMeta = document.getElementById("nmd-schema-keywords");
@@ -313,17 +343,16 @@
             keywordsMeta.content = [...(card.keywords || []), card.title, card.archetype, "Thần Số Học"].join(", ");
         }
 
-        // Cột phải Hero
         setText("nmd-group-eyebrow", `${groupLabel} • ${card.archetype}`);
         setText("nmd-main-title", `Số ${numStr} • ${card.title}`);
         setText("nmd-subtitle", `La Mã ${card.label} • Số gốc ${card.root_number} • Hành tinh ${card.planet}`);
 
         const metaGroupPill = document.getElementById("nmd-meta-group-pill");
         if (metaGroupPill) {
-            metaGroupPill.textContent = `✦ ${groupLabel}`;
+            metaGroupPill.innerHTML = `${ico("sparkle")} <span>${escapeHtml(groupLabel)}</span>`;
             metaGroupPill.dataset.groupCode = groupCode;
         }
-        setText("nmd-meta-letters-pill", `Chữ cái: ${lettersText}`);
+        setText("nmd-meta-letters-pill", lettersText ? `Chữ cái: ${lettersText}` : `Số gốc: ${card.root_number}`);
 
         const kwListEl = document.getElementById("nmd-keywords-list");
         if (kwListEl) {
@@ -346,12 +375,11 @@
         setText("nmd-hero-desc", card.description);
         setText("nmd-hero-archetype", `— Nguyên mẫu: ${card.archetype} • ${card.planet}`);
 
-        // 4 Thẻ thông số
         setText("nmd-stat-group", groupLabel);
         setText("nmd-stat-group-sub", groupMeta.sub);
 
         setText("nmd-stat-root", `Số gốc ${card.root_number} • ${card.label}`);
-        setText("nmd-stat-letters", `Chữ cái: ${lettersText}`);
+        setText("nmd-stat-letters", lettersText ? `Chữ cái: ${lettersText}` : "Năng lượng gốc Pythagoras");
 
         setText("nmd-stat-planet", card.planet);
         setText("nmd-stat-archetype", card.archetype);
@@ -360,16 +388,22 @@
         if (elemIconEl) {
             elemIconEl.src = elemMeta.icon;
             elemIconEl.classList.toggle("is-filtered", Boolean(elemMeta.filtered));
+            elemIconEl.classList.toggle("el-icon", Boolean(elemMeta.elKey));
+            if (elemMeta.elKey) elemIconEl.dataset.element = elemMeta.elKey;
+            else delete elemIconEl.dataset.element;
         }
         setText("nmd-stat-element", elemMeta.label);
         setText("nmd-stat-domain", elemMeta.domain);
 
-        // Luận giải Bento 2 trên – 1 dưới
         setText("nmd-article-tag", `${groupLabel} • Số gốc ${card.root_number}`);
         setText("nmd-body-desc", card.description);
         setText(
             "nmd-body-symbol",
-            `Hình tượng trung tâm trên thẻ bài là ${card.artwork?.focal_object || card.title}, cộng hưởng cùng hành tinh ${card.planet} và ${elemMeta.label}. Trong bảng quy đổi chữ cái Pythagoras, tần số gốc ${card.root_number} tương ứng với nhóm chữ cái ${lettersText}.`,
+            `Hình tượng trung tâm trên thẻ bài là ${card.artwork?.focal_object || card.title}, cộng hưởng cùng hành tinh ${card.planet} và ${elemMeta.label}.${
+                lettersText
+                    ? ` Trong bảng quy đổi chữ cái Pythagoras, tần số gốc ${card.root_number} tương ứng với nhóm chữ cái ${lettersText}.`
+                    : ""
+            }`,
         );
         setText("nmd-body-lesson", card.lesson);
 
@@ -384,10 +418,29 @@
             .then((r) => (r.ok ? r.json() : []))
             .catch(() => []);
 
-        numerologyCards = Array.isArray(rawList) ? rawList : [];
-        if (!numerologyCards.length) return;
+        if (!Array.isArray(rawList) || !rawList.length) return;
 
-        // Kích hoạt công tắc đổi 2 Style nếu đã bật cờ
+        numerologyCards = rawList.map((c) => {
+            const elemMeta = ELEMENT_META[c.element] || ELEMENT_META.fire;
+            return {
+                ...c,
+                __searchBlob: normalizeSearch(
+                    [
+                        pad(c.number),
+                        String(c.number),
+                        c.label,
+                        c.title,
+                        c.archetype,
+                        c.planet,
+                        c.group?.label || "",
+                        elemMeta.label,
+                        (c.letters || []).join(" "),
+                        (c.keywords || []).join(" "),
+                    ].join(" "),
+                ),
+            };
+        });
+
         const styleSwitchEl = document.getElementById("nmd-style-switch");
         if (styleSwitchEl && ENABLE_STYLE_SWITCH) {
             styleSwitchEl.hidden = false;
@@ -421,11 +474,12 @@
 
         renderActiveCard(targetCard);
 
-        // Lightbox phóng to thẻ bài
         const posterEl = document.getElementById("nmd-poster-figure");
         const openPosterLightbox = () => {
+            if (posterEl?.classList.contains("is-img-missing")) return;
             const heroImg = document.getElementById("nmd-hero-img");
             const imgSrc = heroImg?.currentSrc || heroImg?.src;
+            if (!imgSrc) return;
             lightbox.open(imgSrc, posterEl?.dataset.caption || "", {
                 defaultAlt: "Thẻ bài Thần Số Học",
             });
@@ -434,7 +488,6 @@
         posterEl?.addEventListener("click", openPosterLightbox);
         bindActivateKey(posterEl, openPosterLightbox);
 
-        // Tìm kiếm & lọc 60 lá trên Sidebar
         document.getElementById("nmd-sidebar-search")?.addEventListener("input", renderSidebarList);
 
         document.querySelectorAll("#nmd-sidebar-filters [data-nmd-filter]").forEach((btn) => {

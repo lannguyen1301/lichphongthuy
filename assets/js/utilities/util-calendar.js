@@ -1,7 +1,7 @@
 // assets/js/utilities/util-calendar.js
-// Mục 2 (Đổi ngày Âm-Dương dùng chung createBentoDatePicker Hướng A + Tháng Nhuận + 6 Modal riêng),
-// Mục 3 (24 Tiết khí nối SolarTermsShared + TermModal + Đếm ngược tiết kế tiếp),
-// Mục 7 (Đếm số ngày phân rã Năm/Tháng/Ngày + Đảo mốc + Cộng/Trừ ngày với chip mốc nhanh)
+// Mục 2 (Đổi ngày Âm-Dương dùng BentoPicker Hướng A + Tháng Nhuận + 6 Modal chuẩn sao Hoàng/Hắc Đạo),
+// Mục 3 (24 Tiết khí chuẩn kinh độ Mặt Trời từng năm + kẹp biên 1900-2100 + hỗ trợ ?term=),
+// Mục 7 (Bento 12 cột bất đối xứng + Ngày công văn phòng + Ngày quan trọng & Lễ Tết + Animation)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
@@ -18,12 +18,152 @@
         createBentoDatePicker,
     } = Hub;
 
+    const MIN_YEAR = 1900;
+    const MAX_YEAR = 2100;
+    const SHORT_WEEKDAYS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+    const REDUCE_MOTION = () => window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+    // Các dịp văn hóa / sự kiện Dương lịch & Cổ truyền Âm lịch để làm nổi bật trong thẻ Ngày Quan Trọng
+    const SOLAR_CULTURAL_EVENTS = [
+        { d: 14, m: 2, name: "Lễ Tình nhân (Valentine)", tag: "Sự kiện" },
+        { d: 8, m: 3, name: "Quốc tế Phụ nữ (08/03)", tag: "Sự kiện" },
+        { d: 1, m: 6, name: "Quốc tế Thiếu nhi (01/06)", tag: "Sự kiện" },
+        { d: 20, m: 10, name: "Ngày Phụ nữ Việt Nam", tag: "Sự kiện" },
+        { d: 20, m: 11, name: "Ngày Nhà giáo Việt Nam", tag: "Sự kiện" },
+        { d: 22, m: 12, name: "Ngày thành lập QĐND VN", tag: "Sự kiện" },
+        { d: 24, m: 12, name: "Lễ Giáng sinh (Noel)", tag: "Sự kiện" },
+    ];
+
+    const LUNAR_CULTURAL_EVENTS = [
+        { d: 15, m: 1, name: "Rằm Tháng Giêng (Nguyên Tiêu)", tag: "Âm lịch" },
+        { d: 3, m: 3, name: "Tết Hàn Thực (03/03 ÂL)", tag: "Cổ truyền" },
+        { d: 15, m: 4, name: "Lễ Phật Đản (15/04 ÂL)", tag: "Cổ truyền" },
+        { d: 5, m: 5, name: "Tết Đoan Ngọ (05/05 ÂL)", tag: "Cổ truyền" },
+        { d: 15, m: 7, name: "Lễ Vu Lan (15/07 ÂL)", tag: "Cổ truyền" },
+        { d: 15, m: 8, name: "Tết Trung Thu (15/08 ÂL)", tag: "Cổ truyền" },
+        { d: 23, m: 12, name: "Ông Công Ông Táo (23/12 ÂL)", tag: "Cổ truyền" },
+    ];
+
     const getElementKey = (elementInfo) => {
         if (!elementInfo) return "earth";
         if (elementInfo.key) return elementInfo.key;
         const iconName = String(elementInfo.icon || "").toLowerCase();
         const match = iconName.match(/(metal|wood|water|fire|earth)/);
         return match ? match[1] : "earth";
+    };
+
+    const getFortuneBadgeLabel = (info) => {
+        if (!info) return "Ngày Bình Thường";
+        if (info.fortuneLabel) return info.fortuneLabel;
+        if (info.fortuneStatus === "good") return "Ngày Hoàng Đạo";
+        if (info.fortuneStatus === "bad") return "Ngày Hắc Đạo";
+        return "Ngày Bình Thường";
+    };
+
+    const getTooltipEdgeClass = (idx, cols = 3) => {
+        const col = idx % cols;
+        if (col === 0) return " has-bento-tooltip--left";
+        if (col === cols - 1) return " has-bento-tooltip--right";
+        return "";
+    };
+
+    const toIsoDate = (dateObj) => `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+
+    const formatViShortDate = (dateObj) =>
+        `${pad(dateObj.getDate())}/${pad(dateObj.getMonth() + 1)}/${dateObj.getFullYear()}`;
+
+    const formatViLongDate = (dateObj) =>
+        new Intl.DateTimeFormat("vi-VN", {
+            weekday: "long",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+        }).format(dateObj);
+
+    const replayAnimClass = (elOrId, cls) => {
+        if (REDUCE_MOTION()) return;
+        const el = typeof elOrId === "string" ? document.getElementById(elOrId) : elOrId;
+        if (!el) return;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+    };
+
+    // Hiệu ứng chuyển số mượt ~260ms cho các ô thống kê Tab 7
+    const numberAnimFrames = new Map();
+    const animateNumberText = (id, targetNum, { pulse = false } = {}) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const finalNum = Number(targetNum) || 0;
+
+        if (numberAnimFrames.has(id)) {
+            cancelAnimationFrame(numberAnimFrames.get(id));
+            numberAnimFrames.delete(id);
+        }
+
+        const prevNum = Number(el.dataset.numVal);
+        el.dataset.numVal = String(finalNum);
+
+        if (pulse && Number.isFinite(prevNum) && prevNum !== finalNum) {
+            replayAnimClass(el, "is-pulsing");
+        }
+
+        if (REDUCE_MOTION() || !Number.isFinite(prevNum) || prevNum === finalNum) {
+            el.textContent = finalNum.toLocaleString("vi-VN");
+            return;
+        }
+
+        const startTime = performance.now();
+        const duration = 260;
+
+        const step = (now) => {
+            const progress = Math.min(1, (now - startTime) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = Math.round(prevNum + (finalNum - prevNum) * eased);
+            el.textContent = current.toLocaleString("vi-VN");
+            if (progress < 1) {
+                numberAnimFrames.set(id, requestAnimationFrame(step));
+            } else {
+                numberAnimFrames.delete(id);
+            }
+        };
+        numberAnimFrames.set(id, requestAnimationFrame(step));
+    };
+
+    const flashCopyButton = (btnId, labelId, defaultText, copiedText = "Đã sao chép ✓") => {
+        const btn = document.getElementById(btnId);
+        const label = document.getElementById(labelId);
+        if (!btn || !label) return;
+        btn.classList.add("is-copied");
+        label.textContent = copiedText;
+        clearTimeout(btn.__copyTimer);
+        btn.__copyTimer = setTimeout(() => {
+            btn.classList.remove("is-copied");
+            label.textContent = defaultText;
+        }, 1800);
+    };
+
+    const copyTextFallback = async (text) => {
+        if (typeof window.AppUtils?.copyText === "function") {
+            return window.AppUtils.copyText(text);
+        }
+        if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+        return false;
+    };
+
+    const isOffDay = (dateObj, workweek, excludeHolidays) => {
+        const dow = dateObj.getDay();
+        if (dow === 0) return { off: true, reason: "Chủ Nhật" };
+        if (dow === 6 && workweek === "mon-fri") return { off: true, reason: "Thứ Bảy" };
+        if (excludeHolidays && window.LunarEngine?.getVietnamPublicHolidays) {
+            const holidays = window.LunarEngine.getVietnamPublicHolidays(dateObj.getFullYear());
+            const holName = holidays.get(toIsoDate(dateObj));
+            if (holName) return { off: true, reason: holName };
+        }
+        return { off: false, reason: "" };
     };
 
     // ==================== MỤC 2: ĐỔI NGÀY ÂM ⇄ DƯƠNG TẠI CHỖ ====================
@@ -39,12 +179,11 @@
         const isLunarInput = ucMode === "lunar2solar";
 
         if (segEl) {
-            segEl.style.setProperty("--seg-index", isLunarInput ? "1" : "0");
-            segEl.querySelectorAll("[data-uc-mode]").forEach((btn) => {
-                const isMatch = btn.dataset.ucMode === ucMode;
-                btn.classList.toggle("is-active", isMatch);
-                btn.setAttribute("aria-selected", String(isMatch));
-            });
+            if (typeof window.BentoPicker?.syncSegmented === "function") {
+                window.BentoPicker.syncSegmented(segEl, isLunarInput ? 1 : 0);
+            } else {
+                segEl.style.setProperty("--seg-index", isLunarInput ? "1" : "0");
+            }
         }
 
         if (leapWrap) leapWrap.hidden = !isLunarInput;
@@ -108,7 +247,8 @@
         const isoDate = `${sYear}-${pad(sMonth)}-${pad(sDay)}`;
         const elemKey = getElementKey(info.elementInfo);
         const lunarLeapTag = info.lunarLeap ? " (Nhuận)" : "";
-        lastConvertedContext = { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag };
+        const fortuneFull = getFortuneBadgeLabel(info);
+        lastConvertedContext = { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag, fortuneFull };
 
         const cards = [
             {
@@ -135,7 +275,7 @@
             },
             {
                 key: "canchi",
-                badge: info.fortuneStatus === "good" ? "Ngày Hoàng Đạo" : "Can Chi & Xung Hợp",
+                badge: fortuneFull,
                 icon: `./assets/icons/zodiac/${info.zodiacFile}.svg`,
                 filtered: true,
                 elementKey: "",
@@ -189,10 +329,12 @@
                         const watermarkAttrs = c.elementKey
                             ? `class="util-bento-item__watermark el-icon" data-element="${escapeHtml(c.elementKey)}"`
                             : `class="util-bento-item__watermark"`;
+                        const edgeCls = getTooltipEdgeClass(idx, 3);
 
                         return `
                             <article
-                                class="util-bento-item ${idx < 2 ? "is-current-highlight" : ""} has-bento-tooltip"
+                                class="util-bento-item util-bento-item--reveal ${idx < 2 ? "is-current-highlight" : ""} has-bento-tooltip${edgeCls}"
+                                style="--reveal-delay: ${idx * 35}ms"
                                 data-conv-card="${c.key}"
                                 role="button"
                                 tabindex="0"
@@ -214,7 +356,7 @@
                                 <p class="util-bento-item__desc">${escapeHtml(c.desc)}</p>
                                 <footer class="util-bento-item__foot">
                                     <span>${escapeHtml(c.foot)}</span>
-                                    <span aria-hidden="true">&#8594;</span>
+                                    <i class="util-ico util-ico--sm util-ico--arrow-right util-milestone-row__arrow" aria-hidden="true"></i>
                                 </footer>
                                 ${buildBentoTooltipHtml(c.title, `${c.sub}. ${c.desc}`, `✦ Bấm để mở thẻ ${c.badge}`)}
                             </article>
@@ -227,7 +369,7 @@
 
     const openConverterCardModal = (cardKey) => {
         if (!lastConvertedContext) return;
-        const { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag } = lastConvertedContext;
+        const { info, sDay, sMonth, sYear, isoDate, elemKey, lunarLeapTag, fortuneFull } = lastConvertedContext;
         const solarStr = `${pad(sDay)}/${pad(sMonth)}/${sYear}`;
         const lunarStr = `${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${lunarLeapTag}`;
 
@@ -264,12 +406,17 @@
             },
             canchi: {
                 category: "Can Chi & Xung Hợp 12 Con Giáp",
-                title: `Ngày ${info.dayCanChi} (${info.fortuneStatus === "good" ? "Hoàng Đạo" : "Hắc Đạo"})`,
+                title: `Ngày ${info.dayCanChi} (${fortuneFull})`,
                 visualHtml: `<img src="./assets/icons/zodiac/${info.zodiacFile}.svg" alt="" /><strong>Ngày ${info.dayCanChi}</strong>`,
                 isFilteredVisual: true,
-                pills: [`Trực ${info.trucObj.name}`, `Hợp: ${info.ageHarmony.good}`, `Xung: ${info.ageHarmony.bad}`],
+                pills: [
+                    fortuneFull,
+                    `Trực ${info.trucObj.name}`,
+                    `Hợp: ${info.ageHarmony.good}`,
+                    `Xung: ${info.ageHarmony.bad}`,
+                ],
                 box1Title: "Tuổi Hợp & Tuổi Xung trong ngày",
-                desc: `Ngày ${info.dayCanChi} hòa hợp với các tuổi ${info.ageHarmony.good}. Những người thuộc tuổi ${info.ageHarmony.bad} nên cân nhắc kỹ trước khi khởi sự việc trọng đại.`,
+                desc: `Ngày ${info.dayCanChi} trực sao ${fortuneFull}, hòa hợp với các tuổi ${info.ageHarmony.good}. Những người thuộc tuổi ${info.ageHarmony.bad} nên cân nhắc kỹ trước khi khởi sự việc trọng đại.`,
                 box2Title: "Luận giải Trực trong ngày",
                 advice: `Trực ${info.trucObj.name} (${info.trucObj.short}): ${info.trucObj.desc}`,
                 actionHref: "./bazi.html",
@@ -319,9 +466,10 @@
         openUtilModal(modalMap[cardKey] || modalMap.solar);
     };
 
-    // ==================== MỤC 3: TRA CỨU 24 TIẾT KHÍ (DÙNG CHUNG SolarTermsShared) ====================
+    // ==================== MỤC 3: TRA CỨU 24 TIẾT KHÍ (CHUẨN KINH ĐỘ MẶT TRỜI) ====================
     let stViewingYear = new Date().getFullYear();
     let stSeasonFilter = "all";
+    let pendingTermHighlight = "";
 
     const buildSolarTermCountdownNote = (termsList) => {
         const now = new Date();
@@ -331,39 +479,55 @@
 
         if (stViewingYear !== currentYear || !window.SolarTermsShared?.getTermRangeForDate) {
             return yearCC
-                ? `Năm ${stViewingYear} (${yearCC}) • Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`
-                : `Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`;
+                ? `Năm ${stViewingYear} (${yearCC}) • Ngày khởi tiết tính chuẩn thiên văn UTC+7 — bấm từng thẻ để mở luận giải dưỡng sinh`
+                : "Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự";
         }
 
         const activeRange = window.SolarTermsShared.getTermRangeForDate(now.getDate(), now.getMonth() + 1, currentYear);
+        const nextYearTerms = window.SolarTermsShared.getTermsForYear?.(currentYear + 1) || termsList;
+        const candidates = [];
 
-        const upcoming = termsList
-            .map((t) => {
-                let startObj = new Date(currentYear, t.m1 - 1, t.d1);
-                if (startObj <= todayStart) {
-                    startObj = new Date(currentYear + 1, t.m1 - 1, t.d1);
-                }
-                const diffDays = Math.round((startObj - todayStart) / 86400000);
-                return { term: t, startObj, diffDays };
-            })
-            .sort((a, b) => a.diffDays - b.diffDays)[0];
+        termsList.forEach((t) => {
+            const startObj = new Date(t.y1 || currentYear, t.m1 - 1, t.d1);
+            if (startObj > todayStart) {
+                candidates.push({ term: t, startObj, diffDays: Math.round((startObj - todayStart) / 86400000) });
+            }
+        });
+        nextYearTerms.forEach((t) => {
+            const startObj = new Date(t.y1 || currentYear + 1, t.m1 - 1, t.d1);
+            if (startObj > todayStart) {
+                candidates.push({ term: t, startObj, diffDays: Math.round((startObj - todayStart) / 86400000) });
+            }
+        });
+
+        candidates.sort((a, b) => a.diffDays - b.diffDays);
+        const upcoming = candidates[0];
 
         if (activeRange && upcoming) {
-            const nextDateStr = `${pad(upcoming.startObj.getDate())}/${pad(upcoming.startObj.getMonth() + 1)}/${upcoming.startObj.getFullYear()}`;
+            const nextDateStr = formatViShortDate(upcoming.startObj);
             return `Đang trong Tiết ${activeRange.name} (${activeRange.start} – ${activeRange.end}) • Còn ${upcoming.diffDays} ngày tới Tiết ${upcoming.term.name} (${nextDateStr})`;
         }
 
-        return `Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự`;
+        return "Rê chuột vào từng thẻ xem nhanh hoặc bấm để mở luận giải dưỡng sinh & hành sự";
     };
 
     const renderSolarTermsPanel = () => {
         const Shared = window.SolarTermsShared;
         const grid = document.getElementById("st-cards-grid");
+        stViewingYear = Math.min(MAX_YEAR, Math.max(MIN_YEAR, stViewingYear));
+
         setText("st-year-title", String(stViewingYear));
         setText("st-year-badge", `Năm ${stViewingYear}`);
+
+        const prevBtn = document.getElementById("st-prev-year");
+        const nextBtn = document.getElementById("st-next-year");
+        if (prevBtn) prevBtn.disabled = stViewingYear <= MIN_YEAR;
+        if (nextBtn) nextBtn.disabled = stViewingYear >= MAX_YEAR;
+
         if (!grid || !Shared?.TERMS_24) return;
 
-        const termsAll = Shared.TERMS_24;
+        const termsAll =
+            typeof Shared.getTermsForYear === "function" ? Shared.getTermsForYear(stViewingYear) : Shared.TERMS_24;
         setText("st-countdown-note", buildSolarTermCountdownNote(termsAll));
 
         const now = new Date();
@@ -376,17 +540,19 @@
         const filtered = termsAll.filter((t) => stSeasonFilter === "all" || t.seasonKey === stSeasonFilter);
 
         grid.innerHTML = filtered
-            .map((t) => {
+            .map((t, visibleIdx) => {
                 const isCur = Boolean(activeSlug && t.slug === activeSlug);
                 const iconPath = `./assets/icons/weather/${t.icon}`;
-                const startDateStr = `${pad(t.d1)}/${pad(t.m1)}/${stViewingYear}`;
-                const endYear = t.m2 < t.m1 ? stViewingYear + 1 : stViewingYear;
-                const endDateStr = `${pad(t.d2)}/${pad(t.m2)}/${endYear}`;
+                const startDateStr = t.start || `${pad(t.d1)}/${pad(t.m1)}/${stViewingYear}`;
+                const endYear = t.y2 || (t.m2 < t.m1 ? stViewingYear + 1 : stViewingYear);
+                const endDateStr = t.end || `${pad(t.d2)}/${pad(t.m2)}/${endYear}`;
                 const idx = termsAll.findIndex((x) => x.slug === t.slug);
+                const edgeCls = getTooltipEdgeClass(visibleIdx, 3);
 
                 return `
                     <article
-                        class="util-bento-item ${isCur ? "is-current-highlight" : ""} has-bento-tooltip"
+                        class="util-bento-item util-bento-item--reveal ${isCur ? "is-current-highlight" : ""} has-bento-tooltip${edgeCls}"
+                        style="--reveal-delay: ${Math.min(visibleIdx, 8) * 28}ms"
                         data-term-anim="${escapeHtml(t.animGroup || "wind")}"
                         data-st-idx="${idx}"
                         data-st-slug="${escapeHtml(t.slug)}"
@@ -410,7 +576,7 @@
                         <p class="util-bento-item__desc">${escapeHtml(t.meaning)}</p>
                         <footer class="util-bento-item__foot">
                             <span>Xem dưỡng sinh &amp; hành sự</span>
-                            <span aria-hidden="true">&#8594;</span>
+                            
                         </footer>
                         ${Shared.buildTooltipHtml(t, {
                             title: `Tiết ${t.name} (${startDateStr} – ${endDateStr})`,
@@ -421,13 +587,32 @@
                 `;
             })
             .join("");
+
+        if (pendingTermHighlight) {
+            const targetSlug = toSlug(pendingTermHighlight);
+            pendingTermHighlight = "";
+            const matchCard = grid.querySelector(`[data-st-slug="${targetSlug}"]`);
+            if (matchCard) {
+                setTimeout(() => {
+                    matchCard.scrollIntoView({ behavior: "smooth", block: "center" });
+                    matchCard.click();
+                }, 120);
+            }
+        }
     };
 
-    // ==================== MỤC 7: TÍNH KHOẢNG CÁCH & CỘNG / TRỪ NGÀY ====================
+    // ==================== MỤC 7: BENTO 12 CỘT, NGÀY CÔNG & NGÀY QUAN TRỌNG ====================
     let dateCalcMode = "add";
+    let ddWorkweek = "mon-fri";
+    let ddIncludeEnd = false;
+    let ddExcludeHolidays = true;
+    let asUnitMode = "calendar";
+    let asWorkweek = "mon-fri";
     let ddStartPicker = null;
     let ddEndPicker = null;
     let asBasePicker = null;
+    let lastDiffSummaryText = "";
+    let lastAddSubSummaryText = "";
 
     const calcCalendarBreakdown = (startDate, endDate) => {
         let a = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
@@ -458,6 +643,208 @@
         return { years, months, days, direction };
     };
 
+    const addCalendarOffset = (baseDate, dir, yOff, mOff, wOff, dOff) => {
+        const totalMonths = baseDate.getFullYear() * 12 + baseDate.getMonth() + dir * (yOff * 12 + mOff);
+        const targetYear = Math.floor(totalMonths / 12);
+        const targetMonth = ((totalMonths % 12) + 12) % 12;
+        const maxDayInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
+        const clampedDay = Math.min(baseDate.getDate(), maxDayInMonth);
+        return new Date(targetYear, targetMonth, clampedDay + dir * (wOff * 7 + dOff));
+    };
+
+    const addWorkdaysOffset = (baseDate, dir, workdaysCount, workweek) => {
+        const current = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+        let remaining = Math.max(0, Number(workdaysCount) || 0);
+        let skippedWeekends = 0;
+        let skippedHolidays = 0;
+        let guard = 0;
+
+        while (remaining > 0 && guard < 40000) {
+            guard++;
+            current.setDate(current.getDate() + dir);
+            const dow = current.getDay();
+            const isWknd = dow === 0 || (dow === 6 && workweek === "mon-fri");
+            if (isWknd) {
+                skippedWeekends++;
+                continue;
+            }
+            const holidays = window.LunarEngine?.getVietnamPublicHolidays?.(current.getFullYear());
+            if (holidays && holidays.has(toIsoDate(current))) {
+                skippedHolidays++;
+                continue;
+            }
+            remaining--;
+        }
+
+        return { target: current, skippedWeekends, skippedHolidays };
+    };
+
+    const findNearestWorkingDay = (dateObj, dir, workweek) => {
+        const step = dir < 0 ? -1 : 1;
+        const cursor = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        for (let i = 0; i < 30; i++) {
+            cursor.setDate(cursor.getDate() + step);
+            if (!isOffDay(cursor, workweek, true).off) return cursor;
+        }
+        return cursor;
+    };
+
+    // Thu thập danh sách Ngày Quan Trọng (Lễ Quốc gia + Cổ truyền + Văn hóa + Rằm/Mùng 1 nếu kỳ ngắn)
+    const collectImportantMilestones = (startDate, endDate, publicHolidayList) => {
+        const startMs = startDate.getTime();
+        const endMs = endDate.getTime();
+        const byIso = new Map();
+
+        // 1. Ưu tiên Lễ Quốc gia VN (được nghỉ lễ)
+        publicHolidayList.forEach((h) => {
+            byIso.set(h.iso, {
+                iso: h.iso,
+                time: h.time,
+                dateStr: h.dateStr,
+                weekday: h.weekday,
+                fullDateStr: h.fullDateStr,
+                name: h.name,
+                kind: "holiday",
+                tag: "Nghỉ lễ",
+            });
+        });
+
+        const yMin = startDate.getFullYear();
+        const yMax = Math.min(endDate.getFullYear(), yMin + 10);
+
+        const pushIfInRange = (dt, name, kind, tag) => {
+            const ms = dt.getTime();
+            if (ms < startMs || ms > endMs) return;
+            const iso = toIsoDate(dt);
+            if (byIso.has(iso)) return;
+            byIso.set(iso, {
+                iso,
+                time: ms,
+                dateStr: `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}`,
+                weekday: SHORT_WEEKDAYS[dt.getDay()],
+                fullDateStr: formatViShortDate(dt),
+                name,
+                kind,
+                tag,
+            });
+        };
+
+        // 2. Các dịp văn hóa Dương lịch & Cổ truyền Âm lịch
+        for (let y = yMin; y <= yMax; y++) {
+            SOLAR_CULTURAL_EVENTS.forEach((ev) => {
+                pushIfInRange(new Date(y, ev.m - 1, ev.d), ev.name, "cultural", ev.tag);
+            });
+
+            if (window.LunarEngine?.convertLunar2Solar) {
+                LUNAR_CULTURAL_EVENTS.forEach((ev) => {
+                    const s = window.LunarEngine.convertLunar2Solar(ev.d, ev.m, y, 0);
+                    if (s && s.sDay) {
+                        pushIfInRange(new Date(s.sYear, s.sMonth - 1, s.sDay), ev.name, "lunar", ev.tag);
+                    }
+                });
+            }
+        }
+
+        // 3. Nếu kỳ chọn ngắn (<= 70 ngày) và còn ít mốc -> bổ sung Mùng 1 & Rằm Âm lịch
+        const spanDays = Math.round((endMs - startMs) / 86400000);
+        if (spanDays >= 0 && spanDays <= 70 && byIso.size < 4 && window.LunarEngine?.convertSolar2Lunar) {
+            const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+            for (let i = 0; i <= spanDays; i++) {
+                const l = window.LunarEngine.convertSolar2Lunar(
+                    cursor.getDate(),
+                    cursor.getMonth() + 1,
+                    cursor.getFullYear(),
+                );
+                if (l.lunarDay === 1) {
+                    pushIfInRange(
+                        new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()),
+                        `Mùng 1 Tháng ${pad(l.lunarMonth)} Âm lịch`,
+                        "lunar",
+                        "Mùng 1",
+                    );
+                } else if (l.lunarDay === 15) {
+                    pushIfInRange(
+                        new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()),
+                        `Ngày Rằm Tháng ${pad(l.lunarMonth)} Âm lịch`,
+                        "lunar",
+                        "Ngày Rằm",
+                    );
+                }
+                cursor.setDate(cursor.getDate() + 1);
+            }
+        }
+
+        return Array.from(byIso.values()).sort((a, b) => a.time - b.time);
+    };
+
+    const analyzeOfficePeriod = (startDate, endDate, includeEnd, workweek, excludeHolidays) => {
+        let a = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate());
+        let b = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+        if (b < a) [a, b] = [b, a];
+
+        const endLimit = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+        if (!includeEnd) {
+            endLimit.setDate(endLimit.getDate() - 1);
+        }
+
+        let workdays = 0;
+        let saturdays = 0;
+        let sundays = 0;
+        let holidaysOffOnWorkday = 0;
+        const holidaysHit = [];
+
+        if (endLimit >= a) {
+            const totalSpan = Math.round((endLimit - a) / 86400000) + 1;
+            const cappedSpan = Math.min(totalSpan, 40000);
+            const cursor = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+
+            for (let i = 0; i < cappedSpan; i++) {
+                const dow = cursor.getDay();
+                const isSat = dow === 6;
+                const isSun = dow === 0;
+                const isWeekendOff = isSun || (isSat && workweek === "mon-fri");
+
+                if (isSat) saturdays++;
+                if (isSun) sundays++;
+
+                const iso = toIsoDate(cursor);
+                const holMap = window.LunarEngine?.getVietnamPublicHolidays?.(cursor.getFullYear());
+                const holName = holMap?.get(iso) || "";
+                if (holName) {
+                    holidaysHit.push({
+                        iso,
+                        time: cursor.getTime(),
+                        dateStr: `${pad(cursor.getDate())}/${pad(cursor.getMonth() + 1)}`,
+                        weekday: SHORT_WEEKDAYS[dow],
+                        fullDateStr: formatViShortDate(cursor),
+                        name: holName,
+                        onWeekend: isWeekendOff,
+                    });
+                }
+
+                if (!isWeekendOff) {
+                    if (excludeHolidays && holName) holidaysOffOnWorkday++;
+                    else workdays++;
+                }
+
+                cursor.setDate(cursor.getDate() + 1);
+            }
+        }
+
+        const weekendOffCount = workweek === "mon-fri" ? saturdays + sundays : sundays;
+        const milestones = endLimit >= a ? collectImportantMilestones(a, endLimit, holidaysHit) : [];
+        return {
+            workdays,
+            workHours: workdays * 8,
+            saturdays,
+            sundays,
+            weekendOffCount,
+            holidaysOffOnWorkday,
+            holidaysHit,
+            milestones,
+        };
+    };
+
     const computeDateDiff = () => {
         if (!ddStartPicker || !ddEndPicker) return;
         const s = ddStartPicker.getState();
@@ -465,48 +852,154 @@
 
         const d1 = new Date(s.year, s.month - 1, s.day);
         const d2 = new Date(e.year, e.month - 1, e.day);
-        const totalDays = Math.round(Math.abs(d2 - d1) / 86400000);
+        const rawDays = Math.round(Math.abs(d2 - d1) / 86400000);
+        const totalDays = ddIncludeEnd ? rawDays + 1 : rawDays;
         const totalHours = totalDays * 24;
         const totalMins = totalHours * 60;
         const weeks = Math.floor(totalDays / 7);
-        const months = Math.floor(totalDays / 30.4375);
-        const years = Math.floor(totalDays / 365.25);
 
-        const bd = calcCalendarBreakdown(d1, d2);
+        const d2Eff = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+        if (ddIncludeEnd) {
+            if (d2Eff >= d1) d2Eff.setDate(d2Eff.getDate() + 1);
+            else d2Eff.setDate(d2Eff.getDate() - 1);
+        }
+        const bd = calcCalendarBreakdown(d1, d2Eff);
+        const exactTotalMonths = bd.years * 12 + bd.months;
+
         const parts = [];
         if (bd.years > 0) parts.push(`${bd.years} năm`);
         if (bd.months > 0) parts.push(`${bd.months} tháng`);
         if (bd.days > 0 || !parts.length) parts.push(`${bd.days} ngày`);
 
+        const baseDir = d2 > d1 ? 1 : d2 < d1 ? -1 : 0;
         const dirTag =
-            bd.direction > 0
-                ? "Mốc kết thúc sau mốc bắt đầu"
-                : bd.direction < 0
-                  ? "Mốc kết thúc trước mốc bắt đầu"
-                  : "Hai mốc trùng nhau";
+            baseDir > 0
+                ? ddIncludeEnd
+                    ? "Khoảng tới • Đã tính 2 đầu"
+                    : "Mốc kết thúc sau mốc đầu"
+                : baseDir < 0
+                  ? ddIncludeEnd
+                      ? "Khoảng lùi • Đã tính 2 đầu"
+                      : "Mốc kết thúc trước mốc đầu"
+                  : ddIncludeEnd
+                    ? "Trùng mốc (tính 1 ngày)"
+                    : "Hai mốc trùng nhau";
 
         setText("dd-breakdown-tag", dirTag);
+        setText("dd-hero-range-dates", `${formatViShortDate(d1)} → ${formatViShortDate(d2)}`);
         setText("dd-breakdown-text", parts.join(" "));
-        setText("dd-val-years", String(years));
-        setText("dd-val-months", String(months));
-        setText("dd-val-weeks", weeks.toLocaleString("vi-VN"));
-        setText("dd-val-days", totalDays.toLocaleString("vi-VN"));
-        setText("dd-val-hours", totalHours.toLocaleString("vi-VN"));
-        setText("dd-val-minutes", totalMins.toLocaleString("vi-VN"));
+        animateNumberText("dd-val-years", bd.years);
+        animateNumberText("dd-val-months", exactTotalMonths);
+        animateNumberText("dd-val-weeks", weeks);
+        animateNumberText("dd-val-days", totalDays, { pulse: true });
+        animateNumberText("dd-val-hours", totalHours);
+        animateNumberText("dd-val-minutes", totalMins);
         setText("dd-total-days-badge", `Tổng cộng: ${totalDays.toLocaleString("vi-VN")} ngày`);
 
+        // Phân tích Ngày công & Ngày Quan Trọng
+        const office = analyzeOfficePeriod(d1, d2, ddIncludeEnd, ddWorkweek, ddExcludeHolidays);
+        animateNumberText("dd-workdays-val", office.workdays);
+        setText(
+            "dd-workdays-hours",
+            `Tương đương ${office.workHours.toLocaleString("vi-VN")} giờ công hành chính (8h/ngày • ${ddWorkweek === "mon-fri" ? "T2–T6" : "T2–T7"})`,
+        );
+        animateNumberText("dd-weekend-val", office.weekendOffCount);
+        setText(
+            "dd-weekend-detail",
+            ddWorkweek === "mon-fri"
+                ? `Gồm ${office.saturdays} Thứ Bảy & ${office.sundays} Chủ Nhật`
+                : `Gồm ${office.sundays} Chủ Nhật (${office.saturdays} T7 đi làm)`,
+        );
+
+        const workPct = totalDays > 0 ? Math.min(100, Math.round((office.workdays / totalDays) * 100)) : 0;
+        const wkndPct = totalDays > 0 ? Math.min(100, Math.round((office.weekendOffCount / totalDays) * 100)) : 0;
+        const holPct = totalDays > 0 ? Math.max(0, 100 - workPct - wkndPct) : 0;
+
+        setText("dd-workdays-pct", `${workPct}% kỳ`);
+        setText("dd-weekend-pct", `${wkndPct}% kỳ`);
+        setText("dd-ratio-legend", `${workPct}% làm việc • ${wkndPct}% cuối tuần • ${holPct}% nghỉ lễ`);
+
+        const setWidth = (id, pct) => {
+            const el = document.getElementById(id);
+            if (el) el.style.width = `${pct}%`;
+        };
+        setWidth("dd-workdays-bar", workPct);
+        setWidth("dd-weekend-bar", wkndPct);
+        setWidth("dd-ratio-work", workPct);
+        setWidth("dd-ratio-weekend", wkndPct);
+        setWidth("dd-ratio-holiday", holPct);
+
+        // Render danh sách Ngày Quan Trọng & Lễ Tết nổi bật
+        const otherCount = Math.max(0, office.milestones.length - office.holidaysHit.length);
+        setText("dd-holiday-count", `${office.holidaysHit.length} lễ nghỉ`);
+        setText(
+            "dd-milestone-sub",
+            office.milestones.length
+                ? `Gồm ${office.holidaysHit.length} Lễ Quốc gia & ${otherCount} dịp đáng chú ý (bấm xem tờ lịch):`
+                : "Không có ngày lễ hay dịp đặc biệt nào rơi trong khoảng này.",
+        );
+
+        const holListEl = document.getElementById("dd-holiday-list");
+        if (holListEl) {
+            if (!office.milestones.length) {
+                holListEl.innerHTML = `<div class="util-milestone-empty">Kỳ đã chọn chưa đi qua dịp lễ hoặc ngày đặc biệt nào.</div>`;
+            } else {
+                const maxShow = 6;
+                const shown = office.milestones.slice(0, maxShow);
+                const extra = office.milestones.length - shown.length;
+
+                holListEl.innerHTML =
+                    shown
+                        .map((m, idx) => {
+                            const isHoliday = m.kind === "holiday";
+                            return `
+                                <a
+                                    href="./day.html?date=${encodeURIComponent(m.iso)}"
+                                    class="util-milestone-row util-milestone-row--${escapeHtml(m.kind)}"
+                                    style="--ms-delay: ${idx * 45}ms"
+                                    title="Mở chi tiết lịch ngày ${escapeHtml(m.fullDateStr)}"
+                                >
+                                    <span class="util-milestone-row__date">
+                                        <strong>${escapeHtml(m.dateStr)}</strong>
+                                        <small>${escapeHtml(m.weekday)}</small>
+                                    </span>
+                                    <span class="util-milestone-row__name">${escapeHtml(m.name)}</span>
+                                    <span class="util-milestone-row__badge">
+                                        ${isHoliday ? '<i class="util-milestone-row__dot" aria-hidden="true"></i>' : ""}
+                                        <span>${escapeHtml(m.tag)}</span>
+                                    </span>
+                                    <span class="util-milestone-row__arrow" aria-hidden="true">&#8594;</span>
+                                </a>
+                            `;
+                        })
+                        .join("") +
+                    (extra > 0
+                        ? `<div class="util-milestone-more">+ ${extra} ngày quan trọng khác trong khoảng thời gian này</div>`
+                        : "");
+            }
+        }
+
+        let startLunarText = "";
+        let endLunarText = "";
         if (window.LunarEngine) {
             const l1 = window.LunarEngine.getFullDayInfo(s.day, s.month, s.year);
             const l2 = window.LunarEngine.getFullDayInfo(e.day, e.month, e.year);
-            setText(
-                "dd-start-lunar-hint",
-                `Âm lịch: ${pad(l1.lunarDay)}/${pad(l1.lunarMonth)}/${l1.lunarYear}${l1.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l1.dayCanChi} (${l1.dayNapAm})`,
-            );
-            setText(
-                "dd-end-lunar-hint",
-                `Âm lịch: ${pad(l2.lunarDay)}/${pad(l2.lunarMonth)}/${l2.lunarYear}${l2.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l2.dayCanChi} (${l2.dayNapAm})`,
-            );
+            startLunarText = `${pad(l1.lunarDay)}/${pad(l1.lunarMonth)}/${l1.lunarYear}${l1.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l1.dayCanChi} (${l1.dayNapAm})`;
+            endLunarText = `${pad(l2.lunarDay)}/${pad(l2.lunarMonth)}/${l2.lunarYear}${l2.lunarLeap ? " (Nhuận)" : ""} • Ngày ${l2.dayCanChi} (${l2.dayNapAm})`;
+            setText("dd-start-lunar-hint", `Âm lịch: ${startLunarText}`);
+            setText("dd-end-lunar-hint", `Âm lịch: ${endLunarText}`);
         }
+
+        lastDiffSummaryText = [
+            `Khoảng thời gian: ${formatViShortDate(d1)} → ${formatViShortDate(d2)}${ddIncludeEnd ? " (tính cả 2 đầu)" : ""}`,
+            `• Tổng cộng: ${totalDays.toLocaleString("vi-VN")} ngày (${parts.join(" ")})`,
+            `• Ngày làm việc (${ddWorkweek === "mon-fri" ? "T2–T6" : "T2–T7"}${ddExcludeHolidays ? ", đã trừ Lễ VN" : ""}): ${office.workdays.toLocaleString("vi-VN")} ngày (${office.workHours.toLocaleString("vi-VN")} giờ công)`,
+            `• Nghỉ cuối tuần: ${office.weekendOffCount} ngày | Lễ Quốc gia VN: ${office.holidaysHit.length} ngày`,
+            startLunarText ? `• Âm lịch mốc đầu: ${startLunarText}` : "",
+            endLunarText ? `• Âm lịch mốc cuối: ${endLunarText}` : "",
+        ]
+            .filter(Boolean)
+            .join("\n");
     };
 
     const sanitizeStepperInt = (id, maxVal) => {
@@ -530,6 +1023,36 @@
         });
     };
 
+    const syncAddSubUnitUi = () => {
+        const isWork = asUnitMode === "workdays";
+        const unitSeg = document.getElementById("as-unit-mode-seg");
+        const wwWrap = document.getElementById("as-workweek-wrap");
+        const wwSeg = document.getElementById("as-workweek-seg");
+        const gridEl = document.getElementById("as-stepper-grid");
+
+        if (unitSeg && typeof window.BentoPicker?.syncSegmented === "function") {
+            window.BentoPicker.syncSegmented(unitSeg, isWork ? 1 : 0);
+        }
+        if (wwWrap) wwWrap.hidden = !isWork;
+        if (wwSeg && typeof window.BentoPicker?.syncSegmented === "function") {
+            window.BentoPicker.syncSegmented(wwSeg, asWorkweek === "mon-sat" ? 1 : 0);
+        }
+
+        document.querySelectorAll("#as-stepper-grid [data-as-calendar-only]").forEach((box) => {
+            box.hidden = isWork;
+        });
+        if (gridEl) {
+            gridEl.classList.toggle("util-stepper-grid--4cols", !isWork);
+            gridEl.classList.toggle("util-stepper-grid--2cols", isWork);
+        }
+
+        const actionWord = dateCalcMode === "sub" ? "trừ" : "cộng";
+        setText("as-label-years", `Số năm ${actionWord}`);
+        setText("as-label-months", `Số tháng ${actionWord}`);
+        setText("as-label-weeks", isWork ? `Số tuần làm việc ${actionWord}` : `Số tuần ${actionWord}`);
+        setText("as-label-days", isWork ? `Số ngày làm việc ${actionWord}` : `Số ngày ${actionWord}`);
+    };
+
     const computeDateAddSub = () => {
         if (!asBasePicker) return;
         const b = asBasePicker.getState();
@@ -538,45 +1061,107 @@
         const wOff = sanitizeStepperInt("as-weeks", 500);
         const dOff = sanitizeStepperInt("as-days", 10000);
 
-        syncAddSubPresetActive(yOff, mOff, wOff, dOff);
+        syncAddSubPresetActive(asUnitMode === "workdays" ? 0 : yOff, asUnitMode === "workdays" ? 0 : mOff, wOff, dOff);
 
         const dir = dateCalcMode === "sub" ? -1 : 1;
-        const target = new Date(b.year + dir * yOff, b.month - 1 + dir * mOff, b.day + dir * (wOff * 7 + dOff));
+        const baseDate = new Date(b.year, b.month - 1, b.day);
+        let target = baseDate;
+        let workMetaText = "";
+
+        if (asUnitMode === "workdays") {
+            const daysPerWeek = asWorkweek === "mon-sat" ? 6 : 5;
+            const totalWorkdays = wOff * daysPerWeek + dOff;
+            const res = addWorkdaysOffset(baseDate, dir, totalWorkdays, asWorkweek);
+            target = res.target;
+            workMetaText = ` (${totalWorkdays} ngày làm việc • bỏ qua ${res.skippedWeekends} ngày cuối tuần & ${res.skippedHolidays} ngày lễ VN)`;
+        } else {
+            target = addCalendarOffset(baseDate, dir, yOff, mOff, wOff, dOff);
+        }
+
         const ty = target.getFullYear();
         const tm = target.getMonth() + 1;
         const td = target.getDate();
-
-        const fullVi = new Intl.DateTimeFormat("vi-VN", {
-            weekday: "long",
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-        }).format(target);
+        const fullVi = formatViLongDate(target);
 
         setText(
             "as-res-mode-tag",
-            dateCalcMode === "sub" ? "Kết quả sau khi trừ thời gian" : "Kết quả sau khi cộng thêm thời gian",
+            (dateCalcMode === "sub" ? "Kết quả sau khi trừ thời gian" : "Kết quả sau khi cộng thêm thời gian") +
+                workMetaText,
         );
         setText("as-res-solar", `${fullVi} Dương lịch`);
         setAttr("as-res-link", "href", `./day.html?date=${ty}-${pad(tm)}-${pad(td)}`);
 
+        const alertEl = document.getElementById("as-res-office-alert");
+        const offCheck = isOffDay(target, asWorkweek, true);
+        if (alertEl) {
+            if (asUnitMode === "calendar" && offCheck.off) {
+                const nearest = findNearestWorkingDay(target, dir, asWorkweek);
+                alertEl.hidden = false;
+                alertEl.textContent = `Lưu ý văn phòng: Ngày đích rơi vào ${offCheck.reason} — ngày làm việc ${dir < 0 ? "liền trước" : "kế tiếp"} là ${formatViLongDate(nearest)}.`;
+            } else {
+                alertEl.hidden = true;
+                alertEl.textContent = "";
+            }
+        }
+
+        let resLunarLine = "";
         if (window.LunarEngine) {
             const baseInfo = window.LunarEngine.getFullDayInfo(b.day, b.month, b.year);
             setText(
                 "as-base-lunar-hint",
-                `Âm lịch mốc bắt đầu: ${pad(baseInfo.lunarDay)}/${pad(baseInfo.lunarMonth)}/${baseInfo.lunarYear}${baseInfo.lunarLeap ? " (Nhuận)" : ""} • Ngày ${baseInfo.dayCanChi}`,
+                `Âm lịch mốc bắt đầu: ${pad(baseInfo.lunarDay)}/${pad(baseInfo.lunarMonth)}/${baseInfo.lunarYear}${baseInfo.lunarLeap ? " (Nhuận)" : ""} • Ngày ${baseInfo.dayCanChi} (${getFortuneBadgeLabel(baseInfo)})`,
             );
 
             const info = window.LunarEngine.getFullDayInfo(td, tm, ty);
-            const fortuneText = info.fortuneStatus === "good" ? "Ngày Hoàng Đạo" : "Ngày Hắc Đạo";
-            setText(
-                "as-res-lunar",
-                `Nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${info.lunarLeap ? " (Nhuận)" : ""} Âm lịch • Năm ${info.yearCanChi} • Ngày ${info.dayCanChi} (${info.dayNapAm}) • ${fortuneText}`,
-            );
+            const fortuneText = getFortuneBadgeLabel(info);
+            resLunarLine = `Nhằm ngày ${pad(info.lunarDay)}/${pad(info.lunarMonth)}/${info.lunarYear}${info.lunarLeap ? " (Nhuận)" : ""} Âm lịch • Năm ${info.yearCanChi} • Ngày ${info.dayCanChi} (${info.dayNapAm}) • ${fortuneText}`;
+            setText("as-res-lunar", resLunarLine);
         }
+
+        lastAddSubSummaryText = [
+            `Mốc gốc: ${formatViShortDate(baseDate)}`,
+            `Kết quả: ${fullVi} Dương lịch${workMetaText}`,
+            resLunarLine,
+        ]
+            .filter(Boolean)
+            .join("\n");
     };
 
-    Hub.onRouteChange(({ cat, sub }) => {
+    const resolveQuickDate = (kind) => {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+
+        if (kind === "today") return { day: d, month: m, year: y };
+        if (kind === "month-start") return { day: 1, month: m, year: y };
+        if (kind === "month-end") return { day: new Date(y, m, 0).getDate(), month: m, year: y };
+        if (kind === "year-start") return { day: 1, month: 1, year: y };
+        if (kind === "year-end") return { day: 31, month: 12, year: y };
+        if (kind === "quarter-end") {
+            const qEndMonth = Math.ceil(m / 3) * 3;
+            return { day: new Date(y, qEndMonth, 0).getDate(), month: qEndMonth, year: y };
+        }
+        if (kind === "next-tet") {
+            const tet = window.LunarEngine?.getNextTetDate?.(now);
+            return tet ? { day: tet.day, month: tet.month, year: tet.year } : { day: 6, month: 2, year: 2027 };
+        }
+        return { day: d, month: m, year: y };
+    };
+
+    Hub.onRouteChange(({ cat, sub, highlight }) => {
+        if (cat === "solarterm" && highlight) {
+            pendingTermHighlight = highlight;
+            stSeasonFilter = "all";
+            document.querySelectorAll("#st-season-filters [data-st-season]").forEach((b) => {
+                const isAll = b.dataset.stSeason === "all";
+                b.classList.toggle("is-active", isAll);
+                b.setAttribute("aria-pressed", String(isAll));
+            });
+            renderSolarTermsPanel();
+            return;
+        }
+
         if (cat !== "datediff") return;
         const panel = document.querySelector('.util-panel[data-panel-cat="datediff"]');
         if (!panel) return;
@@ -587,17 +1172,17 @@
         if (diffSub) diffSub.hidden = sub !== "diff";
         if (addSub) addSub.hidden = sub === "diff";
 
-        const actionWord = dateCalcMode === "sub" ? "trừ" : "cộng";
+        if (sub === "diff") {
+            replayAnimClass("dd-bento-stage", "is-entering");
+        }
+
         setText(
             "as-panel-title",
             dateCalcMode === "sub"
                 ? "Trừ Ngày & Tra Cứu Âm Lịch Ngày Đích"
                 : "Cộng Thêm Ngày & Tra Cứu Âm Lịch Ngày Đích",
         );
-        setText("as-label-years", `Số năm ${actionWord}`);
-        setText("as-label-months", `Số tháng ${actionWord}`);
-        setText("as-label-weeks", `Số tuần ${actionWord}`);
-        setText("as-label-days", `Số ngày ${actionWord}`);
+        syncAddSubUnitUi();
         computeDateAddSub();
     });
 
@@ -611,14 +1196,16 @@
         const stCard = e.target.closest("[data-st-slug], [data-st-idx]");
         if (stCard && window.SolarTermsShared) {
             const Shared = window.SolarTermsShared;
+            const yearTerms =
+                typeof Shared.getTermsForYear === "function" ? Shared.getTermsForYear(stViewingYear) : Shared.TERMS_24;
             const term = stCard.dataset.stSlug
-                ? Shared.getTerm(stCard.dataset.stSlug)
-                : Shared.TERMS_24[Number(stCard.dataset.stIdx)];
+                ? yearTerms.find((x) => x.slug === stCard.dataset.stSlug) || Shared.getTerm(stCard.dataset.stSlug)
+                : yearTerms[Number(stCard.dataset.stIdx)];
             if (!term) return true;
 
-            const startDate = `${pad(term.d1)}/${pad(term.m1)}/${stViewingYear}`;
-            const endYear = term.m2 < term.m1 ? stViewingYear + 1 : stViewingYear;
-            const endDate = `${pad(term.d2)}/${pad(term.m2)}/${endYear}`;
+            const startDate = term.start || `${pad(term.d1)}/${pad(term.m1)}/${stViewingYear}`;
+            const endYear = term.y2 || (term.m2 < term.m1 ? stViewingYear + 1 : stViewingYear);
+            const endDate = term.end || `${pad(term.d2)}/${pad(term.m2)}/${endYear}`;
 
             if (window.TermModal) {
                 Shared.openTermModal(term, {
@@ -649,9 +1236,9 @@
     Hub.registerModule(() => {
         const now = new Date();
         const todayObj = { day: now.getDate(), month: now.getMonth() + 1, year: now.getFullYear() };
+        const nextTetObj = resolveQuickDate("next-tet");
         stViewingYear = now.getFullYear();
 
-        // Tab 2 dùng chung createBentoDatePicker (chuẩn .bento-picker Hướng A + có label)
         ucDatePicker = createBentoDatePicker(
             "uc-date-pickers",
             { ...todayObj, mode: "solar", isLeap: false },
@@ -659,14 +1246,12 @@
             { showLabels: true, alignYearRight: true },
         );
 
-        // Tab 7 dùng chung createBentoDatePicker (chuẩn .bento-picker Hướng A)
         ddStartPicker = createBentoDatePicker("dd-start-pickers", todayObj, computeDateDiff, { alignYearRight: false });
-        ddEndPicker = createBentoDatePicker("dd-end-pickers", { day: 17, month: 2, year: 2027 }, computeDateDiff, {
-            alignYearRight: true,
-        });
-        asBasePicker = createBentoDatePicker("as-base-pickers", todayObj, computeDateAddSub, { alignYearRight: false });
+        ddEndPicker = createBentoDatePicker("dd-end-pickers", nextTetObj, computeDateDiff, { alignYearRight: true });
+        asBasePicker = createBentoDatePicker("as-base-pickers", todayObj, computeDateAddSub, { alignYearRight: true });
 
         syncUcModeControls();
+        syncAddSubUnitUi();
         renderInlineConverter();
         renderSolarTermsPanel();
         computeDateDiff();
@@ -707,10 +1292,12 @@
 
         // Sự kiện Mục 3: 24 Tiết khí
         document.getElementById("st-prev-year")?.addEventListener("click", () => {
+            if (stViewingYear <= MIN_YEAR) return;
             stViewingYear--;
             renderSolarTermsPanel();
         });
         document.getElementById("st-next-year")?.addEventListener("click", () => {
+            if (stViewingYear >= MAX_YEAR) return;
             stViewingYear++;
             renderSolarTermsPanel();
         });
@@ -730,14 +1317,87 @@
             renderSolarTermsPanel();
         });
 
-        // Sự kiện Mục 7: Đếm số ngày & Cộng / Trừ ngày
-        document.getElementById("dd-swap-btn")?.addEventListener("click", () => {
+        // Sự kiện Mục 7.1: Đảo 2 mốc
+        const swapBtn = document.getElementById("dd-swap-btn");
+        swapBtn?.addEventListener("click", () => {
             if (!ddStartPicker || !ddEndPicker) return;
             const sState = ddStartPicker.getState();
             const eState = ddEndPicker.getState();
             ddStartPicker.setState(eState);
             ddEndPicker.setState(sState);
+
+            replayAnimClass(swapBtn, "is-spinning");
+            replayAnimClass("dd-start-card", "is-swapped");
+            replayAnimClass("dd-end-card", "is-swapped");
             computeDateDiff();
+        });
+
+        // Chip chọn nhanh mốc văn phòng
+        document.querySelectorAll("[data-quick-target]").forEach((group) => {
+            group.addEventListener("click", (e) => {
+                const chip = e.target.closest("[data-quick-date]");
+                if (!chip) return;
+                const nextObj = resolveQuickDate(chip.dataset.quickDate);
+                if (group.dataset.quickTarget === "dd-start") {
+                    ddStartPicker?.setState(nextObj);
+                    replayAnimClass("dd-start-card", "is-swapped");
+                } else if (group.dataset.quickTarget === "dd-end") {
+                    ddEndPicker?.setState(nextObj);
+                    replayAnimClass("dd-end-card", "is-swapped");
+                }
+                computeDateDiff();
+            });
+        });
+
+        document.getElementById("dd-workweek-seg")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-dd-workweek]");
+            if (!btn) return;
+            ddWorkweek = btn.dataset.ddWorkweek === "mon-sat" ? "mon-sat" : "mon-fri";
+            window.BentoPicker?.syncSegmented("dd-workweek-seg", ddWorkweek === "mon-sat" ? 1 : 0);
+            computeDateDiff();
+        });
+
+        document.getElementById("dd-inclusive-toggle")?.addEventListener("click", (e) => {
+            ddIncludeEnd = !ddIncludeEnd;
+            const btn = e.currentTarget;
+            btn.classList.toggle("is-on", ddIncludeEnd);
+            btn.setAttribute("aria-checked", String(ddIncludeEnd));
+            computeDateDiff();
+        });
+
+        document.getElementById("dd-exclude-holidays-toggle")?.addEventListener("click", (e) => {
+            ddExcludeHolidays = !ddExcludeHolidays;
+            const btn = e.currentTarget;
+            btn.classList.toggle("is-on", ddExcludeHolidays);
+            btn.setAttribute("aria-checked", String(ddExcludeHolidays));
+            computeDateDiff();
+        });
+
+        document.getElementById("dd-copy-btn")?.addEventListener("click", async () => {
+            if (!lastDiffSummaryText) return;
+            try {
+                await copyTextFallback(lastDiffSummaryText);
+                flashCopyButton("dd-copy-btn", "dd-copy-label", "Sao chép tóm tắt");
+            } catch (err) {
+                // Trình duyệt chặn clipboard
+            }
+        });
+
+        // Sự kiện Mục 7.2 & 7.3: Cộng / Trừ ngày
+        document.getElementById("as-unit-mode-seg")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-as-unit-mode]");
+            if (!btn) return;
+            asUnitMode = btn.dataset.asUnitMode === "workdays" ? "workdays" : "calendar";
+            syncAddSubUnitUi();
+            computeDateAddSub();
+        });
+
+        document.getElementById("as-workweek-seg")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-as-workweek]");
+            if (!btn) return;
+            asWorkweek = btn.dataset.asWorkweek === "mon-sat" ? "mon-sat" : "mon-fri";
+            syncAddSubUnitUi();
+            computeDateAddSub();
         });
 
         ["as-years", "as-months", "as-weeks", "as-days"].forEach((id) => {
@@ -756,10 +1416,20 @@
                 const el = document.getElementById(id);
                 if (el) el.value = String(val);
             };
-            setVal("as-years", Number(btn.dataset.asY || 0));
-            setVal("as-months", Number(btn.dataset.asM || 0));
-            setVal("as-weeks", Number(btn.dataset.asW || 0));
-            setVal("as-days", Number(btn.dataset.asD || 0));
+            const yVal = Number(btn.dataset.asY || 0);
+            const mVal = Number(btn.dataset.asM || 0);
+            const wVal = Number(btn.dataset.asW || 0);
+            const dVal = Number(btn.dataset.asD || 0);
+
+            if (asUnitMode === "workdays" && (yVal > 0 || mVal > 0)) {
+                asUnitMode = "calendar";
+                syncAddSubUnitUi();
+            }
+
+            setVal("as-years", yVal);
+            setVal("as-months", mVal);
+            setVal("as-weeks", wVal);
+            setVal("as-days", dVal);
             computeDateAddSub();
         });
 
@@ -767,6 +1437,16 @@
             const t = new Date();
             asBasePicker?.setState({ day: t.getDate(), month: t.getMonth() + 1, year: t.getFullYear() });
             computeDateAddSub();
+        });
+
+        document.getElementById("as-copy-btn")?.addEventListener("click", async () => {
+            if (!lastAddSubSummaryText) return;
+            try {
+                await copyTextFallback(lastAddSubSummaryText);
+                flashCopyButton("as-copy-btn", "as-copy-label", "Sao chép");
+            } catch (err) {
+                // Trình duyệt chặn clipboard
+            }
         });
     });
 })();

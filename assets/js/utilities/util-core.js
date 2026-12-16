@@ -1,7 +1,7 @@
 // assets/js/utilities/util-core.js
-// Lõi Utilities: Kế thừa window.AppUtils, Lazy-load template, Segmented Sub-navbar,
+// Lõi Utilities: Kế thừa window.AppUtils, Lazy-load template, Dual-Navbar trượt mượt,
 // Shared Lightbox (800x1200 + chiều ngược), Singleton Modal, AudioContext tái sử dụng
-// & createBentoDatePicker chuẩn .bento-picker (Hướng A: tìm năm nhanh + Can Chi năm)
+// & ủy thác createBentoDatePicker sang window.BentoPicker (Hướng A)
 (() => {
     const App = window.AppUtils || {};
 
@@ -121,13 +121,22 @@
         return [];
     };
 
-    const buildBentoTooltipHtml = (title, desc, tagLabel) => `
-        <span class="bento-tooltip" role="tooltip">
-            <strong class="bento-tooltip__title">✦ ${title}</strong>
-            <span class="bento-tooltip__desc">${desc}</span>
-            <span class="bento-tooltip__tag">${tagLabel} &#8594;</span>
-        </span>
-    `;
+    const buildBentoTooltipHtml = (title, desc, tagLabel) => {
+        const cleanTag = String(tagLabel || "").replace(/^\s*✦\s*/, "");
+        return `
+            <span class="bento-tooltip" role="tooltip">
+                <strong class="bento-tooltip__title">
+                    <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                    <span>${title}</span>
+                </strong>
+                <span class="bento-tooltip__desc">${desc}</span>
+                <span class="bento-tooltip__tag">
+                    <span>${cleanTag}</span>
+                    <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
+                </span>
+            </span>
+        `;
+    };
 
     const fetchJsonSafe = async (url, fallback) => {
         try {
@@ -222,6 +231,129 @@
             }
         }
         playSynthesizedBell();
+    };
+
+    const playDivinationSound = (type = "flip") => {
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            if (!sharedAudioCtx || sharedAudioCtx.state === "closed") {
+                sharedAudioCtx = new AudioCtx();
+            }
+            if (sharedAudioCtx.state === "suspended") {
+                sharedAudioCtx.resume().catch(() => {});
+            }
+
+            const ctx = sharedAudioCtx;
+            const now = ctx.currentTime;
+
+            const makeNoiseBuffer = (sec) => {
+                const len = Math.max(1, Math.floor(ctx.sampleRate * sec));
+                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                return buf;
+            };
+
+            if (type === "coins") {
+                // 3 đồng xu kim loại tung lệch nhịp + 2 tiếng nảy chạm bàn
+                const hits = [
+                    { t: 0.03, base: 2380, vol: 0.09 },
+                    { t: 0.16, base: 2680, vol: 0.085 },
+                    { t: 0.29, base: 2210, vol: 0.09 },
+                    { t: 0.47, base: 2890, vol: 0.055 },
+                    { t: 0.59, base: 2520, vol: 0.045 },
+                ];
+                hits.forEach(({ t, base, vol }) => {
+                    [1, 1.54, 2.28].forEach((mult, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = idx === 0 ? "triangle" : "sine";
+                        osc.frequency.setValueAtTime(base * mult, now + t);
+                        gain.gain.setValueAtTime(vol / (idx + 1), now + t);
+                        gain.gain.exponentialRampToValueAtTime(0.0008, now + t + 0.13);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + t);
+                        osc.stop(now + t + 0.14);
+                    });
+                });
+                return;
+            }
+
+            if (type === "hexagram") {
+                // Chuông đồng ứng quẻ ấm và thanh
+                [528, 1056, 1584].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.11 / (idx + 1), now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.85 - idx * 0.15);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.9);
+                });
+                return;
+            }
+
+            if (type === "shuffle") {
+                // 2 nhịp xào bài sột soạt khớp đúng 2 pha chẻ đôi trên quạt Tarot
+                [0.2, 0.54].forEach((offset) => {
+                    const src = ctx.createBufferSource();
+                    src.buffer = makeNoiseBuffer(0.24);
+                    const filter = ctx.createBiquadFilter();
+                    filter.type = "bandpass";
+                    filter.frequency.setValueAtTime(950, now + offset);
+                    filter.frequency.linearRampToValueAtTime(2100, now + offset + 0.2);
+                    filter.Q.value = 1.6;
+                    const gain = ctx.createGain();
+                    gain.gain.setValueAtTime(0.001, now + offset);
+                    gain.gain.linearRampToValueAtTime(0.13, now + offset + 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.23);
+                    src.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    src.start(now + offset);
+                    src.stop(now + offset + 0.24);
+                });
+                return;
+            }
+
+            if (type === "flip") {
+                // Tiếng vuốt lật lá giấy + âm chuông nhẹ
+                const src = ctx.createBufferSource();
+                src.buffer = makeNoiseBuffer(0.09);
+                const filter = ctx.createBiquadFilter();
+                filter.type = "bandpass";
+                filter.frequency.setValueAtTime(1600, now);
+                filter.Q.value = 1.2;
+                const nGain = ctx.createGain();
+                nGain.gain.setValueAtTime(0.1, now);
+                nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+                src.connect(filter);
+                filter.connect(nGain);
+                nGain.connect(ctx.destination);
+                src.start(now);
+                src.stop(now + 0.09);
+
+                [784, 1174.66].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now + 0.04 + idx * 0.05);
+                    gain.gain.setValueAtTime(0.055, now + 0.04 + idx * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.36 + idx * 0.05);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + 0.04 + idx * 0.05);
+                    osc.stop(now + 0.38 + idx * 0.05);
+                });
+            }
+        } catch (err) {
+            // Trình duyệt chặn autoplay
+        }
     };
 
     // ==================== 2. SHARED CARD LIGHTBOX (KINH DỊCH, TAROT, THẦN SỐ HỌC) ====================
@@ -402,10 +534,13 @@
         document.getElementById("util-modal-close")?.focus();
     };
 
-    // ==================== 4. ĐỒNG BỘ ARIA-EXPANDED & BENTO DATE PICKER (CHUẨN HƯỚNG A) ====================
+    // ==================== 4. ĐỒNG BỘ PICKER & ỦY THÁC SANG window.BentoPicker ====================
     const syncDetailsAriaExpanded = (scopeEl) => {
         if (!scopeEl) return;
-        scopeEl.querySelectorAll("details.bento-picker, details.bazi-picker").forEach((dd) => {
+        window.BentoPicker?.bind(scopeEl);
+
+        // Giữ tương thích ngược cho các picker .bazi-picker ở Tab 5 & Tab 6 (chưa chuyển đổi)
+        scopeEl.querySelectorAll("details.bazi-picker").forEach((dd) => {
             if (dd.dataset.ariaSynced === "true") return;
             dd.dataset.ariaSynced = "true";
 
@@ -415,238 +550,21 @@
             dd.addEventListener("toggle", () => {
                 summary?.setAttribute("aria-expanded", String(dd.open));
                 if (dd.open) {
-                    document
-                        .querySelectorAll("details.bento-picker[open], details.bazi-picker[open]")
-                        .forEach((other) => {
-                            if (other !== dd) other.removeAttribute("open");
-                        });
+                    window.BentoPicker?.closeAll();
+                    document.querySelectorAll("details.bazi-picker[open]").forEach((other) => {
+                        if (other !== dd) other.removeAttribute("open");
+                    });
                 }
             });
         });
     };
 
     const createBentoDatePicker = (containerId, initialDate, onChangeCallback, options = {}) => {
-        const container = document.getElementById(containerId);
-        if (!container) return null;
-
-        const { showLabels = false, minYear = 1900, maxYear = 2100, alignYearRight = true, size = "" } = options;
-
-        const state = {
-            day: Number(initialDate?.day) || 15,
-            month: Number(initialDate?.month) || 11,
-            year: Number(initialDate?.year) || new Date().getFullYear(),
-            mode: initialDate?.mode === "lunar" ? "lunar" : "solar",
-            isLeap: Boolean(initialDate?.isLeap),
-            yearStart: Math.floor((Number(initialDate?.year) || new Date().getFullYear()) / 12) * 12,
-        };
-
-        const dayListId = `${containerId}-day-list`;
-        const monthListId = `${containerId}-month-list`;
-        const yearListId = `${containerId}-year-list`;
-        const sizeClass = size === "sm" ? " bento-picker--sm" : "";
-
-        const buildYearOptionsHtml = (searchRaw = "") => {
-            const q = String(searchRaw || "").trim();
-            const qSlug = toSlug(q);
-            let years = [];
-
-            if (q) {
-                for (let y = minYear; y <= maxYear; y++) {
-                    const cc = getYearCanChi(y);
-                    if (String(y).includes(q) || (qSlug && toSlug(cc).includes(qSlug))) {
-                        years.push(y);
-                        if (years.length >= 12) break;
-                    }
-                }
-                if (!years.length) {
-                    return `<li class="bento-picker__full-row"><button type="button" class="bento-picker__option bento-picker__option--dashed" disabled>Không tìm thấy năm "${escapeHtml(q)}"</button></li>`;
-                }
-            } else {
-                const start = Math.max(minYear, Math.min(maxYear - 11, state.yearStart));
-                state.yearStart = start;
-                for (let y = start; y < start + 12 && y <= maxYear; y++) {
-                    years.push(y);
-                }
-            }
-
-            return years
-                .map((y) => {
-                    const isSel = y === state.year;
-                    const cc = getYearCanChi(y);
-                    return `
-                        <li>
-                            <button
-                                type="button"
-                                role="option"
-                                aria-selected="${isSel}"
-                                class="bento-picker__option bento-picker__option--stack ${isSel ? "is-selected" : ""}"
-                                data-bp-year="${y}"
-                            >
-                                <span>${y}</span>
-                                <small>${escapeHtml(cc)}</small>
-                            </button>
-                        </li>
-                    `;
-                })
-                .join("");
-        };
-
-        const render = () => {
-            const maxDays = state.mode === "lunar" ? 30 : new Date(state.year, state.month, 0).getDate();
-            if (state.day > maxDays) state.day = maxDays;
-
-            let daysHtml = "";
-            for (let d = 1; d <= maxDays; d++) {
-                const isSel = d === state.day;
-                daysHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-bp-day="${d}">${pad(d)}</button></li>`;
-            }
-
-            let monthsHtml = "";
-            for (let m = 1; m <= 12; m++) {
-                const isSel = m === state.month;
-                monthsHtml += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-bp-month="${m}">Tháng ${pad(m)}</button></li>`;
-            }
-
-            const monthLabelText = `Tháng ${pad(state.month)}${state.mode === "lunar" && state.isLeap ? " (Nhuận)" : ""}`;
-            const yearsHtml = buildYearOptionsHtml("");
-            const yearRangeText = `${state.yearStart} – ${Math.min(maxYear, state.yearStart + 11)}`;
-
-            const dayDetails = `
-                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="day">
-                    <summary class="bento-picker__summary" aria-label="Chọn ngày, hiện tại Ngày ${pad(state.day)}" aria-expanded="false" aria-controls="${dayListId}">
-                        <span class="bento-picker__summary-text">Ngày ${pad(state.day)}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
-                    </summary>
-                    <div class="bento-picker__popover bento-picker__popover--days">
-                        <div class="bento-picker__head">Chọn ngày trong tháng</div>
-                        <ul class="bento-picker__grid bento-picker__grid--days" id="${dayListId}" role="listbox" aria-label="Danh sách ngày">${daysHtml}</ul>
-                    </div>
-                </details>
-            `;
-
-            const monthDetails = `
-                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="month">
-                    <summary class="bento-picker__summary" aria-label="Chọn tháng, hiện tại ${monthLabelText}" aria-expanded="false" aria-controls="${monthListId}">
-                        <span class="bento-picker__summary-text">${monthLabelText}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
-                    </summary>
-                    <div class="bento-picker__popover bento-picker__popover--months">
-                        <div class="bento-picker__head">Chọn tháng (1 – 12)</div>
-                        <ul class="bento-picker__grid bento-picker__grid--months" id="${monthListId}" role="listbox" aria-label="Danh sách tháng">${monthsHtml}</ul>
-                    </div>
-                </details>
-            `;
-
-            const yearDetails = `
-                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="year">
-                    <summary class="bento-picker__summary" aria-label="Chọn năm, hiện tại Năm ${state.year}" aria-expanded="false" aria-controls="${yearListId}">
-                        <span class="bento-picker__summary-text">Năm ${state.year}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
-                    </summary>
-                    <div class="bento-picker__popover bento-picker__popover--years${alignYearRight ? " bento-picker__popover--align-right" : ""}">
-                        <div class="bento-picker__search-wrap">
-                            <input
-                                type="search"
-                                class="bento-picker__search"
-                                data-bp-year-search
-                                placeholder="Gõ năm hoặc Can Chi (vd: 1987, Bính Ngọ)..."
-                                aria-label="Tìm nhanh năm theo số hoặc Can Chi"
-                            />
-                        </div>
-                        <div class="bento-picker__nav" data-bp-year-nav>
-                            <button type="button" class="bento-picker__step" data-bp-yrange="-12" aria-label="Lùi 12 năm">&#10094;</button>
-                            <span class="bento-picker__range" data-bp-year-range>${yearRangeText}</span>
-                            <button type="button" class="bento-picker__step" data-bp-yrange="12" aria-label="Tiến 12 năm">&#10095;</button>
-                        </div>
-                        <ul class="bento-picker__grid bento-picker__grid--years" id="${yearListId}" data-bp-year-grid role="listbox" aria-label="Danh sách năm">${yearsHtml}</ul>
-                    </div>
-                </details>
-            `;
-
-            container.innerHTML = showLabels
-                ? `
-                    <div class="util-field"><span class="util-field__label">Chọn Ngày</span>${dayDetails}</div>
-                    <div class="util-field"><span class="util-field__label">Chọn Tháng</span>${monthDetails}</div>
-                    <div class="util-field"><span class="util-field__label">Chọn Năm</span>${yearDetails}</div>
-                `
-                : `${dayDetails}${monthDetails}${yearDetails}`;
-
-            syncDetailsAriaExpanded(container);
-        };
-
-        const updateYearGridInPlace = (searchVal = "") => {
-            const gridEl = container.querySelector("[data-bp-year-grid]");
-            const rangeEl = container.querySelector("[data-bp-year-range]");
-            const navEl = container.querySelector("[data-bp-year-nav]");
-            if (gridEl) gridEl.innerHTML = buildYearOptionsHtml(searchVal);
-            if (rangeEl) rangeEl.textContent = `${state.yearStart} – ${Math.min(maxYear, state.yearStart + 11)}`;
-            if (navEl) navEl.hidden = Boolean(String(searchVal || "").trim());
-        };
-
-        container.addEventListener("input", (e) => {
-            const searchInput = e.target.closest("[data-bp-year-search]");
-            if (!searchInput) return;
-            updateYearGridInPlace(searchInput.value);
-        });
-
-        container.addEventListener("keydown", (e) => {
-            const searchInput = e.target.closest("[data-bp-year-search]");
-            if (!searchInput || e.key !== "Enter") return;
-            e.preventDefault();
-            const firstMatch = container.querySelector("[data-bp-year-grid] [data-bp-year]");
-            if (firstMatch) firstMatch.click();
-        });
-
-        container.addEventListener("click", (e) => {
-            if (e.target.closest("[data-bp-year-search]")) {
-                e.stopPropagation();
-                return;
-            }
-
-            const rBtn = e.target.closest("[data-bp-yrange]");
-            if (rBtn) {
-                e.stopPropagation();
-                state.yearStart = Math.max(
-                    minYear,
-                    Math.min(maxYear - 11, state.yearStart + Number(rBtn.dataset.bpYrange)),
-                );
-                updateYearGridInPlace("");
-                return;
-            }
-
-            const dBtn = e.target.closest("[data-bp-day]");
-            const mBtn = e.target.closest("[data-bp-month]");
-            const yBtn = e.target.closest("[data-bp-year]");
-
-            if (dBtn) state.day = Number(dBtn.dataset.bpDay);
-            else if (mBtn) state.month = Number(mBtn.dataset.bpMonth);
-            else if (yBtn) {
-                state.year = Number(yBtn.dataset.bpYear);
-                state.yearStart = Math.floor(state.year / 12) * 12;
-            } else {
-                return;
-            }
-
-            e.stopPropagation();
-            render();
-            if (typeof onChangeCallback === "function") onChangeCallback({ ...state });
-        });
-
-        render();
-        return {
-            getState: () => ({ ...state }),
-            setState: (next = {}) => {
-                if (next.day !== undefined) state.day = Number(next.day);
-                if (next.month !== undefined) state.month = Number(next.month);
-                if (next.year !== undefined) {
-                    state.year = Number(next.year);
-                    state.yearStart = Math.floor(state.year / 12) * 12;
-                }
-                if (next.mode !== undefined) state.mode = next.mode === "lunar" ? "lunar" : "solar";
-                if (next.isLeap !== undefined) state.isLeap = Boolean(next.isLeap);
-                render();
-            },
-        };
+        if (typeof window.BentoPicker?.createDatePicker === "function") {
+            return window.BentoPicker.createDatePicker(containerId, initialDate, onChangeCallback, options);
+        }
+        console.warn("[UtilHub] Chưa nạp assets/js/bento-picker.js trước util-core.js.");
+        return null;
     };
 
     // ==================== 5. LAZY-LOAD TEMPLATE & DUAL-NAVBAR ====================
@@ -739,6 +657,51 @@
         backdrop.classList.toggle("is-active", nextState);
         burger.setAttribute("aria-expanded", String(nextState));
         document.body.style.overflow = nextState ? "hidden" : "";
+    };
+
+    const updatePrimaryNavIndicator = ({ instant = false } = {}) => {
+        const list = document.getElementById("util-primary-nav-list");
+        if (!list) return;
+
+        // Chỉ trượt viên thuốc khi ở chế độ ngang (desktop > 991px)
+        if (window.innerWidth <= 991) {
+            list.classList.remove("has-indicator");
+            return;
+        }
+
+        const activeLink = list.querySelector(".util-primary-nav__link.is-active");
+        if (!activeLink) return;
+
+        let indicator = document.getElementById("util-primary-nav-indicator");
+        if (!indicator) {
+            indicator = document.createElement("span");
+            indicator.id = "util-primary-nav-indicator";
+            indicator.className = "util-primary-nav__indicator";
+            indicator.setAttribute("aria-hidden", "true");
+            list.prepend(indicator);
+        }
+
+        const listRect = list.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        if (!linkRect.width) return;
+
+        const left = linkRect.left - listRect.left + list.scrollLeft;
+        const width = linkRect.width;
+
+        if (instant || !indicator.classList.contains("is-ready")) {
+            indicator.classList.add("is-instant");
+            indicator.style.width = `${width}px`;
+            indicator.style.transform = `translate3d(${left}px, 0, 0)`;
+            indicator.classList.add("is-ready");
+            list.classList.add("has-indicator");
+            void indicator.offsetWidth;
+            indicator.classList.remove("is-instant");
+            return;
+        }
+
+        list.classList.add("has-indicator");
+        indicator.style.width = `${width}px`;
+        indicator.style.transform = `translate3d(${left}px, 0, 0)`;
     };
 
     const bindDragToScrollNav = () => {
@@ -883,6 +846,8 @@
             }
         });
 
+        requestAnimationFrame(() => updatePrimaryNavIndicator());
+
         renderSubNavbar(activeCat, subItems, activeSub);
 
         document.querySelectorAll(".util-panel").forEach((panel) => {
@@ -931,7 +896,7 @@
         if (lucdieuParam) return { cat: "fengshui", sub: "fs-lucdieu", highlight: lucdieuParam, hasExplicitUrl: true };
         if (baguaParam) return { cat: "fengshui", sub: "fs-bagua", highlight: baguaParam, hasExplicitUrl: true };
         if (termParam || tabParam === "solarterm")
-            return { cat: "solarterm", sub: "", highlight: "", hasExplicitUrl: true };
+            return { cat: "solarterm", sub: "", highlight: termParam || "", hasExplicitUrl: true };
         if (tabParam === "tarot") return { cat: "divination", sub: "tarot", highlight: "", hasExplicitUrl: true };
         if (tabParam === "iching") return { cat: "divination", sub: "iching", highlight: "", hasExplicitUrl: true };
         if (tabParam === "horoscope") return { cat: "horoscope", sub: "", highlight: "", hasExplicitUrl: true };
@@ -951,12 +916,14 @@
         isCoreBooted = true;
 
         bindDragToScrollNav();
+        window.addEventListener("resize", () => updatePrimaryNavIndicator({ instant: true }));
+        document.fonts?.ready?.then(() => updatePrimaryNavIndicator({ instant: true }));
         syncDetailsAriaExpanded(mainEl);
 
-        // Bấm ra ngoài bất kỳ vùng .bento-picker nào thì tự đóng popover
+        // Bấm ra ngoài .bazi-picker thì đóng popover (.bento-picker đã do bento-picker.js xử lý)
         document.addEventListener("click", (e) => {
-            if (e.target.closest("details.bento-picker, details.bazi-picker")) return;
-            document.querySelectorAll("details.bento-picker[open], details.bazi-picker[open]").forEach((dd) => {
+            if (e.target.closest("details.bazi-picker")) return;
+            document.querySelectorAll("details.bazi-picker[open]").forEach((dd) => {
                 dd.removeAttribute("open");
             });
         });
@@ -1073,6 +1040,7 @@
         buildBentoTooltipHtml,
         fetchJsonSafe,
         playSoundEffect,
+        playDivinationSound,
         stopCurrentAudio,
         isAudioPlaying,
         openCardLightbox,

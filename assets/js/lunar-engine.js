@@ -1,7 +1,9 @@
 // assets/js/lunar-engine.js
-// Lõi tính toán dùng chung (Service Layer): Đổi Âm <-> Dương 2 chiều, Can Chi, Nạp Âm, Tiết Khí, 12 Trực & 6 Giờ Hoàng Đạo
+// Lõi tính toán dùng chung (Service Layer): Đổi Âm <-> Dương 2 chiều, Can Chi, Nạp Âm,
+// 24 Tiết Khí theo kinh độ Mặt Trời, 12 Trực theo tháng Tiết khí, 12 Sao Hoàng/Hắc Đạo & Ngày lễ VN
 (() => {
     const INT = (d) => Math.floor(d);
+    const pad2 = (n) => String(n ?? 0).padStart(2, "0");
     const viWeekdayFormatter = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });
     const enWeekdayFormatter = new Intl.DateTimeFormat("en-US", { weekday: "long" });
     const enMonthFormatter = new Intl.DateTimeFormat("en-US", { month: "long" });
@@ -53,6 +55,50 @@
         "THÁNG MƯỜI",
         "THÁNG MƯỜI MỘT",
         "THÁNG CHẠP",
+    ];
+
+    // 24 Tiết khí theo mốc 15° kinh độ Mặt Trời (từ 0° Xuân Phân -> 345° Kinh Trập)
+    const SOLAR_TERM_NAMES_BY_DEG = [
+        "Xuân Phân",
+        "Thanh Minh",
+        "Cốc Vũ",
+        "Lập Hạ",
+        "Tiểu Mãn",
+        "Mang Chủng",
+        "Hạ Chí",
+        "Tiểu Thử",
+        "Đại Thử",
+        "Lập Thu",
+        "Xử Thử",
+        "Bạch Lộ",
+        "Thu Phân",
+        "Hàn Lộ",
+        "Sương Giáng",
+        "Lập Đông",
+        "Tiểu Tuyết",
+        "Đại Tuyết",
+        "Đông Chí",
+        "Tiểu Hàn",
+        "Đại Hàn",
+        "Lập Xuân",
+        "Vũ Thủy",
+        "Kinh Trập",
+    ];
+
+    // 12 Thần Sát trực nhật chuẩn Lịch Vạn Niên (6 Hoàng Đạo / 6 Hắc Đạo)
+    const HOANG_DAO_STARS = [
+        { name: "Thanh Long", status: "good" },
+        { name: "Minh Đường", status: "good" },
+        { name: "Thiên Hình", status: "bad" },
+        { name: "Chu Tước", status: "bad" },
+        { name: "Kim Quỹ", status: "good" },
+        { name: "Bảo Quang", status: "good" },
+        { name: "Bạch Hổ", status: "bad" },
+        { name: "Ngọc Đường", status: "good" },
+        { name: "Thiên Lao", status: "bad" },
+        { name: "Huyền Vũ", status: "bad" },
+        { name: "Tư Mệnh", status: "good" },
+        { name: "Câu Trần", status: "bad" },
     ];
 
     const HOUR_SLOTS = [
@@ -181,19 +227,20 @@
         },
     ];
 
+    // Chuẩn Tam Hợp + Lục Hợp (good) và Lục Xung + Lục Hại + Tương Phá đã loại trừ cặp Lục Hợp (bad)
     const AGE_HARMONY_MAP = {
-        0: { good: "Thìn, Thân, Sửu", bad: "Ngọ, Mùi, Mão" },
-        1: { good: "Tỵ, Dậu, Tý", bad: "Mùi, Ngọ, Tuất" },
-        2: { good: "Ngọ, Tuất, Hợi", bad: "Thân, Tỵ, Hợi" },
-        3: { good: "Mùi, Hợi, Tuất", bad: "Dậu, Tý, Thìn" },
-        4: { good: "Tý, Thân, Dậu", bad: "Tuất, Mão, Thìn" },
-        5: { good: "Sửu, Dậu, Thân", bad: "Hợi, Dần, Thân" },
+        0: { good: "Thân, Thìn, Sửu", bad: "Ngọ, Mùi, Dậu" },
+        1: { good: "Tỵ, Dậu, Tý", bad: "Mùi, Ngọ, Thìn" },
+        2: { good: "Ngọ, Tuất, Hợi", bad: "Thân, Tỵ" },
+        3: { good: "Mùi, Hợi, Tuất", bad: "Dậu, Thìn, Ngọ" },
+        4: { good: "Tý, Thân, Dậu", bad: "Tuất, Mão, Sửu" },
+        5: { good: "Sửu, Dậu, Thân", bad: "Hợi, Dần" },
         6: { good: "Dần, Tuất, Mùi", bad: "Tý, Sửu, Mão" },
         7: { good: "Mão, Hợi, Ngọ", bad: "Sửu, Tý, Tuất" },
-        8: { good: "Tý, Thìn, Tỵ", bad: "Dần, Hợi, Tỵ" },
-        9: { good: "Sửu, Tỵ, Thìn", bad: "Mão, Tuất, Dậu" },
-        10: { good: "Dần, Ngọ, Mão", bad: "Thìn, Sửu, Mùi" },
-        11: { good: "Mão, Mùi, Dần", bad: "Tỵ, Thân, Hợi" },
+        8: { good: "Tý, Thìn, Tỵ", bad: "Dần, Hợi" },
+        9: { good: "Sửu, Tỵ, Thìn", bad: "Mão, Tuất, Tý" },
+        10: { good: "Dần, Ngọ, Mão", bad: "Thìn, Dậu, Mùi" },
+        11: { good: "Mão, Mùi, Dần", bad: "Tỵ, Thân" },
     };
 
     const SOLAR_HOLIDAYS = {
@@ -281,18 +328,92 @@
         return INT(JdNew + 0.5 + timeZone / 24);
     };
 
-    const getSunLongitude = (jdn, timeZone = 7) => {
-        const T = (jdn - 2451545.5 - timeZone / 24) / 36525;
+    // Kinh độ Mặt Trời theo độ [0, 360) tại thời điểm jd (Julian Day thực)
+    const getSunLongitudeDegAtJd = (jdReal) => {
+        const T = (jdReal - 2451545.0) / 36525.0;
         const T2 = T * T;
         const dr = Math.PI / 180;
         const M = 357.5291 + 35999.0503 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
         const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
         let DL = (1.9146 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
-        DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.00029 * Math.sin(dr * 3 * M);
-        let L = L0 + DL;
-        L = L * dr;
-        L = L - Math.PI * 2 * INT(L / (Math.PI * 2));
-        return INT((L / Math.PI) * 6);
+        DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.00029 * Math.sin(dr * 3 * M);
+        let L = (L0 + DL) % 360;
+        if (L < 0) L += 360;
+        return L;
+    };
+
+    const getSunLongitude = (jdn, timeZone = 7) => {
+        const deg = getSunLongitudeDegAtJd(jdn - 0.5 - timeZone / 24);
+        return INT(deg / 30);
+    };
+
+    // Tính tiết khí & Chi tháng tiết khí chính xác cho ngày Dương (kiểm tại cuối ngày 23:59 UTC+7)
+    const getSolarTermInfo = (dd, mm, yy, timeZone = 7) => {
+        const jd = jdFromDate(dd, mm, yy);
+        const deg = getSunLongitudeDegAtJd(jd + 0.5 - timeZone / 24);
+        const degIdx = INT(deg / 15) % 24;
+        const name = SOLAR_TERM_NAMES_BY_DEG[degIdx] || "Đông Chí";
+        // Lập Xuân (315°) -> tháng Dần (2), Kinh Trập (345°) -> Mão (3)...
+        const monthTermChiIdx = (INT(((deg + 45) % 360) / 30) + 2) % 12;
+        return { name, deg, degIdx, monthTermChiIdx };
+    };
+
+    // Tính bảng ngày bắt đầu & kết thúc chính xác của 24 Tiết Khí cho một năm Dương lịch bất kỳ (có cache)
+    const solarTermYearCache = new Map();
+    const getSolarTermDatesForYear = (year, timeZone = 7) => {
+        const safeYear = Number(year) || new Date().getFullYear();
+        if (solarTermYearCache.has(safeYear)) return solarTermYearCache.get(safeYear);
+
+        const startByName = new Map();
+        const prevJd = jdFromDate(31, 12, safeYear - 1);
+        let prevIdx = INT(getSunLongitudeDegAtJd(prevJd + 0.5 - timeZone / 24) / 15) % 24;
+        const firstJd = jdFromDate(1, 1, safeYear);
+        const lastJd = jdFromDate(31, 12, safeYear);
+
+        for (let jd = firstJd; jd <= lastJd; jd++) {
+            const idx = INT(getSunLongitudeDegAtJd(jd + 0.5 - timeZone / 24) / 15) % 24;
+            if (idx !== prevIdx) {
+                const { sDay, sMonth, sYear } = jdToDate(jd);
+                startByName.set(SOLAR_TERM_NAMES_BY_DEG[idx], { d: sDay, m: sMonth, y: sYear, jd });
+                prevIdx = idx;
+            }
+        }
+
+        // Tính ngày bắt đầu Tiểu Hàn năm sau để đóng chính xác ngày kết thúc của Đông Chí
+        const nextJanFirstJd = jdFromDate(1, 1, safeYear + 1);
+        let nextTieuHanJd = nextJanFirstJd + 4;
+        let prevNextIdx = INT(getSunLongitudeDegAtJd(lastJd + 0.5 - timeZone / 24) / 15) % 24;
+        for (let jd = nextJanFirstJd; jd <= nextJanFirstJd + 12; jd++) {
+            const idx = INT(getSunLongitudeDegAtJd(jd + 0.5 - timeZone / 24) / 15) % 24;
+            if (idx !== prevNextIdx && SOLAR_TERM_NAMES_BY_DEG[idx] === "Tiểu Hàn") {
+                nextTieuHanJd = jd;
+                break;
+            }
+            prevNextIdx = idx;
+        }
+
+        const ordered = Array.from(startByName.entries())
+            .map(([name, info]) => ({ name, ...info }))
+            .sort((a, b) => a.jd - b.jd);
+
+        const result = {};
+        ordered.forEach((item, i) => {
+            const nextJd = i + 1 < ordered.length ? ordered[i + 1].jd : nextTieuHanJd;
+            const endDate = jdToDate(nextJd - 1);
+            result[item.name] = {
+                d1: item.d,
+                m1: item.m,
+                y1: item.y,
+                d2: endDate.sDay,
+                m2: endDate.sMonth,
+                y2: endDate.sYear,
+                startStr: `${pad2(item.d)}/${pad2(item.m)}/${item.y}`,
+                endStr: `${pad2(endDate.sDay)}/${pad2(endDate.sMonth)}/${endDate.sYear}`,
+            };
+        });
+
+        solarTermYearCache.set(safeYear, result);
+        return result;
     };
 
     const getLunarMonth11 = (yy, timeZone = 7) => {
@@ -379,12 +500,15 @@
         if (b11 - a11 > 365) {
             const leapOff = getLeapMonthOffset(a11, timeZone);
             let leapMonth = leapOff - 2;
-            if (leapMonth < 0) leapMonth += 12;
+            // Sửa lỗi biên: leapOff === 2 ứng với tháng Chạp (tháng 12) nhuận
+            if (leapMonth <= 0) leapMonth += 12;
             if (lunarLeap !== 0 && lunarMonth !== leapMonth) {
                 return { sDay: 0, sMonth: 0, sYear: 0 };
             } else if (lunarLeap !== 0 || off >= leapOff) {
                 off += 1;
             }
+        } else if (lunarLeap !== 0) {
+            return { sDay: 0, sMonth: 0, sYear: 0 };
         }
         const monthStart = getNewMoonDay(k + off, timeZone);
         return jdToDate(monthStart + lunarDay - 1);
@@ -395,7 +519,6 @@
         return NAP_AM_LIST[Math.floor(idx / 2)] || "Bạch Lạp Kim";
     };
 
-    // Thay thế từ hàm resolveElementInfo đến hết file trong assets/js/lunar-engine.js
     const resolveElementInfo = (napAmStr) => {
         const text = String(napAmStr || "").trim();
         if (text.endsWith("Kim")) return { key: "metal", name: "Kim", icon: "metal.svg", label: "Hành Kim • Kim khí" };
@@ -473,41 +596,18 @@
         return Math.floor((h + 1) / 2);
     };
 
-    const getDayAuspiciousStatus = (lunarMonth, dayChiIndex) => {
+    // Tính đủ 6 Ngày Hoàng Đạo / 6 Ngày Hắc Đạo kèm tên 12 sao trực nhật
+    const getDayAuspiciousInfo = (lunarMonth, dayChiIndex) => {
         const startChi = ((lunarMonth - 1) * 2) % 12;
         const offset = (dayChiIndex - startChi + 12) % 12;
-        if ([0, 1, 4, 7].includes(offset)) return "good";
-        if ([2, 3, 6, 8].includes(offset)) return "bad";
-        return "";
-    };
-
-    const getSolarTermName = (dd, mm) => {
-        const code = mm * 100 + dd;
-        if (code < 105) return "Đông Chí";
-        if (code < 120) return "Tiểu Hàn";
-        if (code < 204) return "Đại Hàn";
-        if (code < 219) return "Lập Xuân";
-        if (code < 305) return "Vũ Thủy";
-        if (code < 321) return "Kinh Trập";
-        if (code < 405) return "Xuân Phân";
-        if (code < 420) return "Thanh Minh";
-        if (code < 505) return "Cốc Vũ";
-        if (code < 521) return "Lập Hạ";
-        if (code < 606) return "Tiểu Mãn";
-        if (code < 621) return "Mang Chủng";
-        if (code < 707) return "Hạ Chí";
-        if (code < 723) return "Tiểu Thử";
-        if (code < 807) return "Đại Thử";
-        if (code < 823) return "Lập Thu";
-        if (code < 908) return "Xử Thử";
-        if (code < 923) return "Bạch Lộ";
-        if (code < 1008) return "Thu Phân";
-        if (code < 1023) return "Hàn Lộ";
-        if (code < 1107) return "Sương Giáng";
-        if (code < 1122) return "Lập Đông";
-        if (code < 1207) return "Tiểu Tuyết";
-        if (code < 1222) return "Đại Tuyết";
-        return "Đông Chí";
+        const star = HOANG_DAO_STARS[offset] || HOANG_DAO_STARS[0];
+        const typeLabel = star.status === "good" ? "Hoàng Đạo" : "Hắc Đạo";
+        return {
+            status: star.status,
+            starName: star.name,
+            fullLabel: `${star.name} ${typeLabel}`,
+            shortLabel: `Ngày ${typeLabel}`,
+        };
     };
 
     const getHolidayBadge = (sDay, sMonth, lDay, lMonth, lLeap) => {
@@ -519,6 +619,67 @@
         if (lDay === 1) return { badgeText: "Mùng 1", isHoliday: true };
         if (lDay === 15) return { badgeText: "Rằm", isHoliday: true };
         return { badgeText: "", isHoliday: false };
+    };
+
+    // Helper: Tìm ngày Mùng 1 Tết Nguyên Đán kế tiếp tính từ mốc fromDate
+    const getNextTetDate = (fromDate = new Date()) => {
+        const ref = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+        for (let y = ref.getFullYear(); y <= ref.getFullYear() + 2; y++) {
+            const tet = convertLunar2Solar(1, 1, y, 0);
+            if (!tet || !tet.sDay) continue;
+            const tetDate = new Date(tet.sYear, tet.sMonth - 1, tet.sDay);
+            if (tetDate > ref) {
+                return { day: tet.sDay, month: tet.sMonth, year: tet.sYear, lunarYear: y };
+            }
+        }
+        return { day: 6, month: 2, year: 2027, lunarYear: 2027 };
+    };
+
+    // Helper: Bảng ngày nghỉ lễ Quốc gia VN theo năm Dương lịch (Bộ luật Lao động — có cache)
+    const vnHolidayYearCache = new Map();
+    const getVietnamPublicHolidays = (solarYear) => {
+        const y = Number(solarYear) || new Date().getFullYear();
+        if (vnHolidayYearCache.has(y)) return vnHolidayYearCache.get(y);
+
+        const map = new Map();
+        const addDate = (dateObj, label) => {
+            if (dateObj.getFullYear() !== y) return;
+            const iso = `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+            if (!map.has(iso)) map.set(iso, label);
+        };
+
+        // 1. Các ngày lễ cố định Dương lịch
+        addDate(new Date(y, 0, 1), "Tết Dương lịch (01/01)");
+        addDate(new Date(y, 3, 30), "Giải phóng miền Nam (30/04)");
+        addDate(new Date(y, 4, 1), "Quốc tế Lao động (01/05)");
+        addDate(new Date(y, 8, 2), "Quốc khánh (02/09)");
+
+        // 2. Tết Âm lịch (5 ngày tiêu chuẩn: Giao thừa + Mùng 1 -> Mùng 4) & Giỗ Tổ Hùng Vương (10/3 ÂL)
+        for (const ly of [y, y + 1]) {
+            const tet1 = convertLunar2Solar(1, 1, ly, 0);
+            if (tet1 && tet1.sDay) {
+                const base = new Date(tet1.sYear, tet1.sMonth - 1, tet1.sDay);
+                const offsets = [
+                    { d: -1, label: "Giao thừa (Tất niên Âm lịch)" },
+                    { d: 0, label: "Mùng 1 Tết Nguyên Đán" },
+                    { d: 1, label: "Mùng 2 Tết Nguyên Đán" },
+                    { d: 2, label: "Mùng 3 Tết Nguyên Đán" },
+                    { d: 3, label: "Mùng 4 Tết Nguyên Đán" },
+                ];
+                offsets.forEach(({ d, label }) => {
+                    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + d);
+                    addDate(dt, label);
+                });
+            }
+
+            const hungVuong = convertLunar2Solar(10, 3, ly, 0);
+            if (hungVuong && hungVuong.sDay) {
+                addDate(new Date(hungVuong.sYear, hungVuong.sMonth - 1, hungVuong.sDay), "Giỗ Tổ Hùng Vương (10/3 ÂL)");
+            }
+        }
+
+        vnHolidayYearCache.set(y, map);
+        return map;
     };
 
     const getFullDayInfo = (sDay, sMonth, sYear, sHour = new Date().getHours()) => {
@@ -549,10 +710,15 @@
         const baseLunarMonthName = VI_TRADITIONAL_LUNAR_MONTHS[lunarMonth] || `THÁNG ${lunarMonth}`;
         const lunarMonthFullLabel = `${baseLunarMonthName}${lunarLeap ? " NHUẬN" : ""}${isFullMonth ? " (Đ)" : " (T)"}`;
 
-        const fortuneStatus = getDayAuspiciousStatus(lunarMonth, dayChiIdx);
+        const auspiciousInfo = getDayAuspiciousInfo(lunarMonth, dayChiIdx);
+        const fortuneStatus = auspiciousInfo.status;
         const holidayInfo = getHolidayBadge(sDay, sMonth, lunarDay, lunarMonth, lunarLeap);
-        const solarTerm = getSolarTermName(sDay, sMonth);
-        const trucObj = TRUC_LIST[(dayChiIdx - monthChiIdx + 12) % 12] || TRUC_LIST[0];
+
+        // Tiết khí & 12 Trực tính chính xác theo kinh độ Mặt Trời thiên văn
+        const termInfo = getSolarTermInfo(sDay, sMonth, sYear);
+        const solarTerm = termInfo.name;
+        const trucObj = TRUC_LIST[(dayChiIdx - termInfo.monthTermChiIdx + 12) % 12] || TRUC_LIST[0];
+
         const ageHarmony = AGE_HARMONY_MAP[dayChiIdx] || AGE_HARMONY_MAP[0];
         const goodIndices = GOOD_HOUR_INDICES[dayChiIdx] || [0, 1, 3, 6, 8, 9];
         const dayLucDieuIdx = (lunarMonth + lunarDay - 2) % 6;
@@ -630,6 +796,8 @@
                 tai: TAI_THAN_BY_STEM[dayCanIdx] || "Đông Nam",
             },
             fortuneStatus,
+            hoangDaoStar: auspiciousInfo.starName,
+            fortuneLabel: auspiciousInfo.fullLabel,
             badgeText: holidayInfo.badgeText,
             isHoliday: holidayInfo.isHoliday,
             solarTerm,
@@ -651,6 +819,10 @@
         DIA_CHI,
         ZODIAC_FILES,
         getBranchIndexFromHour,
+        getSolarTermInfo,
+        getSolarTermDatesForYear,
+        getNextTetDate,
+        getVietnamPublicHolidays,
         convertSolar2Lunar,
         convertLunar2Solar,
         getFullDayInfo,

@@ -1,9 +1,9 @@
 // assets/js/sidebar.js
-// Chuyên trách duy nhất Sidebar: Bật/tắt ngăn kéo Mobile Drawer, Khóa cuộn <body> & Đồng bộ Active Link
+// Chuyên trách duy nhất Sidebar: Bật/tắt ngăn kéo Mobile Drawer, Khóa cuộn <body>, Focus & Đồng bộ Active Link
 (() => {
     let isSidebarGlobalBound = false;
 
-    const toggleSidebar = (forceClose = false) => {
+    const toggleSidebar = (forceClose = false, { restoreFocus = false } = {}) => {
         const sidebar = document.getElementById("calendar-sidebar");
         const burgerBtn = document.getElementById("burger-btn");
         const backdrop = document.getElementById("sidebar-backdrop");
@@ -11,6 +11,7 @@
 
         const isOpen = sidebar.classList.contains("is-open");
         const nextState = forceClose ? false : !isOpen;
+        if (nextState === isOpen) return;
 
         sidebar.classList.toggle("is-open", nextState);
         burgerBtn.classList.toggle("is-active", nextState);
@@ -18,6 +19,10 @@
         burgerBtn.setAttribute("aria-expanded", String(nextState));
 
         document.body.style.overflow = nextState ? "hidden" : "";
+
+        if (!nextState && restoreFocus) {
+            burgerBtn.focus();
+        }
     };
 
     const syncActiveSidebarLink = () => {
@@ -25,7 +30,11 @@
         let targetNavPage = rawPage;
         if (rawPage === "detail.html") {
             targetNavPage = "index.html";
-        } else if (rawPage === "iching-detail.html" || rawPage === "tarot-detail.html") {
+        } else if (
+            rawPage === "iching-detail.html" ||
+            rawPage === "tarot-detail.html" ||
+            rawPage === "numerology-detail.html"
+        ) {
             targetNavPage = "utilities.html";
         }
 
@@ -59,7 +68,7 @@
         });
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") toggleSidebar(true);
+            if (e.key === "Escape") toggleSidebar(true, { restoreFocus: true });
         });
     }
 

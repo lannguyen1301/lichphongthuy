@@ -1,14 +1,28 @@
 // assets/js/utilities/util-numerology.js
-// Mục 8: Thần Số Học Pythagoras — đồng bộ ./api/numerology-cards.json (60 lá .webp)
+// Mục 8: Thần Số Học Pythagoras — Tooltip 60 lá, 8 Mũi tên, Lightbox Hero,
+// fallback ảnh thiếu (#43) & Lịch tháng động bằng .bento-picker Tháng/Năm
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
 
-    const { pad, setText, setAttr, buildBentoTooltipHtml, openUtilModal, createBentoDatePicker } = Hub;
+    const {
+        pad,
+        escapeHtml,
+        setText,
+        setAttr,
+        resolveCardImageUrl,
+        buildBentoTooltipHtml,
+        fetchJsonSafe,
+        openUtilModal,
+        openCardLightbox,
+        createBentoDatePicker,
+    } = Hub;
 
     const CARD_IMG_EXT = "webp";
     const FALLBACK_IMG_EXT = "png";
     const IMG_DIR = "./assets/images/numerology";
+    const MIN_YEAR = 1900;
+    const MAX_YEAR = 2100;
 
     const ELEMENT_LABEL_VN = {
         fire: "Hành Lửa",
@@ -18,26 +32,67 @@
         metal: "Hành Kim",
     };
 
-    const escapeHtml = (str) =>
-        window.AppUtils?.escapeHtml
-            ? window.AppUtils.escapeHtml(str)
-            : String(str ?? "")
-                  .replace(/&/g, "&amp;")
-                  .replace(/</g, "&lt;")
-                  .replace(/>/g, "&gt;")
-                  .replace(/"/g, "&quot;")
-                  .replace(/'/g, "&#39;");
+    const SOLAR_MONTH_META = [
+        "Đông • Sửu",
+        "Xuân • Dần",
+        "Xuân • Mão",
+        "Xuân • Thìn",
+        "Hạ • Tỵ",
+        "Hạ • Ngọ",
+        "Hạ • Mùi",
+        "Thu • Thân",
+        "Thu • Dậu",
+        "Thu • Tuất",
+        "Đông • Hợi",
+        "Đông • Tý",
+    ];
+
+    const PYTHAGORAS_ARROWS = [
+        { nums: [1, 2, 3], full: "Kế Hoạch (1-2-3)", empty: "" },
+        { nums: [4, 5, 6], full: "Ý Chí (4-5-6)", empty: "Thiếu 4-5-6 (Dễ nản chí)" },
+        { nums: [7, 8, 9], full: "Hoạt Động (7-8-9)", empty: "Thiếu 7-8-9 (Chần chừ)" },
+        { nums: [1, 4, 7], full: "Thực Tế (1-4-7)", empty: "Thiếu 1-4-7 (Thiếu ngăn nắp)" },
+        { nums: [2, 5, 8], full: "Cân Bằng Cảm Xúc (2-5-8)", empty: "Thiếu 2-5-8 (Nhạy cảm)" },
+        { nums: [3, 6, 9], full: "Trí Tuệ (3-6-9)", empty: "Thiếu 3-6-9 (Cần rèn ghi nhớ)" },
+        { nums: [1, 5, 9], full: "Quyết Tâm (1-5-9)", empty: "Thiếu 1-5-9 (Trì hoãn)" },
+        { nums: [3, 5, 7], full: "Nhạy Bén / Tâm Linh (3-5-7)", empty: "Thiếu 3-5-7 (Hoài nghi)" },
+    ];
+
+    const normalizeSearch = (str) =>
+        String(str ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/đ/g, "d")
+            .replace(/Đ/g, "D")
+            .toLowerCase()
+            .trim();
+
+    const getTooltipEdgeClass = (idx, cols = 4) => {
+        const col = idx % cols;
+        if (col === 0) return " has-bento-tooltip--left";
+        if (col === cols - 1) return " has-bento-tooltip--right";
+        return "";
+    };
 
     let numBirthPicker = null;
     let numerologyCards = [];
     let cardByNumber = new Map();
     let currentLifePath = 3;
+    let currentHeroCard = null;
     let activeGroupFilter = "all";
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth() + 1;
+    let calDay = new Date().getDate();
 
     const getCardImgUrl = (card, ext = CARD_IMG_EXT) => {
         if (!card) return `${IMG_DIR}/01-tien-phong.${ext}`;
         if (card.artwork?.image_base) {
-            return `${String(card.artwork.image_base).replace(/\.(png|webp|jpe?g)$/i, "")}.${ext}`;
+            if (typeof resolveCardImageUrl === "function") {
+                return resolveCardImageUrl(card.artwork.image_base, ext);
+            }
+            const raw = String(card.artwork.image_base).trim();
+            const normalized = raw.startsWith("/") ? `.${raw}` : raw;
+            return `${normalized.replace(/\.(png|webp|jpe?g)$/i, "")}.${ext}`;
         }
         return `${IMG_DIR}/${card.slug}.${ext}`;
     };
@@ -61,6 +116,19 @@
     const getCardSafe = (num) =>
         cardByNumber.get(Number(num)) || cardByNumber.get(reduceNum(num, false)) || numerologyCards[0];
 
+    const openHeroLightbox = () => {
+        if (!currentHeroCard || typeof openCardLightbox !== "function") return;
+        const posterEl = document.getElementById("num-hero-card-poster");
+        if (posterEl?.classList.contains("is-img-missing")) return;
+        const imgEl = document.getElementById("num-hero-card-img");
+        const imgSrc = imgEl?.currentSrc || imgEl?.src || getCardImgUrl(currentHeroCard, CARD_IMG_EXT);
+        const numStr = pad(currentHeroCard.number);
+        openCardLightbox(imgSrc, `Số ${numStr} • ${currentHeroCard.title} (${currentHeroCard.archetype})`, {
+            reversed: false,
+            alt: currentHeroCard.artwork?.alt || `Thẻ bài Số ${numStr}`,
+        });
+    };
+
     const openCardQuickModal = (card, rolePrefix = "") => {
         if (!card) return;
         const numStr = pad(card.number);
@@ -79,7 +147,7 @@
                     src="${primaryUrl}"
                     alt="${escapeHtml(card.artwork?.alt || card.title)}"
                     class="util-modal-card-img"
-                    onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}"
+                    onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}else{this.onerror=null;this.hidden=true;}"
                 />
                 <strong>#${numStr} • ${escapeHtml(card.label)}</strong>
             `,
@@ -91,7 +159,7 @@
             box2Title: "Bài học trưởng thành & Ứng dụng",
             advice: card.lesson,
             actionHref: getDetailHref(card),
-            actionLabel: "Mở trang giải mã toàn văn ↗",
+            actionLabel: "Mở trang giải mã toàn văn",
             actionTarget: "_blank",
         });
     };
@@ -99,50 +167,50 @@
     const renderNumerologyCatalog = () => {
         const gridEl = document.getElementById("num-catalog-grid");
         const countEl = document.getElementById("num-catalog-count");
-        const q = (document.getElementById("num-catalog-search")?.value || "").trim().toLowerCase();
+        const qNorm = normalizeSearch(document.getElementById("num-catalog-search")?.value || "");
         if (!gridEl) return;
 
         const filtered = numerologyCards.filter((c) => {
             const gCode = c.group?.code || "compound";
             if (activeGroupFilter !== "all" && gCode !== activeGroupFilter) return false;
-            if (q) {
-                const haystack = [
-                    pad(c.number),
-                    String(c.number),
-                    c.label,
-                    c.title,
-                    c.archetype,
-                    c.planet,
-                    c.group?.label || "",
-                    (c.letters || []).join(" "),
-                    (c.keywords || []).join(" "),
-                ]
-                    .join(" ")
-                    .toLowerCase();
-                if (!haystack.includes(q)) return false;
-            }
-            return true;
+            if (!qNorm) return true;
+            return c.__searchBlob.includes(qNorm);
         });
 
-        if (countEl) countEl.textContent = `${filtered.length} lá bài`;
+        if (countEl) countEl.textContent = `${filtered.length} / ${numerologyCards.length} lá`;
+
+        if (!filtered.length) {
+            gridEl.innerHTML = `
+                <div class="util-catalog-empty">
+                    <p>Không tìm thấy lá bài Thần Số Học nào khớp bộ lọc hiện tại.</p>
+                    <button type="button" class="btn util-btn util-btn--outline util-btn--sm" id="num-reset-filter-btn">
+                        Đặt lại bộ lọc (60 lá)
+                    </button>
+                </div>
+            `;
+            return;
+        }
 
         gridEl.innerHTML = filtered
-            .map((c) => {
+            .map((c, idx) => {
                 const numStr = pad(c.number);
                 const primaryUrl = getCardImgUrl(c, CARD_IMG_EXT);
                 const fallbackUrl = getCardImgUrl(c, FALLBACK_IMG_EXT);
                 const gCode = c.group?.code || "compound";
                 const gLabel = c.group?.label || "Số Hợp";
                 const isCurrent = c.number === currentLifePath;
+                const edgeCls = getTooltipEdgeClass(idx, 4);
+                const tipDesc = c.couplet?.opening
+                    ? `“${c.couplet.opening} — ${c.couplet.closing}”. ${c.description}`
+                    : c.description || c.lesson || "";
 
                 return `
                     <article
-                        class="util-num-card ${isCurrent ? "is-current-highlight" : ""}"
+                        class="util-num-card has-bento-tooltip has-bento-tooltip--delayed${edgeCls} ${isCurrent ? "is-current-highlight" : ""}"
                         data-num-card-id="${c.number}"
                         role="button"
                         tabindex="0"
                         aria-label="Số ${numStr} ${escapeHtml(c.title)} (${escapeHtml(gLabel)})"
-                        title="Bấm xem nhanh lá Số ${numStr} • ${escapeHtml(c.title)}"
                     >
                         <div class="util-num-card__thumb">
                             <img
@@ -152,8 +220,14 @@
                                 height="1200"
                                 loading="lazy"
                                 decoding="async"
-                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}"
+                                onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackUrl}';}else{this.onerror=null;this.hidden=true;this.closest('.util-num-card__thumb')?.classList.add('is-img-missing');}"
                             />
+                            <div class="util-num-card__fallback" aria-hidden="true">
+                                <span class="util-num-card__fallback-roman">${escapeHtml(c.label)}</span>
+                                <strong class="util-num-card__fallback-num">${numStr}</strong>
+                                <span class="util-num-card__fallback-title">${escapeHtml(c.title)}</span>
+                                <small>${escapeHtml(c.archetype)}</small>
+                            </div>
                         </div>
                         <div class="util-num-card__body">
                             <div class="util-num-card__meta">
@@ -165,6 +239,11 @@
                             <strong class="util-num-card__title">${escapeHtml(c.title)}</strong>
                             <span class="util-num-card__sub">${escapeHtml(c.archetype)} • ${escapeHtml(c.planet)}</span>
                         </div>
+                        ${buildBentoTooltipHtml(
+                            `#${numStr} ${escapeHtml(c.title)} • ${escapeHtml(gLabel)}`,
+                            escapeHtml(tipDesc),
+                            "Bấm để xem nhanh & mở toàn văn",
+                        )}
                     </article>
                 `;
             })
@@ -180,18 +259,29 @@
         currentLifePath = lifePath;
 
         const card = getCardSafe(lifePath);
+        currentHeroCard = card;
         const rawCard = rawSum !== lifePath && cardByNumber.has(rawSum) ? cardByNumber.get(rawSum) : null;
         const numStr = pad(card.number);
         const detailHref = getDetailHref(card);
 
-        // Cập nhật Poster & Hero
+        const posterEl = document.getElementById("num-hero-card-poster");
         const cardImg = document.getElementById("num-hero-card-img");
+        if (posterEl) {
+            posterEl.classList.remove("is-img-missing");
+            posterEl.setAttribute("aria-label", `Phóng to thẻ bài Số ${numStr} - ${card.title}`);
+        }
         if (cardImg) {
+            cardImg.hidden = false;
             delete cardImg.dataset.fb;
             cardImg.onerror = () => {
-                if (cardImg.dataset.fb) return;
-                cardImg.dataset.fb = "1";
-                cardImg.src = getCardImgUrl(card, FALLBACK_IMG_EXT);
+                if (!cardImg.dataset.fb) {
+                    cardImg.dataset.fb = "1";
+                    cardImg.src = getCardImgUrl(card, FALLBACK_IMG_EXT);
+                    return;
+                }
+                cardImg.onerror = null;
+                cardImg.hidden = true;
+                posterEl?.classList.add("is-img-missing");
             };
             cardImg.src = getCardImgUrl(card, CARD_IMG_EXT);
             cardImg.alt = card.artwork?.alt || `Thẻ bài Thần Số Học Số ${numStr} - ${card.title}`;
@@ -199,6 +289,11 @@
 
         setAttr("num-hero-card-link", "href", detailHref);
         setAttr("num-hero-detail-btn", "href", detailHref);
+        const detailBtn = document.getElementById("num-hero-detail-btn");
+        if (detailBtn) {
+            detailBtn.innerHTML = `<span>Xem chi tiết lá số</span><i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>`;
+        }
+
         setText("num-lifepath-number", numStr);
         setText(
             "num-lifepath-formula",
@@ -225,7 +320,7 @@
         if (compoundBtn) {
             if (rawCard) {
                 compoundBtn.href = getDetailHref(rawCard);
-                compoundBtn.textContent = `${rawCard.group?.label || "Số Hợp"} gốc #${pad(rawCard.number)} • ${rawCard.title} ↗`;
+                compoundBtn.innerHTML = `<span>${escapeHtml(rawCard.group?.label || "Số Hợp")} gốc #${pad(rawCard.number)} • ${escapeHtml(rawCard.title)}</span><i class="util-ico util-ico--sm util-ico--arrow-up-right" aria-hidden="true"></i>`;
                 compoundBtn.hidden = false;
             } else {
                 compoundBtn.hidden = true;
@@ -246,32 +341,38 @@
                 { label: "Ngày Cá Nhân Hôm Nay", num: pDay },
             ];
             cyclesGrid.innerHTML = cList
-                .map((c) => {
+                .map((c, idx) => {
                     const cCard = getCardSafe(c.num);
+                    const edgeCls = getTooltipEdgeClass(idx, 3);
                     return `
                         <article
-                            class="util-num-cycle-box has-bento-tooltip"
+                            class="util-num-cycle-box has-bento-tooltip${edgeCls}"
                             data-num-modal="${c.num}"
-                            data-num-role="${c.label}"
+                            data-num-role="${escapeHtml(c.label)}"
                             role="button"
                             tabindex="0"
-                            aria-label="${c.label}: Số ${c.num}, ${escapeHtml(cCard.title)}"
+                            aria-label="${escapeHtml(c.label)}: Số ${c.num}, ${escapeHtml(cCard.title)}"
                         >
-                            <span>${c.label}</span>
+                            <span>${escapeHtml(c.label)}</span>
                             <strong>Số ${c.num}</strong>
                             <small>${escapeHtml(cCard.title)} • ${escapeHtml(cCard.archetype)}</small>
-                            ${buildBentoTooltipHtml(`${c.label}: Số ${c.num} (${cCard.title})`, cCard.description, "✦ Bấm để mở thẻ bài & giải nghĩa")}
+                            ${buildBentoTooltipHtml(
+                                `${escapeHtml(c.label)}: Số ${c.num} (${escapeHtml(cCard.title)})`,
+                                escapeHtml(cCard.description),
+                                "Bấm để mở thẻ bài & giải nghĩa",
+                            )}
                         </article>
                     `;
                 })
                 .join("");
         }
 
-        // Biểu đồ ngày sinh Pythagoras 3x3
+        // Biểu đồ ngày sinh Pythagoras 3x3 + tính thật 8 Mũi tên
         const counts = {};
         allDigits.forEach((digit) => {
             if (digit > 0) counts[digit] = (counts[digit] || "") + String(digit);
         });
+
         const layoutOrder = [
             [3, "Trí nhớ"],
             [6, "Sáng tạo"],
@@ -287,12 +388,13 @@
         const chartGrid = document.getElementById("num-pythagoras-grid");
         if (chartGrid) {
             chartGrid.innerHTML = layoutOrder
-                .map(([num, label]) => {
+                .map(([num, label], idx) => {
                     const str = counts[num] || "—";
                     const cCard = getCardSafe(num);
+                    const edgeCls = getTooltipEdgeClass(idx, 3);
                     return `
                         <div
-                            class="util-pythagoras-cell ${counts[num] ? "has-val" : ""} has-bento-tooltip"
+                            class="util-pythagoras-cell ${counts[num] ? "has-val" : ""} has-bento-tooltip${edgeCls}"
                             data-num-modal="${num}"
                             data-num-role="Ô số ${num} (${label})"
                             role="button"
@@ -303,8 +405,8 @@
                             <strong>${str}</strong>
                             ${buildBentoTooltipHtml(
                                 `Ô số ${num} (${label}): ${counts[num] ? `Xuất hiện ${counts[num].length} lần` : "Đang khuyết"}`,
-                                cCard.description,
-                                `✦ Bấm để mở thẻ bài Số ${num} (${cCard.title})`,
+                                escapeHtml(cCard.description),
+                                `Bấm để mở thẻ bài Số ${num} (${escapeHtml(cCard.title)})`,
                             )}
                         </div>
                     `;
@@ -312,31 +414,110 @@
                 .join("");
         }
 
+        const arrowsNoteEl = document.getElementById("num-arrows-note");
+        if (arrowsNoteEl) {
+            const strengthArrows = [];
+            const emptyArrows = [];
+            PYTHAGORAS_ARROWS.forEach((a) => {
+                const hasAll = a.nums.every((n) => Boolean(counts[n]));
+                const hasNone = a.nums.every((n) => !counts[n]);
+                if (hasAll) strengthArrows.push(a.full);
+                else if (hasNone && a.empty) emptyArrows.push(a.empty);
+            });
+
+            if (strengthArrows.length || emptyArrows.length) {
+                const chips = [
+                    ...strengthArrows.map(
+                        (txt) =>
+                            `<span class="util-num-arrow-pill util-num-arrow-pill--strong"><i class="util-ico util-ico--sm util-ico--check-circle" aria-hidden="true"></i><span>Mũi tên ${escapeHtml(txt)}</span></span>`,
+                    ),
+                    ...emptyArrows.map(
+                        (txt) =>
+                            `<span class="util-num-arrow-pill util-num-arrow-pill--empty"><i class="util-ico util-ico--sm util-ico--alert-triangle" aria-hidden="true"></i><span>${escapeHtml(txt)}</span></span>`,
+                    ),
+                ].join("");
+                arrowsNoteEl.innerHTML = `<span class="util-num-arrows">${chips}</span>`;
+            } else {
+                arrowsNoteEl.textContent =
+                    "Biểu đồ phân bổ khá hài hòa — không có trục 3 số bị trống hoàn toàn. Bấm vào từng ô để xem chi tiết.";
+            }
+        }
+
         renderNumerologyCatalog();
+    };
+
+    // Render 2 dropdown .bento-picker Tháng & Năm cho Lịch Năng Lượng
+    const renderCalMonthYearPickers = () => {
+        setText("num-cal-month-text", `Tháng ${pad(calMonth)}`);
+        setText("num-cal-year-text", `Năm ${calYear}`);
+
+        const mList = document.getElementById("num-cal-month-list");
+        if (mList) {
+            if (typeof window.BentoPicker?.renderMonthsHtml === "function") {
+                mList.innerHTML = window.BentoPicker.renderMonthsHtml({
+                    selectedMonth: calMonth,
+                    metaList: SOLAR_MONTH_META,
+                    dataAttr: "data-num-cal-month",
+                });
+            } else {
+                let html = "";
+                for (let m = 1; m <= 12; m++) {
+                    const isSel = m === calMonth;
+                    html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option bento-picker__option--stack ${isSel ? "is-selected" : ""}" data-num-cal-month="${m}"><span>Tháng ${pad(m)}</span><small>${SOLAR_MONTH_META[m - 1]}</small></button></li>`;
+                }
+                mList.innerHTML = html;
+            }
+        }
+
+        const yList = document.getElementById("num-cal-year-list");
+        if (yList) {
+            if (typeof window.BentoPicker?.renderYearsHtml === "function") {
+                yList.innerHTML = window.BentoPicker.renderYearsHtml({
+                    selectedYear: calYear,
+                    minYear: MIN_YEAR,
+                    maxYear: MAX_YEAR,
+                    dataAttr: "data-num-cal-year",
+                });
+            } else {
+                let html = "";
+                for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
+                    const isSel = y === calYear;
+                    html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-num-cal-year="${y}">${y}</button></li>`;
+                }
+                yList.innerHTML = html;
+            }
+        }
+
+        const subPanel = document.querySelector('[data-subpanel="num-calendar"]');
+        if (subPanel) window.BentoPicker?.bind(subPanel);
     };
 
     const renderNumerologyMonthCalendar = (selectedDay) => {
         if (!numerologyCards.length) return;
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth() + 1;
-        const maxDays = new Date(year, month, 0).getDate();
-        const activeDay = Math.min(Math.max(1, Number(selectedDay) || now.getDate()), maxDays);
-        const leading = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        const maxDays = new Date(calYear, calMonth, 0).getDate();
+        calDay = Math.min(Math.max(1, Number(selectedDay) || calDay || 1), maxDays);
+        const leading = (new Date(calYear, calMonth - 1, 1).getDay() + 6) % 7;
         const totalCells = Math.ceil((leading + maxDays) / 7) * 7;
+
+        setText("num-cal-month-title", `${pad(calMonth)}/${calYear}`);
+        renderCalMonthYearPickers();
 
         const grid = document.getElementById("num-month-grid");
         if (!grid) return;
 
         const updateSelectedNumDay = (d) => {
-            const raw = `${pad(d)}${pad(month)}${year}`.split("").reduce((a, b) => a + Number(b), 0);
+            const raw = `${pad(d)}${pad(calMonth)}${calYear}`.split("").reduce((a, b) => a + Number(b), 0);
             const num = reduceNum(raw, true);
             const card = getCardSafe(num);
-            setText("num-cal-selected-badge", `Ngày ${pad(d)}/${pad(month)}/${year} • Số ${num}`);
-            setText("num-day-tag", `Con số năng lượng của ngày ${pad(d)}/${pad(month)}/${year} là: Số ${num}`);
+            setText("num-cal-selected-badge", `Ngày ${pad(d)}/${pad(calMonth)}/${calYear} • Số ${num}`);
+            setText("num-day-tag", `Con số năng lượng của ngày ${pad(d)}/${pad(calMonth)}/${calYear} là: Số ${num}`);
             setText("num-day-title", `Số ${pad(num)} • ${card.title} (${card.archetype})`);
             setText("num-day-meaning", `${card.description} ${card.lesson}`);
-            setAttr("num-day-link", "href", `./day.html?date=${year}-${pad(month)}-${pad(d)}`);
+            setAttr("num-day-link", "href", `./day.html?date=${calYear}-${pad(calMonth)}-${pad(d)}`);
+            const linkEl = document.getElementById("num-day-link");
+            if (linkEl) {
+                linkEl.innerHTML = `<span>Xem chi tiết ngày</span><i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>`;
+            }
         };
 
         let html = "";
@@ -345,59 +526,72 @@
             if (d < 1 || d > maxDays) {
                 html += `<div class="util-num-day-cell is-muted" aria-hidden="true"><small>—</small><strong>•</strong></div>`;
             } else {
-                const raw = `${pad(d)}${pad(month)}${year}`.split("").reduce((a, b) => a + Number(b), 0);
+                const raw = `${pad(d)}${pad(calMonth)}${calYear}`.split("").reduce((a, b) => a + Number(b), 0);
                 const num = reduceNum(raw, true);
-                const isSel = d === activeDay;
+                const isSel = d === calDay;
                 html += `
                     <button
                         type="button"
                         class="util-num-day-cell ${isSel ? "is-active" : ""}"
                         data-num-cal-day="${d}"
                         aria-pressed="${isSel}"
-                        aria-label="Ngày ${d} tháng ${month}, con số năng lượng ${num}"
+                        aria-label="Ngày ${d} tháng ${calMonth}, con số năng lượng ${num}"
                     >
-                        <small>${d}/${month}</small>
+                        <small>${d}/${calMonth}</small>
                         <strong>${num}</strong>
                     </button>
                 `;
             }
         }
         grid.innerHTML = html;
-        updateSelectedNumDay(activeDay);
+        updateSelectedNumDay(calDay);
 
         grid.querySelectorAll("[data-num-cal-day]").forEach((btn) => {
             btn.onclick = () => renderNumerologyMonthCalendar(Number(btn.dataset.numCalDay));
         });
     };
 
-    // Ủy quyền Modal cho Chu kỳ cá nhân, Biểu đồ 3x3 và Kho 60 lá
     Hub.registerModalHandler((e) => {
-        const cardEl = e.target.closest("[data-num-card-id]");
-        if (cardEl) {
-            const card = getCardSafe(Number(cardEl.dataset.numCardId));
-            openCardQuickModal(card);
+        if (e.target.closest("[data-num-zoom='current']")) {
+            openHeroLightbox();
             return true;
         }
-
+        const cardEl = e.target.closest("[data-num-card-id]");
+        if (cardEl) {
+            openCardQuickModal(getCardSafe(Number(cardEl.dataset.numCardId)));
+            return true;
+        }
         const numCell = e.target.closest("[data-num-modal]");
         if (numCell) {
             const num = Number(numCell.dataset.numModal || 1);
-            const role = numCell.dataset.numRole || `Con số ${num}`;
-            openCardQuickModal(getCardSafe(num), role);
+            openCardQuickModal(getCardSafe(num), numCell.dataset.numRole || `Con số ${num}`);
             return true;
         }
-
         return false;
     });
 
     Hub.registerModule(async () => {
-        const rawList = await fetch("./api/numerology-cards.json")
-            .then((r) => (r.ok ? r.json() : []))
-            .catch(() => []);
+        const rawList = await fetchJsonSafe("./api/numerology-cards.json", []);
+        if (!Array.isArray(rawList) || !rawList.length) return;
 
-        numerologyCards = Array.isArray(rawList) ? rawList : [];
+        numerologyCards = rawList.map((c) => ({
+            ...c,
+            __searchBlob: normalizeSearch(
+                [
+                    pad(c.number),
+                    String(c.number),
+                    c.label,
+                    c.title,
+                    c.archetype,
+                    c.planet,
+                    c.group?.label || "",
+                    ELEMENT_LABEL_VN[c.element] || "",
+                    (c.letters || []).join(" "),
+                    (c.keywords || []).join(" "),
+                ].join(" "),
+            ),
+        }));
         cardByNumber = new Map(numerologyCards.map((c) => [Number(c.number), c]));
-        if (!numerologyCards.length) return;
 
         numBirthPicker = createBentoDatePicker(
             "num-birth-pickers",
@@ -405,8 +599,20 @@
             renderNumerologyPersonal,
         );
 
+        const now = new Date();
+        calYear = now.getFullYear();
+        calMonth = now.getMonth() + 1;
+        calDay = now.getDate();
+
         renderNumerologyPersonal();
-        renderNumerologyMonthCalendar(new Date().getDate());
+        renderNumerologyMonthCalendar(calDay);
+
+        document.getElementById("num-hero-card-poster")?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openHeroLightbox();
+            }
+        });
 
         document.getElementById("num-catalog-search")?.addEventListener("input", renderNumerologyCatalog);
 
@@ -420,6 +626,57 @@
                 b.setAttribute("aria-pressed", String(isMatch));
             });
             renderNumerologyCatalog();
+        });
+
+        document.getElementById("num-catalog-grid")?.addEventListener("click", (e) => {
+            if (!e.target.closest("#num-reset-filter-btn")) return;
+            const input = document.getElementById("num-catalog-search");
+            if (input) input.value = "";
+            activeGroupFilter = "all";
+            document.querySelectorAll("#num-catalog-filters [data-num-group]").forEach((b) => {
+                const isAll = b.dataset.numGroup === "all";
+                b.classList.toggle("is-active", isAll);
+                b.setAttribute("aria-pressed", String(isAll));
+            });
+            renderNumerologyCatalog();
+        });
+
+        // Sự kiện .bento-picker Tháng / Năm trên Lịch Năng Lượng
+        const monthDd = document.getElementById("num-cal-month-dd");
+        const yearDd = document.getElementById("num-cal-year-dd");
+
+        monthDd?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-num-cal-month]");
+            if (!btn) return;
+            e.stopPropagation();
+            calMonth = Number(btn.dataset.numCalMonth);
+            monthDd.removeAttribute("open");
+            monthDd.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            renderNumerologyMonthCalendar(1);
+            monthDd.querySelector("summary")?.focus();
+        });
+
+        yearDd?.addEventListener("toggle", () => {
+            if (!yearDd.open) return;
+            yearDd.querySelector(".bento-picker__option.is-selected")?.scrollIntoView({ block: "center" });
+        });
+
+        yearDd?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-num-cal-year]");
+            if (!btn) return;
+            e.stopPropagation();
+            calYear = Number(btn.dataset.numCalYear);
+            yearDd.removeAttribute("open");
+            yearDd.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            renderNumerologyMonthCalendar(1);
+            yearDd.querySelector("summary")?.focus();
+        });
+
+        document.getElementById("num-cal-today-month")?.addEventListener("click", () => {
+            const t = new Date();
+            calYear = t.getFullYear();
+            calMonth = t.getMonth() + 1;
+            renderNumerologyMonthCalendar(t.getDate());
         });
     });
 })();

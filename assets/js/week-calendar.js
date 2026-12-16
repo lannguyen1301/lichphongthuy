@@ -606,13 +606,13 @@
 
             if (user.birthdate && /^\d{4}-\d{2}-\d{2}$/.test(user.birthdate)) {
                 const [by, bm, bd] = user.birthdate.split("-").map(Number);
-                if (user.inputCalendar === "lunar") {
-                    chiIdx = (((by + 8) % 12) + 12) % 12;
-                    yearCanChi = `Tuổi ${CHI_NAMES[chiIdx]}`;
-                } else if (window.LunarEngine?.getFullDayInfo) {
+                if (window.LunarEngine?.getFullDayInfo) {
                     const birthInfo = window.LunarEngine.getFullDayInfo(bd, bm, by);
                     chiIdx = birthInfo.yearChiIdx;
                     yearCanChi = birthInfo.yearCanChi || `Tuổi ${CHI_NAMES[chiIdx]}`;
+                } else {
+                    chiIdx = (((by + 8) % 12) + 12) % 12;
+                    yearCanChi = `Tuổi ${CHI_NAMES[chiIdx]}`;
                 }
             }
 
@@ -1580,17 +1580,24 @@
     };
 
     // ==================== 6. MODAL GIẢI NGHĨA TIẾT KHÍ / TRỰC / GIỜ HOÀNG-HẮC ĐẠO ====================
+    let lastFocusedBeforeWeekModal = null;
+
     const closeWeekModal = () => {
         const modal = document.getElementById("week-term-modal");
-        if (!modal) return;
+        if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = "";
+        if (lastFocusedBeforeWeekModal && typeof lastFocusedBeforeWeekModal.focus === "function") {
+            lastFocusedBeforeWeekModal.focus();
+            lastFocusedBeforeWeekModal = null;
+        }
     };
 
     const openWeekModal = (modalType, hourIdx = -1) => {
         const modal = document.getElementById("week-term-modal");
         const dayModel = currentWeekDays.find((d) => d.iso === activeIsoDate);
         if (!modal || !dayModel) return;
+        lastFocusedBeforeWeekModal = document.activeElement;
 
         const visualEl = document.getElementById("week-term-modal-visual");
         const pillsEl = document.getElementById("week-term-modal-pills");
@@ -1726,6 +1733,7 @@
 
         modal.hidden = false;
         document.body.style.overflow = "hidden";
+        document.getElementById("week-term-modal-close")?.focus();
     };
 
     // ==================== 7. CHỌN NGÀY & CHUYỂN TUẦN ====================

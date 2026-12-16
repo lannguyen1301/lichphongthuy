@@ -56,8 +56,9 @@
 
                             <ul class="festival-picker__list" id="festival-picker-list" role="listbox"
                                 aria-label="Danh sách sự kiện đếm ngược"></ul>
-                            <p class="festival-picker__foot" id="festival-picker-foot">Chọn sự kiện để ghim lên Đồng hồ
-                                đếm ngược</p>
+                            <p class="festival-picker__foot" id="festival-picker-foot">
+                                Chọn sự kiện để ghim lên Đồng hồ đếm ngược
+                            </p>
                         </div>
                     </details>
                 </div>
@@ -97,28 +98,28 @@
         </div>
 
         <div class="festival-countdown-bar__clock-wrap">
-            <time id="festival-master-timer" class="festival-countdown-bar__timer" itemprop="startDate" datetime=""
-                role="timer" aria-live="off" aria-atomic="true" data-target-iso="">
-                <div class="festival-countdown-bar__unit">
+            <time id="festival-master-timer" class="festival-countdown-bar__timer" itemprop="startDate"
+                datetime="2027-01-01T00:00:00+07:00" role="timer" aria-live="off" aria-atomic="true" data-target-iso="">
+                <span class="festival-countdown-bar__unit">
                     <strong class="festival-countdown-bar__num" data-timer-part="days">--</strong>
                     <span class="festival-countdown-bar__unit-label">Ngày</span>
-                </div>
+                </span>
                 <span class="festival-countdown-bar__sep" aria-hidden="true">:</span>
-                <div class="festival-countdown-bar__unit">
+                <span class="festival-countdown-bar__unit">
                     <strong class="festival-countdown-bar__num" data-timer-part="hours">--</strong>
                     <span class="festival-countdown-bar__unit-label">Giờ</span>
-                </div>
+                </span>
                 <span class="festival-countdown-bar__sep" aria-hidden="true">:</span>
-                <div class="festival-countdown-bar__unit">
+                <span class="festival-countdown-bar__unit">
                     <strong class="festival-countdown-bar__num" data-timer-part="minutes">--</strong>
                     <span class="festival-countdown-bar__unit-label">Phút</span>
-                </div>
+                </span>
                 <span class="festival-countdown-bar__sep" aria-hidden="true">:</span>
-                <div class="festival-countdown-bar__unit festival-countdown-bar__unit--sec">
+                <span class="festival-countdown-bar__unit festival-countdown-bar__unit--sec">
                     <strong class="festival-countdown-bar__num festival-countdown-bar__num--sec"
                         data-timer-part="seconds">--</strong>
                     <span class="festival-countdown-bar__unit-label">Giây</span>
-                </div>
+                </span>
             </time>
         </div>
     </section>
@@ -130,14 +131,14 @@
                 class="festival-upcoming-bar__icon" />
             <span>Sắp diễn ra:</span>
         </div>
-        <div class="festival-upcoming-bar__list" id="festival-upcoming-strip" role="group"></div>
+        <div class="festival-upcoming-bar__list" id="festival-upcoming-strip" role="group"
+            aria-label="Chọn nhanh 3 sự kiện sắp diễn ra gần nhất"></div>
     </section>
 
     <!-- ==================== TẦNG 3: HERO TIÊU ĐIỂM (TRÁI) & BỘ LỌC + LƯỚI SỰ KIỆN (PHẢI) ==================== -->
     <div class="festival-cal__workspace">
         <aside class="festival-cal__sticky-left" aria-label="Khung thông tin tiêu điểm sự kiện đang chọn">
-            <article class="festival-hero" id="festival-hero-card" aria-label="Chi tiết sự kiện đang chọn"
-                aria-live="polite" aria-atomic="true">
+            <article class="festival-hero" id="festival-hero-card" aria-label="Chi tiết sự kiện đang chọn">
                 <div class="festival-hero__top">
                     <div class="festival-hero__badges">
                         <span class="festival-hero__pill" id="festival-hero-countdown">---</span>
@@ -148,7 +149,7 @@
                     </div>
 
                     <div class="festival-hero__date-row">
-                        <time datetime="" class="festival-hero__solar" id="festival-hero-solar">--/--</time>
+                        <time datetime="2026-12-14" class="festival-hero__solar" id="festival-hero-solar">--/--</time>
                         <div class="festival-hero__weekday-group">
                             <strong class="festival-hero__weekday" id="festival-hero-weekday">---</strong>
                             <span class="festival-hero__year" id="festival-hero-year">Năm ----</span>
@@ -170,13 +171,15 @@
                 <footer class="festival-hero__footer">
                     <div class="festival-hero__actions">
                         <button type="button" class="festival-hero__link festival-hero__link--primary"
-                            id="festival-hero-guide-btn" aria-haspopup="dialog">
+                            id="festival-hero-guide-btn" aria-haspopup="dialog" aria-controls="festival-guide-modal">
                             <span>Phong tục &amp; Lời chúc</span>
-                            <span aria-hidden="true">&#8599;</span>
+                            <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right"
+                                    aria-hidden="true"></i></span>
                         </button>
                         <a href="./day.html" class="festival-hero__link" id="festival-hero-link">
                             <span>Mở tờ lịch ngày này</span>
-                            <span aria-hidden="true">&#8594;</span>
+                            <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right"
+                                    aria-hidden="true"></i></span>
                         </a>
                     </div>
                     <img src="./assets/icons/zodiac/horse.svg" alt="" aria-hidden="true" class="festival-hero__zodiac"
@@ -246,7 +249,7 @@
                         aria-label="Chọn năm tra cứu từ 1900 đến 2100">
                         <button type="button" class="month-cal__nav-btn" id="festival-prev-year" data-year-step="-1"
                             aria-label="Xem lễ tết năm trước">
-                            <span aria-hidden="true">&#10094;</span>
+                            <span aria-hidden="true"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i></span>
                         </button>
 
                         <details class="month-cal__dropdown js-cal-dropdown festival-controls__year-dropdown"
@@ -273,7 +276,7 @@
 
                         <button type="button" class="month-cal__nav-btn" id="festival-next-year" data-year-step="1"
                             aria-label="Xem lễ tết năm sau">
-                            <span aria-hidden="true">&#10095;</span>
+                            <span aria-hidden="true"><i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></span>
                         </button>
                     </div>
                 </div>
@@ -351,67 +354,87 @@
                         <span class="festival-seasons-bento__master-text">Cả năm</span>
                     </button>
 
-                    <div class="festival-seasons-bento__quarter" role="group" aria-labelledby="festival-q1-label"
-                        data-quarter="1">
+                    <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="1">
                         <span class="festival-seasons-bento__q-label" id="festival-q1-label">Quý I • Mùa Xuân</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="1" data-quarter="1">T1</button>
+                                data-month-filter="1" data-quarter="1">
+                                T1
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="2" data-quarter="1">T2</button>
+                                data-month-filter="2" data-quarter="1">
+                                T2
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="3" data-quarter="1">T3</button>
+                                data-month-filter="3" data-quarter="1">
+                                T3
+                            </button>
                         </div>
                     </div>
 
-                    <div class="festival-seasons-bento__quarter" role="group" aria-labelledby="festival-q2-label"
-                        data-quarter="2">
+                    <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="2">
                         <span class="festival-seasons-bento__q-label" id="festival-q2-label">Quý II • Mùa Hạ</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="4" data-quarter="2">T4</button>
+                                data-month-filter="4" data-quarter="2">
+                                T4
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="5" data-quarter="2">T5</button>
+                                data-month-filter="5" data-quarter="2">
+                                T5
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="6" data-quarter="2">T6</button>
+                                data-month-filter="6" data-quarter="2">
+                                T6
+                            </button>
                         </div>
                     </div>
 
-                    <div class="festival-seasons-bento__quarter" role="group" aria-labelledby="festival-q3-label"
-                        data-quarter="3">
+                    <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="3">
                         <span class="festival-seasons-bento__q-label" id="festival-q3-label">Quý III • Mùa Thu</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="7" data-quarter="3">T7</button>
+                                data-month-filter="7" data-quarter="3">
+                                T7
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="8" data-quarter="3">T8</button>
+                                data-month-filter="8" data-quarter="3">
+                                T8
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="9" data-quarter="3">T9</button>
+                                data-month-filter="9" data-quarter="3">
+                                T9
+                            </button>
                         </div>
                     </div>
 
-                    <div class="festival-seasons-bento__quarter" role="group" aria-labelledby="festival-q4-label"
-                        data-quarter="4">
+                    <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="4">
                         <span class="festival-seasons-bento__q-label" id="festival-q4-label">Quý IV • Mùa Đông</span>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="10" data-quarter="4">T10</button>
+                                data-month-filter="10" data-quarter="4">
+                                T10
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="11" data-quarter="4">T11</button>
+                                data-month-filter="11" data-quarter="4">
+                                T11
+                            </button>
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
-                                data-month-filter="12" data-quarter="4">T12</button>
+                                data-month-filter="12" data-quarter="4">
+                                T12
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -431,8 +454,9 @@
 
                 <div class="festival-bento-box__empty" id="festival-empty-state" role="status" aria-live="polite"
                     hidden>
-                    <p class="festival-bento-box__empty-text">Không có sự kiện nào khớp với từ khóa hoặc bộ lọc hiện
-                        tại.</p>
+                    <p class="festival-bento-box__empty-text">
+                        Không có sự kiện nào khớp với từ khóa hoặc bộ lọc hiện tại.
+                    </p>
                 </div>
 
                 <footer class="festival-bento-box__footer">
@@ -456,7 +480,8 @@
                         <a href="https://vi.wikipedia.org/wiki/Danh_s%C3%A1ch_ng%C3%A0y_l%E1%BB%85_%E1%BB%9F_Vi%E1%BB%87t_Nam"
                             target="_blank" rel="noopener noreferrer" class="festival-bento-box__ext-link">
                             <span>Tư liệu Lễ Tết Việt Nam</span>
-                            <span aria-hidden="true">&#8599;</span>
+                            <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-up-right"
+                                    aria-hidden="true"></i></span>
                         </a>
                     </div>
                 </footer>
@@ -500,7 +525,7 @@
                 </div>
                 <button type="button" class="day-term-modal__close" id="festival-guide-close"
                     aria-label="Đóng hộp thoại cẩm nang lễ tết" title="Đóng (Esc)">
-                    &#10005;
+                    <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                 </button>
             </header>
 
@@ -531,7 +556,7 @@
                 <button type="button" class="btn day-term-modal__btn-close" id="festival-guide-cancel">Đóng lại</button>
                 <a href="./day.html" class="btn day-term-modal__btn-seo" id="festival-guide-day-link">
                     <span>Xem chi tiết ngày &amp; 12 canh giờ</span>
-                    <span aria-hidden="true">&#8594;</span>
+                    <span aria-hidden="true"><i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i></span>
                 </a>
             </footer>
         </div>

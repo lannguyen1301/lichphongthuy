@@ -1,9 +1,11 @@
 // assets/js/bazi.js
 // Trang Bát Tự (bazi.html): Dùng chung BentoPicker, SegmentedControl, ElementIcons & DayTermModal
+// Đã đồng bộ key Hồ sơ (feng_shui_user_session), Trụ Năm chuẩn Lập Xuân, màu Nhật Chủ & A11y bàn phím
 (() => {
     const MIN_YEAR = 1900;
     const MAX_YEAR = 2100;
     const PROFILE_STORAGE_KEYS = [
+        "feng_shui_user_session",
         "lpt_user_profile",
         "lpt_auth_user",
         "lpt_user",
@@ -23,6 +25,7 @@
     let selectedLongitude = 106.6;
     let currentBaziChart = null;
     let barObserver = null;
+    let lastFocusedBeforeModal = null;
 
     const pad = (n) => String(n).padStart(2, "0");
 
@@ -443,8 +446,12 @@
         });
     };
 
+    // Đọc đồng bộ hồ sơ từ ReminderEngine / feng_shui_user_session (khớp profile.js & auth.js)
     const readSavedProfile = () => {
         const candidates = [];
+        if (typeof window.ReminderEngine?.getStoredUser === "function") {
+            candidates.push(window.ReminderEngine.getStoredUser());
+        }
         if (typeof window.Auth?.getCurrentUser === "function") candidates.push(window.Auth.getCurrentUser());
         if (typeof window.Auth?.getUser === "function") candidates.push(window.Auth.getUser());
 
@@ -460,7 +467,7 @@
         for (const obj of candidates) {
             if (!obj || typeof obj !== "object") continue;
             const src = obj.profile && typeof obj.profile === "object" ? { ...obj, ...obj.profile } : obj;
-            const rawDate = src.dob || src.birthDate || src.birthday || src.dateOfBirth || "";
+            const rawDate = src.birthdate || src.dob || src.birthDate || src.birthday || src.dateOfBirth || "";
 
             let y = Number(src.birthYear || 0);
             let m = Number(src.birthMonth || 0);
@@ -475,7 +482,10 @@
             if (y >= MIN_YEAR && y <= MAX_YEAR && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
                 const gRaw = String(src.gender || "").toLowerCase();
                 const gender = gRaw === "female" || gRaw === "nu" || gRaw === "nữ" ? "female" : "male";
-                const rawHour = src.birthHour || src.hourKey || src.hour || "";
+                const rawHour =
+                    src.birthHourKnown === false
+                        ? "unknown"
+                        : src.birthHourKey || src.birthHour || src.hourKey || src.hour || "";
                 const hourKey = rawHour === "unknown" || BRANCH_META.some((b) => b.key === rawHour) ? rawHour : "";
                 return { y, m, d, gender, hourKey };
             }
@@ -764,22 +774,23 @@
         barObserver.observe(elemBars);
     };
 
-    const renderBoundaryNotice = (solarDate, dayInfo, isUnknownHour) => {
+    const renderBoundaryNotice = (solarDate, dayInfo, baziYear, isUnknownHour) => {
         const noticeEl = document.getElementById("bazi-boundary-notice");
         if (!noticeEl) return;
 
         const notes = [];
         const { sYear, sMonth, sDay } = solarDate;
+        const baziYearCanChi = getYearCanChi(baziYear);
 
         if (sMonth === 2 && sDay >= 2 && sDay <= 6) {
             notes.push({
                 badge: "Ranh giới Lập Xuân",
-                text: `Ngày <strong>${pad(sDay)}/${pad(sMonth)}/${sYear}</strong> nằm sát tiết <strong>Lập Xuân</strong> (thường giao tiết ngày 03–05/02 DL). Trong Tử Bình Bát Tự, Trụ Năm và Trụ Tháng đổi theo thời điểm giao tiết Lập Xuân chứ không theo Mùng 1 Tết — nếu sinh gần giờ giao tiết, hãy kiểm tra lại giờ sinh chính xác.`,
+                text: `Ngày <strong>${pad(sDay)}/${pad(sMonth)}/${sYear}</strong> nằm sát tiết <strong>Lập Xuân</strong> (thường giao tiết ngày 03–05/02 DL). Trong Tử Bình Bát Tự, Trụ Năm đổi theo Lập Xuân chứ không theo Mùng 1 Tết — hiện hệ thống tính Trụ Năm <strong>${baziYearCanChi}</strong>.`,
             });
-        } else if ((sMonth === 1 || (sMonth === 2 && sDay < 20)) && dayInfo.lunarYear < sYear) {
+        } else if (baziYear !== sYear) {
             notes.push({
                 badge: "Lưu ý Trụ Năm",
-                text: `Ngày Dương lịch <strong>${pad(sDay)}/${pad(sMonth)}/${sYear}</strong> thuộc cuối năm <strong>${dayInfo.yearCanChi} (${dayInfo.lunarYear} ÂL)</strong> nên Trụ Năm tính theo <strong>${dayInfo.yearCanChi}</strong>.`,
+                text: `Ngày Dương lịch <strong>${pad(sDay)}/${pad(sMonth)}/${sYear}</strong> nằm trước tiết Lập Xuân nên Trụ Năm tính theo <strong>${baziYearCanChi} (${baziYear})</strong>.`,
             });
         }
 
@@ -832,8 +843,10 @@
 
         const dayInfo = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear, representativeHour24);
 
-        const yearStemIdx = (dayInfo.lunarYear + 6) % 10;
-        const yearBranchIdx = dayInfo.yearChiIdx;
+        // Chuẩn hóa Trụ Năm theo mốc Lập Xuân (đồng bộ với reminder-engine.js)
+        const baziYear = sMonth < 2 || (sMonth === 2 && sDay < 4) ? sYear - 1 : sYear;
+        const yearStemIdx = (baziYear + 6) % 10;
+        const yearBranchIdx = (baziYear + 8) % 12;
         const monthStemIdx = ((yearStemIdx % 5) * 2 + dayInfo.lunarMonth + 1) % 10;
         const monthBranchIdx = dayInfo.monthChiIdx;
         const dayStemIdx = (dayInfo.jd + 9) % 10;
@@ -841,6 +854,9 @@
         const ratHourStemIdx = ((dayStemIdx % 5) * 2) % 10;
         const hourStemIdx = (ratHourStemIdx + hourIdx) % 10;
         const hourBranchIdx = hourIdx;
+
+        const baziYearNapAm = getNapAmByStemBranch(yearStemIdx, yearBranchIdx);
+        const baziYearZodiac = BRANCH_META[yearBranchIdx]?.zodiac || `${dayInfo.yearZodiacFile}.svg`;
 
         const thaiStemIdx = (monthStemIdx + 1) % 10;
         const thaiBranchIdx = (monthBranchIdx + 3) % 12;
@@ -1030,6 +1046,9 @@
 
         return {
             solarDate,
+            baziYear,
+            baziYearNapAm,
+            baziYearZodiac,
             isUnknownHour,
             dayInfo,
             dayStemIdx,
@@ -1063,6 +1082,9 @@
 
         const {
             solarDate,
+            baziYear,
+            baziYearNapAm,
+            baziYearZodiac,
             isUnknownHour,
             dayInfo,
             dayMasterMeta,
@@ -1093,11 +1115,12 @@
                     : `Dương lịch quy đổi: <strong>${pad(solarDate.sDay)}/${pad(solarDate.sMonth)}/${solarDate.sYear}</strong>`;
         }
 
-        renderBoundaryNotice(solarDate, dayInfo, isUnknownHour);
+        renderBoundaryNotice(solarDate, dayInfo, baziYear, isUnknownHour);
 
         const genderText = `${isYangYear ? "Dương" : "Âm"} ${selectedGender === "male" ? "Nam" : "Nữ"} • ${isForwardLuck ? "Thuận hành" : "Nghịch hành"}`;
         setText("bazi-gender-destiny-tag", genderText);
         setText("bazi-solar-term-badge", `Tiết ${dayInfo.solarTerm}`);
+        setAttr("bazi-daymaster-icon-box", "data-element", dayMasterMeta.element);
         setAttr("bazi-daymaster-icon", "src", `./assets/icons/${dayMasterMeta.icon}`);
         setAttr("bazi-daymaster-icon", "data-element", dayMasterMeta.element);
         setAttr("bazi-daymaster-icon", "data-element-anim", "always");
@@ -1109,13 +1132,13 @@
             "bazi-meta-lunar",
             `${pad(dayInfo.lunarDay)}/${pad(dayInfo.lunarMonth)} ${dayInfo.yearCanChi} (${dayInfo.isFullMonth ? "Đủ" : "Thiếu"})`,
         );
-        setText("bazi-meta-year-napam", dayInfo.yearNapAm);
+        setText("bazi-meta-year-napam", baziYearNapAm);
         setText("bazi-meta-thainguyen", `${thaiNguyenCanChi} • Trực ${dayInfo.trucObj.name}`);
         setText("bazi-meta-truesolar", isUnknownHour ? "Chưa nhập giờ sinh" : trueSolarLabel);
 
         const isoDate = `${solarDate.sYear}-${pad(solarDate.sMonth)}-${pad(solarDate.sDay)}`;
         setAttr("bazi-jump-day-link", "href", `./day.html?date=${isoDate}`);
-        setAttr("bazi-master-watermark", "src", `./assets/icons/zodiac/${dayInfo.yearZodiacFile}.svg`);
+        setAttr("bazi-master-watermark", "src", `./assets/icons/zodiac/${baziYearZodiac}`);
 
         setText(
             "heading-four-pillars",
@@ -1125,14 +1148,14 @@
         const nowInfo = window.LunarEngine.getFullDayInfo(15, 6, nowY);
         setText("bazi-current-liunian-pill", `Lưu niên hiện tại: ${nowY} ${nowInfo.yearCanChi} (${nowInfo.yearNapAm})`);
 
-        // 1. Render 4 Cột Tứ Trụ
+        // 1. Render 4 Cột Tứ Trụ (có role="button" & tabindex="0" cho bàn phím)
         const pillarsGridEl = document.getElementById("bazi-pillars-grid");
         if (pillarsGridEl) {
             pillarsGridEl.innerHTML = pillars
                 .map((p, idx) => {
                     if (p.isUnknown) {
                         return `
-                            <article class="bazi-pillar-col bazi-pillar-col--unknown has-bento-tooltip" data-bazi-modal="pillar" data-pillar-idx="${idx}">
+                            <article class="bazi-pillar-col bazi-pillar-col--unknown has-bento-tooltip" role="button" tabindex="0" aria-haspopup="dialog" data-bazi-modal="pillar" data-pillar-idx="${idx}">
                                 <header class="bazi-pillar-col__head">
                                     <span class="bazi-pillar-col__pillar-name">${p.shortTitle}</span>
                                     <span class="bazi-pillar-col__ten-god">Khuyết giờ</span>
@@ -1162,7 +1185,7 @@
                         .join("");
 
                     return `
-                        <article class="bazi-pillar-col ${p.isDayMaster ? "bazi-pillar-col--daymaster" : ""} has-bento-tooltip" data-bazi-modal="pillar" data-pillar-idx="${idx}">
+                        <article class="bazi-pillar-col ${p.isDayMaster ? "bazi-pillar-col--daymaster" : ""} has-bento-tooltip" role="button" tabindex="0" aria-haspopup="dialog" data-bazi-modal="pillar" data-pillar-idx="${idx}">
                             <span class="bazi-pillar-col__bg-wrap" aria-hidden="true">
                                 <img src="./assets/icons/zodiac/${p.branchObj.zodiac}" alt="" class="bazi-pillar-col__watermark" />
                             </span>
@@ -1215,7 +1238,7 @@
                 .join("");
         }
 
-        // 2. Biểu đồ Ngũ Hành + 5 Thanh % (dùng .el-icon màu bản thể + hover animation) + 5 Nhóm Thập Thần (nhãn 2 dòng)
+        // 2. Biểu đồ Ngũ Hành + 5 Thanh % + 5 Nhóm Thập Thần
         setText(
             "bazi-missing-badge",
             missingElements.length > 0 ? `Khuyết: ${missingElements.join(", ")}` : "Hội Tụ Đủ 5 Hành",
@@ -1291,7 +1314,7 @@
 
         triggerBarsScrollAnimation();
 
-        // 3. Dụng Thần, Hỷ Thần, Kỵ Thần (.el-icon bản thể) & 4 Hộp Cải Vận (Tooltip + Modal)
+        // 3. Dụng Thần, Hỷ Thần, Kỵ Thần & 4 Hộp Cải Vận
         setText("bazi-strength-badge", strengthState);
         setText("bazi-strength-subtitle", strengthAdvice);
 
@@ -1328,7 +1351,7 @@
             godsGridEl.innerHTML = godItems
                 .map(
                     (g) => `
-                        <article class="bazi-god-box bazi-god-box--${g.mod} has-bento-tooltip has-el-icon-hover" data-bazi-modal="god" data-god-role="${g.role}" data-god-key="${g.key}">
+                        <article class="bazi-god-box bazi-god-box--${g.mod} has-bento-tooltip has-el-icon-hover" role="button" tabindex="0" aria-haspopup="dialog" data-bazi-modal="god" data-god-role="${g.role}" data-god-key="${g.key}">
                             <span class="bazi-god-box__bg-wrap" aria-hidden="true">
                                 <img src="./assets/icons/${g.obj.icon}" alt="" class="bazi-god-box__watermark" />
                             </span>
@@ -1359,7 +1382,7 @@
             remedyGridEl.innerHTML = remedies
                 .map(
                     (r, idx) => `
-                        <article class="bazi-remedy-box has-bento-tooltip" data-bazi-modal="remedy" data-remedy-idx="${idx}">
+                        <article class="bazi-remedy-box has-bento-tooltip" role="button" tabindex="0" aria-haspopup="dialog" data-bazi-modal="remedy" data-remedy-idx="${idx}">
                             <span class="bazi-remedy-box__bg-wrap" aria-hidden="true">
                                 <img src="${r.icon}" alt="" class="bazi-remedy-box__watermark" />
                             </span>
@@ -1392,7 +1415,7 @@
                     const zodiacImgPath = `./assets/icons/zodiac/${lk.branchObj.zodiac}`;
                     if (idx === 7) {
                         return `
-                            <article class="bazi-luck-card bazi-luck-card--wide ${lk.isCurrentLuck ? "is-current-luck" : ""} has-bento-tooltip" data-bazi-modal="luck" data-luck-idx="${idx}">
+                            <article class="bazi-luck-card bazi-luck-card--wide ${lk.isCurrentLuck ? "is-current-luck" : ""} has-bento-tooltip" role="button" tabindex="0" aria-haspopup="dialog" data-bazi-modal="luck" data-luck-idx="${idx}">
                                 <span class="bazi-luck-card__bg-wrap" aria-hidden="true"><img src="${zodiacImgPath}" alt="" class="bazi-luck-card__watermark" /></span>
                                 <div class="bazi-luck-card__wide-left">
                                     <div class="bazi-luck-card__top">
@@ -1421,7 +1444,7 @@
                     }
 
                     return `
-                        <article class="bazi-luck-card ${lk.isCurrentLuck ? "is-current-luck" : ""} has-bento-tooltip" data-bazi-modal="luck" data-luck-idx="${idx}">
+                        <article class="bazi-luck-card ${lk.isCurrentLuck ? "is-current-luck" : ""} has-bento-tooltip" role="button" tabindex="0" aria-haspopup="dialog" data-bazi-modal="luck" data-luck-idx="${idx}">
                             <span class="bazi-luck-card__bg-wrap" aria-hidden="true"><img src="${zodiacImgPath}" alt="" class="bazi-luck-card__watermark" /></span>
                             <div class="bazi-luck-card__top">
                                 <span class="bazi-luck-card__step">Đại Vận ${lk.step}</span>
@@ -1448,15 +1471,20 @@
 
     const closeBaziModal = () => {
         const modal = document.getElementById("bazi-term-modal");
-        if (!modal) return;
+        if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.body.style.overflow = "";
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+        }
     };
 
     const openBaziModal = (triggerEl) => {
         const modal = document.getElementById("bazi-term-modal");
         if (!modal || !currentBaziChart) return;
 
+        lastFocusedBeforeModal = document.activeElement;
         const modalType = triggerEl.dataset.baziModal;
         const catEl = document.getElementById("bazi-term-modal-category");
         const titleEl = document.getElementById("bazi-term-modal-title");
@@ -1587,6 +1615,7 @@
 
         modal.hidden = false;
         document.body.style.overflow = "hidden";
+        document.getElementById("bazi-term-modal-close")?.focus();
     };
 
     const initBaziPage = () => {
@@ -1633,7 +1662,6 @@
         yearGridStart = Math.floor((selectedYear - 1900) / 12) * 12 + 1900;
         renderCustomBaziPickers();
 
-        // Chuyển Dương lịch <-> Âm lịch
         document.getElementById("bazi-cal-mode-switch")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bazi-cal-mode]");
             if (!btn) return;
@@ -1746,7 +1774,6 @@
             renderBaziPage();
         });
 
-        // Segmented Control Giới tính
         document.getElementById("bazi-gender-switch")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bazi-gender]");
             if (!btn) return;
@@ -1757,7 +1784,6 @@
             renderBaziPage();
         });
 
-        // Nút "Điền từ Hồ sơ"
         const profileBtn = document.getElementById("bazi-profile-btn");
         if (profileBtn) {
             let profileTimer = null;
@@ -1828,6 +1854,14 @@
             openBaziModal(triggerEl);
         });
 
+        mainEl.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const triggerEl = e.target.closest("[data-bazi-modal]");
+            if (!triggerEl) return;
+            e.preventDefault();
+            openBaziModal(triggerEl);
+        });
+
         document.getElementById("bazi-term-modal-close")?.addEventListener("click", closeBaziModal);
         document.getElementById("bazi-term-modal-cancel")?.addEventListener("click", closeBaziModal);
         document.getElementById("bazi-term-modal-backdrop")?.addEventListener("click", closeBaziModal);
@@ -1859,4 +1893,3 @@
     }
     window.addEventListener("template-loaded", initBaziPage);
 })();
-// END bazi.js

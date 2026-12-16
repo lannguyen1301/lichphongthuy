@@ -374,18 +374,63 @@
         return TERMS_24.find((t) => t.slug === key || toSlug(t.name) === key) || TERMS_24[0];
     };
 
+    // Lấy danh sách 24 tiết khí kèm ngày khởi tiết & kết tiết chuẩn thiên văn của đúng năm yy
+    const getTermsForYear = (yy = new Date().getFullYear()) => {
+        const year = Number(yy) || new Date().getFullYear();
+        const exactMap = window.LunarEngine?.getSolarTermDatesForYear?.(year) || null;
+
+        return TERMS_24.map((t) => {
+            const exact = exactMap?.[t.name];
+            if (exact) {
+                return {
+                    ...t,
+                    d1: exact.d1,
+                    m1: exact.m1,
+                    y1: exact.y1,
+                    d2: exact.d2,
+                    m2: exact.m2,
+                    y2: exact.y2,
+                    start: exact.startStr,
+                    end: exact.endStr,
+                };
+            }
+            const endYear = t.m2 < t.m1 ? year + 1 : year;
+            return {
+                ...t,
+                y1: year,
+                y2: endYear,
+                start: `${pad(t.d1)}/${pad(t.m1)}/${year}`,
+                end: `${pad(t.d2)}/${pad(t.m2)}/${endYear}`,
+            };
+        });
+    };
+
     const getTermRangeForDate = (dd, mm, yy) => {
+        const year = Number(yy) || new Date().getFullYear();
+        if (window.LunarEngine?.getSolarTermInfo) {
+            const info = window.LunarEngine.getSolarTermInfo(dd, mm, year);
+            const termObj = getTerm(info.name);
+            const lookupYear = info.name === "Đông Chí" && mm === 1 ? year - 1 : year;
+            const yearTerms = getTermsForYear(lookupYear);
+            const match = yearTerms.find((x) => x.slug === termObj.slug);
+            if (match) return match;
+        }
+
         const code = mm * 100 + dd;
         for (const t of TERMS_24) {
             const c1 = t.m1 * 100 + t.d1;
             const c2 = t.m2 * 100 + t.d2;
             if (c1 <= c2) {
                 if (code >= c1 && code <= c2) {
-                    return { ...t, start: `${pad(t.d1)}/${pad(t.m1)}/${yy}`, end: `${pad(t.d2)}/${pad(t.m2)}/${yy}` };
+                    return {
+                        ...t,
+                        start: `${pad(t.d1)}/${pad(t.m1)}/${year}`,
+                        end: `${pad(t.d2)}/${pad(t.m2)}/${year}`,
+                    };
                 }
             } else if (code >= c1 || code <= c2) {
-                const startYear = mm === 1 ? yy - 1 : yy;
-                const endYear = mm === 12 ? yy + 1 : yy;
+                const startYear = mm === 1 ? year - 1 : year;
+                const endYear = mm === 12 ? year + 1 : year;
                 return {
                     ...t,
                     start: `${pad(t.d1)}/${pad(t.m1)}/${startYear}`,
@@ -393,7 +438,7 @@
                 };
             }
         }
-        return { ...TERMS_24[18], start: `07/11/${yy}`, end: `21/11/${yy}` };
+        return { ...TERMS_24[18], start: `07/11/${year}`, end: `21/11/${year}` };
     };
 
     const buildTooltipHtml = (term, { title = "", desc = "", tagLabel = "" } = {}) => `
@@ -419,20 +464,22 @@
         const term = typeof termOrSlug === "string" ? getTerm(termOrSlug) : termOrSlug;
         if (!term || !window.TermModal) return;
 
-        const resolvedStart = startDate || `${pad(term.d1)}/${pad(term.m1)}/${year}`;
+        const yearMatch = getTermsForYear(year).find((x) => x.slug === term.slug) || term;
+        const resolvedStart = startDate || yearMatch.start || `${pad(term.d1)}/${pad(term.m1)}/${year}`;
+        const resolvedEnd = endDate || yearMatch.end || "";
         const [dStr, mStr, yStr] = resolvedStart.split("/");
         const isoStart = `${yStr || year}-${mStr || pad(term.m1)}-${dStr || pad(term.d1)}`;
 
         const pills = [{ text: term.season, highlight: true }];
-        if (endDate) {
-            pills.push({ text: `Bắt đầu: ${resolvedStart}` }, { text: `Kết thúc: ${endDate}` });
+        if (resolvedEnd) {
+            pills.push({ text: `Bắt đầu: ${resolvedStart}` }, { text: `Kết thúc: ${resolvedEnd}` });
         } else {
             pills.push({ text: `Khởi tiết: ${resolvedStart}` });
-            if (yearCanChi) pills.push({ text: `Năm ${yearCanChi}` });
         }
+        if (yearCanChi) pills.push({ text: `Năm ${yearCanChi}` });
 
         window.TermModal.open({
-            category: category || (endDate ? "Nhị Thập Tứ Tiết Khí" : `Nhị Thập Tứ Tiết Khí • Năm ${year}`),
+            category: category || `Nhị Thập Tứ Tiết Khí • Năm ${year}`,
             title: `Tiết ${term.name}`,
             visualHtml: `<img src="./assets/icons/weather/${term.icon}" alt="" /><strong>${escapeHtml(term.season)}</strong>`,
             visualZodiacFilter: true,
@@ -452,6 +499,7 @@
         TERMS_24,
         toSlug,
         getTerm,
+        getTermsForYear,
         getTermRangeForDate,
         buildTooltipHtml,
         openTermModal,

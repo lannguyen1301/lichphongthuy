@@ -741,3 +741,65 @@ body[data-page="signup"] {
         @extend %animFestivalBell;
     }
 }
+
+#header-weather-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition:
+        opacity 0.2s ease,
+        color 0.2s ease;
+
+    &.is-loading {
+        opacity: 0.75;
+        cursor: wait;
+    }
+
+    &.is-done {
+        color: #16a34a;
+    }
+
+    &.is-error {
+        opacity: 0.85;
+    }
+}
+
+.header__weather-ico {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.4rem;
+    height: 1.4rem;
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+
+    &--refresh {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36'/%3E%3Cpolyline points='21 3 21 9 15 9'/%3E%3C/svg%3E");
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36'/%3E%3Cpolyline points='21 3 21 9 15 9'/%3E%3C/svg%3E");
+    }
+
+    &--check {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+    }
+
+    &.is-spinning {
+        animation: header-wx-spin 0.75s linear infinite;
+    }
+}
+
+@keyframes header-wx-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header__weather-ico.is-spinning {
+        animation: none;
+    }
+}

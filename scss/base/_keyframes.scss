@@ -707,3 +707,291 @@
         transform: rotate(180deg);
     }
 }
+
+// ==========================================================================
+// 15. KEYFRAMES CỤM 2 UTILITIES (BENTO REVEAL, HERO SHIMMER, PULSE & SWAP)
+// ==========================================================================
+@keyframes utilCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(1rem) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes utilBentoPopIn {
+    0% {
+        opacity: 0;
+        transform: translateY(1.4rem) scale(0.97);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes utilHeroShimmer {
+    0% {
+        transform: translateX(-140%) skewX(-18deg);
+    }
+    38%,
+    100% {
+        transform: translateX(240%) skewX(-18deg);
+    }
+}
+
+@keyframes utilWatermarkFloat {
+    0%,
+    100% {
+        transform: translateY(0) rotate(-10deg) scale(1);
+    }
+    50% {
+        transform: translateY(-0.7rem) rotate(-6deg) scale(1.04);
+    }
+}
+
+@keyframes utilDotPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 0.7rem rgba(255, 255, 255, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    }
+}
+
+@keyframes utilHolidayDotPulse {
+    0% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary-color) 65%, transparent);
+    }
+    70% {
+        box-shadow: 0 0 0 0.65rem transparent;
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+@keyframes utilBarSheen {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(220%);
+    }
+}
+
+@keyframes utilNumPulse {
+    0% {
+        transform: scale(1);
+    }
+    45% {
+        transform: scale(1.06);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes utilMilestoneIn {
+    from {
+        opacity: 0;
+        transform: translateX(-0.8rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes utilSwapFlash {
+    0% {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 4px var(--primary-soft-bg);
+    }
+    100% {
+        border-color: var(--border-color);
+        box-shadow: none;
+    }
+}
+
+@keyframes utilRepeatSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(180deg);
+    }
+}
+
+@keyframes utilPopConfirm {
+    0% {
+        transform: scale(0.94);
+    }
+    55% {
+        transform: scale(1.04);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+// ==========================================================================
+// 16. KEYFRAMES TRÁO BÀI TAROT 3 PHA (GOM TÂM -> CHẺ ĐÔI ĐAN CHÉO -> TRẢI QUẠT)
+// ==========================================================================
+@keyframes tarotShuffleEven {
+    0% {
+        transform: translate3d(0, var(--fan-y), 0) rotate(var(--fan-angle));
+        z-index: 2;
+    }
+    22% {
+        transform: translate3d(var(--stack-x), 0, 0) rotate(0deg) scale(0.98);
+        z-index: 3;
+    }
+    39% {
+        transform: translate3d(calc(var(--stack-x) - var(--cut-dx)), -0.8rem, 0) rotate(-7deg) scale(1);
+        z-index: 6;
+    }
+    52% {
+        transform: translate3d(var(--stack-x), 0, 0) rotate(0deg) scale(0.98);
+        z-index: 4;
+    }
+    68% {
+        transform: translate3d(calc(var(--stack-x) + var(--cut-dx) * 0.85), 0.35rem, 0) rotate(6deg) scale(0.99);
+        z-index: 2;
+    }
+    80% {
+        transform: translate3d(var(--stack-x), -0.15rem, 0) rotate(0deg) scale(0.99);
+        z-index: 3;
+    }
+    100% {
+        transform: translate3d(0, var(--fan-y), 0) rotate(var(--fan-angle));
+        z-index: 1;
+    }
+}
+
+@keyframes tarotShuffleOdd {
+    0% {
+        transform: translate3d(0, var(--fan-y), 0) rotate(var(--fan-angle));
+        z-index: 1;
+    }
+    22% {
+        transform: translate3d(var(--stack-x), 0, 0) rotate(0deg) scale(0.98);
+        z-index: 2;
+    }
+    39% {
+        transform: translate3d(calc(var(--stack-x) + var(--cut-dx)), 0.35rem, 0) rotate(7deg) scale(0.99);
+        z-index: 2;
+    }
+    52% {
+        transform: translate3d(var(--stack-x), -0.25rem, 0) rotate(0deg) scale(0.98);
+        z-index: 5;
+    }
+    68% {
+        transform: translate3d(calc(var(--stack-x) - var(--cut-dx) * 0.85), -0.8rem, 0) rotate(-6deg) scale(1);
+        z-index: 6;
+    }
+    80% {
+        transform: translate3d(var(--stack-x), 0, 0) rotate(0deg) scale(0.99);
+        z-index: 4;
+    }
+    100% {
+        transform: translate3d(0, var(--fan-y), 0) rotate(var(--fan-angle));
+        z-index: 1;
+    }
+}
+
+@keyframes tarotFanReadyGlow {
+    0% {
+        opacity: 0;
+        transform: scale(0.82);
+    }
+    45% {
+        opacity: 0.75;
+        transform: scale(1.04);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.12);
+    }
+}
+
+// ==========================================================================
+// 17. KEYFRAMES CỤM 4 (TAB 9 BIORHYTHM PULSE & TAB 10 NGŨ HÀNH MICRO-ANIMATIONS)
+// ==========================================================================
+@keyframes utilBioCriticalPulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+    }
+}
+@keyframes utilFsMetal {
+    0%,
+    100% {
+        transform: scale(1) rotate(0deg);
+        filter: brightness(1);
+    }
+    50% {
+        transform: scale(1.1) rotate(-6deg);
+        filter: brightness(1.22);
+    }
+}
+@keyframes utilFsFire {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    35% {
+        transform: translateY(-2px) scale(1.09, 1.12);
+    }
+    70% {
+        transform: translateY(-1px) scale(0.97, 1.04);
+    }
+}
+@keyframes utilFsWood {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    30% {
+        transform: rotate(-9deg);
+    }
+    70% {
+        transform: rotate(8deg);
+    }
+}
+@keyframes utilFsWater {
+    0%,
+    100% {
+        transform: translateY(0) scaleX(1);
+    }
+    50% {
+        transform: translateY(-3px) scaleX(1.07);
+    }
+}
+@keyframes utilFsEarth {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    45% {
+        transform: translateY(-2.5px) scale(1.06);
+    }
+}
+@keyframes utilFsSacred {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-3px) scale(1.08);
+    }
+}

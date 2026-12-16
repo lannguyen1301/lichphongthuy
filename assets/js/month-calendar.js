@@ -1,18 +1,53 @@
 // assets/js/month-calendar.js
 // Chuyên trách Trang Chủ (index.html):
-// - Mặc định mở đúng ngày hiện tại (new Date()) + đồng bộ URL ?date=YYYY-MM-DD (giữ ngày khi F5 & Chia sẻ)
-// - Bento Picker Tháng (3x4) & Năm (cụm 12 năm động 1900 - 2100, năm 2026 nằm trong 2020 - 2031)
-// - Nạp ngày lễ từ ./api/holidays/vietnam.json & ./api/holidays/buddhism.json + Bento Tooltip chọn lọc cho ô có lễ
-// - Chip Giờ Hoàng Đạo / Hắc Đạo kèm Bento Tooltip giải thích Sao, Nạp Âm, Tuổi hợp & Tuổi xung
+// - Mặc định mở đúng ngày hiện tại + đồng bộ URL ?date=YYYY-MM-DD (giữ ngày khi F5 & Chia sẻ)
+// - Bento Picker Tháng (3x4 kèm Mùa/Địa Chi) & Năm (3x4 kèm Can Chi + tìm nhanh) đồng bộ Bát Tự
+// - Nạp ngày lễ từ ./api/holidays/vietnam.json & ./api/holidays/buddhism.json + Bento Tooltip chọn lọc
+// - Gộp lịch sử Việt Nam & Quốc tế (./api/world-events.json), ưu tiên ảnh bìa .webp -> .jpg + Crossfade mượt
 (() => {
-    const DEFAULT_COVER_IMG = "./assets/images/calendar-covers/thang-11/nguyen-thi-minh-khai-01-11-1910-28-08-1941.jpg";
+    const DEFAULT_COVER_IMG =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#f7f1e3"/>
+                        <stop offset="100%" stop-color="#e9dcc2"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1200" height="675" fill="url(#bg)"/>
+                <rect x="28" y="28" width="1144" height="619" rx="18" fill="none" stroke="#c8a96e" stroke-width="2" stroke-dasharray="10 8" opacity="0.7"/>
+                <circle cx="600" cy="220" r="70" fill="none" stroke="#b68d40" stroke-width="2.5" opacity="0.55"/>
+                <circle cx="600" cy="220" r="50" fill="none" stroke="#b68d40" stroke-width="1.5" opacity="0.4"/>
+                <path d="M600 162 L613 220 L600 278 L587 220 Z" fill="#b68d40" opacity="0.45"/>
+                <text x="600" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="30" fill="#7c5d2b" letter-spacing="2">TƯ LIỆU LỊCH SỬ VIỆT NAM</text>
+                <text x="600" y="378" text-anchor="middle" font-family="sans-serif" font-size="18" fill="#9a7d4a">Ảnh bìa đang được cập nhật</text>
+            </svg>`,
+        );
     const MIN_YEAR = 1900;
     const MAX_YEAR = 2100;
+
+    const SHARE_SVG_ICON = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+        </svg>
+    `;
+
+    const CHECK_SVG_ICON = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+    `;
 
     const initNow = new Date();
     let currentYearNumber = initNow.getFullYear();
     let currentMonthNumber = initNow.getMonth() + 1;
     let selectedSolarDay = initNow.getDate();
+    let pinnedLegendFilter = "";
 
     const getYearWindowStart = (year) => {
         const clamped = Math.min(MAX_YEAR, Math.max(MIN_YEAR, Number(year) || new Date().getFullYear()));
@@ -23,6 +58,8 @@
     let yearWindowStart = getYearWindowStart(currentYearNumber);
 
     const monthApiCache = new Map();
+    let worldEventsCache = null;
+    let historyRequestToken = 0;
     let activeDayVnEvents = [];
     let activeDayIntlEvents = [];
     let currentVnEventIndex = 0;
@@ -32,6 +69,11 @@
     let holidaysLoaded = false;
 
     const pad = (n) => String(n).padStart(2, "0");
+
+    const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text ?? "";
+    };
 
     const escapeHtml = (str) =>
         String(str ?? "")
@@ -50,6 +92,31 @@
             .toLowerCase()
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "");
+
+    const copyTextSafe = async (text) => {
+        if (navigator.clipboard?.writeText) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (e) {
+                // fallback bên dưới
+            }
+        }
+        try {
+            const temp = document.createElement("textarea");
+            temp.value = text;
+            temp.setAttribute("readonly", "");
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            const ok = document.execCommand("copy");
+            document.body.removeChild(temp);
+            return ok;
+        } catch (err) {
+            return false;
+        }
+    };
 
     // 12 Thần Sát Hoàng Đạo / Hắc Đạo theo Canh Giờ (khởi Thanh Long theo Địa Chi ngày)
     const HOUR_STARS_12 = [
@@ -81,6 +148,150 @@
         { good: "Sửu, Tỵ, Thìn", clash: "Mão" },
         { good: "Dần, Ngọ, Mão", clash: "Thìn" },
         { good: "Mão, Mùi, Dần", clash: "Tỵ" },
+    ];
+
+    // Nhị Thập Bát Tú (28 sao đồng bộ với day-calendar.js: (jd + 11) % 28)
+    const NHI_THAP_BAT_TU_28 = [
+        {
+            title: "Sao Giác (Mộc)",
+            isGood: true,
+            desc: "Cát tinh thuận lợi cho cưới gả, xuất hành, xây dựng, thi cử và khởi sự công danh.",
+        },
+        {
+            title: "Sao Cang (Kim)",
+            isGood: false,
+            desc: "Không hợp cưới gả, động thổ hay khởi công lớn; nên ưu tiên công việc nội bộ ổn định.",
+        },
+        {
+            title: "Sao Đê (Thổ)",
+            isGood: false,
+            desc: "Kỵ cưới hỏi, khởi tạo, đi thuyền xa; hợp xử lý công việc thường nhật nhẹ nhàng.",
+        },
+        {
+            title: "Sao Phòng (Nhật)",
+            isGood: true,
+            desc: "Đại cát cho khởi công, cưới gả, nhập trạch, khai trương và giao kết đối tác.",
+        },
+        {
+            title: "Sao Tâm (Nguyệt)",
+            isGood: false,
+            desc: "Nên tránh khởi sự việc lớn, động thổ hay tranh chấp; hợp tu dưỡng, nghỉ ngơi.",
+        },
+        {
+            title: "Sao Vĩ (Hỏa)",
+            isGood: true,
+            desc: "Rất tốt cho xây dựng, cưới hỏi, mở cửa hàng, khai trương và thu hút tài lộc.",
+        },
+        {
+            title: "Sao Cơ (Thủy)",
+            isGood: true,
+            desc: "Thuận lợi cho sửa chữa, khởi công, khai trương, xuất hành và mở rộng giao thương.",
+        },
+        {
+            title: "Sao Đẩu (Mộc)",
+            isGood: true,
+            desc: "Cát tinh tốt cho tạo tác, trồng trọt, ký kết, nhập học và mưu cầu công danh.",
+        },
+        {
+            title: "Sao Ngưu (Kim)",
+            isGood: false,
+            desc: "Kỵ cưới gả, động thổ; nên cẩn trọng trong các quyết định đầu tư mạo hiểm.",
+        },
+        {
+            title: "Sao Nữ (Thổ)",
+            isGood: false,
+            desc: "Không lợi cho cưới hỏi, tranh tụng hay khởi công lớn; hợp học tập và sắp xếp việc nhà.",
+        },
+        {
+            title: "Sao Hư (Nhật)",
+            isGood: false,
+            desc: "Dễ gặp hao hụt nếu khởi tạo lớn; nên giữ ổn định, tránh mở kho hay xây dựng.",
+        },
+        {
+            title: "Sao Nguy (Nguyệt)",
+            isGood: false,
+            desc: "Cẩn trọng khi đi xa, trèo cao hay khởi công; thích hợp giải quyết việc tồn đọng.",
+        },
+        {
+            title: "Sao Thất (Hỏa)",
+            isGood: true,
+            desc: "Đại cát cho khởi công xây dựng, cưới gả, khai trương, nhập trạch và cầu tài.",
+        },
+        {
+            title: "Sao Bích (Thủy)",
+            isGood: true,
+            desc: "Cát tinh vượng học thuật, khởi tạo, cưới gả, ký kết hợp đồng và mở rộng sự nghiệp.",
+        },
+        {
+            title: "Sao Khuê (Mộc)",
+            isGood: false,
+            desc: "Hợp đọc sách, nghiên cứu, sửa sang nhỏ; kỵ khởi công lớn và khai trương.",
+        },
+        {
+            title: "Sao Lâu (Kim)",
+            isGood: true,
+            desc: "Tốt cho cưới hỏi, khởi tạo, lập giao ước, trồng trọt và gặp gỡ quý nhân.",
+        },
+        {
+            title: "Sao Vị (Thổ)",
+            isGood: true,
+            desc: "Đại cát cho dựng nhà, cưới gả, khai trương, cầu tài và các việc trọng đại.",
+        },
+        {
+            title: "Sao Mão (Nhật)",
+            isGood: false,
+            desc: "Kỵ xây dựng, mở cửa mới hay xuất hành xa; nên ưu tiên bảo toàn nguồn lực.",
+        },
+        {
+            title: "Sao Tất (Nguyệt)",
+            isGood: true,
+            desc: "Cát tinh rất tốt cho khởi công, cưới gả, mở đường, khai trương và đón tin vui.",
+        },
+        {
+            title: "Sao Chủy (Hỏa)",
+            isGood: false,
+            desc: "Xây dựng, chôn cất, đi xa, cưới gả đều không tốt; nên thận trọng lời ăn tiếng nói.",
+        },
+        {
+            title: "Sao Sâm (Thủy)",
+            isGood: true,
+            desc: "Khởi công tạo tác nhiều việc tốt lành: xây cất nhà, trổ cửa, nhập học, đi thuyền.",
+        },
+        {
+            title: "Sao Tỉnh (Mộc)",
+            isGood: true,
+            desc: "Thuận lợi cho tế tự, xây dựng, khai trương, trồng trọt và thi cử cầu danh.",
+        },
+        {
+            title: "Sao Quỷ (Kim)",
+            isGood: false,
+            desc: "Kỵ cưới hỏi, khởi công xây nhà; chỉ hợp cúng tế, làm việc thiện và rà soát sổ sách.",
+        },
+        {
+            title: "Sao Liễu (Thổ)",
+            isGood: false,
+            desc: "Tránh động thổ, sửa nhà, đi xa; nên giữ tâm thái bình hòa, xử lý việc nhẹ nhàng.",
+        },
+        {
+            title: "Sao Tinh (Nhật)",
+            isGood: false,
+            desc: "Hợp khởi tạo nhẹ hoặc tu sửa; tránh cưới gả và giao dịch tài chính rủi ro.",
+        },
+        {
+            title: "Sao Trương (Nguyệt)",
+            isGood: true,
+            desc: "Đại cát cho khởi công, cưới hỏi, khai trương, nhập trạch và tiệc mừng sum họp.",
+        },
+        {
+            title: "Sao Dực (Hỏa)",
+            isGood: false,
+            desc: "Không lợi cho xây dựng, cưới gả hay xuất hành xa; hợp học hỏi và hoạch định kế hoạch.",
+        },
+        {
+            title: "Sao Chẩn (Thủy)",
+            isGood: true,
+            desc: "Tốt cho xuất hành, cưới hỏi, khởi công, nhập học và mở rộng mối quan hệ hợp tác.",
+        },
     ];
 
     const TRUC_ACTIONS_MAP = {
@@ -300,7 +511,6 @@
         };
     };
 
-    // Tạo Bento Tooltip chọn lọc cho các ô có Ngày Lễ / Ngày Vía / Mùng 1 / Rằm
     const buildCellHolidayTooltipHtml = (sDay, sMonth, sYear, dayInfo, holidayDisplay) => {
         if (!holidayDisplay.isHoliday) return "";
 
@@ -342,7 +552,6 @@
             `;
         }
 
-        // Trường hợp Mùng 1 hoặc Rằm không trùng lễ lớn trong JSON
         const isMung1 = dayInfo.lunarDay === 1;
         const lunarTitle = isMung1
             ? `Mùng 1 tháng ${dayInfo.lunarMonth} Âm lịch`
@@ -364,71 +573,148 @@
         `;
     };
 
-    // ==================== 3. LỊCH SỬ NGÀY NÀY NĂM XƯA ====================
-    const fetchMonthHistoryData = async (monthNum) => {
-        const m = Number(monthNum) || 1;
-        if (monthApiCache.has(m)) return monthApiCache.get(m);
+    // ==================== 3. LỊCH SỬ NGÀY NÀY NĂM XƯA (DÙNG CHUNG HISTORY ENGINE - CÁCH A) ====================
+    let displayedHistoryItemKey = "";
+    let historyHydrationBound = false;
 
-        const paddedMonth = pad(m);
-        const candidatePaths = [`./api/thang-${m}.json`, `./api/thang-${paddedMonth}.json`];
+    const revealCoverSmoothly = (imgEl, nextSrc, altText, finishLoading) => {
+        const mediaLinkEl = imgEl.parentElement;
+        const prevSrc = imgEl.currentSrc || imgEl.getAttribute("src") || "";
+        const hasPrevImg = Boolean(prevSrc && imgEl.complete && imgEl.naturalWidth > 0);
+        const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
-        for (const path of candidatePaths) {
+        let resolvedNext = nextSrc;
+        if (nextSrc && !nextSrc.startsWith("data:")) {
             try {
-                const res = await fetch(path);
-                if (res.ok) {
-                    const data = await res.json();
-                    const normalized = Array.isArray(data) ? data : data?.data || data?.events || [];
-                    monthApiCache.set(m, normalized);
-                    return normalized;
-                }
-            } catch (err) {
-                // Thử đường dẫn tiếp theo
+                resolvedNext = new URL(nextSrc, window.location.href).href;
+            } catch (e) {
+                resolvedNext = nextSrc;
             }
         }
 
-        monthApiCache.set(m, []);
-        return [];
-    };
-
-    const buildDetailUrlFromItem = (item, monthNum) => {
-        if (!item) return "./detail.html";
-        const rawSlug = item.image_slug || item.slug || "";
-        const cleanActorFolder = rawSlug.replace(/-\d{2}-\d{2}-\d{4}.*$/, "") || rawSlug;
-        const catStr = String(item.category_id || item.loai || "").toLowerCase();
-        const typeFolder = catStr.includes("event") || catStr.includes("su-kien") ? "events" : "figures";
-
-        const params = new URLSearchParams({
-            type: typeFolder,
-            folder: cleanActorFolder,
-            slug: rawSlug,
-            month: String(monthNum),
-        });
-        return `./detail.html?${params.toString()}`;
-    };
-
-    const setCoverImageWithFallback = (imgEl, monthNum, imageSlug, altText) => {
-        if (!imgEl) return;
         if (altText) imgEl.alt = altText;
 
-        if (!imageSlug) {
-            imgEl.onerror = null;
-            imgEl.src = DEFAULT_COVER_IMG;
+        mediaLinkEl?.querySelectorAll(".bloc-card__img--ghost").forEach((el) => el.remove());
+        if (imgEl._ghostTimer) {
+            clearTimeout(imgEl._ghostTimer);
+            imgEl._ghostTimer = null;
+        }
+
+        if (hasPrevImg && prevSrc === resolvedNext) {
+            finishLoading();
             return;
         }
 
-        const fileNameOnly = imageSlug.split("/").pop().trim();
-        const cleanSlug = fileNameOnly.replace(/\.(jpg|jpeg|png|webp)$/i, "");
-        const basePath = `./assets/images/calendar-covers/thang-${monthNum}/${cleanSlug}`;
+        if (prefersReduced) {
+            imgEl.classList.remove("is-entering");
+            imgEl.src = nextSrc;
+            finishLoading();
+            return;
+        }
 
-        imgEl.onerror = () => {
-            imgEl.onerror = () => {
-                imgEl.onerror = null;
-                imgEl.src = DEFAULT_COVER_IMG;
+        if (hasPrevImg && mediaLinkEl) {
+            const ghost = document.createElement("img");
+            ghost.src = prevSrc;
+            ghost.alt = "";
+            ghost.setAttribute("aria-hidden", "true");
+            ghost.className = "bloc-card__img bloc-card__img--ghost";
+            mediaLinkEl.appendChild(ghost);
+
+            imgEl.classList.remove("is-entering");
+            imgEl.src = nextSrc;
+            void imgEl.offsetWidth;
+            imgEl.classList.add("is-entering");
+            finishLoading();
+
+            const cleanup = () => {
+                imgEl.classList.remove("is-entering");
+                ghost.remove();
+                if (imgEl._ghostTimer) {
+                    clearTimeout(imgEl._ghostTimer);
+                    imgEl._ghostTimer = null;
+                }
             };
-            imgEl.src = `${basePath}.webp`;
+            imgEl.addEventListener("animationend", cleanup, { once: true });
+            imgEl._ghostTimer = setTimeout(cleanup, 460);
+            return;
+        }
+
+        imgEl.classList.remove("is-entering");
+        imgEl.src = nextSrc;
+        void imgEl.offsetWidth;
+        imgEl.classList.add("is-entering");
+        finishLoading();
+        imgEl._ghostTimer = setTimeout(() => {
+            imgEl.classList.remove("is-entering");
+            imgEl._ghostTimer = null;
+        }, 460);
+    };
+
+    const setCoverImageWithFallback = (imgEl, coverMonth, imageSlug, altText) => {
+        if (!imgEl) return;
+        const mediaBoxEl = document.getElementById("bloc-media-box") || imgEl.closest(".bloc-card__media");
+        const reqToken = String(Date.now() + Math.random());
+        imgEl.dataset.coverReq = reqToken;
+
+        const isStale = () => imgEl.dataset.coverReq !== reqToken;
+        const hasLoadedOnce = Boolean(imgEl.getAttribute("src") && imgEl.naturalWidth > 0);
+
+        if (imgEl._skeletonTimer) {
+            clearTimeout(imgEl._skeletonTimer);
+            imgEl._skeletonTimer = null;
+        }
+
+        const finishLoading = () => {
+            if (isStale()) return;
+            if (imgEl._skeletonTimer) {
+                clearTimeout(imgEl._skeletonTimer);
+                imgEl._skeletonTimer = null;
+            }
+            mediaBoxEl?.classList.remove("is-loading");
         };
 
-        imgEl.src = `${basePath}.jpg`;
+        if (!hasLoadedOnce) {
+            mediaBoxEl?.classList.add("is-loading");
+        } else {
+            imgEl._skeletonTimer = setTimeout(() => {
+                if (!isStale()) mediaBoxEl?.classList.add("is-loading");
+            }, 220);
+        }
+
+        const candidates = window.HistoryEngine?.buildCoverCandidates(coverMonth, imageSlug) || [];
+        if (!candidates.length) {
+            revealCoverSmoothly(imgEl, DEFAULT_COVER_IMG, altText, finishLoading);
+            return;
+        }
+
+        let idx = 0;
+        const tryNext = () => {
+            if (isStale()) return;
+            if (idx >= candidates.length) {
+                revealCoverSmoothly(imgEl, DEFAULT_COVER_IMG, altText, finishLoading);
+                return;
+            }
+
+            const url = candidates[idx++];
+            const preloader = new Image();
+            preloader.onload = () => {
+                if (isStale()) return;
+                revealCoverSmoothly(imgEl, url, altText, finishLoading);
+            };
+            preloader.onerror = tryNext;
+            preloader.src = url;
+        };
+
+        tryNext();
+    };
+
+    const animateCaptionText = (el, text) => {
+        if (!el) return;
+        if (el.textContent === text) return;
+        el.textContent = text;
+        el.classList.remove("is-swapping");
+        void el.offsetWidth;
+        el.classList.add("is-swapping");
     };
 
     const renderHistoryItemToBloc = (item, monthNum, solarDay) => {
@@ -445,15 +731,13 @@
         const paddedMonth = pad(monthNum);
 
         if (!item) {
-            if (imgEl) {
-                imgEl.onerror = null;
-                imgEl.src = DEFAULT_COVER_IMG;
-            }
-            if (captionTextEl) {
-                captionTextEl.textContent = `Sự kiện & Nhân vật lịch sử ngày ${paddedDay}/${paddedMonth}`;
-            }
-            if (mediaLinkEl) mediaLinkEl.href = `./detail.html?day=${solarDay}&month=${monthNum}`;
-            if (captionLinkEl) captionLinkEl.href = `./detail.html?day=${solarDay}&month=${monthNum}`;
+            displayedHistoryItemKey = "";
+            const defaultLabel = `Sự kiện & Nhân vật lịch sử ngày ${paddedDay}/${paddedMonth}`;
+            setCoverImageWithFallback(imgEl, monthNum, "", defaultLabel);
+            animateCaptionText(captionTextEl, defaultLabel);
+            const fallbackHref = `./detail.html?day=${paddedDay}&month=${paddedMonth}`;
+            if (mediaLinkEl) mediaLinkEl.href = fallbackHref;
+            if (captionLinkEl) captionLinkEl.href = fallbackHref;
             if (quoteTextEl) {
                 quoteTextEl.textContent = '"Dân ta phải biết sử ta, cho tường gốc tích nước nhà Việt Nam."';
             }
@@ -463,22 +747,25 @@
             return;
         }
 
+        displayedHistoryItemKey = item.itemKey || "";
         const occasionText = item.hien_thi_nhan_dip || item.ten || `Sự kiện lịch sử ngày ${paddedDay}/${paddedMonth}`;
-        const detailHref = buildDetailUrlFromItem(item, monthNum);
+        const coverMonth = item.coverMonth || item._sourceMonth || monthNum;
+        const detailHref = window.HistoryEngine
+            ? window.HistoryEngine.buildDetailUrl(item, monthNum, solarDay)
+            : `./detail.html?day=${paddedDay}&month=${paddedMonth}`;
 
-        setCoverImageWithFallback(imgEl, monthNum, item.image_slug || item.slug, occasionText);
-
-        if (captionTextEl) captionTextEl.textContent = occasionText;
+        setCoverImageWithFallback(imgEl, coverMonth, item.image_slug || item.slug, occasionText);
+        animateCaptionText(captionTextEl, occasionText);
         if (mediaLinkEl) mediaLinkEl.href = detailHref;
         if (captionLinkEl) captionLinkEl.href = detailHref;
 
         if (quoteTextEl) {
             const rawQuote = (item.quote || item.danh_ngon || "").trim();
             quoteTextEl.textContent = rawQuote
-                ? rawQuote.startsWith('"')
+                ? rawQuote.startsWith('"') || rawQuote.startsWith("“")
                     ? rawQuote
-                    : `"${rawQuote}"`
-                : `"${occasionText}"`;
+                    : `“${rawQuote}”`
+                : `“${occasionText}”`;
         }
 
         if (quoteAuthorEl) {
@@ -487,69 +774,77 @@
         }
     };
 
-    const updateHistoryForSelectedDate = async (solarDay, monthNum) => {
+    const updateHistoryForSelectedDate = async (solarDay, monthNum, { silentRefresh = false } = {}) => {
+        if (!window.HistoryEngine) return;
+        const reqId = ++historyRequestToken;
+
+        if (!historyHydrationBound) {
+            historyHydrationBound = true;
+            window.HistoryEngine.onAllMonthsHydrated(() => {
+                updateHistoryForSelectedDate(selectedSolarDay, currentMonthNumber, { silentRefresh: true });
+            });
+        }
+
         const sameDayBtn = document.getElementById("btn-same-day-events");
         const sameDayLabel = document.getElementById("label-same-day-events");
         const intlBtn = document.getElementById("btn-intl-events");
         const intlLabel = document.getElementById("label-intl-events");
 
-        const paddedDay = pad(solarDay);
-        const paddedMonth = pad(monthNum);
-        const targetDatePadded = `${paddedDay}/${paddedMonth}`;
-        const targetDateShort = `${Number(solarDay)}/${Number(monthNum)}`;
-        const targetSlugDate = `-${paddedDay}-${paddedMonth}-`;
+        const { vn, intl } = await window.HistoryEngine.getDayEvents(solarDay, monthNum);
+        if (reqId !== historyRequestToken) return;
 
-        const allMonthItems = await fetchMonthHistoryData(monthNum);
+        const prevKey = displayedHistoryItemKey;
+        const wasIntlActive = Boolean(intlBtn?.classList.contains("is-active"));
 
-        const matchedItems = allMonthItems.filter((entry) => {
-            const displayDate = String(entry.ngay_hien_thi || entry.ngay_duong || entry.date || "").trim();
-            const occasionStr = String(entry.hien_thi_nhan_dip || "");
-            const slugStr = String(entry.image_slug || "");
+        activeDayVnEvents = vn;
+        activeDayIntlEvents = intl;
 
-            return (
-                displayDate.startsWith(targetDatePadded) ||
-                displayDate.startsWith(targetDateShort) ||
-                displayDate === String(solarDay) ||
-                Number(entry.day) === Number(solarDay) ||
-                occasionStr.includes(`(${targetDatePadded}`) ||
-                slugStr.includes(targetSlugDate)
-            );
-        });
+        const hasVn = activeDayVnEvents.length > 0;
+        const hasIntl = activeDayIntlEvents.length > 0;
 
-        activeDayIntlEvents = matchedItems.filter((entry) => {
-            const scope = String(entry.pham_vi || entry.scope || entry.category_id || "").toLowerCase();
-            return Boolean(entry.is_international) || scope.includes("quoc-te") || scope.includes("international");
-        });
+        let keptCurrent = false;
+        if (silentRefresh && prevKey) {
+            const vnIdx = activeDayVnEvents.findIndex((it) => it.itemKey === prevKey);
+            const intlIdx = activeDayIntlEvents.findIndex((it) => it.itemKey === prevKey);
+            if (vnIdx !== -1 && !wasIntlActive) {
+                currentVnEventIndex = vnIdx;
+                currentIntlEventIndex = 0;
+                keptCurrent = true;
+            } else if (intlIdx !== -1 && wasIntlActive) {
+                currentIntlEventIndex = intlIdx;
+                currentVnEventIndex = 0;
+                keptCurrent = true;
+            }
+        }
 
-        activeDayVnEvents = matchedItems.filter((entry) => !activeDayIntlEvents.includes(entry));
-        currentVnEventIndex = 0;
-        currentIntlEventIndex = 0;
+        if (!keptCurrent) {
+            currentVnEventIndex = 0;
+            currentIntlEventIndex = 0;
+        }
+
+        const showIntlNow = keptCurrent ? wasIntlActive : hasIntl && !hasVn;
 
         if (sameDayBtn) {
-            if (activeDayVnEvents.length > 1) {
-                sameDayBtn.hidden = false;
-                sameDayBtn.classList.add("is-active");
-                if (sameDayLabel) {
-                    sameDayLabel.textContent = `Sự kiện cùng ngày (${activeDayVnEvents.length})`;
-                }
-            } else {
-                sameDayBtn.hidden = true;
-                sameDayBtn.classList.remove("is-active");
+            const showVnBtn = activeDayVnEvents.length > 1 || (activeDayVnEvents.length === 1 && hasIntl);
+            sameDayBtn.hidden = !showVnBtn;
+            sameDayBtn.classList.toggle("is-active", showVnBtn && hasVn && !showIntlNow);
+            if (sameDayLabel && showVnBtn) {
+                sameDayLabel.textContent =
+                    activeDayVnEvents.length > 1
+                        ? `Sự kiện cùng ngày (${activeDayVnEvents.length})`
+                        : "Sự kiện Việt Nam (1)";
             }
         }
 
         if (intlBtn) {
-            if (activeDayIntlEvents.length > 0) {
-                intlBtn.hidden = false;
-                intlBtn.classList.remove("is-active");
-                if (intlLabel) {
-                    intlLabel.textContent = `Sự kiện quốc tế (${activeDayIntlEvents.length})`;
-                }
-            } else {
-                intlBtn.hidden = true;
-                intlBtn.classList.remove("is-active");
+            intlBtn.hidden = !hasIntl;
+            intlBtn.classList.toggle("is-active", showIntlNow);
+            if (intlLabel && hasIntl) {
+                intlLabel.textContent = `Sự kiện quốc tế (${activeDayIntlEvents.length})`;
             }
         }
+
+        if (keptCurrent) return;
 
         const primaryItem = activeDayVnEvents[0] || activeDayIntlEvents[0] || null;
         renderHistoryItemToBloc(primaryItem, monthNum, solarDay);
@@ -619,12 +914,12 @@
         const info = window.LunarEngine.getFullDayInfo(sDay, sMonth, sYear);
         const holidayDisplay = resolveCellHolidayDisplay(sDay, sMonth, sYear, info);
 
-        document.getElementById("detail-solar-year").textContent = String(sYear);
-        document.getElementById("detail-solar-month-vn").textContent = info.solarMonthVnLabel;
-        document.getElementById("detail-solar-month-en").textContent = info.solarMonthEnLabel;
-        document.getElementById("detail-solar-day").textContent = String(sDay);
-        document.getElementById("detail-lunar-year").textContent = `NĂM ${info.yearCanChi.toUpperCase()}`;
-        document.getElementById("detail-weekday").textContent = info.bilingualWeekday;
+        setText("detail-solar-year", String(sYear));
+        setText("detail-solar-month-vn", info.solarMonthVnLabel);
+        setText("detail-solar-month-en", info.solarMonthEnLabel);
+        setText("detail-solar-day", String(sDay));
+        setText("detail-lunar-year", `NĂM ${info.yearCanChi.toUpperCase()}`);
+        setText("detail-weekday", info.bilingualWeekday);
 
         const statusEl = document.getElementById("detail-day-status");
         if (statusEl) {
@@ -648,21 +943,34 @@
             }
         }
 
-        document.getElementById("detail-lunar-day").textContent = String(info.lunarDay);
-        document.getElementById("detail-lunar-month").textContent = info.lunarMonthFullLabel;
-        document.getElementById("detail-canchi-month").textContent = `Tháng ${info.monthCanChi}`;
-        document.getElementById("detail-canchi-day").textContent = `Ngày ${info.dayCanChi}`;
-        document.getElementById("detail-canchi-hour").textContent = `Giờ ${info.ratHourCanChi}`;
-        document.getElementById("detail-element").textContent = info.dayNapAm;
-        document.getElementById("detail-solar-term").textContent = info.solarTerm;
-        document.getElementById("detail-truc-name").textContent = info.trucObj.name;
+        setText("detail-lunar-day", String(info.lunarDay));
+        setText("detail-lunar-month", info.lunarMonthFullLabel);
+        setText("detail-canchi-month", `Tháng ${info.monthCanChi}`);
+        setText("detail-canchi-day", `Ngày ${info.dayCanChi}`);
+        setText("detail-canchi-hour", `Giờ ${info.ratHourCanChi}`);
+        setText("detail-element", info.dayNapAm);
+        setText("detail-solar-term", info.solarTerm);
+        setText("detail-truc-name", info.trucObj.name);
 
         renderHourChipsWithTooltips(info, isoDateStr);
 
-        document.getElementById("detail-truc-title").textContent = info.trucObj.name;
-        document.getElementById("detail-truc-desc").textContent = info.trucObj.desc;
-        document.getElementById("detail-age-good").textContent = info.ageHarmony.good;
-        document.getElementById("detail-age-bad").textContent = info.ageHarmony.bad;
+        setText("detail-truc-title", info.trucObj.name);
+        setText("detail-truc-desc", info.trucObj.desc);
+
+        // Tính động Nhị Thập Bát Tú theo Julian Day (đồng bộ day-calendar.js)
+        const mansionIdx = (((info.jd + 11) % 28) + 28) % 28;
+        const mansionObj = NHI_THAP_BAT_TU_28[mansionIdx] || NHI_THAP_BAT_TU_28[20];
+        setText("detail-star-title", mansionObj.title);
+        setText("detail-star-desc", mansionObj.desc);
+        const starBadgeEl = document.getElementById("detail-star-badge");
+        if (starBadgeEl) {
+            starBadgeEl.textContent = mansionObj.isGood ? "Kiết" : "Hung";
+            starBadgeEl.classList.toggle("fengshui-card__badge--good", mansionObj.isGood);
+            starBadgeEl.classList.toggle("fengshui-card__badge--bad", !mansionObj.isGood);
+        }
+
+        setText("detail-age-good", info.ageHarmony.good);
+        setText("detail-age-bad", info.ageHarmony.bad);
 
         const actionSet = TRUC_ACTIONS_MAP[info.trucObj.name] || TRUC_ACTIONS_MAP["Bế"];
         const doListEl = document.getElementById("detail-do-list");
@@ -681,10 +989,19 @@
         updateHistoryForSelectedDate(sDay, sMonth);
     };
 
-    // ==================== 6. BENTO PICKER THÁNG (3x4) & NĂM (4x3 ĐỘNG) ====================
+    // ==================== 6. BENTO PICKER THÁNG (3x4) & NĂM (3x4 + CAN CHI ĐỒNG BỘ BAZI) ====================
     const renderMonthPickerOptions = (activeMonth) => {
         const monthList = document.getElementById("cal-month-list");
         if (!monthList) return;
+
+        if (window.BentoPicker?.renderMonthsHtml) {
+            monthList.innerHTML = window.BentoPicker.renderMonthsHtml({
+                selectedMonth: Number(activeMonth),
+                metaList: window.BentoPicker.SOLAR_MONTH_META || [],
+                dataAttr: "data-month",
+            });
+            return;
+        }
 
         let html = "";
         for (let m = 1; m <= 12; m++) {
@@ -696,9 +1013,9 @@
                         role="option"
                         aria-selected="${isSelected}"
                         data-month="${m}"
-                        class="month-cal__picker-option ${isSelected ? "is-selected" : ""}"
+                        class="bento-picker__option ${isSelected ? "is-selected" : ""}"
                     >
-                        Tháng ${m}
+                        Tháng ${pad(m)}
                     </button>
                 </li>
             `;
@@ -706,8 +1023,9 @@
         monthList.innerHTML = html;
     };
 
-    const renderYearPickerOptions = (activeYear) => {
+    const renderYearPickerOptions = (activeYear, searchQuery = "") => {
         const yearList = document.getElementById("cal-year-list");
+        const yearNav = document.getElementById("cal-year-nav");
         const rangeLabel = document.getElementById("cal-year-range-label");
         const prevRangeBtn = document.getElementById("cal-year-prev-range");
         const nextRangeBtn = document.getElementById("cal-year-next-range");
@@ -716,10 +1034,25 @@
         const start = Math.max(MIN_YEAR, Math.min(yearWindowStart, MAX_YEAR - 11));
         yearWindowStart = start;
         const end = Math.min(MAX_YEAR, start + 11);
+        const trimmedQuery = String(searchQuery || "").trim();
 
+        if (yearNav) yearNav.hidden = Boolean(trimmedQuery);
         if (rangeLabel) rangeLabel.textContent = `${start} – ${end}`;
         if (prevRangeBtn) prevRangeBtn.disabled = start <= MIN_YEAR;
         if (nextRangeBtn) nextRangeBtn.disabled = end >= MAX_YEAR;
+
+        if (window.BentoPicker?.renderYearsHtml) {
+            yearList.innerHTML = window.BentoPicker.renderYearsHtml({
+                selectedYear: Number(activeYear),
+                startYear: start,
+                minYear: MIN_YEAR,
+                maxYear: MAX_YEAR,
+                query: trimmedQuery,
+                getSubLabel: window.BentoPicker.getYearCanChi,
+                dataAttr: "data-year",
+            });
+            return;
+        }
 
         let html = "";
         for (let y = start; y <= end; y++) {
@@ -731,7 +1064,7 @@
                         role="option"
                         aria-selected="${isSelected}"
                         data-year="${y}"
-                        class="month-cal__picker-option ${isSelected ? "is-selected" : ""}"
+                        class="bento-picker__option ${isSelected ? "is-selected" : ""}"
                     >
                         ${y}
                     </button>
@@ -744,26 +1077,46 @@
     const syncToolbarDropdownUI = (monthNum, yearNum) => {
         const monthDropdown = document.getElementById("cal-month-dropdown");
         const yearDropdown = document.getElementById("cal-year-dropdown");
-        const monthLabel = document.getElementById("cal-month-label");
-        const yearLabel = document.getElementById("cal-year-label");
+        const yearSearch = document.getElementById("cal-year-search");
+        const prevMonthBtn = document.getElementById("cal-prev-month");
+        const nextMonthBtn = document.getElementById("cal-next-month");
 
-        if (monthLabel) monthLabel.textContent = `Tháng ${monthNum}`;
-        if (yearLabel) yearLabel.textContent = `Năm ${yearNum}`;
+        setText("cal-month-label", `Tháng ${pad(monthNum)}`);
+        setText("cal-year-label", `Năm ${yearNum}`);
+
+        if (prevMonthBtn) prevMonthBtn.disabled = yearNum <= MIN_YEAR && monthNum <= 1;
+        if (nextMonthBtn) nextMonthBtn.disabled = yearNum >= MAX_YEAR && monthNum >= 12;
 
         if (monthDropdown) {
             monthDropdown
-                .querySelector(".month-cal__summary")
-                ?.setAttribute("aria-label", `Chọn tháng, hiện tại là Tháng ${monthNum}`);
+                .querySelector(".bento-picker__summary")
+                ?.setAttribute("aria-label", `Chọn tháng, hiện tại là Tháng ${pad(monthNum)}`);
             renderMonthPickerOptions(monthNum);
         }
 
         if (yearDropdown) {
             yearDropdown
-                .querySelector(".month-cal__summary")
+                .querySelector(".bento-picker__summary")
                 ?.setAttribute("aria-label", `Chọn năm, hiện tại là Năm ${yearNum}`);
+            if (yearSearch) yearSearch.value = "";
             yearWindowStart = getYearWindowStart(yearNum);
-            renderYearPickerOptions(yearNum);
+            renderYearPickerOptions(yearNum, "");
         }
+    };
+
+    const highlightCellsByStatus = (statusKey) => {
+        const grid = document.getElementById("month-cal-grid");
+        if (!grid) return;
+        grid.querySelectorAll(".month-cal__cell").forEach((cell) => {
+            if (!statusKey) {
+                cell.classList.remove("is-dimmed", "is-highlighted");
+                return;
+            }
+            const cellStatus = cell.dataset.status || "";
+            const isMatch = cellStatus.split(" ").includes(statusKey);
+            cell.classList.toggle("is-highlighted", isMatch);
+            cell.classList.toggle("is-dimmed", !isMatch);
+        });
     };
 
     // ==================== 7. VẼ LƯỚI 42 Ô NGÀY ====================
@@ -859,7 +1212,6 @@
                 activeCellRef = btn;
             }
 
-            // Chỉ gắn Bento Tooltip chọn lọc cho các ô có Ngày Lễ / Ngày Vía / Mùng 1 / Rằm
             const tooltipHtml = buildCellHolidayTooltipHtml(cellDay, cellMonth, cellYear, dayInfo, holidayDisplay);
             if (tooltipHtml) {
                 btn.classList.add("has-bento-tooltip", "month-cal__cell--has-holiday");
@@ -919,6 +1271,7 @@
 
             btn.onclick = () => {
                 if (isMuted) {
+                    if (cellYear < MIN_YEAR || cellYear > MAX_YEAR) return;
                     renderMonthCalendarGrid(cellYear, cellMonth, cellDay, { syncUrl: true });
                     return;
                 }
@@ -942,6 +1295,7 @@
         grid.innerHTML = "";
         grid.appendChild(fragment);
 
+        if (pinnedLegendFilter) highlightCellsByStatus(pinnedLegendFilter);
         if (activeCellRef) syncCellToBlocCard(activeCellRef);
     };
 
@@ -956,9 +1310,9 @@
         const todayBtn = document.getElementById("cal-today-btn");
         const monthDropdown = document.getElementById("cal-month-dropdown");
         const yearDropdown = document.getElementById("cal-year-dropdown");
+        const yearSearchInput = document.getElementById("cal-year-search");
         const prevYearRangeBtn = document.getElementById("cal-year-prev-range");
         const nextYearRangeBtn = document.getElementById("cal-year-next-range");
-        const calDropdowns = document.querySelectorAll(".js-cal-dropdown");
         const legendPills = document.querySelectorAll(".month-cal__legend-pill");
         const sameDayBtn = document.getElementById("btn-same-day-events");
         const intlBtn = document.getElementById("btn-intl-events");
@@ -966,6 +1320,7 @@
 
         if (prevMonthBtn) {
             prevMonthBtn.onclick = () => {
+                if (currentYearNumber <= MIN_YEAR && currentMonthNumber <= 1) return;
                 const targetMonth = currentMonthNumber === 1 ? 12 : currentMonthNumber - 1;
                 const targetYear = currentMonthNumber === 1 ? currentYearNumber - 1 : currentYearNumber;
                 renderMonthCalendarGrid(targetYear, targetMonth, null, { syncUrl: true });
@@ -974,6 +1329,7 @@
 
         if (nextMonthBtn) {
             nextMonthBtn.onclick = () => {
+                if (currentYearNumber >= MAX_YEAR && currentMonthNumber >= 12) return;
                 const targetMonth = currentMonthNumber === 12 ? 1 : currentMonthNumber + 1;
                 const targetYear = currentMonthNumber === 12 ? currentYearNumber + 1 : currentYearNumber;
                 renderMonthCalendarGrid(targetYear, targetMonth, null, { syncUrl: true });
@@ -993,7 +1349,10 @@
                 e.stopPropagation();
                 if (!activeDayVnEvents.length) return;
 
-                currentVnEventIndex = (currentVnEventIndex + 1) % activeDayVnEvents.length;
+                const wasActive = sameDayBtn.classList.contains("is-active");
+                if (wasActive && activeDayVnEvents.length > 1) {
+                    currentVnEventIndex = (currentVnEventIndex + 1) % activeDayVnEvents.length;
+                }
                 sameDayBtn.classList.add("is-active");
                 intlBtn?.classList.remove("is-active");
 
@@ -1007,12 +1366,18 @@
                 e.stopPropagation();
                 if (!activeDayIntlEvents.length) return;
 
-                const nextItem = activeDayIntlEvents[currentIntlEventIndex];
-                currentIntlEventIndex = (currentIntlEventIndex + 1) % activeDayIntlEvents.length;
+                const wasActive = intlBtn.classList.contains("is-active");
+                if (wasActive && activeDayIntlEvents.length > 1) {
+                    currentIntlEventIndex = (currentIntlEventIndex + 1) % activeDayIntlEvents.length;
+                }
                 intlBtn.classList.add("is-active");
                 sameDayBtn?.classList.remove("is-active");
 
-                renderHistoryItemToBloc(nextItem, currentMonthNumber, selectedSolarDay);
+                renderHistoryItemToBloc(
+                    activeDayIntlEvents[currentIntlEventIndex],
+                    currentMonthNumber,
+                    selectedSolarDay,
+                );
             };
         }
 
@@ -1021,37 +1386,41 @@
             shareBtn.onclick = async () => {
                 const isoDate = `${currentYearNumber}-${pad(currentMonthNumber)}-${pad(selectedSolarDay)}`;
                 const shareUrl = `${window.location.origin}${window.location.pathname}?date=${isoDate}`;
-                try {
-                    if (navigator.clipboard?.writeText) {
-                        await navigator.clipboard.writeText(shareUrl);
-                    }
-                    shareBtn.classList.add("is-copied");
-                    shareBtn.title = `Đã sao chép link ngày ${pad(selectedSolarDay)}/${pad(currentMonthNumber)}/${currentYearNumber}!`;
-                    clearTimeout(shareResetTimer);
-                    shareResetTimer = setTimeout(() => {
-                        shareBtn.classList.remove("is-copied");
-                        shareBtn.title = "Sao chép liên kết ngày đang xem";
-                    }, 2000);
-                } catch (err) {
-                    // Trình duyệt chặn quyền clipboard
-                }
+                const copied = await copyTextSafe(shareUrl);
+
+                shareBtn.classList.add("is-copied");
+                shareBtn.innerHTML = CHECK_SVG_ICON;
+                shareBtn.title = copied
+                    ? `Đã sao chép link ngày ${pad(selectedSolarDay)}/${pad(currentMonthNumber)}/${currentYearNumber}!`
+                    : "Sao chép đường dẫn trên thanh địa chỉ";
+                clearTimeout(shareResetTimer);
+                shareResetTimer = setTimeout(() => {
+                    shareBtn.classList.remove("is-copied");
+                    shareBtn.innerHTML = SHARE_SVG_ICON;
+                    shareBtn.title = "Sao chép liên kết ngày đang xem";
+                }, 2000);
             };
         }
 
-        calDropdowns.forEach((current) => {
-            const summary = current.querySelector("summary");
-            current.ontoggle = () => {
-                summary?.setAttribute("aria-expanded", String(current.open));
-                if (current.open) {
-                    document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((other) => {
-                        if (other !== current) other.removeAttribute("open");
-                    });
-                    if (current === yearDropdown) {
-                        yearWindowStart = getYearWindowStart(currentYearNumber);
-                        renderYearPickerOptions(currentYearNumber);
-                    }
-                }
-            };
+        // Bộ chọn Tháng & Năm dùng chung qua BentoPicker (đồng bộ Bát Tự & Lịch Năm)
+        window.BentoPicker?.bind();
+
+        yearDropdown?.addEventListener("toggle", () => {
+            if (!yearDropdown.open) return;
+            if (yearSearchInput) yearSearchInput.value = "";
+            yearWindowStart = getYearWindowStart(currentYearNumber);
+            renderYearPickerOptions(currentYearNumber, "");
+        });
+
+        yearSearchInput?.addEventListener("input", () => {
+            renderYearPickerOptions(currentYearNumber, yearSearchInput.value);
+        });
+
+        yearSearchInput?.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = yearDropdown?.querySelector("#cal-year-list [data-year]");
+            if (firstMatch) firstMatch.click();
         });
 
         monthDropdown?.addEventListener("click", (e) => {
@@ -1059,15 +1428,22 @@
             if (!opt) return;
             e.stopPropagation();
             const nextMonth = Number(opt.dataset.month);
+            window.BentoPicker?.closeAll();
             monthDropdown.removeAttribute("open");
             renderMonthCalendarGrid(currentYearNumber, nextMonth, null, { syncUrl: true });
         });
 
         yearDropdown?.addEventListener("click", (e) => {
+            if (e.target.closest("#cal-year-search")) {
+                e.stopPropagation();
+                return;
+            }
             const opt = e.target.closest("[data-year]");
             if (!opt) return;
             e.stopPropagation();
             const nextYear = Number(opt.dataset.year);
+            if (yearSearchInput) yearSearchInput.value = "";
+            window.BentoPicker?.closeAll();
             yearDropdown.removeAttribute("open");
             renderMonthCalendarGrid(nextYear, currentMonthNumber, null, { syncUrl: true });
         });
@@ -1076,7 +1452,7 @@
             prevYearRangeBtn.onclick = (e) => {
                 e.stopPropagation();
                 yearWindowStart = Math.max(MIN_YEAR, yearWindowStart - 12);
-                renderYearPickerOptions(currentYearNumber);
+                renderYearPickerOptions(currentYearNumber, "");
             };
         }
 
@@ -1084,29 +1460,27 @@
             nextYearRangeBtn.onclick = (e) => {
                 e.stopPropagation();
                 yearWindowStart = Math.min(MAX_YEAR - 11, yearWindowStart + 12);
-                renderYearPickerOptions(currentYearNumber);
+                renderYearPickerOptions(currentYearNumber, "");
             };
         }
 
-        const highlightCellsByStatus = (statusKey) => {
-            grid.querySelectorAll(".month-cal__cell").forEach((cell) => {
-                if (!statusKey) {
-                    cell.classList.remove("is-dimmed", "is-highlighted");
-                    return;
-                }
-                const cellStatus = cell.dataset.status || "";
-                const isMatch = cellStatus.split(" ").includes(statusKey);
-                cell.classList.toggle("is-highlighted", isMatch);
-                cell.classList.toggle("is-dimmed", !isMatch);
-            });
-        };
-
+        // Bộ lọc chú thích: hỗ trợ cả hover (PC) lẫn bấm ghim bật/tắt (Mobile/Touch + bàn phím)
         legendPills.forEach((pill) => {
-            const filterKey = pill.dataset.filter;
+            const filterKey = pill.dataset.filter || "";
+            pill.setAttribute("aria-pressed", "false");
             pill.onmouseenter = () => highlightCellsByStatus(filterKey);
-            pill.onmouseleave = () => highlightCellsByStatus(null);
+            pill.onmouseleave = () => highlightCellsByStatus(pinnedLegendFilter || null);
             pill.onfocus = () => highlightCellsByStatus(filterKey);
-            pill.onblur = () => highlightCellsByStatus(null);
+            pill.onblur = () => highlightCellsByStatus(pinnedLegendFilter || null);
+            pill.onclick = () => {
+                pinnedLegendFilter = pinnedLegendFilter === filterKey ? "" : filterKey;
+                legendPills.forEach((p) => {
+                    const isPinned = p.dataset.filter === pinnedLegendFilter && Boolean(pinnedLegendFilter);
+                    p.classList.toggle("is-active", isPinned);
+                    p.setAttribute("aria-pressed", String(isPinned));
+                });
+                highlightCellsByStatus(pinnedLegendFilter || null);
+            };
         });
 
         window.addEventListener("converter-jump-to-date", (e) => {
@@ -1115,10 +1489,8 @@
             }
         });
 
-        // 1. Nạp ngày lễ từ api/holidays/ trước khi vẽ để badge & tooltip lên ngay lần đầu
         await loadHolidaysData();
 
-        // 2. Ưu tiên đọc ?date=YYYY-MM-DD trên URL; nếu không có thì mặc định đúng ngày hôm nay
         const urlDate = parseDateFromUrl();
         if (urlDate) {
             renderMonthCalendarGrid(urlDate.year, urlDate.month, urlDate.day);

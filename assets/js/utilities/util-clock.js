@@ -1,6 +1,7 @@
 // assets/js/utilities/util-clock.js
 // Mục 1 Bento (Lazy-loaded qua templates/utilities/clock.html):
 // Stopwatch (Space/L) • Countdown (Title tab, cảnh báo 10s cuối, chuông rung) • Alarm (gạt mượt, lặp 1 chạm, sửa nhanh)
+// Toàn bộ icon nút dùng chuẩn .util-ico SVG (play, pause, flag, rotate-ccw)
 (() => {
     const Hub = window.UtilHub;
     if (!Hub) return;
@@ -26,6 +27,11 @@
 
     const ICON_REPEAT_IMG = `<img src="./assets/icons/repeat.svg" alt="" aria-hidden="true" class="util-alarm-item__meta-icon" />`;
     const BASE_DOC_TITLE = document.title;
+
+    const ico = (name, size = "sm") =>
+        `<i class="util-ico${size ? ` util-ico--${size}` : ""} util-ico--${name}" aria-hidden="true"></i>`;
+
+    const btnHtml = (iconName, label) => `${ico(iconName)}<span>${label}</span>`;
 
     const loadStoredList = (key, fallback) => {
         try {
@@ -161,7 +167,7 @@
             .join("");
     };
 
-    // ==================== 1.2. HELPERS COUNTDOWN (TITLE TAB + 10S CẢNH BÁO + CHUÔNG RUNG) ====================
+    // ==================== 1.2. HELPERS COUNTDOWN ====================
     const syncDocumentTitle = (sec, active = false) => {
         if (!active) {
             document.title = BASE_DOC_TITLE;
@@ -241,7 +247,8 @@
                             data-cd-replay-title="${escapeHtml(item.title)}"
                             title="Nạp lại mốc ${item.duration}"
                         >
-                            &#8635; Nạp lại
+                            ${ico("rotate-ccw")}
+                            <span>Nạp lại</span>
                         </button>
                     </article>
                 `,
@@ -249,7 +256,7 @@
             .join("");
     };
 
-    // ==================== 1.3. HELPERS ALARM (LẶP 1 CHẠM + SỬA NHANH + GẠT MƯỢT) ====================
+    // ==================== 1.3. HELPERS ALARM ====================
     const isAlarmScheduledOnDay = (repeat, jsDayOfWeek) => {
         if (repeat === "Thứ 2 – Thứ 6") return jsDayOfWeek >= 1 && jsDayOfWeek <= 5;
         if (repeat === "Cuối tuần (T7, CN)") return jsDayOfWeek === 0 || jsDayOfWeek === 6;
@@ -597,6 +604,19 @@
 
     // ==================== ĐĂNG KÝ MODULE THEO KHÓA "clock" ====================
     Hub.registerModule("clock", () => {
+        const swStartBtn = document.getElementById("sw-start-btn");
+        const swLapBtn = document.getElementById("sw-lap-btn");
+        const swResetBtn = document.getElementById("sw-reset-btn");
+        const cdStartBtn = document.getElementById("cd-start-btn");
+        const cdResetBtn = document.getElementById("cd-reset-btn");
+
+        // Quy chuẩn toàn bộ 5 nút khởi đầu từ ký tự sang SVG .util-ico ngay khi nạp template
+        if (swStartBtn) swStartBtn.innerHTML = btnHtml("play", "Bắt đầu");
+        if (swLapBtn) swLapBtn.innerHTML = btnHtml("flag", "Ngắt (Vòng)");
+        if (swResetBtn) swResetBtn.innerHTML = btnHtml("rotate-ccw", "Đặt lại");
+        if (cdStartBtn) cdStartBtn.innerHTML = btnHtml("play", "Bắt đầu hẹn giờ");
+        if (cdResetBtn) cdResetBtn.innerHTML = btnHtml("rotate-ccw", "Đặt lại");
+
         renderStopwatchLaps();
         syncCountdownVisual(cdRemainingSec, cdTotalSec);
         renderCountdownHistory();
@@ -605,16 +625,12 @@
         bindKeyboardShortcuts();
 
         // ---------- 1.1. ĐỒNG HỒ BẤM GIỜ ----------
-        const swStartBtn = document.getElementById("sw-start-btn");
-        const swLapBtn = document.getElementById("sw-lap-btn");
-        const swResetBtn = document.getElementById("sw-reset-btn");
-
         if (swStartBtn) {
             swStartBtn.onclick = () => {
                 if (!swRunning) {
                     swRunning = true;
                     swStartTime = performance.now() - swElapsedMs;
-                    swStartBtn.innerHTML = "<span>&#10074;&#10074; Tạm dừng</span>";
+                    swStartBtn.innerHTML = btnHtml("pause", "Tạm dừng");
                     if (swLapBtn) swLapBtn.disabled = false;
                     setStopwatchState("running");
                     setText("sw-status-text", "Đang bấm giờ...");
@@ -628,7 +644,7 @@
                 } else {
                     swRunning = false;
                     clearInterval(swTimer);
-                    swStartBtn.innerHTML = "<span>&#9654; Tiếp tục</span>";
+                    swStartBtn.innerHTML = btnHtml("play", "Tiếp tục");
                     setStopwatchState("paused");
                     setText("sw-status-text", "Đang tạm dừng");
                     setText("sw-head-badge", "Tạm dừng");
@@ -665,15 +681,13 @@
                 setText("sw-ms-display", ".00");
                 setText("sw-status-text", "Sẵn sàng bấm giờ");
                 setText("sw-head-badge", "Chuẩn 1/100s");
-                if (swStartBtn) swStartBtn.innerHTML = "<span>&#9654; Bắt đầu</span>";
+                if (swStartBtn) swStartBtn.innerHTML = btnHtml("play", "Bắt đầu");
                 if (swLapBtn) swLapBtn.disabled = true;
                 renderStopwatchLaps();
             };
         }
 
         // ---------- 1.2. ĐỒNG HỒ ĐẾM NGƯỢC ----------
-        const cdStartBtn = document.getElementById("cd-start-btn");
-
         const applyCountdownInputs = (totalSec, customTitle = "") => {
             const safeTotal = Math.max(0, Number(totalSec) || 0);
             cdTimer = null;
@@ -687,7 +701,7 @@
             if (mEl) mEl.value = String(Math.floor((safeTotal % 3600) / 60));
             if (sEl) sEl.value = String(safeTotal % 60);
             if (customTitle && titleEl) titleEl.value = customTitle;
-            if (cdStartBtn) cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
+            if (cdStartBtn) cdStartBtn.innerHTML = btnHtml("play", "Bắt đầu hẹn giờ");
             syncCountdownVisual(cdRemainingSec, cdTotalSec);
         };
 
@@ -700,7 +714,7 @@
                 const s = Number(document.getElementById("cd-input-seconds")?.value || 0);
                 cdRemainingSec = Math.max(0, h * 3600 + m * 60 + s);
                 cdTotalSec = Math.max(1, cdRemainingSec);
-                if (cdStartBtn) cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
+                if (cdStartBtn) cdStartBtn.innerHTML = btnHtml("play", "Bắt đầu hẹn giờ");
                 setCountdownState("idle");
                 syncCountdownVisual(cdRemainingSec, cdTotalSec);
                 document.querySelectorAll("[data-cd-preset]").forEach((c) => {
@@ -794,7 +808,7 @@
                     setCountdownState("running");
                     setText("cd-active-title-label", title);
                     setText("cd-status-badge", "Đang đếm ngược");
-                    cdStartBtn.innerHTML = "<span>&#10074;&#10074; Tạm dừng</span>";
+                    cdStartBtn.innerHTML = btnHtml("pause", "Tạm dừng");
                     syncCountdownVisual(cdRemainingSec, cdTotalSec);
 
                     cdTimer = setInterval(() => {
@@ -805,7 +819,7 @@
                             cdTimer = null;
                             cdRunning = false;
                             setCountdownState("done");
-                            cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
+                            cdStartBtn.innerHTML = btnHtml("play", "Bắt đầu hẹn giờ");
                             setText("cd-status-badge", "Đã hết giờ!");
                             setText("cd-end-at-label", "Đã hoàn tất hẹn giờ!");
                             playSoundEffect(customCountdownAudioUrl);
@@ -815,14 +829,14 @@
                     cdRunning = false;
                     clearInterval(cdTimer);
                     setCountdownState("paused");
-                    cdStartBtn.innerHTML = "<span>&#9654; Tiếp tục</span>";
+                    cdStartBtn.innerHTML = btnHtml("play", "Tiếp tục");
                     setText("cd-status-badge", "Tạm dừng");
                     setText("cd-end-at-label", "Đang tạm dừng");
                 }
             };
         }
 
-        document.getElementById("cd-reset-btn")?.addEventListener("click", () => {
+        cdResetBtn?.addEventListener("click", () => {
             stopCurrentAudio();
             cdRunning = false;
             clearInterval(cdTimer);
@@ -834,7 +848,7 @@
             cdTotalSec = Math.max(1, cdRemainingSec);
             setCountdownState("idle");
             syncCountdownVisual(cdRemainingSec, cdTotalSec);
-            if (cdStartBtn) cdStartBtn.innerHTML = "<span>&#9654; Bắt đầu hẹn giờ</span>";
+            if (cdStartBtn) cdStartBtn.innerHTML = btnHtml("play", "Bắt đầu hẹn giờ");
             setText("cd-status-badge", "Đang chờ");
             setText("cd-end-at-label", "Nhấn Bắt đầu để đếm ngược");
         });
@@ -906,7 +920,6 @@
             const title = document.getElementById("al-input-title")?.value.trim() || "Nhắc nhở báo thức";
             const repeat = document.getElementById("al-repeat-text")?.dataset.repeatVal || "Hằng ngày";
 
-            // Nếu đang ở chế độ sửa nhanh -> cập nhật đè đúng báo thức đó
             if (editingAlarmId !== null) {
                 const targetId = editingAlarmId;
                 alarmsList = alarmsList.map((a) =>
@@ -943,7 +956,6 @@
         });
 
         document.getElementById("al-list-container")?.addEventListener("click", (e) => {
-            // Bấm vào khung giờ/tên để nạp ngược lên form sửa nhanh
             const editBtn = e.target.closest("[data-edit-alarm]");
             if (editBtn) {
                 const id = Number(editBtn.dataset.editAlarm);
@@ -952,7 +964,6 @@
                 return;
             }
 
-            // Bấm 1 chạm đổi chế độ lặp + xoay icon repeat.svg trước khi sắp xếp lại
             const cycleRepeatBtn = e.target.closest("[data-cycle-repeat]");
             if (cycleRepeatBtn) {
                 const id = Number(cycleRepeatBtn.dataset.cycleRepeat);
@@ -984,7 +995,6 @@
                 return;
             }
 
-            // Bật/tắt mượt: cho viên bi trượt xong (~280ms) rồi mới sắp xếp lại danh sách
             const toggleBtn = e.target.closest("[data-toggle-alarm]");
             if (toggleBtn) {
                 const id = Number(toggleBtn.dataset.toggleAlarm);

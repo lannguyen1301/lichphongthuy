@@ -270,6 +270,7 @@
 
     &__list {
         @extend %hideScrollbar;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: flex-start;
@@ -289,10 +290,52 @@
                 pointer-events: none;
             }
         }
+
+        // Khi có viên thuốc trượt trên desktop, tab active nhường nền cho indicator trượt phía dưới
+        &.has-indicator {
+            .util-primary-nav__link.is-active,
+            .util-primary-nav__link[aria-current="page"] {
+                background-color: transparent;
+                border-color: transparent;
+                box-shadow: none;
+            }
+        }
+    }
+
+    &__indicator {
+        position: absolute;
+        top: 0.3rem;
+        left: 0;
+        height: 4.8rem;
+        border-radius: 1.5rem;
+        background-color: var(--primary-color);
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0;
+        will-change: transform, width;
+        transition:
+            transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+            width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.2s ease;
+
+        &.is-ready {
+            opacity: 1;
+        }
+
+        &.is-instant {
+            transition: none !important;
+        }
+
+        @include abs.screen(md) {
+            display: none;
+        }
     }
 
     &__item {
         @extend %flexItemFixed;
+        position: relative;
+        z-index: 2;
     }
 
     &__link {
@@ -368,12 +411,13 @@
             display: block;
         }
 
-        &__list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            overflow: visible;
-            cursor: default;
-            gap: 0.8rem;
+        &__list.has-indicator {
+            .util-primary-nav__link.is-active,
+            .util-primary-nav__link[aria-current="page"] {
+                background-color: var(--primary-color);
+                border-color: var(--primary-color);
+                box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+            }
         }
 
         &__link {
@@ -499,8 +543,9 @@
 
 .util-ico {
     display: inline-block;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.65rem;
+    height: 1.65rem;
+    vertical-align: middle;
     @extend %flexItemFixed;
     background-color: currentColor;
     -webkit-mask-repeat: no-repeat;
@@ -510,9 +555,79 @@
     -webkit-mask-size: contain;
     mask-size: contain;
 
+    &--sm {
+        width: 1.4rem;
+        height: 1.4rem;
+    }
+
+    &--lg {
+        width: 1.9rem;
+        height: 1.9rem;
+    }
+
     &--search {
         -webkit-mask-image: url("../icons/search.svg");
         mask-image: url("../icons/search.svg");
+    }
+
+    &--sparkle {
+        -webkit-mask-image: url("../icons/sparkle.svg");
+        mask-image: url("../icons/sparkle.svg");
+    }
+
+    &--rotate-ccw {
+        -webkit-mask-image: url("../icons/rotate-ccw.svg");
+        mask-image: url("../icons/rotate-ccw.svg");
+    }
+
+    &--arrow-right {
+        -webkit-mask-image: url("../icons/arrow-right.svg");
+        mask-image: url("../icons/arrow-right.svg");
+    }
+
+    &--arrow-left {
+        -webkit-mask-image: url("../icons/arrow-left.svg");
+        mask-image: url("../icons/arrow-left.svg");
+    }
+
+    &--arrow-down {
+        -webkit-mask-image: url("../icons/arrow-down.svg");
+        mask-image: url("../icons/arrow-down.svg");
+    }
+
+    &--arrow-up-right {
+        -webkit-mask-image: url("../icons/arrow-up-right.svg");
+        mask-image: url("../icons/arrow-up-right.svg");
+    }
+
+    &--shuffle {
+        -webkit-mask-image: url("../icons/shuffle.svg");
+        mask-image: url("../icons/shuffle.svg");
+    }
+
+    &--check-circle {
+        -webkit-mask-image: url("../icons/check-circle.svg");
+        mask-image: url("../icons/check-circle.svg");
+    }
+
+    &--alert-triangle {
+        -webkit-mask-image: url("../icons/alert-triangle.svg");
+        mask-image: url("../icons/alert-triangle.svg");
+    }
+
+    &--play {
+        -webkit-mask-image: url("../icons/play.svg");
+        mask-image: url("../icons/play.svg");
+    }
+
+    &--pause {
+        -webkit-mask-image: url("../icons/pause.svg");
+        mask-image: url("../icons/pause.svg");
+    }
+
+    &--flag {
+        -webkit-mask-image: url("../icons/flag.svg");
+        mask-image: url("../icons/flag.svg");
     }
 }
 
@@ -601,6 +716,22 @@
     &--outline:hover:not(:disabled) &__icon,
     &--outline:focus-visible:not(:disabled) &__icon {
         filter: var(--zodiac-filter);
+    }
+
+    &--outline &__icon {
+        filter: var(--icon-filter);
+    }
+
+    &--outline:hover:not(:disabled) &__icon,
+    &--outline:focus-visible:not(:disabled) &__icon {
+        filter: var(--zodiac-filter);
+    }
+
+    &.is-copied {
+        background-color: var(--status-good-bg, var(--primary-soft-bg));
+        border-color: var(--status-good-border, var(--primary-color));
+        color: var(--status-good-text, var(--primary-color));
+        animation: utilPopConfirm 0.28s ease;
     }
 
     &--sm {
@@ -933,4 +1064,47 @@
         animation: none !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+.util-ico--trend-down {
+    transform: rotate(90deg);
+}
+
+// Thanh cuộn mảnh bo tròn không cắt góc Modal + ghim Header khi cuộn
+#util-detail-modal .day-term-modal__dialog {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--primary-color) 48%, transparent) transparent;
+    overscroll-behavior: contain;
+
+    &::-webkit-scrollbar {
+        width: 1.2rem;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+        margin: 1.6rem 0;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+        border: 3px solid transparent;
+        background-clip: content-box;
+        border-radius: 99.9rem;
+
+        &:hover {
+            background-color: var(--primary-color);
+        }
+    }
+
+    .day-term-modal__header {
+        position: sticky;
+        top: 0;
+        z-index: 6;
+    }
+}
+
+.util-cd-history-tile__replay {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
 }
