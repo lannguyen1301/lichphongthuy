@@ -94,4 +94,14 @@
 
     document.addEventListener("DOMContentLoaded", initFooter);
     window.addEventListener("template-loaded", initFooter);
+
+    if (
+        !/sign-(in|up)\.html$/i.test(window.location.pathname) &&
+        !document.querySelector('script[src*="pwa-install.js"]')
+    ) {
+        const s = document.createElement("script");
+        s.src = "./assets/js/pwa-install.js";
+        s.defer = true;
+        document.body.appendChild(s);
+    }
 })();
