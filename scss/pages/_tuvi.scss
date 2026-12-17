@@ -1,9 +1,8 @@
 // scss/pages/_tuvi.scss
-// Giao diện Lá Số Tử Vi Nam Phái 110 sao chuẩn Bento Grid (Desktop 4x4 + Mobile responsive sạch)
+// Bento Tử Vi 2.0 — Giao diện Lá Số Tử Vi Nam Phái 110 sao (Kính mờ Thiên Bàn + Tinh gọn/Full + Bento Dashboard)
 @use "../abstracts" as abs;
 
 .tuvi-page {
-    // Bảng màu Ngũ Hành sao chuẩn Nam Phái (tương phản cao trên nền sáng & hài hòa 5 theme)
     --tv-kim: #475569;
     --tv-moc: #15803d;
     --tv-thuy: #1d4ed8;
@@ -33,91 +32,111 @@
     }
 }
 
-// ==================== 1. HERO & FORM LẬP LÁ SỐ ====================
-.tuvi-hero {
+// ==================== 1. BENTO CONTROL BAR & COLLAPSIBLE FORM ====================
+.tuvi-control {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    padding: 2.4rem;
-    margin-bottom: 1.8rem;
+    margin-bottom: 1.6rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
-    border-radius: 2.4rem;
+    border-radius: 2.2rem;
     box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+    overflow: visible;
 
-    &__head {
+    &__bar {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 1.6rem;
-        padding-bottom: 1.8rem;
-        border-bottom: 1px dashed var(--border-color);
+        gap: 1.4rem;
+        padding: 1.6rem 2rem;
+
+        @include abs.screen(sm) {
+            padding: 1.4rem;
+        }
     }
 
-    &__title-wrap {
+    &__brand {
         display: flex;
-        flex-direction: column;
-        gap: 0.8rem;
-        max-width: 72rem;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        min-width: 0;
+        flex: 1 1 32rem;
     }
 
     &__badge {
         display: inline-flex;
         align-items: center;
-        gap: 0.6rem;
-        width: fit-content;
-        padding: 0.45rem 1.2rem;
+        gap: 0.55rem;
+        padding: 0.45rem 1.1rem;
         border-radius: 99.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         font-weight: 800;
         color: var(--primary-color);
         text-transform: uppercase;
         letter-spacing: 0.04em;
+        white-space: nowrap;
 
         img {
-            width: 1.5rem;
-            height: 1.5rem;
+            width: 1.45rem;
+            height: 1.45rem;
             filter: var(--zodiac-filter);
         }
     }
 
+    &__headline {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
     &__title {
-        font-size: 2.6rem;
+        font-size: 2rem;
         font-weight: 800;
         line-height: 1.2;
         color: var(--text-color);
+
+        @include abs.screen(sm) {
+            font-size: 1.75rem;
+        }
     }
 
-    &__subtitle {
-        font-size: 1.4rem;
-        line-height: 1.55;
+    &__summary {
+        font-size: 1.3rem;
+        font-weight: 600;
         color: var(--text-muted);
+        line-height: 1.4;
     }
 
-    &__quick-actions {
+    &__actions {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.8rem;
-    }
+        gap: 0.75rem;
 
-    @include abs.screen(sm) {
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-
-        &__title {
-            font-size: 2.1rem;
-        }
-
-        &__quick-actions {
+        @include abs.screen(sm) {
             width: 100%;
 
             .tuvi-btn {
                 flex: 1 1 auto;
             }
+        }
+    }
+
+    &__body {
+        padding: 0 2rem 2rem;
+        border-top: 1px dashed var(--border-color);
+
+        &[hidden] {
+            display: none;
+        }
+
+        @include abs.screen(sm) {
+            padding: 0 1.4rem 1.4rem;
         }
     }
 }
@@ -126,11 +145,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.65rem;
-    height: 4.2rem;
-    padding: 0 1.6rem;
+    gap: 0.6rem;
+    height: 4rem;
+    padding: 0 1.5rem;
     border-radius: 1.2rem;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
@@ -143,11 +162,23 @@
     &--primary {
         background-color: var(--primary-color);
         color: #ffffff;
-        box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+        box-shadow: 0 0.5rem 1.6rem var(--shadow-color);
 
         &:hover {
             background-color: var(--primary-hover);
             transform: translateY(-1px);
+        }
+    }
+
+    &--soft {
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
+        color: var(--primary-color);
+
+        &:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
         }
     }
 
@@ -166,11 +197,12 @@
 .tuvi-form {
     display: flex;
     flex-direction: column;
-    gap: 1.6rem;
+    gap: 1.4rem;
+    padding-top: 1.8rem;
 
     &__row {
         display: grid;
-        gap: 1.4rem;
+        gap: 1.2rem;
 
         &--top {
             grid-template-columns: 1.5fr 1fr 1fr;
@@ -193,25 +225,20 @@
         align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 1.2rem;
-        padding-top: 1.4rem;
+        gap: 1rem;
+        padding-top: 1.2rem;
         border-top: 1px solid var(--border-color);
-    }
-
-    &__options {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1.4rem;
     }
 
     &__submit-group {
         display: flex;
         align-items: center;
-        gap: 0.9rem;
+        gap: 0.8rem;
+        margin-left: auto;
 
         @include abs.screen(sm) {
             width: 100%;
+            margin-left: 0;
 
             .tuvi-btn {
                 flex: 1;
@@ -224,13 +251,13 @@
 .tuvi-date-grid .util-field {
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 0.55rem;
     min-width: 0;
 }
 
 .tuvi-field__label,
 .tuvi-date-grid .util-field__label {
-    font-size: 1.18rem;
+    font-size: 1.15rem;
     font-weight: 800;
     color: var(--text-muted);
     text-transform: uppercase;
@@ -241,7 +268,7 @@
 .tuvi-date-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.9rem;
     min-width: 0;
 
     @include abs.screen(sm) {
@@ -298,13 +325,13 @@
 
     &__value {
         text-align: center;
-        font-size: 1.38rem;
+        font-size: 1.35rem;
         font-weight: 800;
         color: var(--primary-color);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding: 0 0.6rem;
+        padding: 0 0.5rem;
         font-variant-numeric: tabular-nums;
     }
 }
@@ -313,17 +340,119 @@
     display: inline-flex;
     align-items: center;
     gap: 0.7rem;
-    font-size: 1.32rem;
-    font-weight: 600;
+    font-size: 1.3rem;
+    font-weight: 700;
     color: var(--text-color);
     cursor: pointer;
-    user-select: none;
 
     input[type="checkbox"] {
         width: 1.7rem;
         height: 1.7rem;
         accent-color: var(--primary-color);
         cursor: pointer;
+    }
+}
+
+// ==================== 2. STRIP ĐIỀU KHIỂN MẬT ĐỘ SAO & CHÚ THÍCH ====================
+.tuvi-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.4rem;
+
+    &__controls {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+    }
+}
+
+.tuvi-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+    padding: 0.65rem 1.3rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+
+    &__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+
+        i {
+            display: inline-block;
+            width: 0.8rem;
+            height: 0.8rem;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+    }
+}
+
+.tuvi-density {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    gap: 0.25rem;
+
+    &__btn {
+        height: 3.1rem;
+        padding: 0 1.2rem;
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease;
+
+        &:hover {
+            color: var(--primary-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+.tuvi-chip-toggle {
+    height: 3.7rem;
+    padding: 0 1.25rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+
+    &:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+
+    &.is-active {
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border-color: var(--primary-color);
+        color: var(--primary-color);
     }
 
     &--desktop {
@@ -333,64 +462,36 @@
     }
 }
 
-// ==================== 2. LEGEND & QUICK PALACE PILLS ====================
-.tuvi-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    margin-bottom: 1.6rem;
-}
-
-.tuvi-legend {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 1.2rem;
-    padding: 0.7rem 1.4rem;
-    border-radius: 1.4rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-
-    &__item {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 1.22rem;
-        font-weight: 700;
-
-        i {
-            display: inline-block;
-            width: 0.85rem;
-            height: 0.85rem;
-            border-radius: 50%;
-            background-color: currentColor;
-        }
-    }
-}
-
+// Chỉ hiện dải chọn nhanh 12 cung trên Tablet / Mobile (< 992px)
 .tuvi-palace-pills {
-    display: flex;
+    display: none;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.55rem;
+    overflow-x: auto;
+    padding-bottom: 0.6rem;
+    margin-bottom: 1.2rem;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    @include abs.screen(lg) {
+        display: flex;
+    }
 
     &__btn {
-        height: 3.2rem;
-        padding: 0 1rem;
+        flex-shrink: 0;
+        height: 3.3rem;
+        padding: 0 1.15rem;
         border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
+        font-size: 1.22rem;
         font-weight: 700;
         color: var(--text-muted);
-        transition: var(--theme-transition);
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
+        white-space: nowrap;
+        cursor: pointer;
 
         &.is-active {
             background-color: var(--primary-color);
@@ -400,7 +501,7 @@
     }
 }
 
-// ==================== 3. BÀN LÁ SỐ 12 CUNG (4x4 DESKTOP -> 2/1 COL MOBILE) ====================
+// ==================== 3. BÀN LÁ SỐ BENTO 12 CUNG + THIÊN BÀN KÍNH MỜ ====================
 .tuvi-board-wrap {
     margin-bottom: 2.2rem;
 }
@@ -408,14 +509,13 @@
 .tuvi-board {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.9rem;
+    gap: 1rem;
     padding: 1.2rem;
-    border-radius: 2.4rem;
+    border-radius: 2.6rem;
     background-color: var(--bg-surface);
-    border: 1.5px solid var(--border-color);
-    box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 1rem 3rem var(--shadow-color);
 
-    // Ẩn phụ tinh / lưu niên khi bỏ tick checkbox
     &.hide-luunien .tuvi-star--luu {
         display: none;
     }
@@ -436,61 +536,60 @@
 
     @include abs.screen(sm) {
         grid-template-columns: 1fr;
-        padding: 0.8rem;
-        border-radius: 1.6rem;
+        padding: 0.85rem;
+        border-radius: 1.8rem;
     }
 }
 
-// Vị trí chuẩn 12 cung Địa Chi trên lưới 4x4 (chỉ áp dụng >= 992px)
 @media (min-width: 992px) {
     .tuvi-palace[data-tuvi-chi="5"] {
         grid-column: 1;
         grid-row: 1;
-    } // Tỵ
+    }
     .tuvi-palace[data-tuvi-chi="6"] {
         grid-column: 2;
         grid-row: 1;
-    } // Ngọ
+    }
     .tuvi-palace[data-tuvi-chi="7"] {
         grid-column: 3;
         grid-row: 1;
-    } // Mùi
+    }
     .tuvi-palace[data-tuvi-chi="8"] {
         grid-column: 4;
         grid-row: 1;
-    } // Thân
+    }
     .tuvi-palace[data-tuvi-chi="4"] {
         grid-column: 1;
         grid-row: 2;
-    } // Thìn
+    }
     .tuvi-palace[data-tuvi-chi="9"] {
         grid-column: 4;
         grid-row: 2;
-    } // Dậu
+    }
     .tuvi-palace[data-tuvi-chi="3"] {
         grid-column: 1;
         grid-row: 3;
-    } // Mão
+    }
     .tuvi-palace[data-tuvi-chi="10"] {
         grid-column: 4;
         grid-row: 3;
-    } // Tuất
+    }
     .tuvi-palace[data-tuvi-chi="2"] {
         grid-column: 1;
         grid-row: 4;
-    } // Dần
+    }
     .tuvi-palace[data-tuvi-chi="1"] {
         grid-column: 2;
         grid-row: 4;
-    } // Sửu
+    }
     .tuvi-palace[data-tuvi-chi="0"] {
         grid-column: 3;
         grid-row: 4;
-    } // Tý
+    }
     .tuvi-palace[data-tuvi-chi="11"] {
         grid-column: 4;
         grid-row: 4;
-    } // Hợi
+    }
 
     .tuvi-center {
         grid-column: 2 / 4;
@@ -498,25 +597,23 @@
     }
 }
 
-// ==================== THIÊN BÀN GIỮA ====================
+// Thiên Bàn trung tâm với 3 thẻ Bento Kính Mờ (tia chiếu lướt bên dưới, không cắt mặt chữ)
 .tuvi-center {
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 2rem 2.2rem;
-    border-radius: 1.8rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
+    padding: 1.8rem;
+    border-radius: 2rem;
+    background:
+        radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--primary-color) 6%, transparent), transparent 70%),
+        var(--body-bg);
+    border: 1px solid var(--border-color);
 
     @include abs.screen(lg) {
         grid-column: 1 / -1;
         order: -1;
-        padding: 1.8rem;
-    }
-
-    @include abs.screen(sm) {
         padding: 1.4rem;
     }
 
@@ -534,33 +631,40 @@
         }
     }
 
-    &__content {
+    &__bento {
         position: relative;
         z-index: 1;
         display: flex;
         flex-direction: column;
-        gap: 1.4rem;
+        gap: 1rem;
+    }
+
+    &__glass {
+        padding: 1.2rem 1.4rem;
+        border-radius: 1.5rem;
+        background-color: color-mix(in srgb, var(--body-bg) 90%, transparent);
+        border: 1px solid color-mix(in srgb, var(--border-color) 85%, transparent);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--shadow-color) 65%, transparent);
     }
 
     &__head {
-        text-align: center;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 0.55rem;
-        padding-bottom: 1.2rem;
-        border-bottom: 1px dashed var(--border-color);
+        text-align: center;
+        gap: 0.5rem;
     }
 
     &__eyebrow {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 800;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.1em;
         color: var(--primary-color);
     }
 
     &__name {
-        font-size: 2.2rem;
+        font-size: 2.1rem;
         font-weight: 800;
         color: var(--text-color);
         line-height: 1.2;
@@ -571,7 +675,7 @@
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 0.6rem;
+        gap: 0.55rem;
     }
 
     &__chip {
@@ -585,7 +689,7 @@
 
         &--accent {
             background-color: var(--primary-soft-bg, var(--bg-surface));
-            border-color: var(--primary-color);
+            border-color: color-mix(in srgb, var(--primary-color) 45%, transparent);
             color: var(--primary-color);
         }
     }
@@ -593,7 +697,7 @@
     &__grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.7rem 1.4rem;
+        gap: 0.65rem 1.4rem;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
@@ -605,9 +709,7 @@
         justify-content: space-between;
         align-items: baseline;
         gap: 0.8rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 1px dotted var(--border-color);
-        font-size: 1.24rem;
+        font-size: 1.22rem;
 
         dt {
             color: var(--text-muted);
@@ -623,55 +725,43 @@
         }
     }
 
-    &__tuhoa {
+    &__bottom {
         display: flex;
         flex-direction: column;
-        gap: 0.6rem;
-        padding: 1rem 1.2rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-    }
-
-    &__sub-label {
-        font-size: 1.1rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: var(--text-muted);
+        gap: 0.85rem;
     }
 
     &__tuhoa-list {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
         gap: 0.5rem;
-
-        @include abs.screen(sm) {
-            grid-template-columns: 1fr;
-        }
     }
 
-    &__tuhoa-item {
-        font-size: 1.2rem;
+    &__tuhoa-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.14rem;
         font-weight: 700;
         color: var(--text-color);
+        cursor: pointer;
+        transition: border-color 0.2s ease;
 
-        em {
-            font-style: normal;
-            color: var(--text-muted);
-            font-weight: 600;
+        &:hover {
+            border-color: var(--primary-color);
         }
     }
 
     &__han {
-        padding: 0.9rem 1.2rem;
-        border-radius: 1.2rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
-        font-size: 1.24rem;
+        font-size: 1.22rem;
         line-height: 1.45;
-        color: var(--text-color);
         text-align: center;
+        color: var(--text-muted);
 
         strong {
             color: var(--primary-color);
@@ -679,48 +769,45 @@
     }
 }
 
-// ==================== Ô CUNG TỬ VI ====================
+// Ô cung Bento: bỏ kẻ lưới thô, tách dải nền Chính Tinh & dùng nhãn mềm
 .tuvi-palace {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 25.5rem;
-    padding: 1rem 1.05rem 0.85rem;
-    border-radius: 1.6rem;
+    gap: 0.7rem;
+    min-height: 22rem;
+    padding: 1.1rem;
+    border-radius: 1.8rem;
     background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
     cursor: pointer;
     transition:
         border-color 0.2s ease,
         box-shadow 0.2s ease,
-        transform 0.15s ease,
-        background-color 0.2s ease;
+        background-color 0.2s ease,
+        transform 0.15s ease;
 
     &:hover {
-        border-color: var(--primary-color);
+        border-color: color-mix(in srgb, var(--primary-color) 60%, var(--border-color));
     }
 
     &.is-selected {
         border-color: var(--primary-color);
         box-shadow:
-            0 0 0 2.5px var(--primary-soft-bg, rgba(245, 158, 11, 0.25)),
+            0 0 0 2.5px var(--primary-soft-bg, rgba(245, 158, 11, 0.22)),
             0 1rem 2.2rem var(--shadow-color);
         z-index: 2;
     }
 
     &.is-opposite {
-        border-color: #ef4444;
-        background-color: color-mix(in srgb, #ef4444 4%, var(--body-bg));
+        border-color: color-mix(in srgb, #ef4444 65%, var(--border-color));
+        background-color: color-mix(in srgb, #ef4444 3%, var(--body-bg));
     }
 
     &.is-triad {
-        border-color: color-mix(in srgb, var(--primary-color) 65%, transparent);
-        background-color: color-mix(in srgb, var(--primary-color) 5%, var(--body-bg));
-    }
-
-    &.is-active-han {
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tv-luu) 45%, transparent);
+        border-color: color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
+        background-color: color-mix(in srgb, var(--primary-color) 3.5%, var(--body-bg));
     }
 
     @include abs.screen(sm) {
@@ -733,8 +820,6 @@
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
         gap: 0.4rem;
-        padding-bottom: 0.6rem;
-        border-bottom: 1px solid var(--border-color);
     }
 
     &__canchi {
@@ -765,34 +850,42 @@
     }
 
     &__than-tag {
-        padding: 0.1rem 0.45rem;
-        border-radius: 0.45rem;
+        padding: 0.12rem 0.5rem;
+        border-radius: 99.9rem;
         background-color: var(--primary-color);
         color: #ffffff;
-        font-size: 0.95rem;
+        font-size: 0.92rem;
         font-weight: 800;
         line-height: 1.3;
     }
 
     &__daivan {
-        font-size: 1.15rem;
+        padding: 0.15rem 0.55rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        font-size: 1.1rem;
         font-weight: 800;
         color: var(--primary-color);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
     }
 
-    // Chính Tinh (trung tâm phía trên)
+    // Dải Chính Tinh nổi bật bằng nền surface mềm thay cho đường kẻ ngang
     &__chinh {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.2rem;
+        gap: 0.15rem;
         min-height: 4.4rem;
-        padding: 0.65rem 0.2rem;
-        border-bottom: 1px dashed var(--border-color);
+        padding: 0.55rem 0.6rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
         text-align: center;
+    }
+
+    &.is-selected &__chinh {
+        background-color: var(--primary-soft-bg, var(--bg-surface));
     }
 
     &__vcd {
@@ -800,16 +893,15 @@
         font-weight: 700;
         font-style: italic;
         color: var(--text-muted);
-        opacity: 0.8;
+        opacity: 0.82;
     }
 
-    // Thân cung chia 2 cột: Cát Tinh (trái) | Sát / Trung / Lưu Niên (phải)
     &__body {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
+        gap: 0.6rem;
         flex: 1;
-        padding: 0.65rem 0;
+        padding: 0.1rem 0.15rem;
     }
 
     &__col {
@@ -818,20 +910,46 @@
         align-items: flex-start;
         gap: 0.22rem;
         min-width: 0;
-
-        &--right {
-            border-left: 1px dashed var(--border-color);
-            padding-left: 0.55rem;
-        }
     }
 
-    // Chân cung: Tiểu Vận | Trường Sinh | Lưu Nguyệt + Tuần/Triệt
     &__foot {
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
-        padding-top: 0.55rem;
-        border-top: 1px solid var(--border-color);
+        gap: 0.45rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid color-mix(in srgb, var(--border-color) 65%, transparent);
+    }
+
+    &__badges {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    // Nhãn mềm (soft pill) thay vì cục khối đặc màu nặng mắt
+    &__tag {
+        padding: 0.14rem 0.6rem;
+        border-radius: 99.9rem;
+        font-size: 0.98rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+
+        &--tuan {
+            background-color: rgba(30, 41, 59, 0.1);
+            color: #1e293b;
+        }
+
+        &--triet {
+            background-color: rgba(220, 38, 38, 0.12);
+            color: #b91c1c;
+        }
+
+        &--han {
+            background-color: rgba(124, 58, 237, 0.12);
+            color: var(--tv-luu);
+        }
     }
 
     &__foot-row {
@@ -839,7 +957,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.4rem;
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 700;
         color: var(--text-muted);
     }
@@ -848,41 +966,14 @@
         font-weight: 800;
         color: var(--text-color);
     }
-
-    &__badges {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-    }
-
-    &__kv-badge {
-        padding: 0.15rem 0.65rem;
-        border-radius: 0.5rem;
-        font-size: 1rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        color: #ffffff;
-        background-color: #1e293b;
-
-        &--triet {
-            background-color: #b91c1c;
-        }
-
-        &--han {
-            background-color: var(--tv-luu);
-        }
-    }
 }
 
-// Nút sao (bấm để mở Modal giải nghĩa)
 .tuvi-star {
     display: inline-flex;
     align-items: baseline;
-    gap: 0.25rem;
+    gap: 0.2rem;
     max-width: 100%;
-    padding: 0.1rem 0.3rem;
+    padding: 0.08rem 0.28rem;
     border-radius: 0.45rem;
     text-align: left;
     line-height: 1.28;
@@ -901,14 +992,14 @@
     }
 
     &--sub {
-        font-size: 1.14rem;
+        font-size: 1.15rem;
         font-weight: 700;
     }
 
     &--minor {
-        font-size: 1.1rem;
+        font-size: 1.08rem;
         font-weight: 600;
-        opacity: 0.92;
+        opacity: 0.85;
     }
 
     &--luu {
@@ -918,16 +1009,218 @@
     }
 
     &__bright {
-        font-size: 0.98rem;
+        font-size: 0.95rem;
         font-weight: 800;
-        opacity: 0.85;
+        opacity: 0.8;
     }
 }
 
-// ==================== 4. KHU VỰC LUẬN GIẢI BENTO ====================
+// ==================== 4. BENTO DASHBOARD LUẬN GIẢI ====================
+.tuvi-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+}
+
+// Hàng 1: 4 thẻ KPI Bento
+.tuvi-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.4rem;
+
+    @include abs.screen(xl) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tuvi-kpi {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding: 1.8rem;
+    border-radius: 2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    &__label {
+        font-size: 1.12rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+    }
+
+    &__value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        font-size: 1.25rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    &__pill {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    &__pills-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    &__mini-btn {
+        padding: 0.28rem 0.75rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+}
+
+// Thẻ Bento chuẩn dùng chung cho Timeline + Luận giải
+.tuvi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2.2rem;
+    border-radius: 2.2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-color);
+        line-height: 1.25;
+    }
+
+    &__sub {
+        margin-top: 0.3rem;
+        font-size: 1.28rem;
+        color: var(--text-muted);
+    }
+
+    &__badge {
+        padding: 0.35rem 1.05rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        white-space: nowrap;
+    }
+}
+
+// Hàng 2: Dải Timeline 12 Đại Vận ngang
+.tuvi-timeline {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(11.2rem, 1fr);
+    gap: 0.8rem;
+    overflow-x: auto;
+    padding-bottom: 0.4rem;
+    scrollbar-width: thin;
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.35rem;
+        padding: 1.1rem 1.2rem;
+        border-radius: 1.5rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        text-align: left;
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            transform 0.15s ease;
+
+        &:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        &.is-current {
+            border-color: var(--tv-luu);
+            background-color: color-mix(in srgb, var(--tv-luu) 7%, var(--body-bg));
+        }
+
+        &.is-selected {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+        }
+    }
+
+    &__age {
+        font-size: 1.45rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__palace {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-color);
+        white-space: nowrap;
+    }
+
+    &__meta {
+        font-size: 1.12rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+// Hàng 3: Lưới bất đối xứng 7:5
 .tuvi-insights {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 1.8rem;
     align-items: start;
 
@@ -942,123 +1235,84 @@
     }
 }
 
-.tuvi-card {
-    display: flex;
-    flex-direction: column;
-    gap: 1.4rem;
-    padding: 2.2rem;
-    border-radius: 2.2rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
-    box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
-
-    @include abs.screen(sm) {
-        padding: 1.6rem;
-        border-radius: 1.8rem;
-    }
-
-    &__head {
+// Chi tiết cung đang chọn (Vòng tròn điểm SVG + 3 tab lọc sao)
+.tuvi-detail {
+    &__hero {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-        padding-bottom: 1.2rem;
-        border-bottom: 1px dashed var(--border-color);
-    }
-
-    &__title {
-        font-size: 1.85rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__count {
-        padding: 0.35rem 1rem;
-        border-radius: 99.9rem;
+        gap: 1.6rem;
+        padding: 1.4rem 1.6rem;
+        border-radius: 1.6rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    &__ring {
+        position: relative;
+        flex-shrink: 0;
+        width: 7.4rem;
+        height: 7.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        &-track {
+            fill: none;
+            stroke: var(--border-color);
+            stroke-width: 5;
+        }
+
+        &-progress {
+            fill: none;
+            stroke: var(--primary-color);
+            stroke-width: 5;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.45s ease;
+        }
+
+        &-val {
+            position: absolute;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-color);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__hero-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        min-width: 0;
+    }
+
+    &__rating {
+        display: inline-flex;
+        width: fit-content;
+        padding: 0.2rem 0.85rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.18rem;
         font-weight: 800;
         color: var(--primary-color);
     }
-}
-
-.tuvi-detail {
-    &__score-box {
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-        padding: 1.2rem 1.4rem;
-        border-radius: 1.4rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-    }
-
-    &__score-top {
-        display: flex;
-        justify-content: space-between;
-        font-size: 1.32rem;
-        font-weight: 800;
-        color: var(--text-color);
-    }
-
-    &__bar {
-        width: 100%;
-        height: 0.85rem;
-        border-radius: 99.9rem;
-        background-color: var(--border-color);
-        overflow: hidden;
-
-        span {
-            display: block;
-            height: 100%;
-            border-radius: 99.9rem;
-            background-color: var(--primary-color);
-            transition: width 0.35s ease;
-        }
-    }
 
     &__role {
-        font-size: 1.4rem;
+        font-size: 1.35rem;
         line-height: 1.55;
         color: var(--text-muted);
-    }
-
-    &__section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.8rem;
-
-        h3 {
-            font-size: 1.35rem;
-            font-weight: 800;
-            color: var(--text-color);
-        }
-    }
-
-    &__star-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.7rem;
-    }
-
-    &__star-item {
-        padding: 1rem 1.2rem;
-        border-radius: 1.2rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.32rem;
-        line-height: 1.5;
-
-        strong {
-            font-weight: 800;
-        }
-
-        p {
-            margin-top: 0.3rem;
-            color: var(--text-muted);
-        }
     }
 
     &__rel-chips {
@@ -1068,18 +1322,102 @@
     }
 
     &__rel-chip {
-        padding: 0.45rem 1rem;
-        border-radius: 1rem;
+        padding: 0.45rem 1.05rem;
+        border-radius: 99.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.24rem;
+        font-size: 1.22rem;
         font-weight: 700;
         color: var(--text-color);
         cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            color 0.2s ease;
 
         &:hover {
             border-color: var(--primary-color);
             color: var(--primary-color);
+        }
+    }
+
+    &__tabs {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.35rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        width: fit-content;
+    }
+
+    &__tab {
+        height: 3.3rem;
+        padding: 0 1.2rem;
+        border-radius: 1.05rem;
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        cursor: pointer;
+
+        &.is-active {
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+            box-shadow: 0 0.2rem 0.8rem var(--shadow-color);
+        }
+    }
+
+    &__star-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__star-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 1.15rem 1.3rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        text-align: left;
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            transform 0.15s ease;
+
+        &:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.6rem;
+            font-size: 1.34rem;
+
+            strong {
+                font-weight: 800;
+            }
+
+            span {
+                font-size: 1.1rem;
+                font-weight: 700;
+                color: var(--text-muted);
+            }
+        }
+
+        p {
+            font-size: 1.24rem;
+            line-height: 1.45;
+            color: var(--text-muted);
         }
     }
 }
@@ -1087,12 +1425,12 @@
 .tuvi-pattern-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.9rem;
 }
 
 .tuvi-pattern {
-    padding: 1.2rem 1.4rem;
-    border-radius: 1.4rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: 1.5rem;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);
     border-left-width: 4px;
@@ -1111,14 +1449,14 @@
     }
 
     &__name {
-        font-size: 1.42rem;
+        font-size: 1.4rem;
         font-weight: 800;
         color: var(--text-color);
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.3rem;
     }
 
     &__desc {
-        font-size: 1.3rem;
+        font-size: 1.26rem;
         line-height: 1.5;
         color: var(--text-muted);
     }
@@ -1128,36 +1466,48 @@
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    font-size: 1.35rem;
-    line-height: 1.55;
-    color: var(--text-color);
 
-    &__box {
-        padding: 1.1rem 1.3rem;
-        border-radius: 1.3rem;
+    &__note {
+        padding: 1.15rem 1.3rem;
+        border-radius: 1.4rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--text-color);
     }
 
     &__luu-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.6rem;
+        gap: 0.65rem;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
         }
     }
 
-    &__luu-item {
-        padding: 0.7rem 1rem;
-        border-radius: 1rem;
+    &__luu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.8rem 1rem;
+        border-radius: 1.2rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.24rem;
+        font-size: 1.2rem;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: border-color 0.2s ease;
 
         strong {
             color: var(--tv-luu);
+            font-weight: 800;
+        }
+
+        &:hover {
+            border-color: var(--tv-luu);
         }
     }
 }
@@ -1238,6 +1588,7 @@
         border: 1px solid var(--border-color);
         color: var(--text-muted);
         font-size: 1.5rem;
+        cursor: pointer;
 
         &:hover {
             border-color: var(--primary-color);
@@ -1269,7 +1620,7 @@
     }
 
     &__desc {
-        font-size: 1.38rem;
+        font-size: 1.36rem;
         line-height: 1.65;
         color: var(--text-muted);
     }
@@ -1299,8 +1650,10 @@
     .ad-rails,
     .tts-dock,
     .pwa-banner,
-    .tuvi-hero,
-    .tuvi-toolbar {
+    .tuvi-control,
+    .tuvi-strip,
+    .tuvi-palace-pills,
+    .tuvi-timeline-card {
         display: none !important;
     }
 
