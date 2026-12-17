@@ -1,5 +1,5 @@
 // scss/components/_ad-rails.scss
-// Sticky Ad Rails hai bên hông cho màn hình rộng (tự né Sidebar trái & không che Tooltip/Picker/Lightbox)
+// Sticky Ad Rails hai bên hông: tự bám ngoài Sidebar & khung main theo biến vị trí do sidebar.js đo thực tế
 @use "../abstracts" as abs;
 
 .ad-rails {
@@ -21,22 +21,15 @@
         display: none !important;
     }
 
-    // Thanh phải: hiện từ 1440px trở lên
+    // Thanh phải: bám sát mép phải của container khi đủ chỗ trống
     &--right {
+        left: var(--ad-right-pos, auto);
         right: 1.6rem;
-
-        @media (min-width: 1440px) {
-            display: block;
-        }
     }
 
-    // Thanh trái: chỉ hiện từ 1680px trở lên, cách mép trái 9.6rem để né hẳn Sidebar dọc
+    // Thanh trái: nằm NGOÀI cùng bên trái Sidebar, chỉ hiện khi đủ khoảng trống không đè Sidebar
     &--left {
-        left: 9.6rem;
-
-        @media (min-width: 1680px) {
-            display: block;
-        }
+        left: var(--ad-left-pos, 1.6rem);
     }
 
     // Nới rộng nhẹ khung quảng cáo trên màn hình 2K / Ultrawide
@@ -177,7 +170,6 @@
         }
     }
 
-    // Slot placeholder mẫu (khi chưa gắn ảnh/video đối tác thật)
     &__promo-box {
         @extend %flexColumnCenterAll;
         gap: 0.8rem;
@@ -201,4 +193,14 @@
             line-height: 1.45;
         }
     }
+}
+
+// Chỉ bật Ad Rail khi sidebar.js xác nhận đủ chiều ngang an toàn
+html[data-ad-left-fit="true"] .ad-rail--left {
+    display: block;
+}
+
+html[data-ad-right-fit="true"] .ad-rail--right {
+    display: block;
+    right: auto;
 }

@@ -21,6 +21,8 @@
 html {
     // Liên kết với hằng số cơ sở
     font-size: abs.$base-font-size;
+    max-width: 100%;
+    overflow-x: clip;
 }
 
 body {
@@ -29,14 +31,36 @@ body {
     font-family: abs.$body-font-family;
     line-height: 1.5; /* Khoảng cách tối thiểu an toàn cho người chứng khó đọc */
     -webkit-font-smoothing: antialiased;
+    max-width: 100%;
+    overflow-x: clip;
     // Sử dụng CSS Custom Properties cho phép chuyển đổi Theme động
     color: var(--text-color);
     background: var(--body-bg);
-    // transition: abs.$theme-transition;
     transition: var(--theme-transition);
 
     [hidden] {
         display: none !important;
+    }
+}
+
+@media (hover: none) and (pointer: coarse) {
+    .bento-tooltip {
+        display: none;
+    }
+}
+
+@include abs.screen(md) {
+    [class*="-grid"] > *,
+    [class*="__grid"] > * {
+        min-width: 0;
+    }
+}
+
+@include abs.screen(sm) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: max(16px, 1.6rem);
     }
 }
 

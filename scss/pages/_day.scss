@@ -906,42 +906,37 @@
         border-bottom: 1px solid var(--border-color);
     }
 
-    &__filters {
-        @extend %flexWrapGap;
-    }
+    &__segmented {
+        min-width: 44rem;
 
-    &__filter-btn {
-        @extend %filterChip;
-        gap: 0.7rem;
-        height: 4rem;
-        padding: 0 1.6rem;
-        border-width: 1px;
-        font-size: 1.35rem;
-        font-weight: 700;
+        .segmented-control__item {
+            padding: 0 1.2rem;
 
-        &[data-day-hour-filter="good"] .day-hourly-section__dao-icon {
-            @extend %animHoangDaoSun;
-        }
-
-        &[data-day-hour-filter="bad"] .day-hourly-section__dao-icon {
-            @extend %animHacDaoMoon;
-        }
-
-        &:hover,
-        &.is-active {
-            .day-hourly-section__dao-icon {
+            &.is-active .day-hourly-section__dao-icon {
                 filter: brightness(0) invert(1);
+            }
+        }
+
+        @include abs.screen(md) {
+            width: 100%;
+            min-width: 0;
+        }
+
+        @include abs.screen(sm) {
+            .segmented-control__item {
+                gap: 0.4rem;
+                padding: 0 0.6rem;
+                font-size: 1.15rem;
             }
         }
     }
 
     &__dao-icon {
-        width: 1.8rem;
-        height: 1.8rem;
+        width: 1.6rem;
+        height: 1.6rem;
         object-fit: contain;
-        filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
-        will-change: transform;
+        flex-shrink: 0;
+        transition: filter 0.24s ease;
     }
 }
 

@@ -1,0 +1,871 @@
+// scss/components/_converter-modal.scss
+@use "../abstracts" as abs;
+
+.converter-modal {
+    @extend %fixedCover;
+    @extend %flexCenter;
+    z-index: 90;
+    padding: 2.4rem;
+
+    @include abs.screen(sm) {
+        padding: 1rem;
+    }
+
+    &__backdrop {
+        @extend %absCover;
+        background-color: var(--overlay-bg);
+        backdrop-filter: blur(6px);
+    }
+
+    &__dialog {
+        @extend %bentoCardElevated;
+        @extend %flexColumn;
+        @extend %animDropdownFadeIn;
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 112rem;
+        max-height: calc(100vh - 4rem);
+        overflow-y: auto;
+        padding: 3.2rem 3.6rem;
+        border-radius: 3rem;
+        box-shadow: 0 2.4rem 6.4rem var(--shadow-color);
+        gap: 2.2rem;
+
+        @include abs.screen(xl) {
+            max-width: 96rem;
+            padding: 2.6rem 2.8rem;
+        }
+
+        @include abs.screen(lg) {
+            max-width: 76rem;
+            padding: 2.2rem;
+        }
+
+        @include abs.screen(sm) {
+            padding: 1.6rem;
+            border-radius: 2rem;
+            gap: 1.6rem;
+            max-height: calc(100vh - 2rem);
+        }
+    }
+
+    &__header {
+        @extend %flexBetween;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+        padding-top: 0.4rem;
+        padding-bottom: 2.2rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    &__title-wrap {
+        @extend %flexColumn;
+        gap: 1rem;
+    }
+
+    &__badge {
+        @extend %pillBadge;
+        width: fit-content;
+        padding: 0.45rem 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-weight: 700;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+
+        &-icon {
+            width: 1.5rem;
+            height: 1.5rem;
+        }
+    }
+
+    &__title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+
+        @include abs.screen(sm) {
+            font-size: 2rem;
+        }
+    }
+
+    // Thừa hưởng thanh trượt ::before mượt từ .segmented-control
+    &__tabs {
+        min-width: 42rem;
+        border-radius: 1.6rem;
+
+        @include abs.screen(md) {
+            order: 3;
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+    &__tab {
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        gap: 0.6rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        background-color: transparent;
+        box-shadow: none;
+        @extend %textNoWrap;
+
+        &.is-active {
+            background-color: transparent;
+            box-shadow: none;
+            color: #ffffff;
+        }
+    }
+
+    &__close-btn {
+        @extend %inlineFlexCenter;
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: rotate(90deg);
+        }
+    }
+
+    // Bộ 4 Cột Đồng Phẳng (Ngày | Tháng | Năm | Chế độ Tháng Nhuận)
+    &__control-bar {
+        @extend %bentoSubCard;
+        padding: 1.8rem 2rem;
+        border-radius: 2.2rem;
+    }
+
+    &__pickers {
+        @extend %gridCols4;
+        gap: 1.6rem;
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__field {
+        @extend %flexColumn;
+        gap: 0.6rem;
+        position: relative;
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding-left: 0.4rem;
+    }
+
+    &__dropdown {
+        position: relative;
+    }
+
+    &__summary {
+        @extend %flexBetween;
+        height: 4.8rem;
+        padding: 0 1.6rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1.4rem;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        user-select: none;
+        @extend %transTheme;
+
+        &:hover {
+            border-color: var(--primary-color);
+        }
+
+        &-main {
+            @extend %flexItemCenter;
+            gap: 0.9rem;
+            min-width: 0;
+        }
+
+        &-icon {
+            width: 1.9rem;
+            height: 1.9rem;
+            opacity: 0.8;
+            @extend %flexItemFixed;
+        }
+    }
+
+    &__arrow {
+        width: 1.6rem;
+        height: 1.6rem;
+        @extend %flexItemFixed;
+        @extend %transBurgerBar;
+    }
+
+    &__dropdown[open] &__summary {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+
+    &__dropdown[open] &__arrow {
+        transform: rotate(180deg);
+    }
+
+    &__leap-toggle {
+        @extend %flexYCenterLeft;
+        gap: 1rem;
+        width: 100%;
+        height: 4.8rem;
+        padding: 0 1.6rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1.4rem;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        @extend %transTheme;
+
+        &:hover:not(.is-disabled) {
+            border-color: var(--primary-color);
+        }
+
+        &.is-active {
+            border-color: var(--primary-color);
+            background-color: var(--primary-soft-bg, rgba(245, 158, 11, 0.1));
+            color: var(--primary-color);
+        }
+
+        &.is-disabled {
+            opacity: 0.7;
+            cursor: default;
+            background-color: var(--body-bg);
+            border-style: dashed;
+        }
+    }
+
+    &__checkbox {
+        width: 1.8rem;
+        height: 1.8rem;
+        accent-color: var(--primary-color);
+        pointer-events: none;
+        @extend %flexItemFixed;
+    }
+
+    &__leap-text {
+        @extend %textEllipsis;
+    }
+
+    // Popover Lưới Bento đồng bộ hoàn toàn cho Ngày / Tháng / Năm
+    &__popover {
+        @extend %bentoCardElevated;
+        @extend %animDropdownFadeIn;
+        position: absolute;
+        top: calc(100% + 0.8rem);
+        left: 0;
+        z-index: 80;
+        width: max(100%, 30rem);
+        padding: 1.4rem;
+        border: 1px solid var(--border-color);
+        border-radius: 1.8rem;
+        box-shadow: 0 1.6rem 3.6rem var(--shadow-color);
+
+        &--day {
+            width: max(100%, 32rem);
+        }
+
+        &--month {
+            width: max(100%, 31rem);
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        &--year {
+            width: max(100%, 31rem);
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @include abs.screen(lg) {
+            &--month,
+            &--year {
+                left: 0;
+                transform: none;
+            }
+        }
+
+        @include abs.screen(sm) {
+            width: 100%;
+            min-width: 0;
+            left: 0;
+            right: auto;
+            transform: none;
+        }
+    }
+
+    &__popover-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 3.4rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-align: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__year-nav {
+        @extend %flexBetween;
+        min-height: 3.4rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__year-step {
+        @extend %inlineFlexCenter;
+        width: 3.2rem;
+        height: 3.2rem;
+        border-radius: 0.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+    }
+
+    &__year-range-label {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__grid-options {
+        display: grid;
+        gap: 0.65rem;
+
+        &--days {
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+
+        &--months {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        &--years {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    &__option-btn {
+        @extend %inlineFlexCenter;
+        width: 100%;
+        height: 3.8rem;
+        padding: 0 0.6rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 1rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        @extend %textNoWrap;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1rem var(--shadow-color);
+        }
+    }
+
+    // 3. Khối Bento Dashboard Kết quả
+    &__bento-body {
+        @extend %flexColumn;
+        gap: 1.8rem;
+    }
+
+    &__hero-compare {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 1.8rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+        }
+    }
+
+    &__date-card {
+        @extend %bentoSubCard;
+        @extend %flexColumn;
+        position: relative;
+        overflow: hidden;
+        justify-content: space-between;
+        min-height: 14.2rem;
+        gap: 0.8rem;
+        padding: 2.2rem 2.4rem;
+        border-width: 1.5px;
+        border-radius: 2.2rem;
+        transition:
+            border-color 0.25s ease,
+            background-color 0.25s ease,
+            box-shadow 0.25s ease;
+
+        &--lunar {
+            background-color: var(--body-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+        }
+    }
+
+    &__date-top {
+        position: relative;
+        z-index: 2;
+        @extend %flexBetween;
+        gap: 1rem;
+    }
+
+    &__date-tag {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    &__date-badge {
+        @extend %pillBadge;
+        padding: 0.4rem 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+
+        &--primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__date-num {
+        position: relative;
+        z-index: 2;
+        font-size: 3.8rem;
+        font-weight: 800;
+        line-height: 1.05;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: 2.8rem;
+        }
+    }
+
+    &__date-sub {
+        position: relative;
+        z-index: 2;
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: var(--text-color);
+    }
+
+    &__date-watermark {
+        position: absolute;
+        right: 1.6rem;
+        bottom: 1rem;
+        width: 6.4rem;
+        height: 6.4rem;
+        opacity: 0.07;
+        pointer-events: none;
+    }
+
+    &__date-zodiac {
+        @extend %bentoWatermark;
+        right: 1.4rem;
+        bottom: 0.8rem;
+        width: 7rem;
+        height: 7rem;
+        opacity: 0.22;
+        transform: rotate(-8deg);
+    }
+
+    &__swap-btn {
+        @extend %inlineFlexCenter;
+        width: 4.8rem;
+        height: 4.8rem;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 2rem;
+        font-weight: 800;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+        margin: 0 auto;
+        @extend %transInteractive;
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: rotate(180deg) scale(1.08);
+        }
+    }
+
+    &__stats-grid {
+        @extend %gridCols4;
+        gap: 1.6rem;
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__stat-card {
+        @extend %bentoSubCard;
+        @extend %bentoInteractive;
+        @extend %flexItemCenter;
+        position: relative;
+        overflow: hidden;
+        min-height: 11.6rem;
+        gap: 1.5rem;
+        padding: 1.8rem 2rem;
+        border-radius: 2rem;
+
+        &:hover .converter-modal__stat-bg-zodiac {
+            opacity: 0.22;
+            transform: scale(1.08) rotate(0deg);
+        }
+    }
+
+    &__stat-icon-box {
+        position: relative;
+        z-index: 2;
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        width: 5.2rem;
+        height: 5.2rem;
+        border-radius: 1.5rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+    }
+
+    &__stat-zodiac {
+        width: 3.4rem;
+        height: 3.4rem;
+        object-fit: contain;
+        filter: var(--zodiac-filter);
+    }
+
+    &__stat-element-icon {
+        width: 2.8rem;
+        height: 2.8rem;
+        object-fit: contain;
+    }
+
+    &__stat-content {
+        position: relative;
+        z-index: 2;
+        @extend %flexColumn;
+        justify-content: center;
+        gap: 0.45rem;
+        min-width: 0;
+    }
+
+    &__stat-label {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        @extend %textNoWrap;
+    }
+
+    &__stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+    }
+
+    &__stat-sub {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    &__stat-bg-zodiac {
+        @extend %bentoWatermark;
+        right: 0.6rem;
+        bottom: 0.4rem;
+        width: 5.6rem;
+        height: 5.6rem;
+        opacity: 0.1;
+    }
+
+    &__hours-section {
+        @extend %bentoSubCard;
+        @extend %flexColumn;
+        gap: 1.6rem;
+        padding: 2rem 2.2rem;
+        border-radius: 2.2rem;
+    }
+
+    &__hours-head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__hours-title-group {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+    }
+
+    &__fortune-pill {
+        @extend %pillBadge;
+        gap: 0.7rem;
+        padding: 0.5rem 1.4rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.3rem;
+        color: var(--text-color);
+
+        &[data-fortune="good"] {
+            border-color: rgba(234, 179, 8, 0.5);
+            background-color: rgba(234, 179, 8, 0.12);
+
+            .converter-modal__fortune-dot {
+                background-color: #eab308;
+                box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25);
+            }
+        }
+
+        &[data-fortune="bad"] {
+            border-color: rgba(107, 114, 128, 0.4);
+
+            .converter-modal__fortune-dot {
+                background-color: #6b7280;
+            }
+        }
+    }
+
+    &__fortune-dot {
+        width: 0.9rem;
+        height: 0.9rem;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+    }
+
+    &__hours-heading {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__hours-note {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    &__hours-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1.4rem;
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+    }
+
+    &__hour-card {
+        position: relative;
+        overflow: hidden;
+        @extend %flexColumn;
+        justify-content: space-between;
+        min-height: 10.4rem;
+        padding: 1.5rem 1.6rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 1.6rem;
+        cursor: default;
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+
+            .converter-modal__hour-zodiac {
+                opacity: 0.45;
+                transform: scale(1.1) rotate(0deg);
+            }
+        }
+    }
+
+    &__hour-top {
+        position: relative;
+        z-index: 2;
+        @extend %flexItemCenter;
+        gap: 0.7rem;
+    }
+
+    &__hour-dot {
+        width: 0.8rem;
+        height: 0.8rem;
+        border-radius: 50%;
+        background-color: #eab308;
+        box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.22);
+        @extend %flexItemFixed;
+    }
+
+    &__hour-name {
+        font-size: 1.65rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+        white-space: nowrap;
+    }
+
+    &__hour-time {
+        position: relative;
+        z-index: 2;
+        margin-top: auto;
+        padding-top: 0.8rem;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__hour-zodiac {
+        @extend %bentoWatermark;
+        right: 0.6rem;
+        bottom: 0.5rem;
+        width: 4.6rem;
+        height: 4.6rem;
+        opacity: 0.2;
+        transform: rotate(-8deg);
+    }
+
+    // 4. Footer Modal
+    &__footer {
+        @extend %flexBetween;
+        gap: 1.4rem;
+        padding-top: 0.4rem;
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+
+            .btn {
+                width: 100%;
+            }
+        }
+    }
+
+    &__today-btn {
+        height: 4.8rem;
+        padding: 0 2.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.45rem;
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__jump-btn {
+        @extend %flexItemFluid;
+        height: 4.8rem;
+        padding: 0 2.6rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.55rem;
+        font-weight: 700;
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+}
+
+// Đảo vị trí Trái ⇄ Phải và chuyển viền nổi bật sang thẻ đích khi sang chế độ Âm -> Dương
+.converter-modal__date-card--solar {
+    order: 1;
+}
+
+.converter-modal__swap-btn {
+    order: 2;
+}
+
+.converter-modal__date-card--lunar {
+    order: 3;
+}
+
+.converter-modal[data-convert-mode="lunar2solar"] {
+    .converter-modal__date-card--lunar {
+        order: 1;
+        border-color: var(--border-color);
+        background-color: var(--bg-surface);
+    }
+
+    .converter-modal__date-card--solar {
+        order: 3;
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+    }
+}

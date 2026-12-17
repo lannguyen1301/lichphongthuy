@@ -1,8 +1,10 @@
 // assets/js/detail.js
 // Chuyên trách trang Chi Tiết Sự Kiện / Danh Nhân (detail.html)
 // - Kết nối HistoryEngine (Cách A): hiển thị đúng ngữ cảnh Ngày sinh / Ngày mất (kể cả chéo tháng)
+// - Tự dò ảnh ưu tiên .webp -> .jpg -> .png cho Hero, Gallery & Video Poster (đồng bộ Lightbox)
 // - YouTube Facade (click-to-play) song song MP4 local + Hover Preview + Gallery Slider
 // - Segmented Control trượt mượt cho bộ lọc Sidebar (Tất cả / Việt Nam / Quốc tế)
+// - Phát sự kiện "detail-rendered" cho module SEO (seo-meta.js) & Trình đọc 2 giọng (tts-reader.js)
 (() => {
     const App = window.AppUtils || {};
 
@@ -1150,13 +1152,13 @@
         }
 
         // Nội dung bài viết
+        const rawDesc =
+            currentSelectedItem?.mo_ta ||
+            currentSelectedItem?.noi_dung ||
+            currentSelectedItem?.description ||
+            occasionText;
         const bodyEl = document.getElementById("article-body-content");
         if (bodyEl) {
-            const rawDesc =
-                currentSelectedItem?.mo_ta ||
-                currentSelectedItem?.noi_dung ||
-                currentSelectedItem?.description ||
-                occasionText;
             const paragraphs = String(rawDesc)
                 .split(/\n+/)
                 .map((p) => p.trim())
@@ -1176,14 +1178,13 @@
         renderMediaVideos(matchedMedia, mediaType, primaryCoverUrl, titleText);
 
         // Nguồn sử liệu
+        const sources = Array.isArray(currentSelectedItem?.historical_sources)
+            ? currentSelectedItem.historical_sources
+            : currentSelectedItem?.nguon_su_lieu
+              ? [currentSelectedItem.nguon_su_lieu]
+              : ["Đại cương Lịch sử Việt Nam", "Bảo tàng Lịch sử Quốc gia Việt Nam"];
         const sourcesListEl = document.getElementById("article-sources-list");
         if (sourcesListEl) {
-            const sources = Array.isArray(currentSelectedItem?.historical_sources)
-                ? currentSelectedItem.historical_sources
-                : currentSelectedItem?.nguon_su_lieu
-                  ? [currentSelectedItem.nguon_su_lieu]
-                  : ["Đại cương Lịch sử Việt Nam", "Bảo tàng Lịch sử Quốc gia Việt Nam"];
-
             sourcesListEl.innerHTML = sources
                 .map((src) => {
                     const label =
@@ -1197,6 +1198,25 @@
                 })
                 .join("");
         }
+
+        // Phát dữ liệu bài viết cho module SEO (seo-meta.js) & Trình đọc TTS 2 giọng (tts-reader.js)
+        window.dispatchEvent(
+            new CustomEvent("detail-rendered", {
+                detail: {
+                    item: currentSelectedItem,
+                    title: titleText,
+                    occasion: occasionText,
+                    description: rawDesc,
+                    coverUrl: primaryCoverUrl,
+                    mediaType,
+                    folder: resolvedFolder,
+                    audioKey: resolvedFolder ? `${mediaType}/${resolvedFolder}` : "",
+                    eventDay,
+                    eventMonth,
+                    sources,
+                },
+            }),
+        );
 
         setElText("related-month-title", `Sự kiện Tháng ${pad(eventMonth)}`);
 

@@ -2102,17 +2102,37 @@
             }
         });
 
-        document.querySelectorAll(".day-hourly-section__filter-btn").forEach((btn) => {
-            btn.onclick = () => {
-                activeHourFilter = btn.dataset.dayHourFilter || "all";
-                document.querySelectorAll(".day-hourly-section__filter-btn").forEach((b) => {
-                    const isMatch = b === btn;
-                    b.classList.toggle("is-active", isMatch);
-                    b.setAttribute("aria-pressed", String(isMatch));
-                });
-                applyHourRowsFilter();
-            };
+        const HOUR_FILTER_KEYS = ["all", "good", "bad"];
+        const hourFilterContainer = document.getElementById("day-hour-filter");
+
+        const syncHourFilterUI = (filterKey) => {
+            const safeKey = HOUR_FILTER_KEYS.includes(filterKey) ? filterKey : "all";
+            activeHourFilter = safeKey;
+            const activeIdx = HOUR_FILTER_KEYS.indexOf(safeKey);
+            if (!hourFilterContainer) return;
+
+            if (window.BentoPicker?.syncSegmented) {
+                window.BentoPicker.syncSegmented(hourFilterContainer, activeIdx);
+                return;
+            }
+
+            hourFilterContainer.style.setProperty("--seg-count", String(HOUR_FILTER_KEYS.length));
+            hourFilterContainer.style.setProperty("--seg-index", String(activeIdx));
+            hourFilterContainer.querySelectorAll("[data-day-hour-filter]").forEach((btn, idx) => {
+                const isMatch = idx === activeIdx;
+                btn.classList.toggle("is-active", isMatch);
+                btn.setAttribute("aria-selected", String(isMatch));
+            });
+        };
+
+        hourFilterContainer?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-day-hour-filter]");
+            if (!btn) return;
+            syncHourFilterUI(btn.dataset.dayHourFilter || "all");
+            applyHourRowsFilter();
         });
+
+        syncHourFilterUI(activeHourFilter);
 
         window.addEventListener("converter-jump-to-date", (e) => {
             if (e.detail) {

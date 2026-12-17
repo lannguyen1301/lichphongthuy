@@ -1,7 +1,7 @@
 // assets/js/header.js
 // Chuyên trách Header: Sticky Scroll, Đồng hồ + Vòng sáng dạ quang 60s,
 // Thời tiết Open-Meteo (chống race condition, Reverse Geocoding 2 tầng, Popover, tìm toàn cầu, Micro-toast),
-// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load Lễ Tết, 24 Thành phố, 24 Tiết Khí, ngày/năm),
+// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load 6 kho: Lịch sử 12 tháng + Quốc tế, Lễ Tết, 24 Thành phố, Kinh Dịch, Tarot, Thần Số Học, 24 Tiết Khí, ngày/năm),
 // Dropdown Ngôn ngữ & Theme Ngũ hành chuẩn A11y
 (() => {
     const THEME_STORAGE_KEY = "feng_shui_theme";
@@ -607,7 +607,6 @@
                 fetchJsonWithTimeout(airUrl, 6500).catch(() => ({})),
             ]);
 
-            // Bỏ qua phản hồi cũ nếu người dùng đã chọn thành phố khác trong lúc đang tải
             if (reqId !== weatherFetchSeq) return;
 
             const cur = fJson.current || {};
@@ -781,20 +780,32 @@
             fetchWeatherForCity(customCity, { forceRefresh: true, allowToast: false });
         });
 
+        // Giữ popover thời tiết luôn mở khi thao tác bên trong (Làm mới, Vị trí tôi, đổi thành phố...)
+        document.getElementById("header-weather-popover")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+        });
+
         document.getElementById("header-weather-refresh-btn")?.addEventListener("click", async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
             const btn = e.currentTarget;
             if (btn.disabled) return;
 
-            if (!btn.dataset.defaultHtml) {
-                btn.dataset.defaultHtml = btn.innerHTML;
-            }
+            const labelEl = btn.querySelector("span");
+            const iconEl = btn.querySelector(".header__weather-ico");
+            const defaultLabel = btn.dataset.defaultLabel || labelEl?.textContent?.trim() || "Làm mới";
+            btn.dataset.defaultLabel = defaultLabel;
 
             btn.disabled = true;
             btn.classList.remove("is-done", "is-error");
             btn.classList.add("is-loading");
-            btn.innerHTML = `<span>Đang làm mới</span><i class="header__weather-ico header__weather-ico--refresh is-spinning" aria-hidden="true"></i>`;
+            if (labelEl) labelEl.textContent = "Đang làm mới";
+            if (iconEl) {
+                iconEl.classList.remove("header__weather-ico--check");
+                iconEl.classList.add("header__weather-ico--refresh", "is-spinning");
+            }
 
-            const minDelay = new Promise((resolve) => setTimeout(resolve, 450));
+            const minDelay = new Promise((resolve) => setTimeout(resolve, 650));
             await Promise.all([
                 fetchWeatherForCity(getSavedWeatherCity(), { forceRefresh: true, allowToast: false }),
                 minDelay,
@@ -805,13 +816,20 @@
 
             btn.classList.remove("is-loading");
             btn.classList.add(isFailed ? "is-error" : "is-done");
-            btn.innerHTML = isFailed
-                ? `<span>Lỗi kết nối</span><i class="header__weather-ico header__weather-ico--refresh" aria-hidden="true"></i>`
-                : `<span>Đã cập nhật</span><i class="header__weather-ico header__weather-ico--check" aria-hidden="true"></i>`;
+            if (labelEl) labelEl.textContent = isFailed ? "Lỗi kết nối" : "Đã cập nhật";
+            if (iconEl) {
+                iconEl.classList.remove("is-spinning");
+                iconEl.classList.toggle("header__weather-ico--check", !isFailed);
+                iconEl.classList.toggle("header__weather-ico--refresh", isFailed);
+            }
 
             setTimeout(() => {
                 btn.classList.remove("is-done", "is-error");
-                btn.innerHTML = btn.dataset.defaultHtml;
+                if (labelEl) labelEl.textContent = defaultLabel;
+                if (iconEl) {
+                    iconEl.classList.remove("header__weather-ico--check", "is-spinning");
+                    iconEl.classList.add("header__weather-ico--refresh");
+                }
                 btn.disabled = false;
             }, 1800);
         });
@@ -891,34 +909,36 @@
         }
     };
 
-    // ==================== 4. TÌM KIẾM NHANH (CTRL + K — SINGLETON + TÌM SÂU 5 KHO DỮ LIỆU) ====================
-    // Đối chiếu và chỉnh đúng đường dẫn file data + kiểu link (?slug= hoặc ?id=) tại đây
+    // ==================== 4. TÌM KIẾM NHANH (CTRL + K — SINGLETON + TÌM SÂU 6 KHO DỮ LIỆU) ====================
     const DEEP_SEARCH_CONFIG = {
         holidaysVnUrl: "./api/holidays/vietnam.json",
         holidaysBudUrl: "./api/holidays/buddhism.json",
         worldCitiesUrl: "./api/world-cities.json",
+        worldEventsUrl: "./api/world-events.json",
 
         iching: {
             url: "./api/iching-cards.json",
             detailPage: "./iching-detail.html",
-            paramKey: "slug", // Đổi thành "id" nếu trang chi tiết nhận ?id=1
+            paramKey: "slug",
         },
         tarot: {
-            url: "./api/tarot.json", // Để nguyên nếu có file JSON; nếu dùng tarot.js sẽ tự dự phòng qua biến global bên dưới
+            url: "./api/tarot.json",
             globalCandidates: ["TAROT_CARDS", "TAROT_DATA", "TarotData", "tarotCards"],
             detailPage: "./tarot-detail.html",
-            paramKey: "slug", // Đổi thành "id" nếu trang chi tiết nhận ?id=0
+            paramKey: "slug",
         },
         numerology: {
             url: "./api/numerology-cards.json",
-            detailPage: "./numerology-detail.html", // Nếu mở trong utilities.html thì đổi hàm buildHref bên dưới
-            paramKey: "slug", // Đổi thành "id" hoặc "number" tùy cách numerology-detail.html đọc URL
+            detailPage: "./numerology-detail.html",
+            paramKey: "slug",
         },
     };
 
     let deepIchingItems = [];
     let deepTarotItems = [];
     let deepNumerologyItems = [];
+    let deepHistoryItems = [];
+    let deepHistoryByDay = new Map();
 
     const extractCollection = (payload) => {
         if (Array.isArray(payload)) return payload;
@@ -1122,7 +1142,6 @@
     ];
 
     const loadTarotSource = async () => {
-        // Ưu tiên 1: Nạp file JSON nếu đã cấu hình và tồn tại
         if (DEEP_SEARCH_CONFIG.tarot.url) {
             try {
                 const json = await fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.tarot.url, 4500);
@@ -1133,13 +1152,251 @@
             }
         }
 
-        // Ưu tiên 2: Đọc từ biến global nếu trang đang nạp assets/js/data/tarot.js
         for (const globalName of DEEP_SEARCH_CONFIG.tarot.globalCandidates || []) {
             const candidate = window[globalName];
             const list = extractCollection(candidate);
             if (list.length) return list;
         }
         return [];
+    };
+
+    // Nạp kho Lịch sử (ưu tiên dùng lại HistoryEngine trên index/day/detail; tự lazy-load trên các trang khác)
+    const buildHistorySearchHrefFallback = (entry, viewDay, viewMonth, occasionType, coverMonth) => {
+        const rawSlug = String(entry?.image_slug || entry?.slug || "");
+        const cleanSlug = rawSlug
+            .split("/")
+            .pop()
+            .trim()
+            .replace(/\.(webp|jpg|jpeg|png)$/i, "");
+        const folder = cleanSlug.replace(/-\d{2}-\d{2}-\d{4}.*$/, "") || cleanSlug;
+        const scope = String(entry?.pham_vi || entry?.scope || entry?.category_id || "").toLowerCase();
+        const catStr = String(entry?.category_id || entry?.loai || "").toLowerCase();
+        const isIntl = Boolean(entry?.is_international) || scope.includes("world-event") || scope.includes("quoc-te");
+        const type = isIntl
+            ? "world-events"
+            : catStr.includes("event") || catStr.includes("su-kien")
+              ? "events"
+              : "figures";
+
+        const params = new URLSearchParams({
+            type,
+            folder,
+            slug: rawSlug,
+            month: pad(viewMonth),
+        });
+        if (viewDay >= 1 && viewDay <= 31) params.set("day", pad(viewDay));
+        if (occasionType) params.set("occasion", occasionType);
+        if (coverMonth && coverMonth !== viewMonth) params.set("srcMonth", pad(coverMonth));
+        return `./detail.html?${params.toString()}`;
+    };
+
+    const parseHistoryDM = (raw) => {
+        const str = String(raw ?? "").trim();
+        if (!str || /^(không có|khong co|không rõ|chưa rõ|n\/a|\?)$/i.test(str)) return null;
+        const m = str.match(/(?:^|\D)(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?(?=\D|$)/);
+        if (!m) return null;
+        const day = Number(m[1]);
+        const month = Number(m[2]);
+        if (day < 1 || day > 31 || month < 1 || month > 12) return null;
+        return { day, month, year: m[3] || "" };
+    };
+
+    const loadHistorySearchIndex = async () => {
+        const primaryItems = [];
+        const byDayMap = new Map();
+        const seenPrimary = new Set();
+
+        const pushToDayMap = (dayKey, record) => {
+            if (!byDayMap.has(dayKey)) byDayMap.set(dayKey, []);
+            const bucket = byDayMap.get(dayKey);
+            if (!bucket.some((it) => it.href === record.href)) bucket.push(record);
+        };
+
+        // Nhánh 1: Trang đã có HistoryEngine -> tái sử dụng 100% cache RAM & logic ưu tiên 3 bậc
+        if (window.HistoryEngine) {
+            const HE = window.HistoryEngine;
+            await HE.hydrateAllMonthsInBackground().catch(() => {});
+            const allMonths = await Promise.all(
+                Array.from({ length: 12 }, (_, idx) => HE.getMonthItems(idx + 1).catch(() => [])),
+            );
+
+            allMonths.flat().forEach((item) => {
+                if (!item || !item.ten) return;
+                const isIntl = HE.isInternationalEntry(item);
+                const mediaType = HE.resolveMediaType(item);
+                const badge = isIntl
+                    ? "Quốc tế"
+                    : mediaType === "events"
+                      ? "Sự kiện VN"
+                      : item.occasionType === "death"
+                        ? "Ngày mất"
+                        : "Danh nhân";
+                const dateTag = `${pad(item.viewDay)}/${pad(item.viewMonth)}`;
+                const href = HE.buildDetailUrl(item, item.viewMonth, item.viewDay);
+
+                const dayRecord = {
+                    group: "Ngày này năm xưa",
+                    title: item.ten,
+                    sub: item.hien_thi_nhan_dip || `${dateTag} • ${item.linh_vuc || "Lịch sử"}`,
+                    badge,
+                    href,
+                    priority: item.priority || 2,
+                };
+                pushToDayMap(dateTag, dayRecord);
+
+                const primaryKey = item.image_slug || item.slug || item.id || item.ten;
+                if (item.isPrimary && !seenPrimary.has(primaryKey)) {
+                    seenPrimary.add(primaryKey);
+                    const subParts = [dateTag, item.linh_vuc, item.hien_thi_nhan_dip].filter(Boolean);
+                    primaryItems.push({
+                        group: "Lịch sử & Danh nhân",
+                        title: item.ten,
+                        sub: subParts.join(" • "),
+                        badge: isIntl ? "Quốc tế" : mediaType === "events" ? "Sự kiện" : "Danh nhân",
+                        href,
+                        searchKey: normalizeText(
+                            `${item.ten} ${item.linh_vuc || ""} ${item.hien_thi_nhan_dip || ""} ${item.ngay_sinh || ""} ${item.nam_sinh || ""} ${item.ngay_mat || ""} ${item.nam_mat || ""} ${item.nam || ""} ${dateTag}`,
+                        ),
+                    });
+                }
+            });
+
+            return { primaryItems, byDayMap };
+        }
+
+        // Nhánh 2: Trang không nhúng HistoryEngine -> tự lazy-load 12 tháng + world-events.json
+        const [monthResults, worldRaw] = await Promise.all([
+            Promise.all(
+                Array.from({ length: 12 }, (_, idx) => {
+                    const m = idx + 1;
+                    return fetchJsonWithTimeout(`./api/thang-${pad(m)}.json`, 4500)
+                        .then((data) => ({ m, list: extractCollection(data) }))
+                        .catch(() => ({ m, list: [] }));
+                }),
+            ),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.worldEventsUrl, 4500).catch(() => []),
+        ]);
+
+        const registerEntry = (entry, srcMonth, isIntlForce = false) => {
+            if (!entry || typeof entry !== "object" || !entry.ten) return;
+            const isIntl =
+                isIntlForce ||
+                Boolean(entry.is_international) ||
+                String(entry.category_id || "")
+                    .toLowerCase()
+                    .includes("world-event");
+            const isEvent =
+                isIntl ||
+                String(entry.category_id || entry.loai || "")
+                    .toLowerCase()
+                    .includes("event");
+            const primaryKey = entry.image_slug || entry.slug || entry.id || entry.ten;
+
+            const birth = !isEvent ? parseHistoryDM(entry.ngay_sinh) : null;
+            const death = !isEvent ? parseHistoryDM(entry.ngay_mat) : null;
+            const origOcc = String(entry.hien_thi_nhan_dip || "").trim();
+            const origIsDeath = /(ngày mất|tưởng nhớ|hy sinh|từ trần|qua đời|nhập niết bàn|ngày giỗ)/i.test(origOcc);
+
+            const slots = [];
+            if (isEvent) {
+                const dm =
+                    (Number(entry.day) >= 1 && Number(entry.day) <= 31
+                        ? { day: Number(entry.day), month: Number(entry.month) || srcMonth }
+                        : null) || parseHistoryDM(entry.ngay_hien_thi || entry.ngay_duong || origOcc);
+                if (dm) {
+                    slots.push({
+                        day: dm.day,
+                        month: dm.month,
+                        occasionType: "event",
+                        isPrimary: true,
+                        priority: 1,
+                        text: origOcc || entry.ten,
+                    });
+                }
+            } else if (birth || death) {
+                const birthPrimary = Boolean(birth && (!origIsDeath || !death));
+                if (birth) {
+                    slots.push({
+                        day: birth.day,
+                        month: birth.month,
+                        occasionType: "birth",
+                        isPrimary: birthPrimary,
+                        priority: 1,
+                        text:
+                            birthPrimary && origOcc
+                                ? origOcc
+                                : `Kỷ niệm ngày sinh của ${entry.ten} (${pad(birth.day)}/${pad(birth.month)}).`,
+                    });
+                }
+                if (death && (!birth || birth.day !== death.day || birth.month !== death.month)) {
+                    const deathPrimary = !birthPrimary;
+                    const customDeath = String(entry.hien_thi_ngay_mat || "").trim();
+                    const autoDeath = `Tưởng nhớ ngày mất của ${entry.ten} (${pad(death.day)}/${pad(death.month)}${entry.nam_mat && !/^không/i.test(entry.nam_mat) ? `/${entry.nam_mat}` : ""}).`;
+                    slots.push({
+                        day: death.day,
+                        month: death.month,
+                        occasionType: "death",
+                        isPrimary: deathPrimary,
+                        priority: deathPrimary ? 2 : 3,
+                        text: deathPrimary && origOcc ? origOcc : customDeath || autoDeath,
+                    });
+                }
+            } else {
+                const dm = parseHistoryDM(entry.ngay_hien_thi || entry.ngay_duong || origOcc);
+                if (dm) {
+                    const occType = origIsDeath ? "death" : "birth";
+                    slots.push({
+                        day: dm.day,
+                        month: dm.month,
+                        occasionType: occType,
+                        isPrimary: true,
+                        priority: occType === "death" ? 2 : 1,
+                        text: origOcc || entry.ten,
+                    });
+                }
+            }
+
+            slots.forEach((slot) => {
+                const dateTag = `${pad(slot.day)}/${pad(slot.month)}`;
+                const href = buildHistorySearchHrefFallback(entry, slot.day, slot.month, slot.occasionType, srcMonth);
+                const badge = isIntl
+                    ? "Quốc tế"
+                    : isEvent
+                      ? "Sự kiện VN"
+                      : slot.occasionType === "death"
+                        ? "Ngày mất"
+                        : "Danh nhân";
+
+                pushToDayMap(dateTag, {
+                    group: "Ngày này năm xưa",
+                    title: entry.ten,
+                    sub: slot.text,
+                    badge,
+                    href,
+                    priority: slot.priority,
+                });
+
+                if (slot.isPrimary && !seenPrimary.has(primaryKey)) {
+                    seenPrimary.add(primaryKey);
+                    primaryItems.push({
+                        group: "Lịch sử & Danh nhân",
+                        title: entry.ten,
+                        sub: [dateTag, entry.linh_vuc, slot.text].filter(Boolean).join(" • "),
+                        badge: isIntl ? "Quốc tế" : isEvent ? "Sự kiện" : "Danh nhân",
+                        href,
+                        searchKey: normalizeText(
+                            `${entry.ten} ${entry.linh_vuc || ""} ${slot.text} ${entry.ngay_sinh || ""} ${entry.nam_sinh || ""} ${entry.ngay_mat || ""} ${entry.nam_mat || ""} ${entry.nam || ""} ${dateTag}`,
+                        ),
+                    });
+                }
+            });
+        };
+
+        monthResults.forEach(({ m, list }) => list.forEach((entry) => registerEntry(entry, m, false)));
+        extractCollection(worldRaw).forEach((entry) => registerEntry(entry, Number(entry.month) || 1, true));
+
+        byDayMap.forEach((bucket) => bucket.sort((a, b) => (a.priority || 2) - (b.priority || 2)));
+        return { primaryItems, byDayMap };
     };
 
     const normalizeIchingRecords = (rawList) =>
@@ -1240,7 +1497,7 @@
             })
             .filter(Boolean);
 
-    // Tải lười (lazy-load) toàn bộ 5 kho dữ liệu ở lần đầu bấm Ctrl + K
+    // Tải lười (lazy-load) toàn bộ 6 kho dữ liệu ở lần đầu bấm Ctrl + K
     const ensureDeepSearchIndexLoaded = () => {
         if (deepSearchLoaded) return Promise.resolve();
         if (deepSearchPromise) return deepSearchPromise;
@@ -1252,8 +1509,9 @@
             fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.iching.url, 4500).catch(() => []),
             loadTarotSource().catch(() => []),
             fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.numerology.url, 4500).catch(() => []),
+            loadHistorySearchIndex().catch(() => ({ primaryItems: [], byDayMap: new Map() })),
         ])
-            .then(([vnHolidays, budHolidays, cities, ichingRaw, tarotRaw, numerologyRaw]) => {
+            .then(([vnHolidays, budHolidays, cities, ichingRaw, tarotRaw, numerologyRaw, historyBundle]) => {
                 const seenSlugs = new Set();
                 const allHolidays = [...extractCollection(vnHolidays), ...extractCollection(budHolidays)];
 
@@ -1306,10 +1564,11 @@
                 deepIchingItems = normalizeIchingRecords(ichingRaw);
                 deepTarotItems = normalizeTarotRecords(tarotRaw);
                 deepNumerologyItems = normalizeNumerologyRecords(numerologyRaw);
+                deepHistoryItems = historyBundle?.primaryItems || [];
+                deepHistoryByDay = historyBundle?.byDayMap || new Map();
 
                 deepSearchLoaded = true;
 
-                // Cập nhật lại kết quả ngay nếu hộp thoại đang mở và người dùng đã gõ từ khóa
                 const modal = document.getElementById("quick-search-modal");
                 const input = modal?.querySelector("#quick-search-input");
                 if (modal && !modal.hidden && input && input.value.trim().length >= 2) {
@@ -1326,6 +1585,8 @@
     // Hàm kiểm tra nhanh trong Console: gõ QuickSearchDebug() sau khi bấm Ctrl + K
     window.QuickSearchDebug = () => ({
         loaded: deepSearchLoaded,
+        history: deepHistoryItems.length,
+        historyDays: deepHistoryByDay.size,
         holidays: deepHolidayItems.length,
         cities: deepCityItems.length,
         iching: deepIchingItems.length,
@@ -1356,7 +1617,7 @@
                     <div class="quick-search__dialog" role="document">
                         <div class="quick-search__bar">
                             <label for="quick-search-input" id="quick-search-label" class="clock-page__sr-only">
-                                Tìm kiếm nhanh ngày, năm, tiết khí, lễ Tết, Kinh Dịch, Tarot và Thần Số Học
+                                Tìm kiếm nhanh ngày, năm, danh nhân, sự kiện lịch sử, tiết khí, lễ Tết, Kinh Dịch, Tarot và Thần Số Học
                             </label>
                             <img
                                 src="./assets/icons/search.svg"
@@ -1368,7 +1629,7 @@
                                 type="search"
                                 id="quick-search-input"
                                 class="quick-search__input"
-                                placeholder="Gõ ngày (15/08), năm, lễ Tết, quẻ Kinh Dịch, lá Tarot, Thần Số Học..."
+                                placeholder="Gõ ngày (16/12), danh nhân, sự kiện, lễ Tết, Kinh Dịch, Tarot, Thần Số Học..."
                                 autocomplete="off"
                                 spellcheck="false"
                             />
@@ -1450,7 +1711,7 @@
         const q = rawQuery.trim();
         const dynamic = [];
 
-        // Hỗ trợ gõ ngày dạng dd/mm/yyyy hoặc gõ nhanh dd/mm (tự lấy năm hiện tại)
+        // Hỗ trợ gõ ngày dạng dd/mm/yyyy hoặc dd/mm -> hiện cả Lịch Ngày/Tháng + Sự kiện "Ngày này năm xưa"
         const dmy = q.match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}))?$/);
         if (dmy) {
             const d = Number(dmy[1]);
@@ -1479,6 +1740,9 @@
                         href: `./index.html?date=${iso}`,
                     },
                 );
+
+                const dayHistoryHits = deepHistoryByDay.get(`${pad(d)}/${pad(m)}`) || [];
+                dynamic.push(...dayHistoryHits.slice(0, 4));
             }
         }
 
@@ -1526,6 +1790,7 @@
         let matchedDeep = [];
         if (normQ.length >= 2) {
             matchedDeep = [
+                ...(!dmy ? filterTopMatches(deepHistoryItems, normQ, 4) : []),
                 ...filterTopMatches(deepHolidayItems, normQ, 4),
                 ...filterTopMatches(deepIchingItems, normQ, 4),
                 ...filterTopMatches(deepTarotItems, normQ, 4),
@@ -1534,7 +1799,7 @@
             ];
         }
 
-        return [...dynamic, ...matchedStatic, ...matchedDeep].slice(0, 16);
+        return [...dynamic, ...matchedStatic, ...matchedDeep].slice(0, 18);
     };
 
     const executeSearchItem = (item) => {
@@ -1577,7 +1842,7 @@
         activeSearchIdx = 0;
 
         if (!currentSearchItems.length) {
-            listEl.innerHTML = `<li class="quick-search__empty">Không tìm thấy kết quả khớp "${escapeHtml(query)}". Thử gõ ngày <b>15/08</b>, tên lễ Tết, <b>Càn Vi Thiên</b>, <b>The Fool</b> hoặc <b>Số 9</b>.</li>`;
+            listEl.innerHTML = `<li class="quick-search__empty">Không tìm thấy kết quả khớp "${escapeHtml(query)}". Thử gõ ngày <b>16/12</b>, tên danh nhân (<b>Trần Nhân Tông</b>), <b>Apollo 11</b>, <b>Càn Vi Thiên</b> hoặc <b>The Fool</b>.</li>`;
             return;
         }
 
@@ -1759,8 +2024,11 @@
                 return;
             }
 
+            const clickPath = typeof e.composedPath === "function" ? e.composedPath() : [];
             document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((dropdown) => {
-                if (!dropdown.contains(e.target)) dropdown.removeAttribute("open");
+                if (!dropdown.contains(e.target) && !clickPath.includes(dropdown)) {
+                    dropdown.removeAttribute("open");
+                }
             });
         });
 

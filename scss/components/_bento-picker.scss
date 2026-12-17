@@ -107,8 +107,19 @@
         }
 
         @include abs.screen(sm) {
-            min-width: 100%;
-            width: 100%;
+            &,
+            &--days,
+            &--months,
+            &--years,
+            &--hours,
+            &--align-right {
+                left: 0;
+                right: auto;
+                width: 100%;
+                min-width: 0;
+                max-width: calc(100vw - 2.4rem);
+                padding: 1.1rem;
+            }
         }
     }
 
@@ -146,6 +157,10 @@
             background-color: var(--body-bg);
             box-shadow: 0 0 0 3px var(--primary-soft-bg);
         }
+
+        @include abs.screen(sm) {
+            font-size: 1.6rem; // Chặn iPhone Safari tự phóng to khi chạm ô tìm kiếm
+        }
     }
 
     &__nav {
@@ -168,9 +183,14 @@
         cursor: pointer;
         @extend %transTheme;
 
-        &:hover {
+        &:hover:not(:disabled) {
             border-color: var(--primary-color);
             color: var(--primary-color);
+        }
+
+        &:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
         }
     }
 
