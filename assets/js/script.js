@@ -213,3 +213,8 @@ window.addEventListener("template-loaded", () => {
         };
     });
 });
+
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    window.__deferredPwaPrompt = e;
+});

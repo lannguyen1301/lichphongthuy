@@ -4,7 +4,7 @@
     const DISMISS_KEY = "lpt_pwa_install_dismissed_until";
     const DISMISS_DAYS = 7;
 
-    let deferredPrompt = null;
+    let deferredPrompt = window.__deferredPwaPrompt || null;
     let bannerEl = null;
 
     const isStandaloneMode = () =>
@@ -41,11 +41,17 @@
         const isLocalhost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
         if (window.location.protocol !== "https:" && !isLocalhost) return;
 
-        window.addEventListener("load", () => {
+        const doRegister = () => {
             navigator.serviceWorker.register("./sw.js").catch(() => {
                 // Bỏ qua nếu mở trực tiếp qua file://
             });
-        });
+        };
+
+        if (document.readyState === "complete") {
+            doRegister();
+        } else {
+            window.addEventListener("load", doRegister, { once: true });
+        }
     };
 
     const removeBanner = () => {
@@ -151,8 +157,18 @@
                 // ignore
             }
             deferredPrompt = null;
+            window.__deferredPwaPrompt = null;
             removeBanner();
         });
+    };
+
+    const scheduleAndroidBanner = () => {
+        if (isDismissedRecently() || isStandaloneMode()) return;
+        setTimeout(() => {
+            if (deferredPrompt && !isStandaloneMode()) {
+                mountInstallBanner("android");
+            }
+        }, 1200);
     };
 
     const initPwaInstall = () => {
@@ -160,32 +176,33 @@
 
         if (isStandaloneMode()) return;
 
-        // 1. Luồng Android / Chrome / Edge
+        // 1. Nếu script.js đã hứng sớm beforeinstallprompt từ trước thì bật luôn
+        if (deferredPrompt) {
+            scheduleAndroidBanner();
+        }
+
+        // 2. Vẫn lắng nghe phòng trường hợp sự kiện bắn muộn hơn
         window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            if (isDismissedRecently()) return;
-            setTimeout(() => {
-                if (deferredPrompt && !isStandaloneMode()) {
-                    mountInstallBanner("android");
-                }
-            }, 1800);
+            window.__deferredPwaPrompt = e;
+            scheduleAndroidBanner();
         });
 
         window.addEventListener("appinstalled", () => {
             deferredPrompt = null;
+            window.__deferredPwaPrompt = null;
             removeBanner();
         });
 
-        // 2. Luồng iPhone / iPad
+        // 3. Luồng iPhone / iPad
         if (isIosDevice() && !isDismissedRecently()) {
             setTimeout(() => {
                 if (!isStandaloneMode()) mountInstallBanner("ios");
-            }, 2500);
+            }, 2200);
         }
     };
 
-    // Helper cho bro test nhanh giao diện banner ngay trên PC DevTools Console
     window.PWAInstall = {
         showDemo: (mode = "android") => mountInstallBanner(mode),
         resetCooldown: () => {
