@@ -1,8 +1,7 @@
 // scss/pages/_tuvi-reader.scss
-// Bento Tử Vi 2.5 — Trực quan hóa cho người mới (6 Trụ Cột + Icon SVG + Thiên Bàn giải nghĩa + Micro-Animations)
+// Trải nghiệm Người Mới & Micro-Animations: 6 Trụ Cột, 5 Chương, Floating Star Tooltip & 2 Modal Mở Rộng
 @use "../abstracts" as abs;
 
-// ==================== 0. KEYFRAMES MICRO-ANIMATIONS ====================
 @keyframes tuviCardRise {
     from {
         opacity: 0;
@@ -20,7 +19,7 @@
     }
 }
 
-@keyframes tuviCompassSpin {
+@keyframes tuviOrbitSpin {
     from {
         transform: translate(-50%, -50%) rotate(0deg);
     }
@@ -36,20 +35,20 @@
         opacity: 0.9;
     }
     50% {
-        transform: scale(1.22);
+        transform: scale(1.25);
         opacity: 1;
     }
 }
 
-.tuvi-ico {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 1.55rem;
-    height: 1.55rem;
-}
-
 .tuvi-anim-rise {
     animation: tuviCardRise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tuvi-ico-img {
+    display: inline-block;
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: var(--zodiac-filter);
 }
 
 // ==================== 1. THANH CHUYỂN 2 GÓC NHÌN ====================
@@ -97,8 +96,7 @@
         transition:
             background-color 0.2s ease,
             color 0.2s ease,
-            box-shadow 0.2s ease,
-            transform 0.15s ease;
+            box-shadow 0.2s ease;
 
         &:hover {
             color: var(--primary-color);
@@ -117,9 +115,6 @@
     }
 
     &__hint {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
         font-size: 1.26rem;
         font-weight: 600;
         color: var(--text-muted);
@@ -134,7 +129,219 @@
     display: none;
 }
 
-// ==================== 2. 6 TRỤ CỘT CỐT LÕI (TRỰC QUAN CHO NGƯỜI MỚI) ====================
+// ==================== 2. POPUP TOOLTIP NỔI KHI RÊ CHUỘT VÀO SAO ====================
+.tuvi-star-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 950;
+    width: min(30rem, calc(100vw - 2.4rem));
+    padding: 1.15rem 1.35rem;
+    border-radius: 1.5rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--primary-color);
+    box-shadow: 0 1.2rem 3rem rgba(15, 23, 42, 0.18);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    animation: tuviCardRise 0.16s ease both;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+    }
+
+    &__name {
+        font-size: 1.42rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__tag {
+        padding: 0.15rem 0.7rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+        font-size: 1.08rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    &__text {
+        font-size: 1.25rem;
+        line-height: 1.48;
+        color: var(--text-color);
+    }
+
+    &__hint {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+// ==================== 3. VÒNG QUỸ ĐẠO CSS + Ô GIẢI NGHĨA GIỮA THIÊN BÀN ====================
+.tuvi-center__orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 34rem;
+    height: 34rem;
+    border-radius: 50%;
+    border: 1.5px dashed color-mix(in srgb, var(--primary-color) 16%, transparent);
+    pointer-events: none;
+    z-index: 0;
+    animation: tuviOrbitSpin 90s linear infinite;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 4.5rem;
+        border-radius: 50%;
+        border: 1px solid color-mix(in srgb, var(--primary-color) 10%, transparent);
+    }
+
+    @include abs.screen(lg) {
+        display: none;
+    }
+}
+
+.tuvi-line-flow {
+    animation: tuviDashFlow 1.8s linear infinite;
+}
+
+.tuvi-node-beat {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tuviDotBeat 2s ease-in-out infinite;
+}
+
+.tuvi-center__focus {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    text-align: left;
+
+    &-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.42rem;
+        font-weight: 800;
+        color: var(--text-color);
+
+        img {
+            width: 1.85rem;
+            height: 1.85rem;
+        }
+
+        small {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    }
+
+    &-score {
+        padding: 0.22rem 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+        font-size: 1.18rem;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    &-desc {
+        font-size: 1.24rem;
+        line-height: 1.48;
+        color: var(--text-muted);
+    }
+
+    &-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        padding-top: 0.35rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &-meta {
+        font-size: 1.14rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &-btn {
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.tuvi-side-tabs {
+    display: inline-flex;
+    padding: 0.3rem;
+    border-radius: 1.2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    gap: 0.3rem;
+
+    &__btn {
+        height: 3.3rem;
+        padding: 0 1.2rem;
+        border-radius: 0.95rem;
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        cursor: pointer;
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease;
+
+        &.is-active {
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+            box-shadow: 0 0.2rem 0.7rem var(--shadow-color);
+        }
+    }
+}
+
+.tuvi-side-pane[hidden] {
+    display: none;
+}
+
+.tuvi-detail__deep-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    padding-top: 0.4rem;
+}
+
+// ==================== 4. 6 TRỤ CỘT CỐT LÕI & 5 CHƯƠNG LUẬN GIẢI ====================
 .tuvi-pillars {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -211,16 +418,15 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        width: 4.2rem;
-        height: 4.2rem;
-        border-radius: 1.3rem;
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 1.35rem;
         background-color: var(--primary-soft-bg, var(--bg-surface));
-        color: var(--primary-color);
         transition: transform 0.25s ease;
 
-        .tuvi-ico {
-            width: 2rem;
-            height: 2rem;
+        img {
+            width: 2.3rem;
+            height: 2.3rem;
         }
     }
 
@@ -241,7 +447,7 @@
     }
 
     &__score {
-        font-size: 1.75rem;
+        font-size: 1.85rem;
         font-weight: 800;
         color: var(--primary-color);
         font-variant-numeric: tabular-nums;
@@ -287,186 +493,6 @@
     }
 }
 
-// ==================== 3. THIÊN BÀN TƯƠNG TÁC + SONG NGỮ 12 CUNG + TIA CHUYỂN ĐỘNG ====================
-.tuvi-center__compass {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 34rem;
-    height: 34rem;
-    opacity: 0.045;
-    color: var(--primary-color);
-    pointer-events: none;
-    z-index: 0;
-    animation: tuviCompassSpin 90s linear infinite;
-
-    @include abs.screen(lg) {
-        display: none;
-    }
-}
-
-.tuvi-line-flow {
-    animation: tuviDashFlow 1.8s linear infinite;
-}
-
-.tuvi-node-beat {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: tuviDotBeat 2s ease-in-out infinite;
-}
-
-// Khối giải nghĩa tức thời cung đang bấm chọn ngay giữa Thiên Bàn
-.tuvi-center__focus {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-    text-align: left;
-
-    &-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-    }
-
-    &-title {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.6rem;
-        font-size: 1.42rem;
-        font-weight: 800;
-        color: var(--text-color);
-
-        .tuvi-ico {
-            color: var(--primary-color);
-            width: 1.7rem;
-            height: 1.7rem;
-        }
-
-        small {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-    }
-
-    &-score {
-        padding: 0.22rem 0.8rem;
-        border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        color: var(--primary-color);
-        font-size: 1.18rem;
-        font-weight: 800;
-        white-space: nowrap;
-    }
-
-    &-desc {
-        font-size: 1.24rem;
-        line-height: 1.48;
-        color: var(--text-muted);
-    }
-
-    &-foot {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-        padding-top: 0.35rem;
-        border-top: 1px dashed var(--border-color);
-    }
-
-    &-meta {
-        font-size: 1.14rem;
-        font-weight: 700;
-        color: var(--text-muted);
-    }
-
-    &-btn {
-        font-size: 1.18rem;
-        font-weight: 800;
-        color: var(--primary-color);
-        cursor: pointer;
-
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-}
-
-// Nhãn song ngữ & icon nhỏ trên từng ô 12 cung
-.tuvi-palace__plain-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.15;
-    min-width: 0;
-}
-
-.tuvi-palace__plain-row {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-}
-
-.tuvi-palace__ico {
-    width: 1.3rem;
-    height: 1.3rem;
-    color: var(--primary-color);
-    flex-shrink: 0;
-}
-
-.tuvi-palace__classical {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-}
-
-// Gộp 2 tab cột phải (Cách Cục | Lưu Niên) để cân bằng chiều cao 2 cột, xóa khoảng trống chết
-.tuvi-side-tabs {
-    display: inline-flex;
-    padding: 0.3rem;
-    border-radius: 1.2rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    gap: 0.3rem;
-
-    &__btn {
-        height: 3.3rem;
-        padding: 0 1.2rem;
-        border-radius: 0.95rem;
-        font-size: 1.22rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        cursor: pointer;
-        transition:
-            background-color 0.2s ease,
-            color 0.2s ease;
-
-        &.is-active {
-            background-color: var(--body-bg);
-            color: var(--primary-color);
-            box-shadow: 0 0.2rem 0.7rem var(--shadow-color);
-        }
-    }
-}
-
-.tuvi-side-pane[hidden] {
-    display: none;
-}
-
-.tuvi-detail__deep-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    padding-top: 0.4rem;
-}
-
-// ==================== 4. CHẾ ĐỘ TỔNG QUAN DỄ HIỂU (5 CHƯƠNG BENTO) ====================
 .tuvi-plain {
     display: flex;
     flex-direction: column;
@@ -597,16 +623,15 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        width: 4.2rem;
-        height: 4.2rem;
-        border-radius: 1.3rem;
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 1.35rem;
         background-color: var(--primary-soft-bg, var(--bg-surface));
         border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
-        color: var(--primary-color);
 
-        .tuvi-ico {
-            width: 2rem;
-            height: 2rem;
+        img {
+            width: 2.2rem;
+            height: 2.2rem;
         }
     }
 
@@ -695,7 +720,7 @@
     }
 }
 
-// ==================== 5. MODAL MỞ RỘNG (HƯỚNG DẪN 60 GIÂY & CHUYÊN SÂU 12 CUNG) ====================
+// ==================== 5. MODAL MỞ RỘNG ====================
 .tuvi-modal__dialog--lg {
     max-width: 74rem;
     max-height: min(88vh, 84rem);
@@ -848,14 +873,16 @@
     .tuvi-chapter,
     .tuvi-line-flow,
     .tuvi-node-beat,
-    .tuvi-center__compass {
+    .tuvi-center__orbit,
+    .tuvi-star-tooltip {
         animation: none !important;
     }
 }
 
 @media print {
     .tuvi-mode-bar,
-    .tuvi-modal {
+    .tuvi-modal,
+    .tuvi-star-tooltip {
         display: none !important;
     }
 }
