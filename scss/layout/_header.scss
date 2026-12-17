@@ -69,7 +69,7 @@
         }
     }
 
-// Trên mobile/tablet (< 768px): chuyển Đổi Âm/Dương, Ngôn ngữ & Theme vào ngăn kéo Menu ☰ cho Header thoáng mắt
+    // Trên mobile/tablet (< 768px): chuyển Đổi Âm/Dương, Ngôn ngữ & Theme vào ngăn kéo Menu ☰ cho Header thoáng mắt
     @include abs.screen(md) {
         &__widget,
         &__lang-group,
@@ -537,7 +537,7 @@
         @extend %flexItemFixed;
         @extend %transBurgerBar;
 
-	@include abs.screen(sm) {
+        @include abs.screen(sm) {
             display: none;
         }
     }
@@ -552,7 +552,7 @@
         padding: 1.2rem;
         gap: 1rem;
 
-	@include abs.screen(sm) {
+        @include abs.screen(sm) {
             position: fixed;
             top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1rem);
             left: 1.2rem;
@@ -704,7 +704,7 @@
             transform: translateY(-0.7rem) rotate(-45deg);
         }
 
-@include abs.screen(sm) {
+        @include abs.screen(sm) {
             width: 3.8rem;
             height: 3.8rem;
         }
@@ -828,5 +828,156 @@ body[data-page="signup"] {
 @media (prefers-reduced-motion: reduce) {
     .header__weather-ico.is-spinning {
         animation: none;
+    }
+}
+
+// ==========================================================================
+// KHÔI PHỤC CỤM ĐỒNG HỒ + THỜI TIẾT TRÊN MOBILE/TABLET (< 768px)
+// ==========================================================================
+@include abs.screen(md) {
+    .header {
+        &__right {
+            flex: 1;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        &__datetime-wrapper {
+            display: inline-flex !important;
+            align-items: center;
+            gap: 0.6rem;
+            height: 3.8rem;
+            padding: 0 1rem;
+            margin-right: auto;
+            border-radius: 99.9rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            min-width: 0;
+            flex-shrink: 1;
+        }
+
+        // Ẩn cụm ngày dương trên mobile cho gọn, giữ Giờ + Thời tiết
+        &__date-group {
+            display: none !important;
+        }
+
+        &__time-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+
+        &__time-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        &__weather-group {
+            display: inline-flex;
+            align-items: center;
+            padding-left: 0.6rem;
+            border-left: 1px solid var(--border-color);
+        }
+
+        &__weather-summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        &__weather-icon {
+            width: 1.9rem;
+            height: 1.9rem;
+        }
+
+        &__weather-temp {
+            font-size: 1.25rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+    }
+}
+
+@include abs.screen(sm) {
+    .header {
+        &__container {
+            gap: 0.6rem;
+        }
+
+        &__right {
+            gap: 0.45rem;
+        }
+
+        &__datetime-wrapper {
+            height: 3.5rem;
+            padding: 0 0.85rem;
+            gap: 0.5rem;
+        }
+
+        // Ẩn icon đồng hồ nhỏ dưới 576px để tiết kiệm ~18px bề ngang
+        &__time-icon {
+            display: none;
+        }
+
+        &__time-text,
+        &__weather-temp {
+            font-size: 1.15rem;
+        }
+
+        &__weather-group {
+            padding-left: 0.5rem;
+        }
+
+        &__weather-icon {
+            width: 1.7rem;
+            height: 1.7rem;
+        }
+
+        // Đồng bộ 4 nút phải về 3.5rem để cụm đồng hồ + thời tiết luôn có khoảng thở
+        &__search-btn,
+        &__notif-summary,
+        &__burger {
+            width: 3.5rem;
+            height: 3.5rem;
+            padding: 0;
+        }
+
+        &__profile-summary {
+            height: 3.5rem;
+            padding: 0.25rem;
+        }
+
+        &__profile-avatar {
+            width: 2.9rem;
+            height: 2.9rem;
+            font-size: 1.1rem;
+        }
+
+        // Khóa Popover Thời tiết bung gọn toàn màn hình trên mobile, không tràn ngang
+        &__weather-popover {
+            position: fixed;
+            top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1rem);
+            left: 1.2rem;
+            right: 1.2rem;
+            width: auto;
+            max-width: none;
+            max-height: calc(100vh - 10rem);
+            overflow-y: auto;
+        }
+
+        &__weather-toast {
+            position: fixed;
+            top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 0.8rem);
+            left: 1.2rem;
+            right: 1.2rem;
+            width: auto;
+            max-width: none;
+        }
     }
 }

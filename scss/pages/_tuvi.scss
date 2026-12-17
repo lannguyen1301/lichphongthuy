@@ -1,0 +1,1325 @@
+// scss/pages/_tuvi.scss
+// Giao diện Lá Số Tử Vi Nam Phái 110 sao chuẩn Bento Grid (Desktop 4x4 + Mobile responsive sạch)
+@use "../abstracts" as abs;
+
+.tuvi-page {
+    // Bảng màu Ngũ Hành sao chuẩn Nam Phái (tương phản cao trên nền sáng & hài hòa 5 theme)
+    --tv-kim: #475569;
+    --tv-moc: #15803d;
+    --tv-thuy: #1d4ed8;
+    --tv-hoa: #dc2626;
+    --tv-tho: #b45309;
+    --tv-luu: #7c3aed;
+
+    padding-bottom: 4.8rem;
+
+    .is-kim {
+        color: var(--tv-kim);
+    }
+    .is-moc {
+        color: var(--tv-moc);
+    }
+    .is-thuy {
+        color: var(--tv-thuy);
+    }
+    .is-hoa {
+        color: var(--tv-hoa);
+    }
+    .is-tho {
+        color: var(--tv-tho);
+    }
+    .is-luu {
+        color: var(--tv-luu);
+    }
+}
+
+// ==================== 1. HERO & FORM LẬP LÁ SỐ ====================
+.tuvi-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.4rem;
+    margin-bottom: 1.8rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.6rem;
+        padding-bottom: 1.8rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__title-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        max-width: 72rem;
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        width: fit-content;
+        padding: 0.45rem 1.2rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+
+        img {
+            width: 1.5rem;
+            height: 1.5rem;
+            filter: var(--zodiac-filter);
+        }
+    }
+
+    &__title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+    }
+
+    &__subtitle {
+        font-size: 1.4rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+    }
+
+    &__quick-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+
+        &__title {
+            font-size: 2.1rem;
+        }
+
+        &__quick-actions {
+            width: 100%;
+
+            .tuvi-btn {
+                flex: 1 1 auto;
+            }
+        }
+    }
+}
+
+.tuvi-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    height: 4.2rem;
+    padding: 0 1.6rem;
+    border-radius: 1.2rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease;
+
+    &--primary {
+        background-color: var(--primary-color);
+        color: #ffffff;
+        box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+
+        &:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+
+    &--ghost {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+}
+
+.tuvi-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.6rem;
+
+    &__row {
+        display: grid;
+        gap: 1.4rem;
+
+        &--top {
+            grid-template-columns: 1.5fr 1fr 1fr;
+        }
+
+        &--bottom {
+            grid-template-columns: 2.1fr 1.25fr 1fr;
+        }
+
+        @include abs.screen(lg) {
+            &--top,
+            &--bottom {
+                grid-template-columns: 1fr;
+            }
+        }
+    }
+
+    &__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.2rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    &__options {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+    }
+
+    &__submit-group {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+
+        @include abs.screen(sm) {
+            width: 100%;
+
+            .tuvi-btn {
+                flex: 1;
+            }
+        }
+    }
+}
+
+.tuvi-field,
+.tuvi-date-grid .util-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.tuvi-field__label,
+.tuvi-date-grid .util-field__label {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-left: 0.2rem;
+}
+
+.tuvi-date-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    min-width: 0;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.tuvi-input {
+    width: 100%;
+    height: 4.8rem;
+    padding: 0 1.4rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text-color);
+    transition: var(--theme-transition);
+
+    &:focus {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+}
+
+.tuvi-year-stepper {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    height: 4.8rem;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        border-radius: 1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        font-size: 1.5rem;
+        transition: var(--theme-transition);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__value {
+        text-align: center;
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 0.6rem;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.tuvi-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 1.32rem;
+    font-weight: 600;
+    color: var(--text-color);
+    cursor: pointer;
+    user-select: none;
+
+    input[type="checkbox"] {
+        width: 1.7rem;
+        height: 1.7rem;
+        accent-color: var(--primary-color);
+        cursor: pointer;
+    }
+
+    &--desktop {
+        @include abs.screen(lg) {
+            display: none;
+        }
+    }
+}
+
+// ==================== 2. LEGEND & QUICK PALACE PILLS ====================
+.tuvi-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    margin-bottom: 1.6rem;
+}
+
+.tuvi-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.2rem;
+    padding: 0.7rem 1.4rem;
+    border-radius: 1.4rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+
+    &__item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.22rem;
+        font-weight: 700;
+
+        i {
+            display: inline-block;
+            width: 0.85rem;
+            height: 0.85rem;
+            border-radius: 50%;
+            background-color: currentColor;
+        }
+    }
+}
+
+.tuvi-palace-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    &__btn {
+        height: 3.2rem;
+        padding: 0 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        transition: var(--theme-transition);
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+// ==================== 3. BÀN LÁ SỐ 12 CUNG (4x4 DESKTOP -> 2/1 COL MOBILE) ====================
+.tuvi-board-wrap {
+    margin-bottom: 2.2rem;
+}
+
+.tuvi-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+    padding: 1.2rem;
+    border-radius: 2.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
+
+    // Ẩn phụ tinh / lưu niên khi bỏ tick checkbox
+    &.hide-luunien .tuvi-star--luu {
+        display: none;
+    }
+
+    &.hide-phutinh .tuvi-star--minor {
+        display: none;
+    }
+
+    &.hide-lines .tuvi-center__svg {
+        opacity: 0;
+    }
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 1rem;
+        border-radius: 2rem;
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        padding: 0.8rem;
+        border-radius: 1.6rem;
+    }
+}
+
+// Vị trí chuẩn 12 cung Địa Chi trên lưới 4x4 (chỉ áp dụng >= 992px)
+@media (min-width: 992px) {
+    .tuvi-palace[data-tuvi-chi="5"] {
+        grid-column: 1;
+        grid-row: 1;
+    } // Tỵ
+    .tuvi-palace[data-tuvi-chi="6"] {
+        grid-column: 2;
+        grid-row: 1;
+    } // Ngọ
+    .tuvi-palace[data-tuvi-chi="7"] {
+        grid-column: 3;
+        grid-row: 1;
+    } // Mùi
+    .tuvi-palace[data-tuvi-chi="8"] {
+        grid-column: 4;
+        grid-row: 1;
+    } // Thân
+    .tuvi-palace[data-tuvi-chi="4"] {
+        grid-column: 1;
+        grid-row: 2;
+    } // Thìn
+    .tuvi-palace[data-tuvi-chi="9"] {
+        grid-column: 4;
+        grid-row: 2;
+    } // Dậu
+    .tuvi-palace[data-tuvi-chi="3"] {
+        grid-column: 1;
+        grid-row: 3;
+    } // Mão
+    .tuvi-palace[data-tuvi-chi="10"] {
+        grid-column: 4;
+        grid-row: 3;
+    } // Tuất
+    .tuvi-palace[data-tuvi-chi="2"] {
+        grid-column: 1;
+        grid-row: 4;
+    } // Dần
+    .tuvi-palace[data-tuvi-chi="1"] {
+        grid-column: 2;
+        grid-row: 4;
+    } // Sửu
+    .tuvi-palace[data-tuvi-chi="0"] {
+        grid-column: 3;
+        grid-row: 4;
+    } // Tý
+    .tuvi-palace[data-tuvi-chi="11"] {
+        grid-column: 4;
+        grid-row: 4;
+    } // Hợi
+
+    .tuvi-center {
+        grid-column: 2 / 4;
+        grid-row: 2 / 4;
+    }
+}
+
+// ==================== THIÊN BÀN GIỮA ====================
+.tuvi-center {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem 2.2rem;
+    border-radius: 1.8rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+
+    @include abs.screen(lg) {
+        grid-column: 1 / -1;
+        order: -1;
+        padding: 1.8rem;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+    }
+
+    &__svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity 0.25s ease;
+
+        @include abs.screen(lg) {
+            display: none;
+        }
+    }
+
+    &__content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+    }
+
+    &__head {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.55rem;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__eyebrow {
+        font-size: 1.1rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: var(--primary-color);
+    }
+
+    &__name {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-color);
+        line-height: 1.2;
+    }
+
+    &__chips {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    &__chip {
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &--accent {
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem 1.4rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.8rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px dotted var(--border-color);
+        font-size: 1.24rem;
+
+        dt {
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        dd {
+            color: var(--text-color);
+            font-weight: 800;
+            text-align: right;
+            min-width: 0;
+        }
+    }
+
+    &__tuhoa {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding: 1rem 1.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+    }
+
+    &__sub-label {
+        font-size: 1.1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__tuhoa-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__tuhoa-item {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        em {
+            font-style: normal;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+    }
+
+    &__han {
+        padding: 0.9rem 1.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
+        font-size: 1.24rem;
+        line-height: 1.45;
+        color: var(--text-color);
+        text-align: center;
+
+        strong {
+            color: var(--primary-color);
+        }
+    }
+}
+
+// ==================== Ô CUNG TỬ VI ====================
+.tuvi-palace {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 25.5rem;
+    padding: 1rem 1.05rem 0.85rem;
+    border-radius: 1.6rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    cursor: pointer;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.15s ease,
+        background-color 0.2s ease;
+
+    &:hover {
+        border-color: var(--primary-color);
+    }
+
+    &.is-selected {
+        border-color: var(--primary-color);
+        box-shadow:
+            0 0 0 2.5px var(--primary-soft-bg, rgba(245, 158, 11, 0.25)),
+            0 1rem 2.2rem var(--shadow-color);
+        z-index: 2;
+    }
+
+    &.is-opposite {
+        border-color: #ef4444;
+        background-color: color-mix(in srgb, #ef4444 4%, var(--body-bg));
+    }
+
+    &.is-triad {
+        border-color: color-mix(in srgb, var(--primary-color) 65%, transparent);
+        background-color: color-mix(in srgb, var(--primary-color) 5%, var(--body-bg));
+    }
+
+    &.is-active-han {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tv-luu) 45%, transparent);
+    }
+
+    @include abs.screen(sm) {
+        min-height: auto;
+        padding: 1.2rem;
+    }
+
+    &__head {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.4rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    &__canchi {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+
+    &__title-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    &__name {
+        font-size: 1.28rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        color: var(--text-color);
+        white-space: nowrap;
+    }
+
+    &.is-menh &__name {
+        color: var(--primary-color);
+    }
+
+    &__than-tag {
+        padding: 0.1rem 0.45rem;
+        border-radius: 0.45rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    &__daivan {
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    // Chính Tinh (trung tâm phía trên)
+    &__chinh {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.2rem;
+        min-height: 4.4rem;
+        padding: 0.65rem 0.2rem;
+        border-bottom: 1px dashed var(--border-color);
+        text-align: center;
+    }
+
+    &__vcd {
+        font-size: 1.15rem;
+        font-weight: 700;
+        font-style: italic;
+        color: var(--text-muted);
+        opacity: 0.8;
+    }
+
+    // Thân cung chia 2 cột: Cát Tinh (trái) | Sát / Trung / Lưu Niên (phải)
+    &__body {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+        flex: 1;
+        padding: 0.65rem 0;
+    }
+
+    &__col {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.22rem;
+        min-width: 0;
+
+        &--right {
+            border-left: 1px dashed var(--border-color);
+            padding-left: 0.55rem;
+        }
+    }
+
+    // Chân cung: Tiểu Vận | Trường Sinh | Lưu Nguyệt + Tuần/Triệt
+    &__foot {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--border-color);
+    }
+
+    &__foot-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__ts {
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__badges {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    &__kv-badge {
+        padding: 0.15rem 0.65rem;
+        border-radius: 0.5rem;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        background-color: #1e293b;
+
+        &--triet {
+            background-color: #b91c1c;
+        }
+
+        &--han {
+            background-color: var(--tv-luu);
+        }
+    }
+}
+
+// Nút sao (bấm để mở Modal giải nghĩa)
+.tuvi-star {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.1rem 0.3rem;
+    border-radius: 0.45rem;
+    text-align: left;
+    line-height: 1.28;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+        background-color: var(--bg-surface);
+        text-decoration: underline;
+    }
+
+    &--chinh {
+        font-size: 1.38rem;
+        font-weight: 800;
+        justify-content: center;
+    }
+
+    &--sub {
+        font-size: 1.14rem;
+        font-weight: 700;
+    }
+
+    &--minor {
+        font-size: 1.1rem;
+        font-weight: 600;
+        opacity: 0.92;
+    }
+
+    &--luu {
+        font-size: 1.1rem;
+        font-weight: 800;
+        font-style: italic;
+    }
+
+    &__bright {
+        font-size: 0.98rem;
+        font-weight: 800;
+        opacity: 0.85;
+    }
+}
+
+// ==================== 4. KHU VỰC LUẬN GIẢI BENTO ====================
+.tuvi-insights {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1.8rem;
+    align-items: start;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    &__side {
+        display: flex;
+        flex-direction: column;
+        gap: 1.8rem;
+    }
+}
+
+.tuvi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding: 2.2rem;
+    border-radius: 2.2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__count {
+        padding: 0.35rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+}
+
+.tuvi-detail {
+    &__score-box {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+    }
+
+    &__score-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.32rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__bar {
+        width: 100%;
+        height: 0.85rem;
+        border-radius: 99.9rem;
+        background-color: var(--border-color);
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            border-radius: 99.9rem;
+            background-color: var(--primary-color);
+            transition: width 0.35s ease;
+        }
+    }
+
+    &__role {
+        font-size: 1.4rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+    }
+
+    &__section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+
+        h3 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+    }
+
+    &__star-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+    }
+
+    &__star-item {
+        padding: 1rem 1.2rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.32rem;
+        line-height: 1.5;
+
+        strong {
+            font-weight: 800;
+        }
+
+        p {
+            margin-top: 0.3rem;
+            color: var(--text-muted);
+        }
+    }
+
+    &__rel-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    &__rel-chip {
+        padding: 0.45rem 1rem;
+        border-radius: 1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+}
+
+.tuvi-pattern-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.tuvi-pattern {
+    padding: 1.2rem 1.4rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left-width: 4px;
+
+    &--good {
+        border-left-color: #16a34a;
+    }
+    &--special {
+        border-left-color: var(--primary-color);
+    }
+    &--caution {
+        border-left-color: #dc2626;
+    }
+    &--neutral {
+        border-left-color: #64748b;
+    }
+
+    &__name {
+        font-size: 1.42rem;
+        font-weight: 800;
+        color: var(--text-color);
+        margin-bottom: 0.35rem;
+    }
+
+    &__desc {
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+}
+
+.tuvi-han-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 1.35rem;
+    line-height: 1.55;
+    color: var(--text-color);
+
+    &__box {
+        padding: 1.1rem 1.3rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+    }
+
+    &__luu-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.6rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__luu-item {
+        padding: 0.7rem 1rem;
+        border-radius: 1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.24rem;
+
+        strong {
+            color: var(--tv-luu);
+        }
+    }
+}
+
+// ==================== 5. MODAL GIẢI NGHĨA SAO ====================
+.tuvi-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 980;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.6rem;
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: var(--overlay-bg, rgba(15, 23, 42, 0.5));
+        backdrop-filter: blur(5px);
+    }
+
+    &__dialog {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 52rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.4rem;
+        padding: 2.2rem 2.4rem;
+        border-radius: 2.2rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        box-shadow: 0 2rem 5rem rgba(15, 23, 42, 0.25);
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding-bottom: 1.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__title-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    &__group-badge {
+        display: inline-block;
+        width: fit-content;
+        padding: 0.25rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        font-size: 1.5rem;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+    }
+
+    &__pill {
+        padding: 0.35rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.22rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    &__short {
+        font-size: 1.48rem;
+        font-weight: 700;
+        line-height: 1.45;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        font-size: 1.38rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-color);
+    }
+}
+
+// ==================== 6. CHẾ ĐỘ IN / LƯU PDF (1 TRANG A4 NGANG) ====================
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
+    .header,
+    .sidebar,
+    .sidebar-backdrop,
+    .footer,
+    .ad-rails,
+    .tts-dock,
+    .pwa-banner,
+    .tuvi-hero,
+    .tuvi-toolbar {
+        display: none !important;
+    }
+
+    .tuvi-page {
+        padding: 0 !important;
+    }
+
+    .tuvi-board {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 4px !important;
+        padding: 4px !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    .tuvi-palace {
+        min-height: 165px !important;
+        padding: 6px !important;
+        border-radius: 6px !important;
+    }
+}
