@@ -8,7 +8,7 @@
     <!-- Primary SEO Meta -->
     <title>Lập Lá Số Tử Vi Nam Phái (110 Sao) — Lịch Phong Thủy</title>
     <meta name="description"
-        content="An lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh và 9 sao Lưu Niên. Tự động luận giải dễ hiểu cho người mới và phân tích chuyên sâu 12 cung, Tứ Hóa, Tuần Triệt, Cách Cục." />
+        content="An lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh và 9 sao Lưu Niên. Tự động luận giải dễ hiểu 6 trụ cột cuộc đời: Sự nghiệp, Tiền tài, Vợ chồng, Gia đình, Con cái, Sức khỏe." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://lichphongthuy.vn/tuvi.html" />
 
@@ -18,7 +18,7 @@
     <meta property="og:site_name" content="Lịch Phong Thủy" />
     <meta property="og:title" content="Lập Lá Số Tử Vi Nam Phái (110 Sao) — Lịch Phong Thủy" />
     <meta property="og:description"
-        content="An lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh và 9 sao Lưu Niên, có bản luận giải đời thường dễ hiểu cho người mới." />
+        content="An lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao, có giao diện 6 trụ cột trực quan và bản luận giải đời thường dễ hiểu cho người mới." />
     <meta property="og:url" content="https://lichphongthuy.vn/tuvi.html" />
     <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
     <meta property="og:image:alt" content="Lập Lá Số Tử Vi Nam Phái 110 Sao — Lịch Phong Thủy" />
@@ -27,7 +27,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Lập Lá Số Tử Vi Nam Phái (110 Sao) — Lịch Phong Thủy" />
     <meta name="twitter:description"
-        content="An lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh và 9 sao Lưu Niên, phân tích 12 cung, Tứ Hóa, Tuần Triệt, Cách Cục và Đại Tiểu Vận." />
+        content="An lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh và 9 sao Lưu Niên, dễ hiểu cho người mới và đầy đủ cho người chuyên sâu." />
     <meta name="twitter:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
 
     <!-- PWA & Mobile App Shell -->
@@ -61,7 +61,7 @@
                         "operatingSystem": "All",
                         "inLanguage": "vi",
                         "isAccessibleForFree": true,
-                        "description": "Công cụ an lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh, 9 sao Lưu Niên, có chế độ luận giải dễ hiểu cho người mới và phân tích chuyên sâu 12 cung.",
+                        "description": "Công cụ an lá số Tử Vi Đẩu Số Nam Phái chuẩn 110 sao bản mệnh, 9 sao Lưu Niên, trực quan hóa 6 trụ cột cuộc đời và luận giải chuyên sâu 12 cung.",
                         "publisher": {
                             "@type": "Organization",
                             "name": "Lịch Phong Thủy",
@@ -105,7 +105,7 @@
 
     <main id="main" class="main tuvi-page">
         <div class="container">
-            <!-- 1. BENTO CONTROL BAR + FORM AN LÁ SỐ (THU GỌN ĐƯỢC) -->
+            <!-- 1. BENTO CONTROL BAR + FORM AN LÁ SỐ -->
             <section class="tuvi-control" id="tuvi-control-section" aria-labelledby="tuvi-page-title">
                 <div class="tuvi-control__bar">
                     <div class="tuvi-control__brand">
@@ -123,16 +123,18 @@
 
                     <div class="tuvi-control__actions">
                         <button type="button" class="tuvi-btn tuvi-btn--ghost" id="tuvi-btn-guide">
-                            <span>? Cách đọc 60s</span>
+                            <span>? Cách đọc</span>
                         </button>
                         <button type="button" class="tuvi-btn tuvi-btn--soft" id="tuvi-btn-toggle-form"
                             aria-expanded="true" aria-controls="tuvi-form-panel">
                             <span>Thu gọn bộ lọc</span>
                         </button>
-                        <button type="button" class="tuvi-btn tuvi-btn--ghost" id="tuvi-btn-share">
+                        <button type="button" class="tuvi-btn tuvi-btn--ghost" id="tuvi-btn-share"
+                            title="Sao chép đường dẫn lá số">
                             <span>Chép link</span>
                         </button>
-                        <button type="button" class="tuvi-btn tuvi-btn--ghost" id="tuvi-btn-print">
+                        <button type="button" class="tuvi-btn tuvi-btn--ghost" id="tuvi-btn-print"
+                            title="In hoặc lưu PDF">
                             <span>In / PDF</span>
                         </button>
                         <button type="button" class="tuvi-btn tuvi-btn--primary" id="tuvi-btn-speak">
@@ -245,34 +247,81 @@
                 </div>
             </section>
 
-            <!-- 2. THANH CHUYỂN ĐỔI 2 CHẾ ĐỘ: BÀN LÁ SỐ <-> LUẬN GIẢI DỄ HIỂU -->
+            <!-- 2. THANH CHUYỂN 2 CHẾ ĐỘ (MẶC ĐỊNH: TỔNG QUAN DỄ HIỂU) -->
             <div class="tuvi-mode-bar" role="region" aria-label="Chọn góc nhìn lá số">
                 <div class="tuvi-mode-bar__tabs" role="tablist" aria-label="Chế độ xem Tử Vi">
-                    <button type="button" class="tuvi-mode-bar__tab is-active" id="tuvi-tab-board"
-                        data-tuvi-view="board" role="tab" aria-selected="true" aria-controls="tuvi-view-board">
-                        Bàn Lá Số 12 Cung
+                    <button type="button" class="tuvi-mode-bar__tab is-active" id="tuvi-tab-plain"
+                        data-tuvi-view="plain" role="tab" aria-selected="true" aria-controls="tuvi-view-plain">
+                        Tổng Quan Dễ Hiểu
                     </button>
-                    <button type="button" class="tuvi-mode-bar__tab" id="tuvi-tab-plain" data-tuvi-view="plain"
-                        role="tab" aria-selected="false" aria-controls="tuvi-view-plain">
-                        Luận Giải Dễ Hiểu (Người Mới)
+                    <button type="button" class="tuvi-mode-bar__tab" id="tuvi-tab-board" data-tuvi-view="board"
+                        role="tab" aria-selected="false" aria-controls="tuvi-view-board">
+                        Bàn Lá Số 12 Cung (110 Sao)
                     </button>
                 </div>
 
                 <div class="tuvi-mode-bar__hint">
-                    <span>Mới xem Tử Vi lần đầu? Chuyển sang tab Luận Giải hoặc xem hướng dẫn nhanh.</span>
+                    <span>Đọc nhanh 6 mảng trọng tâm hoặc chuyển sang Bàn 12 Cung để soi chi tiết từng sao.</span>
                 </div>
             </div>
 
-            <!-- ==================== CHẾ ĐỘ A: BÀN LÁ SỐ + BENTO DASHBOARD ==================== -->
-            <div class="tuvi-view-pane" id="tuvi-view-board" role="tabpanel" aria-labelledby="tuvi-tab-board">
+            <!-- ==================== CHẾ ĐỘ 1 (MẶC ĐỊNH): TỔNG QUAN DỄ HIỂU + 6 TRỤ CỘT ==================== -->
+            <div class="tuvi-view-pane" id="tuvi-view-plain" role="tabpanel" aria-labelledby="tuvi-tab-plain">
+                <section class="tuvi-plain" id="tuvi-plain-container" aria-label="Tổng quan dễ hiểu cho người mới"
+                    data-tts-content></section>
+            </div>
+
+            <!-- ==================== CHẾ ĐỘ 2: BÀN LÁ SỐ 12 CUNG + DASHBOARD CHUYÊN SÂU ==================== -->
+            <div class="tuvi-view-pane" id="tuvi-view-board" role="tabpanel" aria-labelledby="tuvi-tab-board" hidden>
                 <div class="tuvi-strip">
-                    <div class="tuvi-legend" aria-label="Chú thích màu Ngũ Hành sao">
-                        <span class="tuvi-legend__item is-kim"><i></i>Kim</span>
-                        <span class="tuvi-legend__item is-moc"><i></i>Mộc</span>
-                        <span class="tuvi-legend__item is-thuy"><i></i>Thủy</span>
-                        <span class="tuvi-legend__item is-hoa"><i></i>Hỏa</span>
-                        <span class="tuvi-legend__item is-tho"><i></i>Thổ</span>
-                        <span class="tuvi-legend__item is-luu"><i></i>Lưu Niên</span>
+                    <!-- Legend Ngũ Hành gắn Icon SVG trực quan -->
+                    <div class="tuvi-legend" aria-label="Chú thích màu và biểu tượng Ngũ Hành sao">
+                        <span class="tuvi-legend__item is-kim">
+                            <svg class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <polygon points="12 2 22 12 12 22 2 12 12 2" />
+                            </svg>
+                            Kim
+                        </span>
+                        <span class="tuvi-legend__item is-moc">
+                            <svg class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path
+                                    d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+                            </svg>
+                            Mộc
+                        </span>
+                        <span class="tuvi-legend__item is-thuy">
+                            <svg class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+                            </svg>
+                            Thủy
+                        </span>
+                        <span class="tuvi-legend__item is-hoa">
+                            <svg class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path
+                                    d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+                            </svg>
+                            Hỏa
+                        </span>
+                        <span class="tuvi-legend__item is-tho">
+                            <svg class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
+                            </svg>
+                            Thổ
+                        </span>
+                        <span class="tuvi-legend__item is-luu">
+                            <svg class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                aria-hidden="true">
+                                <path
+                                    d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                            </svg>
+                            Lưu Niên
+                        </span>
                     </div>
 
                     <div class="tuvi-strip__controls">
@@ -303,22 +352,33 @@
                 <div class="tuvi-palace-pills" id="tuvi-palace-pills" role="tablist"
                     aria-label="Chọn nhanh 12 cung trên di động"></div>
 
-                <!-- Bàn Lá Số 12 Cung + Thiên Bàn Kính Mờ -->
+                <!-- Bàn Lá Số 12 Cung + Thiên Bàn Tương Tác -->
                 <section class="tuvi-board-wrap" aria-label="Bàn Lá Số Tử Vi 12 Cung">
                     <div class="tuvi-board hide-phutinh" id="tuvi-board-grid">
                         <article class="tuvi-center" id="tuvi-center-panel">
+                            <!-- Vòng la bàn chìm xoay cực chậm tạo chiều sâu -->
+                            <svg class="tuvi-center__compass" viewBox="0 0 200 200" fill="none" stroke="currentColor"
+                                stroke-width="1.2" aria-hidden="true">
+                                <circle cx="100" cy="100" r="92" stroke-dasharray="4 6" />
+                                <circle cx="100" cy="100" r="68" />
+                                <polygon points="100,12 114,86 188,100 114,114 100,188 86,114 12,100 86,86" />
+                            </svg>
+
                             <svg class="tuvi-center__svg" id="tuvi-tamhop-svg" viewBox="0 0 100 100"
                                 preserveAspectRatio="none" aria-hidden="true"></svg>
 
                             <div class="tuvi-center__bento">
+                                <!-- Glass Tile 1: Đương số & Bản mệnh dễ hiểu -->
                                 <header class="tuvi-center__glass tuvi-center__head">
-                                    <span class="tuvi-center__eyebrow">THIÊN BÀN • NAM PHÁI</span>
+                                    <span class="tuvi-center__eyebrow">BẢN ĐỒ TỬ VI NAM PHÁI</span>
                                     <h2 class="tuvi-center__name" id="tuvi-meta-name">Đương số</h2>
                                     <div class="tuvi-center__chips" id="tuvi-meta-chips"></div>
                                 </header>
 
-                                <dl class="tuvi-center__glass tuvi-center__grid" id="tuvi-meta-grid"></dl>
+                                <!-- Glass Tile 2: Giải nghĩa tức thời cung đang bấm chọn -->
+                                <div class="tuvi-center__glass tuvi-center__focus" id="tuvi-center-focus"></div>
 
+                                <!-- Glass Tile 3: 4 Tứ Hóa dễ hiểu + Trọng tâm năm xem -->
                                 <div class="tuvi-center__glass tuvi-center__bottom">
                                     <div class="tuvi-center__tuhoa-list" id="tuvi-meta-tuhoa"></div>
                                     <div class="tuvi-center__han" id="tuvi-meta-han"></div>
@@ -328,50 +388,56 @@
                     </div>
                 </section>
 
-                <!-- Bento Dashboard Luận Giải -->
-                <section class="tuvi-dashboard" aria-label="Tổng quan và luận giải lá số" data-tts-content>
+                <!-- Bento Dashboard Chuyên Sâu (Song ngữ + Cân đối 2 cột) -->
+                <section class="tuvi-dashboard" aria-label="Tổng quan và phân tích 12 cung">
                     <div class="tuvi-kpi-grid" id="tuvi-kpi-grid"></div>
 
                     <article class="tuvi-card tuvi-timeline-card">
                         <header class="tuvi-card__head">
                             <div>
-                                <h2 class="tuvi-card__title">Dòng Chảy 12 Đại Vận (Chu Kỳ 10 Năm)</h2>
+                                <h2 class="tuvi-card__title">Dòng Chảy Cuộc Đời — 12 Chặng 10 Năm (Đại Vận)</h2>
                                 <p class="tuvi-card__sub">
-                                    Bấm vào từng giai đoạn tuổi để chiếu thẳng cung Đại Vận tương ứng lên bàn lá số.
+                                    Mỗi chặng gắn với một chủ đề chính của cuộc đời. Bấm vào mốc tuổi để chiếu thẳng lên
+                                    bàn lá số.
                                 </p>
                             </div>
-                            <span class="tuvi-card__badge" id="tuvi-timeline-current-badge">Đang ở Đại Vận</span>
+                            <span class="tuvi-card__badge" id="tuvi-timeline-current-badge">Đang ở chặng</span>
                         </header>
                         <div class="tuvi-timeline" id="tuvi-daivan-timeline" role="list"></div>
                     </article>
 
                     <div class="tuvi-insights">
+                        <!-- Cột trái (7 phần): Chi tiết cung đang chọn -->
                         <article class="tuvi-card tuvi-card--palace" id="tuvi-selected-palace-card"></article>
 
+                        <!-- Cột phải (5 phần): Gộp 2 tab (Cách Cục | Lưu Niên) cho chiều cao cân bằng -->
                         <div class="tuvi-insights__side">
                             <article class="tuvi-card">
                                 <header class="tuvi-card__head">
-                                    <h2 class="tuvi-card__title">Cách Cục Nổi Bật</h2>
-                                    <span class="tuvi-card__badge" id="tuvi-pattern-count">0 cách cục</span>
-                                </header>
-                                <div class="tuvi-pattern-list" id="tuvi-pattern-list"></div>
-                            </article>
-
-                            <article class="tuvi-card">
-                                <header class="tuvi-card__head">
-                                    <h2 class="tuvi-card__title" id="tuvi-year-summary-title">Lưu Niên 2026</h2>
+                                    <div class="tuvi-side-tabs" role="tablist"
+                                        aria-label="Chuyển đổi Cách Cục và Lưu Niên">
+                                        <button type="button" class="tuvi-side-tabs__btn is-active"
+                                            data-tuvi-side-tab="patterns" role="tab" aria-selected="true">
+                                            Cách Cục (<span id="tuvi-pattern-count">0</span>)
+                                        </button>
+                                        <button type="button" class="tuvi-side-tabs__btn" data-tuvi-side-tab="luunien"
+                                            role="tab" aria-selected="false">
+                                            Hạn <span id="tuvi-year-summary-title">2026</span>
+                                        </button>
+                                    </div>
                                     <span class="tuvi-card__badge" id="tuvi-year-summary-age"></span>
                                 </header>
-                                <div class="tuvi-han-summary" id="tuvi-han-summary"></div>
+
+                                <div class="tuvi-side-pane" id="tuvi-side-pane-patterns">
+                                    <div class="tuvi-pattern-list" id="tuvi-pattern-list"></div>
+                                </div>
+
+                                <div class="tuvi-side-pane" id="tuvi-side-pane-luunien" hidden>
+                                    <div class="tuvi-han-summary" id="tuvi-han-summary"></div>
+                                </div>
                             </article>
                         </div>
                     </div>
-                </section>
-            </div>
-
-            <!-- ==================== CHẾ ĐỘ B: BẢN LUẬN GIẢI DỄ HIỂU 5 CHƯƠNG ==================== -->
-            <div class="tuvi-view-pane" id="tuvi-view-plain" role="tabpanel" aria-labelledby="tuvi-tab-plain" hidden>
-                <section class="tuvi-plain" id="tuvi-plain-container" aria-label="Bản luận giải dễ hiểu cho người mới">
                 </section>
             </div>
         </div>
@@ -408,7 +474,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: HƯỚNG DẪN NHANH 60 GIÂY CHO NGƯỜI MỚI -->
+    <!-- MODAL 2: HƯỚNG DẪN NHANH 60 GIÂY -->
     <div class="tuvi-modal" id="tuvi-guide-modal" role="dialog" aria-modal="true"
         aria-labelledby="tuvi-guide-modal-title" hidden>
         <div class="tuvi-modal__backdrop" data-tuvi-close-modal="tuvi-guide-modal" aria-hidden="true"></div>
@@ -430,7 +496,7 @@
 
             <footer class="tuvi-modal__foot">
                 <button type="button" class="tuvi-btn tuvi-btn--primary" id="tuvi-guide-go-plain">
-                    <span>Mở Bản Luận Giải Dễ Hiểu →</span>
+                    <span>Về Tổng Quan Dễ Hiểu →</span>
                 </button>
                 <button type="button" class="tuvi-btn tuvi-btn--ghost" data-tuvi-close-modal="tuvi-guide-modal">
                     <span>Đã hiểu</span>
@@ -439,7 +505,7 @@
         </div>
     </div>
 
-    <!-- MODAL 3: LUẬN GIẢI CHUYÊN SÂU TỪNG CUNG (12 CUNG) -->
+    <!-- MODAL 3: LUẬN GIẢI CHUYÊN SÂU TỪNG CUNG -->
     <div class="tuvi-modal" id="tuvi-palace-modal" role="dialog" aria-modal="true"
         aria-labelledby="tuvi-palace-modal-title" hidden>
         <div class="tuvi-modal__backdrop" data-tuvi-close-modal="tuvi-palace-modal" aria-hidden="true"></div>
@@ -447,7 +513,7 @@
             <header class="tuvi-modal__head">
                 <div class="tuvi-modal__title-group">
                     <span class="tuvi-modal__group-badge" id="tuvi-palace-modal-badge">Luận giải chuyên sâu</span>
-                    <h3 class="tuvi-modal__title" id="tuvi-palace-modal-title">Cung Mệnh</h3>
+                    <h3 class="tuvi-modal__title" id="tuvi-palace-modal-title">Mảng Bản Thân</h3>
                 </div>
                 <button type="button" class="tuvi-modal__close" data-tuvi-close-modal="tuvi-palace-modal"
                     aria-label="Đóng luận giải chuyên sâu">
@@ -459,7 +525,7 @@
 
             <footer class="tuvi-modal__foot">
                 <button type="button" class="tuvi-btn tuvi-btn--primary" id="tuvi-palace-modal-speak">
-                    <span>Nghe luận giải cung này</span>
+                    <span>Nghe luận giải mảng này</span>
                 </button>
                 <button type="button" class="tuvi-btn tuvi-btn--ghost" data-tuvi-close-modal="tuvi-palace-modal">
                     <span>Đóng</span>

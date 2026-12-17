@@ -1,51 +1,100 @@
 // assets/js/tuvi-narrator.js
-// Bộ máy phiên dịch Lá Số Tử Vi Nam Phái sang ngôn ngữ đời thường cho người mới
-// và tổng hợp luận giải chuyên sâu 12 cung (ghép Chính Tinh + Độ sáng + Tam Hợp + Tuần/Triệt + Lưu Niên)
+// Phiên dịch Lá Số Tử Vi Nam Phái sang tiếng Việt đời thường, bổ sung kho Icon SVG 12 cung,
+// 6 Trụ Cột Cốt Lõi (Tiền tài, Sự nghiệp, Vợ chồng, Gia đình, Con cái, Sức khỏe) và luận giải chuyên sâu
 (() => {
+    const SVG_ATTR =
+        'class="tuvi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+
+    const ICONS = {
+        // 5 Ngũ Hành + Lưu Niên
+        kim: `<svg ${SVG_ATTR}><polygon points="12 2 22 12 12 22 2 12 12 2"/></svg>`,
+        moc: `<svg ${SVG_ATTR}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+        thuy: `<svg ${SVG_ATTR}><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+        hoa: `<svg ${SVG_ATTR}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`,
+        tho: `<svg ${SVG_ATTR}><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>`,
+        luu: `<svg ${SVG_ATTR}><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+
+        // 12 Cung chức năng (trực quan theo đời sống)
+        menh: `<svg ${SVG_ATTR}><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>`,
+        phu_mau: `<svg ${SVG_ATTR}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        phuc_duc: `<svg ${SVG_ATTR}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+        dien_trach: `<svg ${SVG_ATTR}><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+        quan_loc: `<svg ${SVG_ATTR}><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+        no_boc: `<svg ${SVG_ATTR}><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>`,
+        thien_di: `<svg ${SVG_ATTR}><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+        tat_ach: `<svg ${SVG_ATTR}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+        tai_bach: `<svg ${SVG_ATTR}><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>`,
+        tu_tuc: `<svg ${SVG_ATTR}><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>`,
+        phu_the: `<svg ${SVG_ATTR}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+        huynh_de: `<svg ${SVG_ATTR}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    };
+
+    // Từ điển Việt hóa song ngữ cho 12 Cung
+    const PALACE_PLAIN = {
+        menh: { plain: "Bản Thân", theme: "Tính cách & Năng lực gốc" },
+        phu_mau: { plain: "Cha Mẹ", theme: "Cha mẹ & Cấp trên" },
+        phuc_duc: { plain: "Phúc Khí", theme: "Tinh thần & Gia tộc" },
+        dien_trach: { plain: "Nhà Đất", theme: "Nhà cửa & Tài sản lớn" },
+        quan_loc: { plain: "Sự Nghiệp", theme: "Công danh & Nghề nghiệp" },
+        no_boc: { plain: "Bạn Bè", theme: "Đồng nghiệp & Đối tác" },
+        thien_di: { plain: "Đi Xa", theme: "Giao tiếp & Ra ngoài" },
+        tat_ach: { plain: "Sức Khỏe", theme: "Thể trạng & Phòng bệnh" },
+        tai_bach: { plain: "Tiền Tài", theme: "Thu nhập & Quản lý tiền" },
+        tu_tuc: { plain: "Con Cái", theme: "Con cái & Thế hệ kế thừa" },
+        phu_the: { plain: "Vợ Chồng", theme: "Tình duyên & Hôn nhân" },
+        huynh_de: { plain: "Anh Em", theme: "Anh chị em & Bạn thân" },
+    };
+
+    const HOA_PLAIN = {
+        hoa_loc: "Lộc (Tiền)",
+        hoa_quyen: "Quyền (Vị thế)",
+        hoa_khoa: "Khoa (Uy tín)",
+        hoa_ky: "Kỵ (Lưu ý)",
+    };
+
     const GUIDE_STEPS = [
         {
             step: "01",
-            title: "Xem 3 chỗ quan trọng nhất trước",
-            summary: "Đừng cố đọc hết 110 sao ngay từ lần đầu.",
+            title: "Xem 6 Trụ Cột Cốt Lõi trước tiên",
+            summary: "Không cần đọc hết 110 sao ngay lần đầu.",
             points: [
-                "Ô vuông ở giữa (Thiên Bàn) cho biết Bản Mệnh (chất liệu bên trong) và Cục (môi trường bên ngoài). Cục sinh Mệnh hoặc Tỷ Hòa là thuận thời.",
-                "Cung MỆNH nói lên tính cách gốc và năng lực bẩm sinh của bạn.",
-                "Cung có nhãn THÂN cho biết từ sau 30 tuổi cuộc đời bạn dồn trọng tâm vào đâu (sự nghiệp, tiền bạc, đi xa hay gia đình).",
+                "Ở tab Tổng Quan Dễ Hiểu, hệ thống đã chấm điểm trực quan 6 mảng quan trọng nhất: Bản Thân, Sự Nghiệp, Tiền Tài, Vợ Chồng, Nhà Cửa và Sức Khỏe.",
+                "Mảng nào trên 70 điểm là thế mạnh tự nhiên; mảng dưới 60 điểm là nơi cần đầu tư thêm kỷ luật và thận trọng.",
+                "Bấm trực tiếp vào bất kỳ thẻ nào để đọc phân tích chi tiết: Điểm mạnh – Rủi ro – Gợi ý hành động.",
             ],
         },
         {
             step: "02",
-            title: "Hiểu ký hiệu (M), (V), (Đ), (H) và 2 cột sao",
-            summary: "Nhìn màu và ký hiệu là biết ngay cung đó thuận hay nhiều thử thách.",
+            title: "Hiểu Bản Đồ 12 Cung bằng tiếng Việt song ngữ",
+            summary: "Mỗi ô đại diện cho 1 khía cạnh cuộc đời.",
             points: [
-                "(M) Miếu, (V) Vượng, (Đ) Đắc: Sao đang ở vị trí sáng đẹp, phát huy mạnh mặt tích cực.",
-                "(B) Bình là mức trung tính; (H) Hãm là sao bị mờ sáng, thường tạo áp lực hoặc đòi hỏi bạn nỗ lực gấp đôi.",
-                "Trong mỗi ô cung: dải nổi ở trên là Sao Chủ (Chính Tinh), cột trái là Sao Hỗ Trợ (Cát Tinh), cột phải là Sao Thử Thách & Lưu Niên.",
+                "Mỗi ô trên bàn đều có icon + tên đời thường (Tiền Tài, Sự Nghiệp, Vợ Chồng...) đi kèm tên cổ điển trong ngoặc.",
+                "Cung có nhãn THÂN cho biết từ sau tuổi 30 cuộc đời bạn đặt trọng tâm vào mảng nào.",
+                "Ô vuông ở giữa (Thiên Bàn) sẽ tự động tóm tắt bằng tiếng Việt dễ hiểu ngay khi bạn bấm vào bất kỳ cung nào xung quanh.",
             ],
         },
         {
             step: "03",
-            title: "Bấm vào cung bất kỳ để xem 3 tia chiếu",
-            summary: "Không có cung nào đứng một mình trong Tử Vi.",
+            title: "Nhìn tia sáng chuyển động & ký hiệu độ sáng",
+            summary: "Tia sáng cho thấy 3 mảng tác động qua lại với nhau.",
             points: [
-                "Khi bạn bấm vào một cung (ví dụ Tài Bạch — Tiền bạc), hệ thống tự vẽ tam giác và đường đứt nét nối 3 cung ảnh hưởng trực tiếp nhất.",
-                "Đường nét đứt đỏ là cung Xung Chiếu (tác động mạnh từ bên ngoài); 2 cạnh tam giác là Tam Hợp (hậu thuẫn bổ trợ).",
-                "Nếu cung nào ghi 'Vô Chính Diệu' (không có sao chủ), bạn sẽ xem trực tiếp sao chủ của cung Xung Chiếu đối diện.",
+                "Khi bấm 1 cung (ví dụ Tiền Tài), đường nét đứt đỏ (Xung Chiếu) và tam giác (Tam Hợp) chạy sáng để chỉ 3 cung ảnh hưởng mạnh nhất tới tiền bạc của bạn.",
+                "(M) Miếu, (V) Vượng, (Đ) Đắc = sao sáng đẹp, phát huy mặt tốt; (H) Hãm = sao gặp áp lực, đòi hỏi nỗ lực nhiều hơn.",
+                "Cột trái là sao hỗ trợ (Cát Tinh), cột phải là sao áp lực (Sát Tinh) và sao riêng của năm xem hạn (màu tím).",
             ],
         },
         {
             step: "04",
-            title: "Đọc vận hạn 10 năm và từng năm",
-            summary: "Biết năm nào nên tiến mạnh, năm nào nên phòng thủ.",
+            title: "Đọc Dòng Chảy Cuộc Đời (12 Đại Vận) & Hạn Năm",
+            summary: "Biết 10 năm hiện tại và năm nay nên ưu tiên việc gì.",
             points: [
-                "Con số ở góc trên bên phải mỗi cung (ví dụ 32, 42...) là độ tuổi bắt đầu một Đại Vận kéo dài 10 năm.",
-                "Nhãn 'Đại Vận' / 'Tiểu Vận' và các sao chữ tím in nghiêng (L.Thái Tuế, L.Lộc Tồn...) cho biết trọng tâm riêng của năm bạn đang chọn xem.",
-                "Nếu mới tìm hiểu, bạn chỉ cần chuyển sang tab 'Luận Giải Dễ Hiểu' để đọc bản tóm tắt 5 mảng cuộc đời bằng tiếng Việt thuần.",
+                "Thanh 12 Đại Vận chia cuộc đời thành các chặng 10 năm (VD: 32–41 tuổi, 42–51 tuổi...), mỗi chặng gắn rõ chủ đề đời thường.",
+                "Mốc tuổi viền tím là chặng 10 năm bạn đang đi qua; bấm vào chặng bất kỳ để soi tương lai hoặc quá khứ.",
+                "Bấm nút Nghe Luận Giải bất cứ lúc nào nếu bạn muốn nghe đọc bằng giọng nói thay vì đọc chữ.",
             ],
         },
     ];
 
-    // Từ điển đời thường cho 14 Chính Tinh (phân tách khi sáng M/V/Đ và khi tối B/H)
     const PLAIN_CHINH = {
         tu_vi: {
             bright: "mang khí chất lãnh đạo tự nhiên, điềm đạm, có tầm nhìn bao quát và dễ giữ vai trò cầm trịch trong tập thể",
@@ -105,67 +154,66 @@
         },
     };
 
-    // Lời khuyên hành động thực tế theo từng lĩnh vực trong 12 Cung
     const PALACE_ADVICE_BASE = {
         menh: {
-            strong: "Tận dụng thế mạnh tự tin của bản thân để chủ động nhận vai trò dẫn dắt hoặc xây dựng thương hiệu cá nhân sớm.",
+            strong: "Tận dụng thế mạnh tự tin để chủ động nhận vai trò dẫn dắt hoặc xây dựng thương hiệu cá nhân sớm.",
             caution:
-                "Giữ kỷ luật từng bước nhỏ, hạn chế quyết định bốc đồng khi đang căng thẳng và chọn cộng sự bổ sung điểm yếu cho mình.",
+                "Giữ kỷ luật từng bước nhỏ, hạn chế quyết định bốc đồng khi căng thẳng và chọn cộng sự bổ trợ điểm yếu.",
         },
         phu_mau: {
-            strong: "Duy trì kết nối gần gũi với gia đình và cấp trên — đây là nguồn phúc ấm và lời khuyên quý giá cho bạn.",
+            strong: "Duy trì kết nối gần gũi với gia đình và cấp trên — đây là nguồn nâng đỡ và lời khuyên rất giá trị.",
             caution:
-                "Học cách lắng nghe mềm mỏng để giảm khoảng cách thế hệ; trong công việc nên trao đổi rõ ràng bằng văn bản với cấp trên.",
+                "Lắng nghe mềm mỏng để giảm khoảng cách thế hệ; trong công việc nên trao đổi rõ ràng với cấp trên.",
         },
         phuc_duc: {
-            strong: "Đời sống tinh thần là điểm tựa rất lớn; càng sống rộng lượng và giữ thói quen tĩnh tâm, hậu vận càng hanh thông.",
+            strong: "Đời sống tinh thần là điểm tựa lớn; càng sống rộng lượng và giữ thói quen tĩnh tâm, hậu vận càng an nhàn.",
             caution:
-                "Dành thời gian tái tạo năng lượng tinh thần, tránh ôm ấp lo âu kéo dài và ưu tiên sự bình an hơn hơn thua ngắn hạn.",
+                "Dành thời gian tái tạo tinh thần, tránh giữ lo âu kéo dài và ưu tiên bình an hơn hơn thua ngắn hạn.",
         },
         dien_trach: {
             strong: "Có duyên xây dựng tổ ấm vững chắc và tích lũy tài sản cố định; nên lên lộ trình tích sản dài hạn từ sớm.",
             caution:
-                "Khi mua bán, thuê mướn hoặc sửa sang nhà cửa cần kiểm tra kỹ pháp lý, hợp đồng và dự phòng thêm ngân sách phát sinh.",
+                "Khi mua bán, thuê hoặc sửa nhà cửa cần kiểm tra kỹ pháp lý, hợp đồng và dự phòng ngân sách phát sinh.",
         },
         quan_loc: {
-            strong: "Phù hợp phát triển chiều sâu chuyên môn kết hợp vị trí quản trị; nên mạnh dạn đề xuất sáng kiến trong giai đoạn vượng.",
+            strong: "Phù hợp phát triển chiều sâu chuyên môn kết hợp quản trị; mạnh dạn đề xuất sáng kiến trong giai đoạn vượng.",
             caution:
-                "Tránh nhảy việc theo cảm xúc nhất thời; ưu tiên tích lũy năng lực lõi và hoàn thiện quy trình làm việc rõ ràng.",
+                "Tránh nhảy việc theo cảm xúc nhất thời; ưu tiên tích lũy năng lực lõi và hoàn thiện quy trình rõ ràng.",
         },
         no_boc: {
-            strong: "Mạng lưới bạn bè, đồng nghiệp và khách hàng là đòn bẩy tốt; nên chủ động duy trì các mối quan hệ chất lượng.",
+            strong: "Mạng lưới bạn bè, đồng nghiệp và khách hàng là đòn bẩy tốt; chủ động duy trì các kết nối chất lượng.",
             caution:
-                "Chọn lọc kỹ đối tác làm ăn, phân định rõ tình cảm và tiền bạc, hạn chế đứng ra bảo lãnh hoặc cho vay thiếu ràng buộc.",
+                "Chọn lọc kỹ đối tác làm ăn, phân định rõ tình cảm với tiền bạc, hạn chế bảo lãnh hay cho vay thiếu ràng buộc.",
         },
         thien_di: {
-            strong: "Càng bước ra ngoài giao lưu, đi công tác, mở rộng thị trường hoặc lập nghiệp phương xa càng dễ gặp cơ hội lớn.",
+            strong: "Càng bước ra ngoài giao lưu, đi công tác, mở rộng thị trường hoặc lập nghiệp xa càng dễ gặp cơ hội lớn.",
             caution:
                 "Chuẩn bị kỹ phương án dự phòng khi đi xa, giữ thái độ hòa nhã nơi công cộng và chú ý an toàn di chuyển.",
         },
         tat_ach: {
-            strong: "Nền tảng thể trạng có khả năng phục hồi tốt; duy trì nhịp sinh học điều độ sẽ giữ phong độ bền bỉ.",
+            strong: "Thể trạng có khả năng phục hồi tốt; duy trì nhịp sinh học điều độ sẽ giữ phong độ bền bỉ.",
             caution:
-                "Không chủ quan với các dấu hiệu mệt mỏi kéo dài; nên khám sức khỏe định kỳ và ngủ đủ giấc để phòng bệnh vặt tích tụ.",
+                "Không chủ quan với dấu hiệu mệt mỏi kéo dài; khám sức khỏe định kỳ và ngủ đủ giấc để phòng bệnh tích tụ.",
         },
         tai_bach: {
-            strong: "Dòng tiền có cơ hội tăng trưởng tốt nhờ năng lực tạo giá trị rõ rệt; nên tách rõ quỹ vận hành và quỹ đầu tư dài hạn.",
+            strong: "Dòng tiền có cơ hội tăng trưởng tốt nhờ giá trị thực tế; nên tách rõ quỹ sinh hoạt và quỹ đầu tư dài hạn.",
             caution:
-                "Kiểm soát chặt các khoản chi cảm tính hoặc đầu tư lướt sóng thiếu kiểm chứng; ưu tiên giữ tỷ lệ tiền mặt an toàn.",
+                "Kiểm soát chặt các khoản chi cảm tính hoặc đầu tư lướt sóng; ưu tiên giữ tỷ lệ tiền mặt dự phòng an toàn.",
         },
         tu_tuc: {
-            strong: "Có duyên tốt với con cái, thế hệ trẻ hoặc việc truyền đạt kinh nghiệm; sự kiên nhẫn sẻ chia sẽ mang lại nhiều niềm vui.",
+            strong: "Có duyên tốt với con cái, thế hệ trẻ hoặc việc truyền đạt kinh nghiệm; sự kiên nhẫn sẽ mang lại nhiều niềm vui.",
             caution:
-                "Tránh kỳ vọng quá cứng nhắc lên con cái hoặc cấp dưới; lắng nghe và đồng hành nhẹ nhàng sẽ hiệu quả hơn áp đặt.",
+                "Tránh kỳ vọng quá cứng nhắc lên con cái hoặc cấp dưới; lắng nghe đồng hành sẽ hiệu quả hơn áp đặt.",
         },
         phu_the: {
-            strong: "Tình cảm có nền tảng gắn bó và hỗ trợ nhau cùng phát triển; nên giữ thói quen trò chuyện thẳng thắn, tôn trọng nhau.",
+            strong: "Tình cảm có nền tảng gắn bó và hỗ trợ nhau cùng phát triển; giữ thói quen trò chuyện thẳng thắn, tôn trọng nhau.",
             caution:
-                "Tránh mang áp lực công việc về nhà và hạn chế suy diễn trong im lặng; sự nhường nhịn đúng lúc sẽ hóa giải phần lớn xung khắc.",
+                "Tránh mang áp lực công việc về nhà và hạn chế suy diễn trong im lặng; nhường nhịn đúng lúc sẽ hóa giải xung khắc.",
         },
         huynh_de: {
             strong: "Anh chị em hoặc nhóm bạn thân thiết có thể hỗ trợ tốt về tinh thần lẫn thông tin khi cần xoay xở.",
             caution:
-                "Giữ sự tôn trọng ranh giới cá nhân giữa người thân và minh bạch tuyệt đối nếu có hợp tác tài chính chung.",
+                "Tôn trọng ranh giới cá nhân giữa người thân và minh bạch tuyệt đối nếu có hợp tác tài chính chung.",
         },
     };
 
@@ -215,38 +263,75 @@
             .map((s) => `${s.name}${s.brightnessLabel ? ` (${s.brightnessLabel})` : ""}`)
             .join(", ");
 
-    // ==================== 1. LUẬN GIẢI CHUYÊN SÂU TỪNG CUNG (12 CUNG) ====================
+    const getPalacePlainMeta = (key) => PALACE_PLAIN[key] || { plain: "Bản Mệnh", theme: "Tổng quan" };
+
+    // Tóm tắt 1 câu đời thường cực ngắn cho ô Thiên Bàn trung tâm & 6 Trụ Cột
+    const getPalaceOneLiner = (chart, chiIdx) => {
+        if (!chart || !window.TuViEngine) return "";
+        const p = chart.palaces[((Number(chiIdx) % 12) + 12) % 12];
+        const rel = window.TuViEngine.getRelatedPalaces(p.chiIdx);
+        const opp = chart.palaces[rel.opposite];
+        const refStars = p.chinhTinh.length ? p.chinhTinh : opp.chinhTinh;
+        const first = refStars[0];
+        if (!first || !PLAIN_CHINH[first.id]) return p.role;
+        const trait = isBright(first.brightness) ? PLAIN_CHINH[first.id].bright : PLAIN_CHINH[first.id].dim;
+        return p.chinhTinh.length ? `Nổi bật xu hướng ${trait}.` : `Mượn năng lượng đối diện: ${trait}.`;
+    };
+
+    // ==================== 1. 6 TRỤ CỘT CỐT LÕI (BẢN THÂN, SỰ NGHIỆP, TIỀN TÀI, VỢ CHỒNG, NHÀ CỬA, SỨC KHỎE) ====================
+    const buildCorePillars = (chart) => {
+        if (!chart) return [];
+        const keys = ["menh", "quan_loc", "tai_bach", "phu_the", "dien_trach", "tat_ach"];
+        return keys.map((key) => {
+            const p = chart.palaces.find((item) => item.key === key) || chart.palaces[0];
+            const pm = getPalacePlainMeta(key);
+            const levelClass = p.score >= 76 ? "is-high" : p.score >= 62 ? "is-mid" : "is-low";
+            return {
+                key,
+                chiIdx: p.chiIdx,
+                plain: pm.plain,
+                theme: pm.theme,
+                classicalName: p.name,
+                icon: ICONS[key] || ICONS.menh,
+                score: p.score,
+                rating: p.rating,
+                levelClass,
+                oneLiner: getPalaceOneLiner(chart, p.chiIdx),
+            };
+        });
+    };
+
+    // ==================== 2. LUẬN GIẢI CHUYÊN SÂU TỪNG CUNG ====================
     const analyzePalaceDeep = (chart, chiIdx) => {
         if (!chart || !window.TuViEngine || !window.TuViData) return null;
         const idx = ((Number(chiIdx) % 12) + 12) % 12;
         const p = chart.palaces[idx];
+        const pm = getPalacePlainMeta(p.key);
         const rel = window.TuViEngine.getRelatedPalaces(idx);
         const opp = chart.palaces[rel.opposite];
         const t1 = chart.palaces[rel.triads[0]];
         const t2 = chart.palaces[rel.triads[1]];
         const data = window.TuViData;
 
-        // Gom sao trong Tam Phương Tứ Chính (3 cung chiếu về)
         const externalPalaces = [opp, t1, t2];
         const extCats = [];
         const extSats = [];
         externalPalaces.forEach((ep) => {
             ep.catTinh.forEach((s) => {
-                if (CAT_POWER_IDS.has(s.id)) extCats.push({ ...s, fromPalace: ep.name });
+                if (CAT_POWER_IDS.has(s.id)) extCats.push({ ...s, fromPalace: getPalacePlainMeta(ep.key).plain });
             });
             ep.satTinh.forEach((s) => {
-                if (SAT_PRESSURE_IDS.has(s.id)) extSats.push({ ...s, fromPalace: ep.name });
+                if (SAT_PRESSURE_IDS.has(s.id)) extSats.push({ ...s, fromPalace: getPalacePlainMeta(ep.key).plain });
             });
         });
 
-        // 1. Bức tranh tổng thể (văn phong đời thường)
         const overviewParts = [];
         const mainStars = p.chinhTinh.length > 0 ? p.chinhTinh : opp.chinhTinh;
         const isVcd = p.chinhTinh.length === 0;
 
         if (isVcd) {
             overviewParts.push(
-                `Cung ${p.name} của bạn không có sao chủ đóng trực tiếp (gọi là Vô Chính Diệu), nên chịu ảnh hưởng mạnh từ cung ${opp.name} đối diện chiếu sang với bộ sao ${joinNames(mainStars) || "đang chuyển hóa"}. Điều này cho thấy mảng ${p.name.toLowerCase()} của bạn khá linh hoạt, dễ thay đổi theo môi trường và người đồng hành.`,
+                `Mảng ${pm.plain} (cung ${p.name}) không có sao chủ đóng trực tiếp, nên chịu ảnh hưởng mạnh từ mảng ${getPalacePlainMeta(opp.key).plain} đối diện chiếu sang (${joinNames(mainStars) || "đang chuyển hóa"}). Điều này cho thấy khía cạnh này khá linh hoạt, dễ thay đổi theo môi trường và người đồng hành.`,
             );
         } else {
             const starTraits = mainStars
@@ -259,133 +344,111 @@
                 })
                 .join("; kết hợp với ");
 
-            overviewParts.push(`Cung ${p.name} (${p.canChi}) được dẫn dắt bởi ${starTraits}.`);
+            overviewParts.push(`Mảng ${pm.plain} (cung ${p.name}) được dẫn dắt bởi ${starTraits}.`);
         }
 
-        if (p.isThan && chart.meta.thanCuNote) {
-            overviewParts.push(chart.meta.thanCuNote);
-        }
+        if (p.isThan && chart.meta.thanCuNote) overviewParts.push(chart.meta.thanCuNote);
 
         if (p.hasTuan || p.hasTriet) {
             const kvName = p.hasTuan && p.hasTriet ? "cả Tuần và Triệt" : p.hasTuan ? "Tuần Không" : "Triệt Lộ";
-            if (isVcd) {
-                overviewParts.push(
-                    `Điểm đáng mừng là cung có ${kvName} án ngữ — với cung Vô Chính Diệu, đây lại là tín hiệu tốt giúp ổn định nền tảng và tạo bước ngoặt bất ngờ.`,
-                );
-            } else {
-                overviewParts.push(
-                    `Cung gặp ${kvName} đóng tại chỗ: giai đoạn đầu thường phải tự xoay xở nhiều hơn hoặc tiến độ chậm hơn kỳ vọng, nhưng bù lại cũng giúp hãm bớt tác hại nếu có sao xấu hội tụ.`,
-                );
-            }
+            overviewParts.push(
+                isVcd
+                    ? `Có ${kvName} án ngữ — với cung trống sao chủ, đây lại là tín hiệu tốt giúp ổn định nền tảng và tạo bước ngoặt bất ngờ.`
+                    : `Có ${kvName} đóng tại chỗ: giai đoạn đầu thường phải tự xoay xở nhiều hơn hoặc tiến độ chậm hơn kỳ vọng, bù lại giúp giảm bớt tác hại nếu có sao xấu hội tụ.`,
+            );
         }
 
-        // 2. Điểm mạnh nổi trội
         const strengths = [];
         const brightMain = p.chinhTinh.filter((s) => isBright(s.brightness));
         if (brightMain.length > 0) {
             strengths.push(
-                `Sao chủ đang ở thế sáng đẹp (${joinNames(brightMain)}), tạo nền tảng vững vàng và năng lượng tích cực tự nhiên cho mảng ${p.name.toLowerCase()}.`,
+                `Sao chủ đang ở thế sáng đẹp (${joinNames(brightMain)}), tạo nền tảng thuận lợi tự nhiên cho mảng ${pm.plain.toLowerCase()}.`,
             );
         }
-
         const localCats = p.catTinh.filter((s) => CAT_POWER_IDS.has(s.id));
         if (localCats.length > 0) {
             strengths.push(
-                `Có nhóm sao hỗ trợ đóng trực tiếp tại cung (${joinNames(localCats, 6)}), giúp gặp quý nhân, thuận lợi cơ hội và giảm nhẹ trắc trở.`,
+                `Có sao hỗ trợ đóng trực tiếp (${joinNames(localCats, 6)}), giúp gặp quý nhân và dễ tháo gỡ trắc trở.`,
             );
         }
-
         if (extCats.length > 0) {
             strengths.push(
-                `Được trợ lực từ thế Tam Phương Tứ Chính (${extCats
+                `Được hậu thuẫn từ các mảng liên quan (${extCats
                     .slice(0, 4)
                     .map((s) => `${s.name} từ ${s.fromPalace}`)
-                    .join(", ")}), nghĩa là hoàn cảnh xung quanh thường mang lại đòn bẩy tốt.`,
+                    .join(", ")}).`,
             );
         }
-
         if (
             p.truongSinh &&
             ["truong_sinh", "quan_doi", "lam_quan", "de_vuong", "mo_ts", "duong_ts"].includes(p.truongSinh.id)
         ) {
-            strengths.push(
-                `Vòng Trường Sinh đóng tại trạng thái ${p.truongSinh.name} — cho thấy sức bền và đà phát triển ổn định lâu dài.`,
-            );
+            strengths.push(`Trạng thái ${p.truongSinh.name} cho thấy sức bền và đà tích lũy ổn định lâu dài.`);
         }
-
         if (strengths.length === 0) {
             strengths.push(
-                `Cung đi theo nhịp cân bằng, không quá phụ thuộc vào may rủi bên ngoài mà thành quả đến trực tiếp từ sự bền bỉ tích lũy của bạn.`,
+                "Đi theo nhịp ổn định, thành quả đến trực tiếp từ sự bền bỉ tích lũy chứ không phụ thuộc may rủi.",
             );
         }
 
-        // 3. Thử thách & Rủi ro cần lưu ý
         const cautions = [];
         const dimMain = p.chinhTinh.filter((s) => s.brightness === "H");
         if (dimMain.length > 0) {
             cautions.push(
-                `Sao chủ ${joinNames(dimMain)} ở thế Hãm Địa: dễ gặp áp lực tâm lý hoặc phải thử sai nhiều hơn người khác trước khi tìm đúng nhịp.`,
+                `Sao chủ ${joinNames(dimMain)} ở thế mờ sáng (Hãm): dễ gặp áp lực tâm lý hoặc cần thử sai nhiều hơn trước khi tìm đúng nhịp.`,
             );
         }
-
         const localSats = p.satTinh.filter((s) => SAT_PRESSURE_IDS.has(s.id));
         if (localSats.length > 0) {
             cautions.push(
-                `Có sao thử thách tọa thủ (${joinNames(localSats, 6)}): dễ phát sinh cạnh tranh, thay đổi gấp hoặc hao tổn nếu xử lý vội vàng.`,
+                `Có sao thử thách tại chỗ (${joinNames(localSats, 6)}): cần tránh vội vàng, đề phòng cạnh tranh hoặc hao tổn bất ngờ.`,
             );
         }
-
         if (extSats.length >= 2) {
             cautions.push(
-                `Tam phương chiếu về ${extSats.length} sao áp lực (${extSats
+                `Chịu tác động từ ${extSats.length} sao áp lực chiếu về (${extSats
                     .slice(0, 4)
                     .map((s) => s.name)
-                    .join(", ")}), nhắc bạn luôn giữ phương án dự phòng khi ra quyết định quan trọng.`,
+                    .join(", ")}), nên luôn chuẩn bị phương án dự phòng.`,
             );
         }
-
         if (p.luuNien.length > 0) {
             cautions.push(
-                `Riêng năm ${chart.meta.viewYear} (${chart.meta.viewYearCanChi}), cung này có sao Lưu Niên ghé thăm (${joinNames(p.luuNien, 5)}), biến mảng ${p.name.toLowerCase()} thành một trong những điểm đáng chú ý trong năm.`,
+                `Riêng năm ${chart.meta.viewYear}, mảng ${pm.plain.toLowerCase()} có sao Lưu Niên ghé thăm (${joinNames(p.luuNien, 5)}), là điểm dễ phát sinh biến động cần lưu tâm.`,
             );
         }
-
         if (cautions.length === 0) {
-            cautions.push(
-                `Không thấy sát tinh nặng đóng trực tiếp tại cung; chỉ cần duy trì sự chủ động và tránh tâm lý chủ quan khi mọi thứ đang êm đềm.`,
-            );
+            cautions.push("Không có sát tinh nặng đóng trực tiếp; chỉ cần tránh chủ quan khi mọi thứ đang thuận lợi.");
         }
 
-        // 4. Gợi ý hành động thực tế
         const baseAdvice = PALACE_ADVICE_BASE[p.key] || PALACE_ADVICE_BASE.menh;
         const advice = [p.score >= 68 ? baseAdvice.strong : baseAdvice.caution];
 
         if (p.starIds.has("hoa_loc") || p.starIds.has("loc_ton") || p.starIds.has("luu_loc_ton")) {
-            advice.push(
-                "Có tín hiệu tụ lộc rõ rệt: nên chủ động nắm bắt cơ hội thương mại, đàm phán thu nhập hoặc mở rộng nguồn thu liên quan đến mảng này.",
-            );
+            advice.push("Có tín hiệu tụ tài lộc rõ: nên chủ động nắm cơ hội đàm phán thu nhập hoặc mở rộng nguồn thu.");
         }
         if (p.starIds.has("hoa_ky") || p.starIds.has("cu_mon") || p.starIds.has("quan_phu_bs")) {
             advice.push(
-                "Chú ý giao tiếp rõ ràng, minh bạch giấy tờ/thỏa thuận và tránh tranh luận cảm tính để không vướng thị phi ngoài ý muốn.",
+                "Chú ý giao tiếp minh bạch, rõ ràng giấy tờ thỏa thuận để tránh hiểu lầm hay thị phi ngoài ý muốn.",
             );
         }
         if (p.starIds.has("thien_ma") || p.starIds.has("luu_thien_ma")) {
             advice.push(
-                "Có năng lượng Dịch Mã (dịch chuyển): càng chủ động thay đổi phương pháp, di chuyển hoặc mở rộng phạm vi kết nối càng dễ có kết quả mới.",
+                "Có năng lượng dịch chuyển: càng chủ động đổi mới phương pháp hoặc đi ra ngoài mở rộng quan hệ càng thuận lợi.",
             );
         }
 
         const ttsText = [
-            `Luận giải chuyên sâu cung ${p.name} tại ${p.canChi}, điểm năng lượng ${p.score} trên 100, mức ${p.rating}.`,
+            `Luận giải chuyên sâu mảng ${pm.plain}, tức cung ${p.name}, đạt ${p.score} trên 100 điểm, mức ${p.rating}.`,
             overviewParts.join(" "),
-            `Điểm mạnh nổi bật: ${strengths.join(" ")}`,
+            `Điểm mạnh: ${strengths.join(" ")}`,
             `Điểm cần lưu ý: ${cautions.join(" ")}`,
             `Gợi ý thực tế: ${advice.join(" ")}`,
         ].join(" ");
 
         return {
             palace: p,
+            plainMeta: pm,
             related: { opp, t1, t2 },
             overview: overviewParts,
             strengths,
@@ -395,7 +458,7 @@
         };
     };
 
-    // ==================== 2. BẢN LUẬN GIẢI ĐỜI THƯỜNG 5 CHƯƠNG (CHO NGƯỜI MỚI) ====================
+    // ==================== 3. BẢN LUẬN GIẢI ĐỜI THƯỜNG 5 CHƯƠNG ====================
     const buildPlainReading = (chart) => {
         if (!chart) return null;
         const findPalace = (key) => chart.palaces.find((p) => p.key === key) || chart.palaces[0];
@@ -405,6 +468,7 @@
         const pTai = findPalace("tai_bach");
         const pDien = findPalace("dien_trach");
         const pPhuThe = findPalace("phu_the");
+        const pTuTuc = findPalace("tu_tuc");
         const pPhuc = findPalace("phuc_duc");
         const pDv = chart.palaces[chart.meta.activeDaiVanChi];
         const pTv = chart.palaces[chart.meta.activeTieuVanChi];
@@ -414,120 +478,126 @@
         const dTai = analyzePalaceDeep(chart, pTai.chiIdx);
         const dDien = analyzePalaceDeep(chart, pDien.chiIdx);
         const dPhuThe = analyzePalaceDeep(chart, pPhuThe.chiIdx);
-        const dPhuc = analyzePalaceDeep(chart, pPhuc.chiIdx);
+        const dTuTuc = analyzePalaceDeep(chart, pTuTuc.chiIdx);
 
         const m = chart.meta;
-        const patternLine = chart.patterns.length
-            ? `Lá số hội tụ các dấu ấn nổi bật: ${chart.patterns.map((pt) => pt.name).join(", ")}.`
-            : "Tổng thể lá số phát triển hài hòa, thiên về bền bỉ tích lũy từng bước.";
+        const dvPlain = getPalacePlainMeta(pDv.key).plain;
+        const tvPlain = getPalacePlainMeta(pTv.key).plain;
+        const thanPlain = getPalacePlainMeta(chart.palaces[m.thanPos].key).plain;
 
         const luuLocPalace = chart.palaces.find((p) => p.starIds.has("luu_loc_ton"));
         const luuMaPalace = chart.palaces.find((p) => p.starIds.has("luu_thien_ma"));
-        const luuTuePalace = chart.palaces.find((p) => p.starIds.has("luu_thai_tue"));
 
         const chapters = [
             {
                 id: "identity",
                 num: "01",
-                tag: "Bản sắc & Hậu vận",
-                title: "Con Người, Khí Chất & Nền Tảng Cuộc Đời",
+                icon: ICONS.menh,
+                tag: "Bản Thân & Khí Chất",
+                title: "Con Người, Tính Cách & Hướng Đi Sau Tuổi 30",
                 chiIdx: pMenh.chiIdx,
-                palaceLabel: `Cung Mệnh (${pMenh.canChi})`,
+                palaceLabel: `Bản Thân (Mệnh) • Sau 30t dồn về ${thanPlain}`,
                 score: pMenh.score,
                 rating: pMenh.rating,
                 paragraphs: [
-                    `Bạn thuộc tuổi ${m.yearCanChi} (${m.yinYangGender}), Bản Mệnh ${m.napAm} đi cùng ${m.cuc.name} — mối quan hệ ${m.menhCucRelation.label}. ${m.menhCucRelation.summary}`,
+                    `Bạn tuổi ${m.yearCanChi} (${m.yinYangGender}), Bản Mệnh ${m.napAm}. ${m.menhCucRelation.summary}`,
                     dMenh.overview.join(" "),
-                    `${m.thanCuNote} ${patternLine}`,
+                    m.thanCuNote,
                 ],
                 takeaway: dMenh.advice[0],
             },
             {
                 id: "career",
                 num: "02",
-                tag: "Công danh & Định hướng",
-                title: "Sự Nghiệp, Vị Thế & Con Đường Phát Triển",
+                icon: ICONS.quan_loc,
+                tag: "Công Danh & Sự Nghiệp",
+                title: "Con Đường Sự Nghiệp, Vị Thế & Thăng Tiến",
                 chiIdx: pQuan.chiIdx,
-                palaceLabel: `Cung Quan Lộc (${pQuan.canChi})`,
+                palaceLabel: `Sự Nghiệp (Quan Lộc • ${pQuan.canChi})`,
                 score: pQuan.score,
                 rating: pQuan.rating,
                 paragraphs: [
                     dQuan.overview.join(" "),
-                    `Thuận lợi nổi bật: ${dQuan.strengths[0]}`,
-                    `Thử thách cần quản trị: ${dQuan.cautions[0]}`,
+                    `Thế mạnh nổi bật: ${dQuan.strengths[0]}`,
+                    `Điểm cần giữ vững: ${dQuan.cautions[0]}`,
                 ],
                 takeaway: dQuan.advice[0],
             },
             {
                 id: "wealth",
                 num: "03",
-                tag: "Tiền bạc & Bất động sản",
-                title: "Tài Chính, Dòng Tiền & Khả Năng Tích Sản",
+                icon: ICONS.tai_bach,
+                tag: "Tiền Tài & Nhà Cửa",
+                title: "Thu Nhập, Quản Lý Tiền & Khả Năng Tích Sản",
                 chiIdx: pTai.chiIdx,
-                palaceLabel: `Tài Bạch (${pTai.score}đ) • Điền Trạch (${pDien.score}đ)`,
+                palaceLabel: `Tiền Tài (${pTai.score}đ) • Nhà Đất (${pDien.score}đ)`,
                 score: Math.round((pTai.score + pDien.score) / 2),
                 rating: pTai.score >= 68 ? "Tài khí khả quan" : "Cần quản trị kỹ",
                 paragraphs: [
                     `Về khả năng tạo dòng tiền: ${dTai.overview.join(" ")}`,
-                    `Về nhà cửa và tích lũy lâu dài (Điền Trạch — ${pDien.score}/100): ${dDien.overview[0]}`,
-                    `Lưu ý giữ tiền: ${dTai.cautions[0]}`,
+                    `Về nhà cửa và đất đai (${pDien.score}/100): ${dDien.overview[0]}`,
+                    `Lưu ý bảo toàn tài sản: ${dTai.cautions[0]}`,
                 ],
                 takeaway: dTai.advice[0],
             },
             {
-                id: "love",
+                id: "family",
                 num: "04",
-                tag: "Tình duyên & Tinh thần",
-                title: "Hôn Nhân, Gia Đạo & Đời Sống Tinh Thần",
+                icon: ICONS.phu_the,
+                tag: "Vợ Chồng, Con Cái & Gia Đình",
+                title: "Tình Duyên, Hôn Nhân, Con Cái & Phúc Khí Gia Đạo",
                 chiIdx: pPhuThe.chiIdx,
-                palaceLabel: `Phu Thê (${pPhuThe.score}đ) • Phúc Đức (${pPhuc.score}đ)`,
-                score: Math.round((pPhuThe.score + pPhuc.score) / 2),
-                rating: pPhuThe.score >= 68 ? "Hòa hợp, ấm áp" : "Cần thấu hiểu",
+                palaceLabel: `Vợ Chồng (${pPhuThe.score}đ) • Con Cái (${pTuTuc.score}đ) • Phúc Khí (${pPhuc.score}đ)`,
+                score: Math.round((pPhuThe.score + pTuTuc.score + pPhuc.score) / 3),
+                rating: pPhuThe.score >= 68 ? "Gia đạo ấm áp" : "Cần thấu hiểu",
                 paragraphs: [
-                    `Trong tình cảm và hôn nhân: ${dPhuThe.overview.join(" ")}`,
-                    `Về phúc khí dòng họ và nội tâm (Phúc Đức — ${pPhuc.score}/100): ${dPhuc.overview[0]}`,
-                    `Điểm cần vun đắp: ${dPhuThe.cautions[0]}`,
+                    `Về tình duyên và bạn đời: ${dPhuThe.overview.join(" ")}`,
+                    `Về đường con cái (${pTuTuc.score}/100): ${dTuTuc.overview[0]}`,
+                    `Lưu ý giữ lửa gia đình: ${dPhuThe.cautions[0]}`,
                 ],
                 takeaway: dPhuThe.advice[0],
             },
             {
                 id: "forecast",
                 num: "05",
-                tag: `Vận hạn ${m.viewYear} • ${m.tuoiMu} tuổi mụ`,
-                title: `Dự Báo Trọng Tâm Năm ${m.viewYear} (${m.viewYearCanChi})`,
+                icon: ICONS.luu,
+                tag: `Vận Hạn ${m.viewYear} • ${m.tuoiMu} Tuổi Mụ`,
+                title: `Bức Tranh Trọng Tâm Năm ${m.viewYear} (${m.viewYearCanChi})`,
                 chiIdx: pTv.chiIdx,
-                palaceLabel: `Đại Vận ${pDv.name} • Tiểu Vận ${pTv.name}`,
+                palaceLabel: `Chặng 10 năm: ${dvPlain} • Năm ${m.viewYear}: ${tvPlain}`,
                 score: pTv.score,
                 rating: pTv.rating,
                 paragraphs: [
-                    `Bạn đang đi trong chu kỳ Đại Vận 10 năm (${pDv.daiVanStart}–${pDv.daiVanEnd} tuổi) tại cung ${pDv.name} (${pDv.canChi}) — giai đoạn này mọi nỗ lực và bài học lớn xoay quanh chủ đề: ${pDv.role}`,
-                    `Riêng trong năm ${m.viewYear}, Tiểu Vận rơi vào cung ${pTv.name} (${pTv.score}/100, mức ${pTv.rating})${
-                        luuTuePalace ? `; Lưu Thái Tuế đặt trọng tâm chú ý tại cung ${luuTuePalace.name}` : ""
-                    }.`,
-                    `${luuLocPalace ? `Điểm sáng tài lộc (Lưu Lộc Tồn) nằm ở cung ${luuLocPalace.name}. ` : ""}${
+                    `Bạn đang đi trong chặng 10 năm (${pDv.daiVanStart}–${pDv.daiVanEnd} tuổi) gắn với chủ đề ${dvPlain} (cung ${pDv.name}) — ${pDv.role}`,
+                    `Riêng trong năm ${m.viewYear}, trọng tâm biến động rơi vào mảng ${tvPlain} (${pTv.score}/100, mức ${pTv.rating}).`,
+                    `${luuLocPalace ? `Điểm sáng tiền tài trong năm nằm ở mảng ${getPalacePlainMeta(luuLocPalace.key).plain}. ` : ""}${
                         luuMaPalace
-                            ? `Cơ hội dịch chuyển, đổi mới (Lưu Thiên Mã) xuất hiện tại cung ${luuMaPalace.name}.`
+                            ? `Cơ hội dịch chuyển hoặc thay đổi mới mở ra ở mảng ${getPalacePlainMeta(luuMaPalace.key).plain}.`
                             : ""
                     }`,
                 ],
-                takeaway: `Tập trung nguồn lực vào mảng ${pTv.name.toLowerCase()} và tận dụng cát khí của cung ${
-                    luuLocPalace ? luuLocPalace.name.toLowerCase() : pDv.name.toLowerCase()
-                } trong năm ${m.viewYear}.`,
+                takeaway: `Năm ${m.viewYear}, nên dồn sức cho mảng ${tvPlain.toLowerCase()} và tận dụng cát khí ở mảng ${
+                    luuLocPalace ? getPalacePlainMeta(luuLocPalace.key).plain.toLowerCase() : dvPlain.toLowerCase()
+                }.`,
             },
         ];
 
         const fullTtsText = [
-            `Bản luận giải Tử Vi dễ hiểu cho ${m.name}, tuổi ${m.yearCanChi}, ${m.napAm}, ${m.cuc.name}.`,
-            ...chapters.map(
-                (c) => `Phần ${c.num}: ${c.title}. ${c.paragraphs.join(" ")} Lời khuyên trọng tâm: ${c.takeaway}`,
-            ),
+            `Bản luận giải Tử Vi dễ hiểu cho ${m.name}, tuổi ${m.yearCanChi}, bản mệnh ${m.napAm}.`,
+            ...chapters.map((c) => `Phần ${c.num}: ${c.title}. ${c.paragraphs.join(" ")} Gợi ý thực tế: ${c.takeaway}`),
         ].join(" ");
 
-        return { chapters, fullTtsText };
+        return { pillars: buildCorePillars(chart), chapters, fullTtsText };
     };
 
     window.TuViNarrator = {
+        ICONS,
+        PALACE_PLAIN,
+        HOA_PLAIN,
         GUIDE_STEPS,
+        getPalacePlainMeta,
+        getPalaceOneLiner,
+        buildCorePillars,
         analyzePalaceDeep,
         buildPlainReading,
     };
