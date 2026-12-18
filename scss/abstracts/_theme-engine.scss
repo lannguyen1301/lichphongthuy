@@ -184,3 +184,23 @@ $zodiac-active-filters: (
         }
     }
 }
+
+// Bổ sung vào cuối file scss/abstracts/_theme-engine.scss
+// Hệ màu định danh Ngũ Hành & Lưu Niên dùng chung toàn site (dùng cho Tử Vi, Kinh Dịch, lịch...)
+:root {
+    --el-kim: #475569;
+    --el-moc: #15803d;
+    --el-thuy: #1d4ed8;
+    --el-hoa: #dc2626;
+    --el-tho: #b45309;
+    --el-luu: #7c3aed;
+
+    @media (prefers-color-scheme: dark) {
+        --el-kim: #cbd5e1;
+        --el-moc: #4ade80;
+        --el-thuy: #60a5fa;
+        --el-hoa: #f87171;
+        --el-tho: #fbbf24;
+        --el-luu: #c4b5fd;
+    }
+}

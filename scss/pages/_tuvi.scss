@@ -1,36 +1,48 @@
 // scss/pages/_tuvi.scss
-// Bento Tử Vi — Hệ nền tảng: Control Bar, Legend Ngũ Hành icon ngoài,
-// Bàn 12 cung Micro-Bento (Con Giáp + Icon cung + 2 ô Cát/Sát), Timeline 4x3 so le & Ring 10.8rem
+// Hệ nền tảng Bento Tử Vi — dùng token --el-* và --status-* từ abstracts/_theme-engine.scss
 @use "../abstracts" as abs;
 
 .tuvi-page {
-    --tv-kim: #475569;
-    --tv-moc: #15803d;
-    --tv-thuy: #1d4ed8;
-    --tv-hoa: #dc2626;
-    --tv-tho: #b45309;
-    --tv-luu: #7c3aed;
-
     padding-bottom: 4.8rem;
 
     .is-kim {
-        color: var(--tv-kim);
+        color: var(--el-kim);
     }
     .is-moc {
-        color: var(--tv-moc);
+        color: var(--el-moc);
     }
     .is-thuy {
-        color: var(--tv-thuy);
+        color: var(--el-thuy);
     }
     .is-hoa {
-        color: var(--tv-hoa);
+        color: var(--el-hoa);
     }
     .is-tho {
-        color: var(--tv-tho);
+        color: var(--el-tho);
     }
     .is-luu {
-        color: var(--tv-luu);
+        color: var(--el-luu);
     }
+}
+
+// ==================== GLIDER TRƯỢT DÙNG CHUNG CHO CÁC CỤM TAB ====================
+.tuvi-glider {
+    position: absolute;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    left: 0;
+    width: 0;
+    border-radius: 1rem;
+    background-color: var(--primary-color);
+    box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+    transform: translateX(0);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+    transition:
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
 }
 
 // ==================== 1. BENTO CONTROL BAR & COLLAPSIBLE FORM ====================
@@ -172,7 +184,7 @@
     }
 
     &--soft {
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg);
         border: 1px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
         color: var(--primary-color);
 
@@ -287,7 +299,10 @@
     font-size: 1.45rem;
     font-weight: 700;
     color: var(--text-color);
-    transition: var(--theme-transition);
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
 
     &:focus {
         border-color: var(--primary-color);
@@ -316,7 +331,10 @@
         border: 1px solid var(--border-color);
         color: var(--text-color);
         font-size: 1.5rem;
-        transition: var(--theme-transition);
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            color 0.2s ease;
 
         &:hover {
             border-color: var(--primary-color);
@@ -354,7 +372,7 @@
     }
 }
 
-// ==================== 2. STRIP ĐIỀU KHIỂN MẬT ĐỘ SAO & CHÚ THÍCH NGŨ HÀNH ====================
+// ==================== 2. STRIP ĐIỀU KHIỂN — KHÓA ĐỒNG NHẤT HEIGHT 3.8REM ====================
 .tuvi-strip {
     display: flex;
     align-items: center;
@@ -372,14 +390,16 @@
 }
 
 .tuvi-legend {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1.2rem;
-    padding: 0.65rem 1.4rem;
+    gap: 1.25rem;
+    min-height: 3.8rem;
+    padding: 0.55rem 1.5rem;
     border-radius: 99.9rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
+    box-sizing: border-box;
 
     &__item {
         display: inline-flex;
@@ -387,36 +407,87 @@
         gap: 0.5rem;
         font-size: 1.22rem;
         font-weight: 800;
+        line-height: 1;
     }
 
+    // Mask-image giúp cả 6 icon SVG tự nhận đúng màu --el-* của hành (Light & Dark Mode)
     &__ico {
-        width: 1.65rem;
-        height: 1.65rem;
-        object-fit: contain;
+        display: inline-block;
+        width: 1.6rem;
+        height: 1.6rem;
         flex-shrink: 0;
+        background-color: currentColor;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+
+        &--kim {
+            -webkit-mask-image: url("../icons/metal.svg");
+            mask-image: url("../icons/metal.svg");
+        }
+        &--moc {
+            -webkit-mask-image: url("../icons/wood.svg");
+            mask-image: url("../icons/wood.svg");
+        }
+        &--thuy {
+            -webkit-mask-image: url("../icons/water.svg");
+            mask-image: url("../icons/water.svg");
+        }
+        &--hoa {
+            -webkit-mask-image: url("../icons/fire.svg");
+            mask-image: url("../icons/fire.svg");
+        }
+        &--tho {
+            -webkit-mask-image: url("../icons/earth.svg");
+            mask-image: url("../icons/earth.svg");
+        }
+        &--luu {
+            -webkit-mask-image: url("../icons/sparkle.svg");
+            mask-image: url("../icons/sparkle.svg");
+        }
     }
 }
 
 .tuvi-density {
+    position: relative;
     display: inline-flex;
     align-items: center;
+    height: 3.8rem;
     padding: 0.3rem;
     border-radius: 99.9rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
+    box-sizing: border-box;
     gap: 0.25rem;
 
-    &__btn {
-        height: 3.1rem;
-        padding: 0 1.2rem;
+    .tuvi-glider {
         border-radius: 99.9rem;
-        font-size: 1.2rem;
+    }
+
+    &.has-glider {
+        .tuvi-glider {
+            opacity: 1;
+        }
+        .tuvi-density__btn.is-active {
+            background-color: transparent;
+        }
+    }
+
+    &__btn {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        padding: 0 1.35rem;
+        border-radius: 99.9rem;
+        font-size: 1.22rem;
         font-weight: 700;
         color: var(--text-muted);
+        white-space: nowrap;
         cursor: pointer;
-        transition:
-            background-color 0.2s ease,
-            color 0.2s ease;
+        transition: color 0.22s ease;
 
         &:hover {
             color: var(--primary-color);
@@ -430,14 +501,18 @@
 }
 
 .tuvi-chip-toggle {
-    height: 3.7rem;
-    padding: 0 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    height: 3.8rem;
+    padding: 0 1.35rem;
     border-radius: 99.9rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
-    font-size: 1.2rem;
+    box-sizing: border-box;
+    font-size: 1.22rem;
     font-weight: 700;
     color: var(--text-muted);
+    white-space: nowrap;
     cursor: pointer;
     transition:
         background-color 0.2s ease,
@@ -450,7 +525,7 @@
     }
 
     &.is-active {
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg);
         border-color: var(--primary-color);
         color: var(--primary-color);
     }
@@ -481,8 +556,8 @@
 
     &__btn {
         flex-shrink: 0;
-        height: 3.3rem;
-        padding: 0 1.15rem;
+        height: 3.4rem;
+        padding: 0 1.2rem;
         border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
@@ -491,6 +566,10 @@
         color: var(--text-muted);
         white-space: nowrap;
         cursor: pointer;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease;
 
         &.is-active {
             background-color: var(--primary-color);
@@ -605,7 +684,7 @@
     padding: 1.8rem;
     border-radius: 2rem;
     background:
-        radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--primary-color) 6%, transparent), transparent 70%),
+        radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--primary-color) 7%, transparent), transparent 68%),
         var(--body-bg);
     border: 1px solid var(--border-color);
 
@@ -637,13 +716,14 @@
         gap: 1rem;
     }
 
+    // Hạ độ đục kính mờ xuống 82% để nhìn xuyên nhẹ thấy sơ đồ Tam Hợp / Xung Chiếu
     &__glass {
         padding: 1.2rem 1.4rem;
         border-radius: 1.5rem;
-        background-color: color-mix(in srgb, var(--body-bg) 90%, transparent);
-        border: 1px solid color-mix(in srgb, var(--border-color) 85%, transparent);
-        backdrop-filter: blur(6px);
-        box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--shadow-color) 65%, transparent);
+        background-color: color-mix(in srgb, var(--body-bg) 82%, transparent);
+        border: 1px solid color-mix(in srgb, var(--border-color) 82%, transparent);
+        backdrop-filter: blur(5px);
+        box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--shadow-color) 55%, transparent);
     }
 
     &__head {
@@ -677,7 +757,7 @@
     }
 
     &__chip {
-        padding: 0.25rem 0.9rem;
+        padding: 0.28rem 0.9rem;
         border-radius: 99.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
@@ -686,7 +766,7 @@
         color: var(--text-color);
 
         &--accent {
-            background-color: var(--primary-soft-bg, var(--bg-surface));
+            background-color: var(--primary-soft-bg);
             border-color: color-mix(in srgb, var(--primary-color) 45%, transparent);
             color: var(--primary-color);
         }
@@ -709,7 +789,7 @@
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.3rem 0.8rem;
+        padding: 0.3rem 0.85rem;
         border-radius: 99.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
@@ -734,17 +814,56 @@
             color: var(--primary-color);
         }
     }
+
+    // Dải chú thích trực tiếp đường tia Tam Hợp & Xung Chiếu
+    &__ray-legend {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.2rem;
+        padding-top: 0.7rem;
+        border-top: 1px dashed var(--border-color);
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: var(--text-muted);
+
+        @include abs.screen(lg) {
+            display: none;
+        }
+    }
+
+    &__ray-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+
+        strong {
+            color: var(--text-color);
+        }
+    }
+
+    &__ray-swatch {
+        display: inline-block;
+        width: 2rem;
+        height: 0;
+        border-top: 2px dashed var(--primary-color);
+
+        &--opp {
+            border-top-color: var(--color-danger);
+        }
+    }
 }
 
-// Ô CUNG TỬ VI MICRO-BENTO (Huy hiệu Con Giáp + Khối Chính Tinh + 2 Ô phụ Cát/Sát)
+// Ô CUNG TỬ VI MICRO-BENTO (1 hàng "Cha Mẹ - Phụ Mẫu" + pill "ĐV: 12–21 tuổi" + Footer thoáng)
 .tuvi-palace {
     position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 24rem;
-    padding: 1.1rem;
+    gap: 0.8rem;
+    min-height: 26rem;
+    padding: 1.15rem;
     border-radius: 1.9rem;
     background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
@@ -763,115 +882,126 @@
     &.is-selected {
         border-color: var(--primary-color);
         box-shadow:
-            0 0 0 2.5px var(--primary-soft-bg, rgba(245, 158, 11, 0.22)),
+            0 0 0 2.5px var(--primary-soft-bg),
             0 1rem 2.2rem var(--shadow-color);
         z-index: 2;
     }
 
     &.is-opposite {
-        border-color: color-mix(in srgb, #ef4444 65%, var(--border-color));
-        background-color: color-mix(in srgb, #ef4444 2.5%, var(--body-bg));
+        border-color: var(--status-bad-border);
+        background-color: color-mix(in srgb, var(--color-danger) 3%, var(--body-bg));
     }
 
     &.is-triad {
-        border-color: color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
+        border-color: color-mix(in srgb, var(--primary-color) 52%, var(--border-color));
         background-color: color-mix(in srgb, var(--primary-color) 3%, var(--body-bg));
     }
 
     @include abs.screen(sm) {
         min-height: auto;
-        padding: 1.2rem;
+        padding: 1.25rem;
     }
 
     &__head {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
+        display: flex;
+        flex-direction: column;
         gap: 0.5rem;
     }
 
-    &__zodiac {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        padding: 0.25rem 0.6rem 0.25rem 0.35rem;
-        border-radius: 99.9rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        font-size: 1.08rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        white-space: nowrap;
-
-        img {
-            width: 1.75rem;
-            height: 1.75rem;
-            object-fit: contain;
-            filter: var(--zodiac-filter);
-        }
-    }
-
-    &__plain-wrap {
+    &__head-top {
         display: flex;
-        flex-direction: column;
         align-items: center;
-        line-height: 1.18;
-        min-width: 0;
+        justify-content: space-between;
+        gap: 0.5rem;
     }
 
-    &__plain-row {
+    &__title-line {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        max-width: 100%;
+        gap: 0.45rem;
+        min-width: 0;
+        flex: 1 1 auto;
     }
 
     &__ico {
-        width: 1.55rem;
-        height: 1.55rem;
+        width: 1.6rem;
+        height: 1.6rem;
         object-fit: contain;
         filter: var(--zodiac-filter);
         flex-shrink: 0;
     }
 
     &__name {
-        font-size: 1.32rem;
+        font-size: 1.28rem;
         font-weight: 800;
         color: var(--text-color);
         white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        .tuvi-palace__classical {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
     }
 
     &.is-menh &__name {
         color: var(--primary-color);
     }
 
-    &__than-tag {
-        padding: 0.1rem 0.45rem;
+    &__zodiac {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        flex-shrink: 0;
+        padding: 0.25rem 0.65rem 0.25rem 0.35rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-color);
-        color: #ffffff;
-        font-size: 0.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.12rem;
         font-weight: 800;
-        line-height: 1.3;
+        color: var(--text-muted);
+        white-space: nowrap;
+
+        img {
+            width: 1.65rem;
+            height: 1.65rem;
+            object-fit: contain;
+            filter: var(--zodiac-filter);
+        }
     }
 
-    &__classical {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+    &__head-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem;
+        flex-wrap: wrap;
     }
 
     &__daivan {
-        padding: 0.2rem 0.65rem;
+        display: inline-flex;
+        align-items: center;
+        padding: 0.22rem 0.75rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
-        font-size: 1.1rem;
+        background-color: var(--primary-soft-bg);
+        font-size: 1.12rem;
         font-weight: 800;
         color: var(--primary-color);
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
+    }
+
+    &__than-tag {
+        padding: 0.18rem 0.65rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        line-height: 1.25;
     }
 
     &__chinh {
@@ -880,25 +1010,25 @@
         align-items: center;
         justify-content: center;
         gap: 0.15rem;
-        min-height: 4.8rem;
-        padding: 0.6rem 0.7rem;
-        border-radius: 1.3rem;
+        min-height: 5rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: 1.35rem;
         background-color: var(--bg-surface);
         border: 1px solid color-mix(in srgb, var(--border-color) 75%, transparent);
         text-align: center;
     }
 
     &.is-selected &__chinh {
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg);
         border-color: color-mix(in srgb, var(--primary-color) 35%, transparent);
     }
 
     &__vcd {
-        font-size: 1.15rem;
+        font-size: 1.16rem;
         font-weight: 700;
         font-style: italic;
         color: var(--text-muted);
-        opacity: 0.85;
+        opacity: 0.88;
     }
 
     &__body {
@@ -912,33 +1042,33 @@
         display: flex;
         flex-direction: column;
         align-items: flex-start;
-        gap: 0.2rem;
+        gap: 0.22rem;
         min-width: 0;
-        padding: 0.6rem 0.65rem;
-        border-radius: 1.15rem;
+        padding: 0.65rem 0.7rem;
+        border-radius: 1.2rem;
 
         &--good {
-            background-color: color-mix(in srgb, #16a34a 4.5%, var(--bg-surface));
-            border: 1px solid color-mix(in srgb, #16a34a 14%, transparent);
+            background-color: color-mix(in srgb, var(--status-good-bg) 55%, var(--bg-surface));
+            border: 1px solid color-mix(in srgb, var(--status-good-border) 55%, transparent);
         }
 
         &--challenge {
-            background-color: color-mix(in srgb, #ef4444 4%, var(--bg-surface));
-            border: 1px solid color-mix(in srgb, #ef4444 12%, transparent);
+            background-color: color-mix(in srgb, var(--status-bad-bg) 55%, var(--bg-surface));
+            border: 1px solid color-mix(in srgb, var(--status-bad-border) 48%, transparent);
         }
     }
 
     &__col-empty {
-        font-size: 1.05rem;
+        font-size: 1.1rem;
         color: var(--text-muted);
-        opacity: 0.5;
+        opacity: 0.55;
     }
 
     &__foot {
         display: flex;
         flex-direction: column;
-        gap: 0.45rem;
-        padding-top: 0.25rem;
+        gap: 0.5rem;
+        padding-top: 0.2rem;
     }
 
     &__badges {
@@ -946,53 +1076,56 @@
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 0.35rem;
+        gap: 0.4rem;
     }
 
     &__tag {
-        padding: 0.14rem 0.6rem;
+        padding: 0.22rem 0.75rem;
         border-radius: 99.9rem;
-        font-size: 0.98rem;
+        font-size: 1.06rem;
         font-weight: 800;
-        letter-spacing: 0.03em;
+        letter-spacing: 0.02em;
 
         &--tuan {
-            background-color: rgba(30, 41, 59, 0.1);
-            color: #1e293b;
+            background-color: color-mix(in srgb, var(--text-color) 10%, transparent);
+            color: var(--text-color);
         }
 
         &--triet {
-            background-color: rgba(220, 38, 38, 0.12);
-            color: #b91c1c;
+            background-color: var(--status-bad-bg);
+            color: var(--status-bad-text);
         }
 
         &--han {
-            background-color: rgba(124, 58, 237, 0.12);
-            color: var(--tv-luu);
+            background-color: color-mix(in srgb, var(--el-luu) 14%, transparent);
+            color: var(--el-luu);
         }
     }
 
+    // Footer rõ ràng, nâng chiều cao và cỡ chữ dễ nhìn hơn
     &__foot-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.4rem;
-        padding: 0.35rem 0.65rem;
-        border-radius: 0.95rem;
+        gap: 0.5rem;
+        min-height: 3.6rem;
+        padding: 0.5rem 0.85rem;
+        border-radius: 1.1rem;
         background-color: var(--bg-surface);
-        font-size: 1.05rem;
+        border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+        font-size: 1.16rem;
         font-weight: 700;
         color: var(--text-muted);
     }
 
     &__ts {
-        padding: 0.1rem 0.55rem;
+        padding: 0.24rem 0.75rem;
         border-radius: 99.9rem;
         background-color: var(--body-bg);
         border: 1px solid var(--border-color);
-        font-size: 1rem;
+        font-size: 1.12rem;
         font-weight: 700;
-        color: var(--text-muted);
+        color: var(--text-color);
     }
 }
 
@@ -1001,7 +1134,7 @@
     align-items: baseline;
     gap: 0.2rem;
     max-width: 100%;
-    padding: 0.08rem 0.28rem;
+    padding: 0.1rem 0.3rem;
     border-radius: 0.45rem;
     text-align: left;
     line-height: 1.28;
@@ -1014,32 +1147,32 @@
     }
 
     &--chinh {
-        font-size: 1.4rem;
+        font-size: 1.42rem;
         font-weight: 800;
         justify-content: center;
     }
 
     &--sub {
-        font-size: 1.14rem;
+        font-size: 1.15rem;
         font-weight: 700;
     }
 
     &--minor {
-        font-size: 1.06rem;
+        font-size: 1.08rem;
         font-weight: 600;
         opacity: 0.85;
     }
 
     &--luu {
-        font-size: 1.08rem;
+        font-size: 1.1rem;
         font-weight: 800;
         font-style: italic;
     }
 
     &__bright {
-        font-size: 0.95rem;
+        font-size: 0.96rem;
         font-weight: 800;
-        opacity: 0.82;
+        opacity: 0.85;
     }
 }
 
@@ -1102,7 +1235,7 @@
         width: fit-content;
         padding: 0.25rem 0.9rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg);
         color: var(--primary-color);
         font-size: 1.15rem;
         font-weight: 800;
@@ -1170,7 +1303,7 @@
     &__badge {
         padding: 0.35rem 1.05rem;
         border-radius: 99.9rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg);
         border: 1px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
         font-size: 1.2rem;
         font-weight: 800;
@@ -1179,7 +1312,7 @@
     }
 }
 
-// TIMELINE 12 ĐẠI VẬN: LƯỚI BENTO 4 CỘT × 3 HÀNG SO LE (KHÔNG SCROLLBAR)
+// TIMELINE 12 ĐẠI VẬN: LƯỚI BENTO 4×3 SO LE
 .tuvi-timeline {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1218,6 +1351,10 @@
         @media (min-width: 992px) {
             &:nth-child(even) {
                 transform: translateY(1rem);
+
+                &:hover {
+                    transform: translateY(0.7rem);
+                }
             }
         }
 
@@ -1232,13 +1369,13 @@
         }
 
         &.is-current {
-            border-color: var(--tv-luu);
-            background-color: color-mix(in srgb, var(--tv-luu) 6%, var(--body-bg));
+            border-color: var(--el-luu);
+            background-color: color-mix(in srgb, var(--el-luu) 7%, var(--body-bg));
         }
 
         &.is-selected {
             border-color: var(--primary-color);
-            background-color: var(--primary-soft-bg, var(--body-bg));
+            background-color: var(--primary-soft-bg);
             box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
         }
     }
@@ -1268,10 +1405,10 @@
         font-variant-numeric: tabular-nums;
 
         &.is-high {
-            color: #16a34a;
+            color: var(--color-success);
         }
         &.is-low {
-            color: #ea580c;
+            color: var(--color-warning);
         }
     }
 
@@ -1293,8 +1430,8 @@
         border: 1px solid var(--border-color);
 
         img {
-            width: 1.9rem;
-            height: 1.9rem;
+            width: 1.95rem;
+            height: 1.95rem;
             object-fit: contain;
             filter: var(--zodiac-filter);
             transition: transform 0.25s ease;
@@ -1312,7 +1449,7 @@
     &__meta {
         display: block;
         margin-top: 0.15rem;
-        font-size: 1.12rem;
+        font-size: 1.14rem;
         font-weight: 600;
         color: var(--text-muted);
     }
@@ -1329,13 +1466,13 @@
             height: 100%;
             border-radius: 99.9rem;
             background-color: var(--primary-color);
-            transition: width 0.5s ease;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 
             &.is-high {
-                background-color: #16a34a;
+                background-color: var(--color-success);
             }
             &.is-low {
-                background-color: #ea580c;
+                background-color: var(--color-warning);
             }
         }
     }
@@ -1387,10 +1524,10 @@
         --ring-color: var(--primary-color);
 
         &.is-high {
-            --ring-color: #16a34a;
+            --ring-color: var(--color-success);
         }
         &.is-low {
-            --ring-color: #ea580c;
+            --ring-color: var(--color-warning);
         }
 
         svg {
@@ -1586,16 +1723,16 @@
     border-left-width: 4px;
 
     &--good {
-        border-left-color: #16a34a;
+        border-left-color: var(--color-success);
     }
     &--special {
         border-left-color: var(--primary-color);
     }
     &--caution {
-        border-left-color: #dc2626;
+        border-left-color: var(--color-danger);
     }
     &--neutral {
-        border-left-color: #64748b;
+        border-left-color: var(--el-kim);
     }
 
     &__name {
@@ -1652,12 +1789,12 @@
         transition: border-color 0.2s ease;
 
         strong {
-            color: var(--tv-luu);
+            color: var(--el-luu);
             font-weight: 800;
         }
 
         &:hover {
-            border-color: var(--tv-luu);
+            border-color: var(--el-luu);
         }
     }
 }
@@ -1675,7 +1812,7 @@
     &__backdrop {
         position: absolute;
         inset: 0;
-        background-color: var(--overlay-bg, rgba(15, 23, 42, 0.5));
+        background-color: var(--overlay-bg);
         backdrop-filter: blur(5px);
     }
 
@@ -1691,7 +1828,7 @@
         border-radius: 2.2rem;
         background-color: var(--body-bg);
         border: 1.5px solid var(--border-color);
-        box-shadow: 0 2rem 5rem rgba(15, 23, 42, 0.25);
+        box-shadow: 0 2rem 5rem var(--shadow-color);
     }
 
     &__head {
@@ -1772,7 +1909,7 @@
     &__context {
         padding: 1.15rem 1.4rem;
         border-radius: 1.4rem;
-        background-color: var(--primary-soft-bg, var(--bg-surface));
+        background-color: var(--primary-soft-bg);
         border-left: 4px solid var(--primary-color);
         font-size: 1.34rem;
         line-height: 1.55;
@@ -1813,7 +1950,8 @@
     .tuvi-control,
     .tuvi-strip,
     .tuvi-palace-pills,
-    .tuvi-timeline-card {
+    .tuvi-timeline-card,
+    .tuvi-glider {
         display: none !important;
     }
 
