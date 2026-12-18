@@ -839,8 +839,16 @@
             ].join("");
 
             const tags = [];
-            if (p.hasTuan) tags.push(`<span class="tuvi-palace__tag tuvi-palace__tag--tuan">Tuần</span>`);
-            if (p.hasTriet) tags.push(`<span class="tuvi-palace__tag tuvi-palace__tag--triet">Triệt</span>`);
+            if (p.hasTuan) {
+                tags.push(
+                    `<button type="button" class="tuvi-palace__tag tuvi-palace__tag--tuan" data-tuvi-star="tuan" data-tuvi-star-chi="${p.chiIdx}">Tuần</button>`,
+                );
+            }
+            if (p.hasTriet) {
+                tags.push(
+                    `<button type="button" class="tuvi-palace__tag tuvi-palace__tag--triet" data-tuvi-star="triet" data-tuvi-star-chi="${p.chiIdx}">Triệt</button>`,
+                );
+            }
             if (p.chiIdx === chart.meta.activeDaiVanChi)
                 tags.push(`<span class="tuvi-palace__tag tuvi-palace__tag--han">Chặng 10 năm</span>`);
             if (p.chiIdx === chart.meta.activeTieuVanChi)
@@ -1354,6 +1362,20 @@
 
         syncFormUI();
         rebuildChart();
+
+        window.TTS_PAGE_PROVIDER = () => {
+            if (!currentChart) return null;
+            const text =
+                activeViewMode === "plain" && currentPlainReading
+                    ? currentPlainReading.fullTtsText
+                    : currentChart.overviewTtsText;
+            return {
+                title: `Lá số Tử Vi ${currentChart.meta.name}`,
+                text,
+                audioKey: "",
+            };
+        };
+
         switchViewMode("plain");
         switchSideTab("patterns");
         if (hasSavedOrShared) setFormExpanded(false);

@@ -30,7 +30,9 @@
         if (typeof hourInput === "number" && Number.isFinite(hourInput)) {
             return mod12(Math.floor(hourInput));
         }
-        const key = String(hourInput || "").trim().toLowerCase();
+        const key = String(hourInput || "")
+            .trim()
+            .toLowerCase();
         const idx = HOUR_KEYS.indexOf(key);
         if (idx !== -1) return idx;
         const parsed = Number(key);
@@ -39,12 +41,36 @@
 
     // Bảng Ngũ Hành Nạp Âm (60 Hoa Giáp -> hành kim/moc/thuy/hoa/tho)
     const NAP_AM_ELEMENT_BY_PAIR = [
-        "kim", "hoa", "moc", "tho", "kim",
-        "hoa", "thuy", "tho", "kim", "moc",
-        "thuy", "tho", "hoa", "moc", "thuy",
-        "kim", "hoa", "moc", "tho", "kim",
-        "hoa", "thuy", "tho", "kim", "moc",
-        "thuy", "tho", "hoa", "moc", "thuy",
+        "kim",
+        "hoa",
+        "moc",
+        "tho",
+        "kim",
+        "hoa",
+        "thuy",
+        "tho",
+        "kim",
+        "moc",
+        "thuy",
+        "tho",
+        "hoa",
+        "moc",
+        "thuy",
+        "kim",
+        "hoa",
+        "moc",
+        "tho",
+        "kim",
+        "hoa",
+        "thuy",
+        "tho",
+        "kim",
+        "moc",
+        "thuy",
+        "tho",
+        "hoa",
+        "moc",
+        "thuy",
     ];
 
     const ELEMENT_TO_CUC = { thuy: 2, moc: 3, kim: 4, tho: 5, hoa: 6 };
@@ -90,27 +116,49 @@
         return {
             code: "cuc_khac_menh",
             label: "Cục Khắc Mệnh",
-            summary: "Thời cuộc hay tạo áp lực và thử thách rèn luyện; cần linh hoạt thích nghi và chọn đúng thời điểm.",
+            summary:
+                "Thời cuộc hay tạo áp lực và thử thách rèn luyện; cần linh hoạt thích nghi và chọn đúng thời điểm.",
         };
     };
 
     // ==================== BẢNG TRA CHUẨN NAM PHÁI ====================
     // Mệnh Chủ theo Chi cung Mệnh (0=Tý .. 11=Hợi)
     const MENH_CHU_BY_CHI = [
-        "Tham Lang", "Cự Môn", "Lộc Tồn", "Văn Khúc", "Liêm Trinh", "Vũ Khúc",
-        "Phá Quân", "Vũ Khúc", "Liêm Trinh", "Văn Khúc", "Lộc Tồn", "Cự Môn",
+        "Tham Lang",
+        "Cự Môn",
+        "Lộc Tồn",
+        "Văn Khúc",
+        "Liêm Trinh",
+        "Vũ Khúc",
+        "Phá Quân",
+        "Vũ Khúc",
+        "Liêm Trinh",
+        "Văn Khúc",
+        "Lộc Tồn",
+        "Cự Môn",
     ];
 
     // Thân Chủ theo Chi năm sinh (0=Tý .. 11=Hợi) — Nam Phái chuẩn
     const THAN_CHU_BY_CHI = [
-        "Linh Tinh", "Thiên Tướng", "Thiên Lương", "Thiên Đồng", "Văn Xương", "Thiên Cơ",
-        "Hỏa Tinh", "Thiên Tướng", "Thiên Lương", "Thiên Đồng", "Văn Xương", "Thiên Cơ",
+        "Linh Tinh",
+        "Thiên Tướng",
+        "Thiên Lương",
+        "Thiên Đồng",
+        "Văn Xương",
+        "Thiên Cơ",
+        "Hỏa Tinh",
+        "Thiên Tướng",
+        "Thiên Lương",
+        "Thiên Đồng",
+        "Văn Xương",
+        "Thiên Cơ",
     ];
 
     // Các bảng theo Can năm sinh (0=Giáp .. 9=Quý)
     const LOC_TON_BY_CAN = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
-    const THIEN_KHOI_BY_CAN = [1, 0, 11, 11, 1, 0, 6, 6, 3, 3];
-    const THIEN_VIET_BY_CAN = [7, 8, 9, 9, 7, 8, 2, 2, 5, 5];
+    // Chuẩn Nam Phái Tân Biên: "Giáp Mậu Canh ngưu dương (Sửu 1 / Mùi 7), Lục Tân phùng mã hổ (Ngọ 6 / Dần 2)"
+    const THIEN_KHOI_BY_CAN = [1, 0, 11, 11, 1, 0, 1, 6, 3, 3];
+    const THIEN_VIET_BY_CAN = [7, 8, 9, 9, 7, 8, 7, 2, 5, 5];
     const THIEN_QUAN_BY_CAN = [7, 4, 5, 2, 3, 9, 11, 9, 10, 6];
     const THIEN_PHUC_BY_CAN = [9, 8, 0, 11, 3, 2, 6, 5, 6, 5];
     const LUU_HA_BY_CAN = [9, 10, 7, 8, 5, 6, 4, 3, 11, 2];
@@ -132,18 +180,48 @@
     ];
 
     const VONG_BAC_SI = [
-        "bac_si", "luc_si", "thanh_long", "tieu_hao", "tuong_quan", "tau_thu",
-        "phi_liem", "hy_than", "benh_phu", "dai_hao", "phuc_binh", "quan_phu_bs",
+        "bac_si",
+        "luc_si",
+        "thanh_long",
+        "tieu_hao",
+        "tuong_quan",
+        "tau_thu",
+        "phi_liem",
+        "hy_than",
+        "benh_phu",
+        "dai_hao",
+        "phuc_binh",
+        "quan_phu_bs",
     ];
 
     const VONG_THAI_TUE = [
-        "thai_tue", "thieu_duong", "tang_mon", "thieu_am", "quan_phu_tt", "tu_phu",
-        "tue_pha", "long_duc", "bach_ho", "phuc_duc_star", "dieu_khach", "truc_phu",
+        "thai_tue",
+        "thieu_duong",
+        "tang_mon",
+        "thieu_am",
+        "quan_phu_tt",
+        "tu_phu",
+        "tue_pha",
+        "long_duc",
+        "bach_ho",
+        "phuc_duc_star",
+        "dieu_khach",
+        "truc_phu",
     ];
 
     const VONG_TRUONG_SINH = [
-        "truong_sinh", "moc_duc", "quan_doi", "lam_quan", "de_vuong", "suy",
-        "benh_ts", "tu_ts", "mo_ts", "tuyet_ts", "thai_ts", "duong_ts",
+        "truong_sinh",
+        "moc_duc",
+        "quan_doi",
+        "lam_quan",
+        "de_vuong",
+        "suy",
+        "benh_ts",
+        "tu_ts",
+        "mo_ts",
+        "tuyet_ts",
+        "thai_ts",
+        "duong_ts",
     ];
 
     // Âm Sát theo tháng Âm lịch (1..12)
@@ -225,8 +303,7 @@
         const countInTamPhuong = (ids) => ids.filter((id) => hasInTamPhuong(id)).length;
 
         const menhChinhIds = menhPalace.chinhTinh.map((s) => s.id);
-        const effectiveChinhIds =
-            menhChinhIds.length > 0 ? menhChinhIds : oppPalace.chinhTinh.map((s) => s.id);
+        const effectiveChinhIds = menhChinhIds.length > 0 ? menhChinhIds : oppPalace.chinhTinh.map((s) => s.id);
 
         // 1. Mệnh Vô Chính Diệu
         if (menhChinhIds.length === 0) {
@@ -295,12 +372,7 @@
         }
 
         // 6. Nhật Nguyệt Tịnh Minh / Minh Châu Xuất Hải
-        if (
-            hasInPalace(3, "thai_duong") &&
-            hasInPalace(11, "thai_am") &&
-            menhPos === 7 &&
-            menhChinhIds.length === 0
-        ) {
+        if (hasInPalace(3, "thai_duong") && hasInPalace(11, "thai_am") && menhPos === 7 && menhChinhIds.length === 0) {
             patterns.push({
                 id: "minh_chau_xuat_hai",
                 name: "Minh Châu Xuất Hải",
@@ -330,10 +402,7 @@
         }
 
         // 9. Lộc Mã Giao Trì
-        if (
-            hasInTamPhuong("thien_ma") &&
-            (hasInTamPhuong("loc_ton") || hasInTamPhuong("hoa_loc"))
-        ) {
+        if (hasInTamPhuong("thien_ma") && (hasInTamPhuong("loc_ton") || hasInTamPhuong("hoa_loc"))) {
             patterns.push({
                 id: "loc_ma_giao_tri",
                 name: "Lộc Mã Giao Trì",
@@ -344,7 +413,12 @@
 
         // 10. Tả Hữu / Xương Khúc / Khôi Việt giáp hoặc hội Mệnh
         const lucCatCount = countInTamPhuong([
-            "ta_phu", "huu_bat", "van_xuong", "van_khuc", "thien_khoi", "thien_viet",
+            "ta_phu",
+            "huu_bat",
+            "van_xuong",
+            "van_khuc",
+            "thien_khoi",
+            "thien_viet",
         ]);
         if (lucCatCount >= 4) {
             patterns.push({
@@ -390,7 +464,13 @@
 
         // 14. Lưu ý Lục Sát / Hóa Kỵ hội nhiều
         const satCount = countInTamPhuong([
-            "kinh_duong", "da_la", "hoa_tinh", "linh_tinh", "dia_khong", "dia_kiep", "hoa_ky",
+            "kinh_duong",
+            "da_la",
+            "hoa_tinh",
+            "linh_tinh",
+            "dia_khong",
+            "dia_kiep",
+            "hoa_ky",
         ]);
         if (satCount >= 4) {
             patterns.push({
@@ -428,13 +508,17 @@
 
         palace.catTinh.forEach((s) => {
             if (["hoa_loc", "hoa_quyen", "hoa_khoa", "loc_ton"].includes(s.id)) score += 6;
-            else if (["ta_phu", "huu_bat", "van_xuong", "van_khuc", "thien_khoi", "thien_viet", "thien_ma"].includes(s.id)) score += 4;
+            else if (
+                ["ta_phu", "huu_bat", "van_xuong", "van_khuc", "thien_khoi", "thien_viet", "thien_ma"].includes(s.id)
+            )
+                score += 4;
             else score += 1.5;
         });
 
         palace.satTinh.forEach((s) => {
             if (["dia_khong", "dia_kiep", "hoa_ky"].includes(s.id)) score -= s.brightness === "D" ? 3 : 6;
-            else if (["kinh_duong", "da_la", "hoa_tinh", "linh_tinh"].includes(s.id)) score -= s.brightness === "M" || s.brightness === "D" ? 2 : 5;
+            else if (["kinh_duong", "da_la", "hoa_tinh", "linh_tinh"].includes(s.id))
+                score -= s.brightness === "M" || s.brightness === "D" ? 2 : 5;
             else score -= 1.5;
         });
 
@@ -649,8 +733,8 @@
         placeStar("dia_khong", 11 - hourChiIdx);
         placeStar("thai_phu", 6 + hourChiIdx);
         placeStar("phong_cao", 2 + hourChiIdx);
-        placeStar("hoa_tinh", thGroup.hoaStart + hourChiIdx);
-        placeStar("linh_tinh", thGroup.linhStart + hourChiIdx);
+        placeStar("hoa_tinh", thGroup.hoaStart + hourChiIdx * dir);
+        placeStar("linh_tinh", thGroup.linhStart - hourChiIdx * dir);
 
         // ==================== AN SAO THEO NGÀY SINH (4 sao) ====================
         placeStar("tam_thai", taPhuPos + lunarDay - 1);

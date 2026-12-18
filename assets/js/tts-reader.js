@@ -1,8 +1,7 @@
 // assets/js/tts-reader.js
-// Trình Đọc Luận Giải Bằng Giọng Nói (2 Giọng Nữ: Hoài My / Nam: Nam Minh — Lai 2 Tầng):
-// - Tầng 1: Phát file MP3/Opus giọng Neural tạo sẵn (qua api/audio-manifest.json, không gây 404 khi chưa có file)
-// - Tầng 2: Web Speech API nâng cấp (lọc giọng Nam/Nữ, chuẩn hóa số La Mã & ngày tháng, ngắt câu tự nhiên)
-// - Mobile (<= 767.98px): Gom gọn thành nút tròn sóng âm, chạm để bung bộ điều khiển
+// Trình Đọc Luận Giải Bằng Giọng Nói (2 Giọng Nữ: Hoài My / Nam: Nam Minh — Lai 2 Tầng)
+// Đã vá: đổi giọng Nam/Nữ chính xác kể cả khi máy chỉ có 1 giọng Việt, nhớ đúng kịch bản & chunk đang đọc,
+// chống kẹt speechSynthesis trên Chrome/Edge và hỗ trợ hook TTS_PAGE_PROVIDER + Modal Tử Vi.
 (() => {
     const RATE_STORAGE_KEY = "lpt_tts_rate_v1";
     const GENDER_STORAGE_KEY = "lpt_tts_voice_gender_v1";
@@ -14,17 +13,17 @@
         typeof window.SpeechSynthesisUtterance !== "undefined";
 
     let savedRate = 1.0;
-    let savedGender = "female"; // "female" (Hoài My) | "male" (Nam Minh)
+    let savedGender = "female";
     try {
         const parsedRate = Number(localStorage.getItem(RATE_STORAGE_KEY));
         if (RATES.includes(parsedRate)) savedRate = parsedRate;
         const parsedGender = localStorage.getItem(GENDER_STORAGE_KEY);
         if (parsedGender === "male" || parsedGender === "female") savedGender = parsedGender;
     } catch {
-        // Bỏ qua nếu trình duyệt chặn localStorage
+        // ignore
     }
 
-    let state = {
+    const state = {
         mode: "idle", // "idle" | "audio" | "speech"
         status: "idle", // "idle" | "speaking" | "paused"
         chunks: [],
@@ -32,17 +31,19 @@
         rate: savedRate,
         gender: savedGender,
         voice: null,
+        voiceIsNativeMale: false,
         hasViVoice: false,
         hasMatchedGenderVoice: false,
         title: "",
+        lastScript: null, // { text, title, audioKey }
         mobileExpanded: false,
     };
 
     let dockEl = null;
     let statusHideTimer = null;
+    let speakDelayTimer = null;
     let speakSessionId = 0;
 
-    // Tài nguyên tầng 1 (HTML5 Audio + Manifest)
     let audioPlayer = null;
     let audioManifestCache = null;
     let audioManifestPromise = null;
@@ -102,48 +103,57 @@
         return "";
     };
 
-    // ==================== 1. CHỌN GIỌNG TIẾNG VIỆT (NỮ HOÀI MY / NAM MINH) ====================
+    // ==================== 1. CHỌN GIỌNG TIẾNG VIỆT (CHUẨN PHÂN BIỆT NAM / NỮ) ====================
+    const isMaleVoiceName = (name) => /namminh|nam minh|\b(an|minh|nam|male|man)\b/i.test(name || "");
+    const isFemaleVoiceName = (name) =>
+        /hoaimy|hoai my|google ti[eế]ng vi[eệ]t|\b(linh|mai|lan|huong|female|woman|nu)\b/i.test(name || "");
+
     const pickVietnameseVoice = (gender = state.gender) => {
         if (!isSpeechSupported) return null;
         const voices = window.speechSynthesis.getVoices() || [];
         if (!voices.length) return null;
 
-        const viVoices = voices.filter((v) => /^vi([-_]|$)/i.test(v.lang || ""));
+        const viVoices = voices.filter(
+            (v) => /^vi([-_]|$)/i.test(v.lang || "") || /vietnam|tiếng việt/i.test(v.name || ""),
+        );
         if (!viVoices.length) {
             state.hasViVoice = false;
             state.hasMatchedGenderVoice = false;
             state.voice = null;
+            state.voiceIsNativeMale = false;
             return null;
         }
 
         state.hasViVoice = true;
+        let chosen = null;
 
         if (gender === "male") {
-            const maleVoice =
-                viVoices.find((v) => /namminh|nam minh/i.test(v.name)) ||
-                viVoices.find((v) => /\b(an|minh|nam|male|man)\b/i.test(v.name));
-
-            if (maleVoice) {
-                state.hasMatchedGenderVoice = true;
-                state.voice = maleVoice;
-                return maleVoice;
-            }
-            state.hasMatchedGenderVoice = false;
-            state.voice = viVoices[0];
-            return state.voice;
+            chosen =
+                viVoices.find((v) => /namminh|nam minh/i.test(v.name)) || viVoices.find((v) => isMaleVoiceName(v.name));
+            state.hasMatchedGenderVoice = Boolean(chosen);
+        } else {
+            chosen =
+                viVoices.find((v) => /hoaimy|hoai my/i.test(v.name)) ||
+                viVoices.find((v) => /google/i.test(v.name)) ||
+                viVoices.find((v) => isFemaleVoiceName(v.name)) ||
+                viVoices.find((v) => !isMaleVoiceName(v.name));
+            state.hasMatchedGenderVoice = Boolean(chosen);
         }
 
-        const femaleVoice =
-            viVoices.find((v) => /hoaimy|hoai my/i.test(v.name)) ||
-            viVoices.find((v) => /\b(linh|mai|lan|huong|female|woman|nu)\b/i.test(v.name)) ||
-            viVoices.find((v) => /google/i.test(v.name));
-
-        state.hasMatchedGenderVoice = Boolean(femaleVoice);
-        state.voice = femaleVoice || viVoices[0];
+        state.voice = chosen || viVoices[0];
+        state.voiceIsNativeMale = isMaleVoiceName(state.voice?.name);
         return state.voice;
     };
 
-    // ==================== 2. CHUẨN HÓA VĂN BẢN TIẾNG VIỆT TỰ NHIÊN ====================
+    const computeUtterancePitch = () => {
+        if (state.hasMatchedGenderVoice) return 1.0;
+        // Fallback giả lập tông giọng khi trình duyệt chỉ có 1 giọng tiếng Việt duy nhất
+        if (state.gender === "female" && state.voiceIsNativeMale) return 1.22;
+        if (state.gender === "male" && !state.voiceIsNativeMale) return 0.86;
+        return state.gender === "female" ? 1.12 : 0.9;
+    };
+
+    // ==================== 2. CHUẨN HÓA VĂN BẢN TIẾNG VIỆT ====================
     const ROMAN_MAP = {
         I: 1,
         II: 2,
@@ -185,6 +195,7 @@
             .replace(/\bTP\.?\s*HCM\b/gi, "Thành phố Hồ Chí Minh")
             .replace(/\bÂL\b/g, "Âm lịch")
             .replace(/\bDL\b/g, "Dương lịch")
+            .replace(/\bĐV\b/g, "Đại vận")
             .replace(/\bDNA\b/g, "D N A")
             .replace(/\s+/g, " ")
             .replace(/,\s*,+/g, ", ")
@@ -205,7 +216,7 @@
             .join(", ");
     };
 
-    const splitIntoChunks = (fullText, maxLen = 320) => {
+    const splitIntoChunks = (fullText, maxLen = 300) => {
         const cleaned = cleanText(fullText);
         if (!cleaned) return [];
 
@@ -216,7 +227,6 @@
 
         const chunks = [];
         let buffer = "";
-
         const flush = () => {
             if (buffer.trim()) chunks.push(buffer.trim());
             buffer = "";
@@ -225,8 +235,7 @@
         rawSentences.forEach((sentence) => {
             if (sentence.length > maxLen) {
                 flush();
-                const clauses = sentence.split(/,\s+/);
-                clauses.forEach((cl) => {
+                sentence.split(/,\s+/).forEach((cl) => {
                     if ((buffer + ", " + cl).length > maxLen) flush();
                     buffer = buffer ? `${buffer}, ${cl}` : cl;
                 });
@@ -245,9 +254,17 @@
         return chunks;
     };
 
-    // ==================== 3. TRÍCH XUẤT KỊCH BẢN ĐỌC THEO TỪNG TRANG / MODAL ====================
+    // ==================== 3. TRÍCH XUẤT KỊCH BẢN ĐỌC ====================
     const extractOpenModalScript = () => {
         const modalConfigs = [
+            {
+                id: "tuvi-star-modal",
+                title: "tuvi-star-modal-title",
+                desc: "tuvi-star-modal-short",
+                extra: "tuvi-star-modal-context",
+                advice: "tuvi-star-modal-desc",
+            },
+            { id: "tuvi-palace-modal", title: "tuvi-palace-modal-title", desc: "tuvi-palace-modal-body" },
             {
                 id: "shared-term-modal",
                 title: "shared-term-modal-title",
@@ -291,11 +308,10 @@
             if (modal && !modal.hidden) {
                 const title = getTextById(cfg.title);
                 const desc = getTextById(cfg.desc);
-                const advice = getTextById(cfg.advice);
-                const combined = [title, desc, advice].filter(Boolean).join(". ");
-                if (combined) {
-                    return { title: title || "Giải nghĩa chi tiết", text: combined, audioKey: "" };
-                }
+                const extra = cfg.extra ? getTextById(cfg.extra) : "";
+                const advice = cfg.advice ? getTextById(cfg.advice) : "";
+                const combined = [title, desc, extra, advice].filter(Boolean).join(". ");
+                if (combined) return { title: title || "Giải nghĩa chi tiết", text: combined, audioKey: "" };
             }
         }
         return null;
@@ -304,6 +320,16 @@
     const extractPageReadingScript = () => {
         const modalScript = extractOpenModalScript();
         if (modalScript) return modalScript;
+
+        // Ưu tiên kịch bản chuẩn do trang đăng ký (vd: tuvi-ui.js) để không cào rác nút bấm / SVG
+        if (typeof window.TTS_PAGE_PROVIDER === "function") {
+            try {
+                const provided = window.TTS_PAGE_PROVIDER();
+                if (provided && provided.text) return provided;
+            } catch {
+                // ignore
+            }
+        }
 
         if (document.getElementById("article-body-content")) {
             const mainTitle = getTextById("article-main-title");
@@ -316,14 +342,12 @@
                       .filter(Boolean)
                       .join(" ")
                 : "";
-
             const parts = [
                 mainTitle ? `${mainTitle}.` : "",
                 occasion && occasion !== mainTitle ? occasion : "",
                 quote ? `Danh ngôn tiêu biểu: ${quote}.` : "",
                 bodyParagraphs,
             ].filter(Boolean);
-
             return {
                 title: mainTitle || "Tư liệu lịch sử",
                 text: parts.join(" "),
@@ -335,7 +359,14 @@
             (el) => !el.closest("[hidden]") && window.getComputedStyle(el).display !== "none",
         );
         if (markedEls.length) {
-            const text = markedEls.map((el) => cleanText(el.innerText || el.textContent)).join(". ");
+            const text = markedEls
+                .map((el) => {
+                    const clone = el.cloneNode(true);
+                    clone.querySelectorAll("svg, button, nav, [aria-hidden='true']").forEach((n) => n.remove());
+                    return cleanText(clone.textContent);
+                })
+                .filter(Boolean)
+                .join(". ");
             if (text) return { title: "Nội dung luận giải", text, audioKey: "" };
         }
 
@@ -429,7 +460,8 @@
         const mainRoot = document.querySelector("main") || document.getElementById("main");
         if (mainRoot) {
             const nodes = Array.from(mainRoot.querySelectorAll("h1, h2, h3, p, blockquote")).filter((el) => {
-                if (el.closest("[hidden], nav, footer, .bento-tooltip, [aria-hidden='true']")) return false;
+                if (el.closest("[hidden], nav, footer, svg, button, .bento-tooltip, [aria-hidden='true']"))
+                    return false;
                 if (window.getComputedStyle(el).display === "none") return false;
                 return el.textContent.trim().length > 8;
             });
@@ -443,7 +475,7 @@
         return null;
     };
 
-    // ==================== 4. ĐỘNG CƠ PHÁT (TẦNG 1: AUDIO FILE -> TẦNG 2: WEB SPEECH) ====================
+    // ==================== 4. ĐỘNG CƠ PHÁT (AUDIO FILE -> WEB SPEECH) ====================
     const showNotice = (msg, autoHideMs = 3500) => {
         if (!dockEl) return;
         const statusEl = dockEl.querySelector("#tts-dock-status");
@@ -454,6 +486,7 @@
         if (msg && autoHideMs > 0) {
             statusHideTimer = setTimeout(() => {
                 if (state.status === "idle") statusEl.hidden = true;
+                else syncDockUI();
             }, autoHideMs);
         }
     };
@@ -496,9 +529,13 @@
         if (voiceBtn) {
             const isMale = state.gender === "male";
             voiceBtn.textContent = isMale ? "Nam" : "Nữ";
+            const fallbackNote =
+                state.hasViVoice && !state.hasMatchedGenderVoice
+                    ? " (trình duyệt chỉ có 1 giọng Việt, đang điều chỉnh tông)"
+                    : "";
             voiceBtn.title = isMale
-                ? "Giọng đọc: Nam (Nam Minh) — Bấm để đổi sang giọng Nữ"
-                : "Giọng đọc: Nữ (Hoài My) — Bấm để đổi sang giọng Nam";
+                ? `Giọng đọc: Nam${fallbackNote} — Bấm để đổi sang giọng Nữ`
+                : `Giọng đọc: Nữ${fallbackNote} — Bấm để đổi sang giọng Nam`;
             voiceBtn.setAttribute("aria-label", voiceBtn.title);
         }
 
@@ -518,7 +555,8 @@
                 statusEl.textContent = `${prefix} (${genderTag} • ${cur}${dur})${state.title ? ` • ${state.title}` : ""}`;
                 statusEl.hidden = false;
             } else if (state.chunks.length) {
-                statusEl.textContent = `${prefix} (${genderTag} • ${Math.min(state.chunkIdx + 1, state.chunks.length)}/${state.chunks.length})${state.title ? ` • ${state.title}` : ""}`;
+                const approxNote = !state.hasMatchedGenderVoice && state.hasViVoice ? " giả lập" : "";
+                statusEl.textContent = `${prefix} (${genderTag}${approxNote} • ${Math.min(state.chunkIdx + 1, state.chunks.length)}/${state.chunks.length})${state.title ? ` • ${state.title}` : ""}`;
                 statusEl.hidden = false;
             }
         }
@@ -538,17 +576,21 @@
         }
     };
 
+    const cancelSpeechSafe = () => {
+        clearTimeout(speakDelayTimer);
+        if (!isSpeechSupported) return;
+        try {
+            if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+            window.speechSynthesis.cancel();
+        } catch {
+            // ignore
+        }
+    };
+
     const stopSpeaking = ({ clearNotice = true, collapseMobile = false } = {}) => {
         speakSessionId += 1;
         stopAudioPlayer();
-
-        if (isSpeechSupported) {
-            try {
-                window.speechSynthesis.cancel();
-            } catch {
-                // ignore
-            }
-        }
+        cancelSpeechSafe();
 
         state.mode = "idle";
         state.status = "idle";
@@ -578,19 +620,16 @@
         audioPlayer.ontimeupdate = () => {
             if (sessionId === speakSessionId && state.status === "speaking") syncDockUI();
         };
-
         audioPlayer.onended = () => {
             if (sessionId !== speakSessionId) return;
             stopSpeaking({ clearNotice: false });
             showNotice("Đã đọc xong nội dung.", 2200);
         };
-
         audioPlayer.onerror = () => {
             if (sessionId !== speakSessionId) return;
             stopAudioPlayer();
             if (typeof onFallbackSpeech === "function") onFallbackSpeech();
         };
-
         audioPlayer.play().catch(() => {
             if (sessionId !== speakSessionId) return;
             stopAudioPlayer();
@@ -598,7 +637,7 @@
         });
     };
 
-    const speakChunkAt = (index, sessionId) => {
+    const speakChunkAt = (index, sessionId, { delayMs = 0 } = {}) => {
         if (sessionId !== speakSessionId) return;
         if (index >= state.chunks.length) {
             stopSpeaking({ clearNotice: false });
@@ -611,30 +650,39 @@
         state.status = "speaking";
         syncDockUI();
 
-        const utter = new SpeechSynthesisUtterance(state.chunks[index]);
-        utter.lang = "vi-VN";
-        utter.rate = state.rate;
-        utter.pitch = state.gender === "male" && !state.hasMatchedGenderVoice ? 0.92 : 1.0;
-
-        if (!state.voice) pickVietnameseVoice(state.gender);
-        if (state.voice) utter.voice = state.voice;
-
-        utter.onend = () => {
+        const runSpeak = () => {
             if (sessionId !== speakSessionId) return;
-            speakChunkAt(index + 1, sessionId);
+            pickVietnameseVoice(state.gender);
+
+            const utter = new SpeechSynthesisUtterance(state.chunks[index]);
+            utter.lang = state.voice?.lang || "vi-VN";
+            utter.rate = state.rate;
+            utter.pitch = computeUtterancePitch();
+            if (state.voice) utter.voice = state.voice;
+
+            utter.onend = () => {
+                if (sessionId !== speakSessionId) return;
+                speakChunkAt(index + 1, sessionId);
+            };
+            utter.onerror = (ev) => {
+                if (sessionId !== speakSessionId) return;
+                if (ev?.error === "interrupted" || ev?.error === "canceled") return;
+                stopSpeaking({ clearNotice: false });
+                showNotice("Không thể phát giọng đọc trên trình duyệt này.", 3500);
+            };
+
+            window.speechSynthesis.speak(utter);
         };
 
-        utter.onerror = (ev) => {
-            if (sessionId !== speakSessionId) return;
-            if (ev?.error === "interrupted" || ev?.error === "canceled") return;
-            stopSpeaking({ clearNotice: false });
-            showNotice("Không thể phát giọng đọc trên trình duyệt này.", 3500);
-        };
-
-        window.speechSynthesis.speak(utter);
+        if (delayMs > 0) {
+            clearTimeout(speakDelayTimer);
+            speakDelayTimer = setTimeout(runSpeak, delayMs);
+        } else {
+            runSpeak();
+        }
     };
 
-    const startSpeechFallback = (rawText, title, sessionId) => {
+    const startSpeechFallback = (rawText, title, sessionId, startIndex = 0, delayMs = 60) => {
         if (!isSpeechSupported) {
             stopSpeaking({ clearNotice: false });
             showNotice("Trình duyệt chưa hỗ trợ đọc giọng nói.", 3500);
@@ -650,30 +698,31 @@
 
         pickVietnameseVoice(state.gender);
         state.chunks = chunks;
-        state.chunkIdx = 0;
+        state.chunkIdx = Math.max(0, Math.min(startIndex, chunks.length - 1));
         state.title = title;
 
         if (!state.hasViVoice) {
             showNotice("Máy chưa cài giọng Tiếng Việt — đang đọc bằng giọng mặc định.", 4000);
         }
 
-        speakChunkAt(0, sessionId);
+        speakChunkAt(state.chunkIdx, sessionId, { delayMs });
     };
 
-    const speakScript = async ({ text, title = "", audioKey = "" } = {}) => {
+    const speakScript = async ({ text, title = "", audioKey = "" } = {}, startIndex = 0) => {
         stopSpeaking({ clearNotice: true });
         state.mobileExpanded = true;
+        state.lastScript = { text, title, audioKey };
         const sessionId = ++speakSessionId;
 
         const audioUrl = await resolvePrebuiltAudioUrl(audioKey, state.gender);
         if (sessionId !== speakSessionId) return;
 
         if (audioUrl) {
-            playAudioUrl(audioUrl, title, sessionId, () => startSpeechFallback(text, title, sessionId));
+            playAudioUrl(audioUrl, title, sessionId, () => startSpeechFallback(text, title, sessionId, startIndex, 60));
             return;
         }
 
-        startSpeechFallback(text, title, sessionId);
+        startSpeechFallback(text, title, sessionId, startIndex, 60);
     };
 
     const togglePlayPause = () => {
@@ -709,7 +758,7 @@
                     state.status = "speaking";
                     syncDockUI();
                 } catch {
-                    speakChunkAt(state.chunkIdx, speakSessionId);
+                    speakChunkAt(state.chunkIdx, speakSessionId, { delayMs: 60 });
                 }
             }
             return;
@@ -720,7 +769,7 @@
             showNotice("Chưa tìm thấy phần luận giải trên trang này.", 3000);
             return;
         }
-        speakScript(extracted);
+        speakScript(extracted, 0);
     };
 
     const handlePlayButtonClick = () => {
@@ -742,13 +791,22 @@
         pickVietnameseVoice(state.gender);
 
         if (state.status !== "idle") {
-            const extracted = extractPageReadingScript();
-            if (extracted?.text) {
-                speakScript(extracted);
+            const resumeIdx = state.mode === "speech" ? state.chunkIdx : 0;
+            const scriptToReplay = state.lastScript?.text ? state.lastScript : extractPageReadingScript();
+            if (scriptToReplay?.text) {
+                speakScript(scriptToReplay, resumeIdx);
                 return;
             }
         }
+
         syncDockUI();
+        if (state.hasViVoice && !state.hasMatchedGenderVoice) {
+            const targetLabel = state.gender === "female" ? "Nữ" : "Nam";
+            showNotice(
+                `Trình duyệt chỉ có 1 giọng Việt (${state.voice?.name || "mặc định"}) — sẽ giả lập tông ${targetLabel}.`,
+                3200,
+            );
+        }
     };
 
     const cycleSpeed = () => {
@@ -770,11 +828,13 @@
             const resumeIdx = state.chunkIdx;
             const resumeChunks = [...state.chunks];
             const resumeTitle = state.title;
+            const resumeScript = state.lastScript;
             stopSpeaking({ clearNotice: true });
             const sid = ++speakSessionId;
             state.chunks = resumeChunks;
             state.title = resumeTitle;
-            speakChunkAt(resumeIdx, sid);
+            state.lastScript = resumeScript;
+            speakChunkAt(resumeIdx, sid, { delayMs: 60 });
             return;
         }
 
@@ -807,32 +867,23 @@
                         aria-label="Nghe đọc luận giải bằng giọng nói"
                         title="Nghe đọc nội dung luận giải (tự ưu tiên Modal đang mở)"
                     >
-                        <span class="tts-dock__wave" aria-hidden="true">
-                            <i></i><i></i><i></i>
-                        </span>
+                        <span class="tts-dock__wave" aria-hidden="true"><i></i><i></i><i></i></span>
                         <span id="tts-btn-play-label">Nghe luận giải</span>
                     </button>
-
                     <button
                         type="button"
                         class="tts-dock__btn tts-dock__btn--rate tts-dock__btn--voice"
                         id="tts-btn-voice"
                         aria-label="Đổi giọng đọc Nam hoặc Nữ"
                         title="Đổi giọng đọc Nam / Nữ"
-                    >
-                        ${state.gender === "male" ? "Nam" : "Nữ"}
-                    </button>
-
+                    >${state.gender === "male" ? "Nam" : "Nữ"}</button>
                     <button
                         type="button"
                         class="tts-dock__btn tts-dock__btn--rate"
                         id="tts-btn-rate"
                         aria-label="Đổi tốc độ đọc"
                         title="Đổi tốc độ đọc"
-                    >
-                        ${state.rate}x
-                    </button>
-
+                    >${state.rate}x</button>
                     <button
                         type="button"
                         class="tts-dock__btn tts-dock__btn--stop"
@@ -840,19 +891,14 @@
                         aria-label="Dừng đọc giọng nói"
                         title="Dừng đọc"
                         hidden
-                    >
-                        <i class="tts-dock__stop-ico" aria-hidden="true"></i>
-                    </button>
-
+                    ><i class="tts-dock__stop-ico" aria-hidden="true"></i></button>
                     <button
                         type="button"
                         class="tts-dock__btn tts-dock__btn--collapse"
                         id="tts-btn-collapse"
                         aria-label="Thu gọn trình đọc giọng nói"
                         title="Thu gọn"
-                    >
-                        <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
-                    </button>
+                    ><i class="ui-ico ui-ico--close" aria-hidden="true"></i></button>
                 </div>
             </aside>
         `.trim();
@@ -869,7 +915,6 @@
             syncDockUI();
         });
 
-        // Chạm ra ngoài dock lúc nghỉ trên mobile -> tự thu gọn thành nút tròn
         document.addEventListener("click", (e) => {
             if (!isCompactViewport() || !state.mobileExpanded || state.status !== "idle") return;
             if (dockEl && !dockEl.contains(e.target)) {
@@ -888,12 +933,14 @@
         syncDockUI();
     };
 
-    // ==================== 6. KHỞI TẠO & EXPOSE API ====================
     const initTtsReader = () => {
         if (isSpeechSupported) {
             pickVietnameseVoice(state.gender);
             if (typeof window.speechSynthesis.addEventListener === "function") {
-                window.speechSynthesis.addEventListener("voiceschanged", () => pickVietnameseVoice(state.gender));
+                window.speechSynthesis.addEventListener("voiceschanged", () => {
+                    pickVietnameseVoice(state.gender);
+                    syncDockUI();
+                });
             }
         }
         mountTtsDock();
@@ -903,13 +950,12 @@
         activeDetailContext = e?.detail || null;
         if (state.status !== "idle") stopSpeaking();
     });
-
     window.addEventListener("pagehide", () => stopSpeaking());
     window.addEventListener("beforeunload", () => stopSpeaking());
 
     window.TTSReader = {
         isSupported: true,
-        speak: (rawText, title = "", audioKey = "") => speakScript({ text: rawText, title, audioKey }),
+        speak: (rawText, title = "", audioKey = "") => speakScript({ text: rawText, title, audioKey }, 0),
         toggle: togglePlayPause,
         stop: () => stopSpeaking(),
         setGender: (g) => {
