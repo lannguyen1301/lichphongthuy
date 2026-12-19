@@ -1,6 +1,18 @@
 // scss/components/_bento-picker.scss
 // Custom Bento Dropdown Picker dùng chung cho Ngày, Tháng, Năm (Hướng A), Canh Giờ & Danh sách
+// Mobile/Tablet dọc (< 768px): tự chuyển sang Bottom Sheet toàn chiều ngang + Backdrop + khóa cuộn nền
 @use "../abstracts" as abs;
+
+@keyframes bentoSheetUp {
+    from {
+        opacity: 0;
+        transform: translateY(2.4rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
 
 .bento-picker {
     position: relative;
@@ -99,27 +111,6 @@
             right: 0;
             left: auto;
             min-width: 31rem;
-
-            @include abs.screen(md) {
-                left: 0;
-                right: auto;
-            }
-        }
-
-        @include abs.screen(sm) {
-            &,
-            &--days,
-            &--months,
-            &--years,
-            &--hours,
-            &--align-right {
-                left: 0;
-                right: auto;
-                width: 100%;
-                min-width: 0;
-                max-width: calc(100vw - 2.4rem);
-                padding: 1.1rem;
-            }
         }
     }
 
@@ -141,8 +132,9 @@
 
     &__search {
         width: 100%;
-        height: 3.7rem;
+        height: 4rem;
         padding: 0 1.2rem;
+        box-sizing: border-box;
         border-radius: 1.1rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
@@ -158,26 +150,33 @@
             box-shadow: 0 0 0 3px var(--primary-soft-bg);
         }
 
-        @include abs.screen(sm) {
-            font-size: 1.6rem; // Chặn iPhone Safari tự phóng to khi chạm ô tìm kiếm
+        @include abs.screen(md) {
+            height: 4.4rem;
+            font-size: 1.6rem; // Tránh Safari iOS tự zoom khi người dùng chạm ô tìm kiếm
         }
     }
 
     &__nav {
         @extend %flexBetween;
+        gap: 0.8rem;
         margin-bottom: 0.9rem;
         padding-bottom: 0.7rem;
         border-bottom: 1px dashed var(--border-color);
+
+        &[hidden] {
+            display: none;
+        }
     }
 
     &__step {
         @extend %inlineFlexCenter;
-        width: 3.1rem;
-        height: 3.1rem;
+        @extend %flexItemFixed;
+        width: 3.4rem;
+        height: 3.4rem;
         border-radius: 0.9rem;
         background-color: var(--bg-surface);
         border: 1px solid var(--border-color);
-        font-size: 1.2rem;
+        font-size: 1.25rem;
         font-weight: 800;
         color: var(--text-color);
         cursor: pointer;
@@ -199,6 +198,8 @@
         font-weight: 800;
         color: var(--primary-color);
         font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        text-align: center;
     }
 
     &__grid {
@@ -206,21 +207,21 @@
         gap: 0.45rem;
 
         &--days {
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(7, minmax(0, 1fr));
         }
 
         &--months {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 0.55rem;
         }
 
         &--years {
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 0.55rem;
         }
 
         &--hours {
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 0.5rem;
 
             @include abs.screen(sm) {
@@ -241,7 +242,7 @@
     &__option {
         @extend %inlineFlexCenter;
         width: 100%;
-        min-height: 3.7rem;
+        min-height: 3.8rem;
         padding: 0.55rem 0.75rem;
         background-color: transparent;
         border: 1px solid transparent;
@@ -302,5 +303,87 @@
                 color: rgba(255, 255, 255, 0.88);
             }
         }
+    }
+}
+
+// ==================== MOBILE / TABLET DỌC (< 768PX): BOTTOM SHEET ====================
+@include abs.screen(md) {
+    .bento-picker[open] > .bento-picker__popover,
+    .bento-picker[open] > .bento-picker__popover--days,
+    .bento-picker[open] > .bento-picker__popover--months,
+    .bento-picker[open] > .bento-picker__popover--years,
+    .bento-picker[open] > .bento-picker__popover--hours,
+    .bento-picker[open] > .bento-picker__popover--align-right {
+        display: block;
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1000;
+        width: 100%;
+        min-width: 0;
+        max-width: 100vw;
+        max-height: min(75dvh, 54rem);
+        padding: 1.2rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
+        border-radius: 2.2rem 2.2rem 0 0;
+        border-bottom: none;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        box-shadow: 0 -1.2rem 3.6rem rgba(15, 23, 42, 0.22);
+        animation: bentoSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+        &::before {
+            content: "";
+            display: block;
+            width: 4.2rem;
+            height: 0.45rem;
+            margin: 0 auto 1.2rem;
+            border-radius: 99.9rem;
+            background-color: var(--border-color);
+            flex-shrink: 0;
+        }
+    }
+}
+
+.bento-picker-backdrop {
+    @extend %fixedCover;
+    @extend %transBackdrop;
+    display: none;
+    background-color: var(--overlay-bg);
+    backdrop-filter: blur(2px);
+    z-index: 990;
+    opacity: 0;
+    visibility: hidden;
+    touch-action: none;
+
+    @include abs.screen(md) {
+        display: block;
+
+        &.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+
+@include abs.screen(md) {
+    .has-open-picker-sheet {
+        z-index: 995 !important;
+    }
+}
+
+html.is-picker-sheet-open,
+body.is-picker-sheet-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bento-picker[open] > .bento-picker__popover {
+        animation: none !important;
     }
 }

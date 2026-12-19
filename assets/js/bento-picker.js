@@ -1,5 +1,6 @@
 // assets/js/bento-picker.js
 // Module dùng chung điều phối .bento-picker, .segmented-control & createDatePicker (Hướng A) toàn dự án
+// Đã vá mobile: Bottom Sheet backdrop + khóa cuộn nền + đóng chéo ui:close-overlays + chặn auto-focus bật bàn phím ảo
 (() => {
     const pad = (n) => String(n ?? 0).padStart(2, "0");
 
@@ -54,6 +55,69 @@
         "Chạp • Sửu",
     ];
 
+    const isMobileSheetViewport = () =>
+        window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
+
+    // Chỉ tự focus vào ô tìm kiếm trên thiết bị có chuột để tránh tự bung bàn phím ảo trên điện thoại
+    const canAutoFocusSearch = () =>
+        window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches ?? window.innerWidth > 768;
+
+    const ensurePickerBackdrop = () => {
+        let backdrop = document.getElementById("bento-picker-backdrop");
+        if (!backdrop) {
+            backdrop = document.createElement("div");
+            backdrop.id = "bento-picker-backdrop";
+            backdrop.className = "bento-picker-backdrop";
+            backdrop.setAttribute("aria-hidden", "true");
+            document.body.appendChild(backdrop);
+        }
+        if (backdrop.dataset.bound !== "true") {
+            backdrop.dataset.bound = "true";
+            backdrop.addEventListener("click", (e) => {
+                e.stopPropagation();
+                closeAllPickers();
+            });
+        }
+        return backdrop;
+    };
+
+    const clearRaisedAncestors = () => {
+        document.querySelectorAll(".has-open-picker-sheet").forEach((el) => {
+            el.classList.remove("has-open-picker-sheet");
+        });
+    };
+
+    const syncPickerOverlay = () => {
+        const isMobile = isMobileSheetViewport();
+        const openPickers = Array.from(document.querySelectorAll(".bento-picker[open]"));
+        const hasSheet = isMobile && openPickers.length > 0;
+        const needsGlobalBackdrop =
+            hasSheet && openPickers.some((p) => !p.closest("[role='dialog'], .converter-modal, .tuvi-modal"));
+
+        clearRaisedAncestors();
+        if (hasSheet) {
+            openPickers.forEach((p) => {
+                let cur = p.parentElement;
+                while (cur && cur !== document.body && cur !== document.documentElement) {
+                    const zNum = Number(window.getComputedStyle(cur).zIndex);
+                    if (Number.isFinite(zNum) && zNum < 995) {
+                        cur.classList.add("has-open-picker-sheet");
+                    }
+                    cur = cur.parentElement;
+                }
+            });
+        }
+
+        const backdrop =
+            document.getElementById("bento-picker-backdrop") || (needsGlobalBackdrop ? ensurePickerBackdrop() : null);
+        if (backdrop) {
+            backdrop.classList.toggle("is-active", needsGlobalBackdrop);
+        }
+
+        document.documentElement.classList.toggle("is-picker-sheet-open", hasSheet);
+        document.body.classList.toggle("is-picker-sheet-open", hasSheet);
+    };
+
     const getYearCanChi = (year) => {
         const can = window.LunarEngine?.THIEN_CAN || CAN_FALLBACK;
         const chi = window.LunarEngine?.DIA_CHI || CHI_FALLBACK;
@@ -67,6 +131,7 @@
                 picker.querySelector("summary")?.setAttribute("aria-expanded", "false");
             }
         });
+        syncPickerOverlay();
     };
 
     const bindPickerElements = (scope = document) => {
@@ -82,12 +147,15 @@
                 summary?.setAttribute("aria-expanded", String(picker.open));
                 if (picker.open) {
                     closeAllPickers(picker);
-                    document.querySelectorAll(".js-header-dropdown[open]").forEach((other) => {
-                        other.removeAttribute("open");
-                    });
+                    window.dispatchEvent(
+                        new CustomEvent("ui:close-overlays", { detail: { except: "bento-picker", source: picker } }),
+                    );
                     const searchInput = picker.querySelector("[data-picker-search]");
-                    if (searchInput) setTimeout(() => searchInput.focus(), 30);
+                    if (searchInput && canAutoFocusSearch()) {
+                        setTimeout(() => searchInput.focus(), 30);
+                    }
                 }
+                syncPickerOverlay();
             });
         });
     };
@@ -100,6 +168,14 @@
                 closeAllPickers();
             }
         });
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "bento-picker") {
+                closeAllPickers();
+            }
+        });
+
+        window.addEventListener("resize", syncPickerOverlay);
 
         document.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") return;
@@ -198,7 +274,7 @@
         return html;
     };
 
-    // Bộ chọn Ngày / Tháng / Năm chuẩn .bento-picker (Hướng A: tìm nhanh năm + Can Chi năm + Tháng 2 dòng chuẩn Bát Tự)
+    // Bộ chọn Ngày / Tháng / Năm chuẩn .bento-picker (Hướng A)
     const createDatePicker = (containerId, initialDate, onChangeCallback, options = {}) => {
         const container = typeof containerId === "string" ? document.getElementById(containerId) : containerId;
         if (!container) return null;
@@ -331,6 +407,8 @@
                 : `${dayDetails}${monthDetails}${yearDetails}`;
 
             bindPickerElements(container);
+            // Đóng backdrop & mở khóa cuộn ngay sau khi render() thay thế thẻ <details open>
+            syncPickerOverlay();
             if (focusKind) {
                 container.querySelector(`details[data-bp-kind="${focusKind}"] > summary`)?.focus();
             }

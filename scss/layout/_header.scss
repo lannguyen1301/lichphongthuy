@@ -13,6 +13,15 @@
 
     @include abs.screen(md) {
         height: abs.$header-height-mobile;
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.25s ease;
+
+        &.header--hidden {
+            transform: translateY(calc(-100% - #{abs.$header-top-offset} - 2rem));
+            opacity: 0;
+            pointer-events: none;
+        }
     }
 
     &__container {
@@ -209,6 +218,14 @@
         max-width: calc(100vw - 2.4rem);
         border-radius: 2rem;
         box-shadow: 0 1.6rem 3.8rem var(--shadow-color);
+
+        @include abs.screen(md) {
+            max-height: calc(100dvh - #{abs.$header-top-offset} - #{abs.$header-height-mobile} - 2.4rem);
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+        }
     }
 
     // ==========================================================================
@@ -779,4 +796,32 @@ body[data-page="signup"] {
     .header__auth-register[data-auth-link="signup"] {
         display: none;
     }
+}
+
+// Lớp nền mờ chắn chạm & khóa cuộn nền khi mở Profile / Thông báo / Thời tiết trên Mobile
+.header-backdrop {
+    @extend %fixedCover;
+    @extend %transBackdrop;
+    display: none;
+    background-color: var(--overlay-bg);
+    backdrop-filter: blur(2px);
+    z-index: 48;
+    opacity: 0;
+    visibility: hidden;
+    touch-action: none;
+
+    @include abs.screen(md) {
+        display: block;
+
+        &.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+
+html.is-mobile-overlay-open,
+body.is-mobile-overlay-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
 }

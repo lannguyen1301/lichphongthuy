@@ -1,8 +1,8 @@
 // assets/js/header.js
-// Chuyên trách Header: Sticky Scroll, Đồng hồ + Vòng sáng dạ quang 60s,
+// Chuyên trách Header: Sticky & Smart Auto-Hide Mobile, Đồng hồ + Vòng sáng dạ quang 60s,
 // Thời tiết Open-Meteo (chống race condition, Reverse Geocoding 2 tầng, Popover, tìm toàn cầu, Micro-toast),
-// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load 6 kho: Lịch sử 12 tháng + Quốc tế, Lễ Tết, 24 Thành phố, Kinh Dịch, Tarot, Thần Số Học, 24 Tiết Khí, ngày/năm),
-// Dropdown Ngôn ngữ & Theme Ngũ hành chuẩn A11y
+// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load 6 kho dữ liệu),
+// Điều phối Overlay Backdrop + Khóa cuộn nền + Đóng chéo với Sidebar & Dropdown Ngôn ngữ / Theme Ngũ hành
 (() => {
     const THEME_STORAGE_KEY = "feng_shui_theme";
     const WX_CITY_KEY = "feng_shui_weather_city";
@@ -21,6 +21,8 @@
     let activeSearchIdx = 0;
     let currentSearchItems = [];
     let lastFocusedBeforeSearch = null;
+    let lastScrollY = window.scrollY || 0;
+    let scrollRafId = null;
 
     // Kho dữ liệu tìm sâu (lazy-load lần đầu mở Ctrl + K)
     let deepSearchLoaded = false;
@@ -1896,13 +1898,12 @@
         const input = modal.querySelector("#quick-search-input");
         const trigger = document.getElementById("header-search-trigger");
 
-        document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((d) => {
-            d.removeAttribute("open");
-        });
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "quick-search" } }));
+        closeAllHeaderDropdowns();
 
         lastFocusedBeforeSearch = document.activeElement;
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        syncOverlayLock();
         trigger?.setAttribute("aria-expanded", "true");
 
         ensureDeepSearchIndexLoaded();
@@ -1920,7 +1921,7 @@
         if (!modal || modal.hidden) return;
 
         modal.hidden = true;
-        document.body.style.overflow = "";
+        syncOverlayLock();
         trigger?.setAttribute("aria-expanded", "false");
         if (restoreFocus && lastFocusedBeforeSearch && typeof lastFocusedBeforeSearch.focus === "function") {
             lastFocusedBeforeSearch.focus();
@@ -1928,13 +1929,76 @@
         lastFocusedBeforeSearch = null;
     };
 
-    // ==================== 5. KHỞI TẠO HEADER & SỰ KIỆN TOÀN CỤC ====================
+    // ==================== 5. ĐIỀU PHỐI OVERLAY, BACKDROP & SMART HEADER MOBILE ====================
+    const HEADER_DROPDOWN_SELECTOR = ".js-header-dropdown, #header-weather-dropdown";
+    const isMobileViewport = () => window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
+
+    const closeAllHeaderDropdowns = (exceptEl = null) => {
+        document.querySelectorAll(`${HEADER_DROPDOWN_SELECTOR}, .js-cal-dropdown`).forEach((d) => {
+            if (d !== exceptEl && d.hasAttribute("open")) {
+                d.removeAttribute("open");
+            }
+        });
+    };
+
+    const ensureHeaderBackdrop = () => {
+        let backdrop = document.getElementById("header-dropdown-backdrop");
+        if (!backdrop) {
+            backdrop = document.createElement("div");
+            backdrop.id = "header-dropdown-backdrop";
+            backdrop.className = "header-backdrop";
+            backdrop.setAttribute("aria-hidden", "true");
+            document.body.appendChild(backdrop);
+        }
+        if (backdrop.dataset.bound !== "true") {
+            backdrop.dataset.bound = "true";
+            backdrop.addEventListener("click", () => {
+                closeAllHeaderDropdowns();
+                syncOverlayLock();
+            });
+        }
+        return backdrop;
+    };
+
+    const hasAnyOverlayOpen = () => {
+        const sidebarOpen = Boolean(document.getElementById("calendar-sidebar")?.classList.contains("is-open"));
+        const searchModal = document.getElementById("quick-search-modal");
+        const searchOpen = Boolean(searchModal && !searchModal.hidden);
+        const headerDropdownOpen = Boolean(
+            document.querySelector(".js-header-dropdown[open], #header-weather-dropdown[open]"),
+        );
+        return { sidebarOpen, searchOpen, headerDropdownOpen };
+    };
+
+    const syncOverlayLock = () => {
+        const { sidebarOpen, searchOpen, headerDropdownOpen } = hasAnyOverlayOpen();
+        const mobile = isMobileViewport();
+
+        const headerBackdrop = document.getElementById("header-dropdown-backdrop");
+        if (headerBackdrop) {
+            headerBackdrop.classList.toggle("is-active", mobile && headerDropdownOpen && !sidebarOpen);
+        }
+
+        const shouldLockScroll = searchOpen || (mobile && (sidebarOpen || headerDropdownOpen));
+        document.documentElement.classList.toggle("is-mobile-overlay-open", shouldLockScroll);
+        document.body.classList.toggle("is-mobile-overlay-open", shouldLockScroll);
+
+        if (sidebarOpen || headerDropdownOpen || searchOpen) {
+            const header = document.getElementById("header") || document.getElementById("site-header");
+            header?.classList.remove("header--hidden");
+        }
+    };
+
+    window.syncUiOverlayLock = syncOverlayLock;
+
     const initHeader = () => {
         const header = document.getElementById("header") || document.getElementById("site-header");
         if (!header) return;
 
+        ensureHeaderBackdrop();
+
         const activeTheme = document.documentElement.getAttribute("data-theme") || "earth";
-        const dropdowns = header.querySelectorAll(".js-header-dropdown");
+        const dropdowns = header.querySelectorAll(HEADER_DROPDOWN_SELECTOR);
         const themeBtns = header.querySelectorAll(".header__theme-btn");
         const langLinks = header.querySelectorAll(".header__lang-link[data-lang]");
 
@@ -1947,10 +2011,14 @@
             current.ontoggle = () => {
                 summary?.setAttribute("aria-expanded", String(current.open));
                 if (current.open) {
-                    document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((other) => {
-                        if (other !== current) other.removeAttribute("open");
-                    });
+                    closeAllHeaderDropdowns(current);
+                    window.dispatchEvent(
+                        new CustomEvent("ui:close-overlays", {
+                            detail: { except: "header-dropdown", source: current },
+                        }),
+                    );
                 }
+                syncOverlayLock();
             };
         });
 
@@ -1996,6 +2064,38 @@
 
         bindWeatherEvents();
         ensureQuickSearchModal();
+        syncOverlayLock();
+    };
+
+    const handleHeaderScroll = () => {
+        scrollRafId = null;
+        const header = document.getElementById("header") || document.getElementById("site-header");
+        if (!header) return;
+
+        const currentY = Math.max(0, window.scrollY || 0);
+        header.classList.toggle("header--scrolled", currentY > 10);
+
+        if (!isMobileViewport()) {
+            header.classList.remove("header--hidden");
+            lastScrollY = currentY;
+            return;
+        }
+
+        const { sidebarOpen, searchOpen, headerDropdownOpen } = hasAnyOverlayOpen();
+        if (sidebarOpen || searchOpen || headerDropdownOpen || currentY <= 72) {
+            header.classList.remove("header--hidden");
+            lastScrollY = currentY;
+            return;
+        }
+
+        const delta = currentY - lastScrollY;
+        if (delta > 10) {
+            header.classList.add("header--hidden");
+            lastScrollY = currentY;
+        } else if (delta < -8) {
+            header.classList.remove("header--hidden");
+            lastScrollY = currentY;
+        }
     };
 
     const bindHeaderGlobalListeners = () => {
@@ -2005,13 +2105,30 @@
         window.addEventListener(
             "scroll",
             () => {
-                const header = document.getElementById("header") || document.getElementById("site-header");
-                if (header) {
-                    header.classList.toggle("header--scrolled", window.scrollY > 10);
+                if (!scrollRafId) {
+                    scrollRafId = requestAnimationFrame(handleHeaderScroll);
                 }
             },
             { passive: true },
         );
+
+        window.addEventListener("resize", () => {
+            if (!isMobileViewport()) {
+                const header = document.getElementById("header") || document.getElementById("site-header");
+                header?.classList.remove("header--hidden");
+            }
+            syncOverlayLock();
+        });
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "header-dropdown") {
+                closeAllHeaderDropdowns(e.detail?.source || null);
+            }
+            if (e.detail?.except !== "quick-search") {
+                closeQuickSearch({ restoreFocus: false });
+            }
+            syncOverlayLock();
+        });
 
         document.addEventListener("visibilitychange", () => {
             if (!document.hidden) updateHeaderClock();
@@ -2025,11 +2142,14 @@
             }
 
             const clickPath = typeof e.composedPath === "function" ? e.composedPath() : [];
-            document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((dropdown) => {
-                if (!dropdown.contains(e.target) && !clickPath.includes(dropdown)) {
+            let closedAny = false;
+            document.querySelectorAll(`${HEADER_DROPDOWN_SELECTOR}, .js-cal-dropdown`).forEach((dropdown) => {
+                if (dropdown.hasAttribute("open") && !dropdown.contains(e.target) && !clickPath.includes(dropdown)) {
                     dropdown.removeAttribute("open");
+                    closedAny = true;
                 }
             });
+            if (closedAny) syncOverlayLock();
         });
 
         document.addEventListener("keydown", (e) => {
@@ -2043,9 +2163,8 @@
 
             if (e.key === "Escape") {
                 closeQuickSearch();
-                document.querySelectorAll(".js-header-dropdown[open], .js-cal-dropdown[open]").forEach((dropdown) => {
-                    dropdown.removeAttribute("open");
-                });
+                closeAllHeaderDropdowns();
+                syncOverlayLock();
             }
         });
     };

@@ -17,6 +17,11 @@
         z-index: 35;
         overflow: visible;
         padding: 1.6rem 2.4rem;
+
+        @include abs.screen(md) {
+            z-index: auto;
+            padding: 1.6rem;
+        }
     }
 
     &__toolbar {
@@ -26,9 +31,9 @@
         gap: 1.6rem;
 
         @include abs.screen(md) {
-            grid-template-columns: 1fr;
-            justify-items: center;
-            gap: 1.2rem;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 1.1rem 0.8rem;
         }
     }
 
@@ -45,7 +50,31 @@
         }
 
         @include abs.screen(md) {
-            justify-self: center;
+            display: contents;
+
+            &--left > :first-child {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            &--left > :last-child {
+                grid-column: 1 / -1;
+                grid-row: 3;
+                justify-self: center;
+                min-width: 15rem;
+            }
+
+            &--right > .year-cal-app__dropdown {
+                grid-column: 2;
+                grid-row: 2;
+                width: 100%;
+                min-width: 0;
+            }
+
+            &--right > :last-child {
+                grid-column: 3;
+                grid-row: 2;
+            }
         }
     }
 
@@ -53,6 +82,12 @@
         @extend %flexColumnCenterAll;
         gap: 0.2rem;
         text-align: center;
+
+        @include abs.screen(md) {
+            grid-column: 1 / -1;
+            grid-row: 1;
+            margin-bottom: 0.2rem;
+        }
     }
 
     &__heading {

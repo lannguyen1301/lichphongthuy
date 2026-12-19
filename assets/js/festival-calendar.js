@@ -35,7 +35,7 @@
         "tet-dong-chi",
     ]);
 
-    // Bộ 21 sự kiện tiêu biểu mặc định (4 Đại lễ 2x2 + 4 Nổi bật 2x1 + 13 thẻ 1x1 -> khít đều 4 quý, đúng thứ tự ngày)
+    // Bộ 23 sự kiện tiêu biểu mặc định (4 Đại lễ 2x2 + 4 Nổi bật 2x1 + 15 thẻ 1x1 -> rải đều 4 quý, đúng thứ tự ngày)
     const DEFAULT_FEATURED_SLUGS = new Set([
         "tet-duong-lich",
         "ong-cong-ong-tao",
@@ -100,15 +100,6 @@
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
-    const toSlug = (str) =>
-        String(str || "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/đ/g, "d")
-            .replace(/Đ/g, "D")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/(^-|-$)/g, "");
 
     const normalizeSearch = (str) =>
         String(str ?? "")
@@ -118,6 +109,11 @@
             .replace(/Đ/g, "D")
             .toLowerCase()
             .trim();
+
+    const toSlug = (str) =>
+        normalizeSearch(str)
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
 
     const copyTextSafe = async (text) => {
         if (navigator.clipboard?.writeText) {
@@ -344,8 +340,7 @@
 
             const isDayOff = Boolean(raw.is_day_off);
             const isMajor = HERO_SLUGS.has(slug);
-            const isHighlight = !isMajor && HIGHLIGHT_SLUGS.has(slug);
-            const tier = isMajor ? "major" : isHighlight ? "highlight" : "normal";
+            const tier = isMajor ? "major" : HIGHLIGHT_SLUGS.has(slug) ? "highlight" : "normal";
 
             built.push({
                 raw,
@@ -355,7 +350,6 @@
                 calType,
                 isSolarTerm,
                 tradition: raw.tradition || "vietnam",
-                legalBasis: raw.legal_basis || "",
                 sYear,
                 sMonth,
                 sDay,
@@ -368,7 +362,6 @@
                 zodiac: info.zodiacFile || "horse",
                 dayOff: isDayOff,
                 major: isMajor,
-                highlight: isHighlight,
                 tier,
                 featured: DEFAULT_FEATURED_SLUGS.has(slug),
                 majorTag:
@@ -681,10 +674,10 @@
         if (wishesEl) {
             wishesEl.innerHTML = ev.wishes
                 .map(
-                    (wish, idx) => `
+                    (wish) => `
                         <li class="festival-wish-item">
                             <p class="festival-wish-item__text">"${escapeHtml(wish)}"</p>
-                            <button type="button" class="festival-wish-item__copy" data-copy-wish-idx="${idx}" data-wish-text="${escapeHtml(wish)}">
+                            <button type="button" class="festival-wish-item__copy" data-wish-text="${escapeHtml(wish)}">
                                 <span>Sao chép</span>
                             </button>
                         </li>
@@ -895,6 +888,82 @@
         const remindBtn = document.getElementById("festival-remind-btn");
         const shareBtn = document.getElementById("festival-share-btn");
 
+        const isMobileSheetViewport = () =>
+            window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
+
+        // Chỉ tự focus vào ô tìm kiếm trên máy tính có chuột, tránh tự bung bàn phím ảo trên điện thoại
+        const canAutoFocusSearch = () =>
+            window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches ?? window.innerWidth > 768;
+
+        const ensureFestivalSheetBackdrop = () => {
+            let backdrop = document.getElementById("festival-sheet-backdrop");
+            if (!backdrop) {
+                backdrop = document.createElement("div");
+                backdrop.id = "festival-sheet-backdrop";
+                backdrop.className = "festival-sheet-backdrop";
+                backdrop.setAttribute("aria-hidden", "true");
+                document.body.appendChild(backdrop);
+            }
+            if (backdrop.dataset.bound !== "true") {
+                backdrop.dataset.bound = "true";
+                backdrop.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    closeFestivalDropdowns();
+                });
+            }
+            return backdrop;
+        };
+
+        const syncFestivalSheetOverlay = () => {
+            const isMobile = isMobileSheetViewport();
+            const openList = [yearDropdown, customDropdown].filter((dd) => dd && dd.hasAttribute("open"));
+            const hasSheet = isMobile && openList.length > 0;
+
+            document.querySelectorAll(".has-open-festival-sheet").forEach((el) => {
+                el.classList.remove("has-open-festival-sheet");
+            });
+
+            if (hasSheet) {
+                openList.forEach((dd) => {
+                    let cur = dd.parentElement;
+                    while (cur && cur !== document.body && cur !== document.documentElement) {
+                        const zNum = Number(window.getComputedStyle(cur).zIndex);
+                        if (Number.isFinite(zNum) && zNum < 995) {
+                            cur.classList.add("has-open-festival-sheet");
+                        }
+                        cur = cur.parentElement;
+                    }
+                });
+            }
+
+            const backdrop =
+                document.getElementById("festival-sheet-backdrop") || (hasSheet ? ensureFestivalSheetBackdrop() : null);
+            if (backdrop) backdrop.classList.toggle("is-active", hasSheet);
+
+            document.documentElement.classList.toggle("is-festival-sheet-open", hasSheet);
+            document.body.classList.toggle("is-festival-sheet-open", hasSheet);
+        };
+
+        const closeFestivalDropdowns = (exceptEl = null, { sync = true } = {}) => {
+            let closedAny = false;
+            [yearDropdown, customDropdown].forEach((dd) => {
+                if (dd && dd !== exceptEl && dd.hasAttribute("open")) {
+                    dd.removeAttribute("open");
+                    dd.querySelector("summary")?.setAttribute("aria-expanded", "false");
+                    closedAny = true;
+                }
+            });
+            if (sync && closedAny) syncFestivalSheetOverlay();
+        };
+
+        const scrollSelectedOptionIntoContainer = (listEl) => {
+            const sel = listEl?.querySelector(".is-selected");
+            if (!sel || !listEl) return;
+            const listRect = listEl.getBoundingClientRect();
+            const selRect = sel.getBoundingClientRect();
+            listEl.scrollTop += selRect.top - listRect.top - listRect.height / 2 + selRect.height / 2;
+        };
+
         const syncCountdownStickyGap = () => {
             const cdBar = document.getElementById("festival-countdown-bar");
             if (cdBar) app.style.setProperty("--countdown-exact-h", `${cdBar.offsetHeight}px`);
@@ -903,12 +972,33 @@
         window.addEventListener(
             "resize",
             () => {
+                syncFestivalSheetOverlay();
                 syncCountdownStickyGap();
                 const vis = Array.from(gridEl?.querySelectorAll(".festival-tile") || []).filter((t) => !t.hidden);
                 syncBentoRowFill(vis);
             },
             { passive: true },
         );
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "festival-picker") closeFestivalDropdowns();
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("#festival-year-dropdown") && !e.target.closest("#festival-countdown-dropdown")) {
+                closeFestivalDropdowns();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            const guideModal = document.getElementById("festival-guide-modal");
+            if (guideModal && !guideModal.hidden) {
+                closeGuideModal();
+                return;
+            }
+            closeFestivalDropdowns();
+        });
 
         const updateReminderButtonState = (ev) => {
             if (!remindBtn || !ev) return;
@@ -1409,10 +1499,6 @@
         document.getElementById("festival-guide-close")?.addEventListener("click", closeGuideModal);
         document.getElementById("festival-guide-cancel")?.addEventListener("click", closeGuideModal);
         document.getElementById("festival-guide-backdrop")?.addEventListener("click", closeGuideModal);
-        document.addEventListener("keydown", (e) => {
-            const modal = document.getElementById("festival-guide-modal");
-            if (e.key === "Escape" && modal && !modal.hidden) closeGuideModal();
-        });
 
         document.getElementById("festival-guide-wishes")?.addEventListener("click", async (e) => {
             const btn = e.target.closest("[data-wish-text]");
@@ -1473,9 +1559,19 @@
             customDropdown.addEventListener("toggle", () => {
                 summaryEl?.setAttribute("aria-expanded", String(customDropdown.open));
                 if (customDropdown.open) {
+                    closeFestivalDropdowns(customDropdown, { sync: false });
+                    window.dispatchEvent(
+                        new CustomEvent("ui:close-overlays", {
+                            detail: { except: "festival-picker", source: customDropdown },
+                        }),
+                    );
                     renderCustomPickerOptions();
-                    setTimeout(() => pickerSearchInput?.focus(), 30);
+                    setTimeout(() => {
+                        if (canAutoFocusSearch()) pickerSearchInput?.focus();
+                        scrollSelectedOptionIntoContainer(pickerListEl);
+                    }, 30);
                 }
+                syncFestivalSheetOverlay();
             });
 
             pickerSearchInput?.addEventListener("input", renderCustomPickerOptions);
@@ -1585,12 +1681,19 @@
             yearDropdown.addEventListener("toggle", () => {
                 summary?.setAttribute("aria-expanded", String(yearDropdown.open));
                 if (yearDropdown.open) {
+                    closeFestivalDropdowns(yearDropdown, { sync: false });
+                    window.dispatchEvent(
+                        new CustomEvent("ui:close-overlays", {
+                            detail: { except: "festival-picker", source: yearDropdown },
+                        }),
+                    );
                     renderYearDropdownList(yearSearch?.value || "");
                     setTimeout(() => {
-                        yearSearch?.focus();
-                        yearListEl?.querySelector(".is-selected")?.scrollIntoView({ block: "center" });
+                        if (canAutoFocusSearch()) yearSearch?.focus();
+                        scrollSelectedOptionIntoContainer(yearListEl);
                     }, 30);
                 }
+                syncFestivalSheetOverlay();
             });
         }
 

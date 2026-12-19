@@ -1,10 +1,18 @@
 // assets/js/sidebar.js
-// Chuyên trách Sidebar: Mobile Drawer, Khóa cuộn, Đồng bộ Active Link,
-// Tự định vị Sidebar bám sát khung main & đẩy Ad Rail trái ra ngoài cùng trên Desktop,
-// Đồng bộ cụm tiện ích nhanh (Đổi Âm/Dương, 5 Theme Ngũ Hành, Ngôn ngữ) trong Mobile Drawer
+// Chuyên trách Sidebar: Mobile Drawer, Đồng bộ đóng chéo overlay (ui:close-overlays),
+// Khóa cuộn an toàn, Tự định vị Sidebar & Ad Rails trên Desktop
 (() => {
     let isSidebarGlobalBound = false;
     let layoutRafId = null;
+
+    const applyFallbackLock = (locked) => {
+        if (typeof window.syncUiOverlayLock === "function") {
+            window.syncUiOverlayLock();
+            return;
+        }
+        document.documentElement.classList.toggle("is-mobile-overlay-open", locked);
+        document.body.classList.toggle("is-mobile-overlay-open", locked);
+    };
 
     const toggleSidebar = (forceClose = false, { restoreFocus = false } = {}) => {
         const sidebar = document.getElementById("calendar-sidebar");
@@ -16,12 +24,17 @@
         const nextState = forceClose ? false : !isOpen;
         if (nextState === isOpen) return;
 
+        if (nextState) {
+            // Đóng lập tức Profile, Thông báo, Thời tiết, Tìm kiếm trước khi mở Menu
+            window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "sidebar" } }));
+        }
+
         sidebar.classList.toggle("is-open", nextState);
         burgerBtn.classList.toggle("is-active", nextState);
         backdrop.classList.toggle("is-active", nextState);
         burgerBtn.setAttribute("aria-expanded", String(nextState));
 
-        document.body.style.overflow = nextState ? "hidden" : "";
+        applyFallbackLock(nextState);
 
         if (!nextState && restoreFocus) {
             burgerBtn.focus();
@@ -53,14 +66,12 @@
         const sidebarWidth = sidebarEl ? Math.round(sidebarEl.getBoundingClientRect().width) || 64 : 64;
         const gapToMain = 16;
 
-        // Sidebar luôn bám sát mép trái khung main (cách đúng 16px, không tràn khỏi mép trái màn hình)
         const sidebarLeft = Math.max(12, Math.round(rect.left - sidebarWidth - gapToMain));
         root.style.setProperty("--sidebar-left", `${sidebarLeft}px`);
 
         const adWidth = vw >= 1840 ? 164 : 148;
         const adGap = 16;
 
-        // Ad Rail trái nằm NGOÀI cùng bên trái Sidebar, chỉ hiện khi đủ không gian thực tế
         const leftAdPos = sidebarLeft - adWidth - adGap;
         const canFitLeftAd = leftAdPos >= 12;
         root.dataset.adLeftFit = String(canFitLeftAd);
@@ -68,7 +79,6 @@
             root.style.setProperty("--ad-left-pos", `${leftAdPos}px`);
         }
 
-        // Ad Rail phải bám sát mép phải khung main, chỉ hiện khi đủ không gian bên phải
         const rightAdPos = Math.round(rect.right + adGap);
         const canFitRightAd = rightAdPos + adWidth <= vw - 12;
         root.dataset.adRightFit = String(canFitRightAd);
@@ -181,6 +191,13 @@
 
     if (!isSidebarGlobalBound) {
         isSidebarGlobalBound = true;
+
+        // Tự động đóng Menu khi Profile / Thông báo / Thời tiết / Tìm kiếm được mở
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "sidebar") {
+                toggleSidebar(true);
+            }
+        });
 
         window.addEventListener("resize", () => {
             const sidebar = document.getElementById("calendar-sidebar");
