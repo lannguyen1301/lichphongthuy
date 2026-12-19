@@ -120,6 +120,13 @@ body.is-festival-modal-open {
 
 // ==================== FIX MOBILE (< 768PX): SẮP DIỄN RA, BOTTOM SHEET & BENTO QUÝ SOLE ====================
 @include abs.screen(md) {
+    // 0. Canh giữa cụm chọn năm trên mobile (Ảnh 6)
+    .festival-controls__year-toolbar {
+        align-self: center;
+        margin-inline: auto;
+        justify-content: center;
+    }
+
     // 1. Chống tràn layout khối "Sắp diễn ra:"
     .festival-upcoming-bar,
     .festival-page :has(> #festival-upcoming-strip) {

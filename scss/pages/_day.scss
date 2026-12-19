@@ -54,6 +54,7 @@
 
 .day-page {
     padding-bottom: abs.$gap-section-default;
+    overflow-x: clip;
 
     // 1. Thanh điều hướng Ngày trước / Hôm nay / Ngày sau
     &__toolbar {
@@ -998,6 +999,10 @@
     &.is-dimmed {
         opacity: 0.22;
         transform: scale(0.99);
+
+        @include abs.screen(md) {
+            display: none;
+        }
     }
 
     @include abs.screen(lg) {

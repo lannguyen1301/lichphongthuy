@@ -79,6 +79,7 @@
     let activeYear = new Date().getFullYear();
     let yearGridStart = Math.floor((activeYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
     let activeSpotlight = "all";
+    let activeSlideMonth = new Date().getMonth() + 1;
     let activeHolidayTab = "all";
     let currentYearModel = null;
     let holidaysData = [];
@@ -684,6 +685,74 @@
     };
 
     // ==================== 4. RENDER TẦNG 3: LƯỚI 12 THÁNG & SPOTLIGHT FILTER ====================
+    const isMobileYearSlide = () => window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
+
+    const updateMobileMonthsBarUI = (monthNum) => {
+        activeSlideMonth = Math.min(12, Math.max(1, Number(monthNum) || 1));
+        setText("year-slide-current-label", `Tháng ${activeSlideMonth} / 12`);
+
+        const prevBtn = document.getElementById("year-slide-prev");
+        const nextBtn = document.getElementById("year-slide-next");
+        if (prevBtn) prevBtn.disabled = activeSlideMonth <= 1;
+        if (nextBtn) nextBtn.disabled = activeSlideMonth >= 12;
+
+        document.querySelectorAll("#year-mobile-months-pills .year-mobile-months-bar__pill").forEach((pill) => {
+            const isSel = Number(pill.dataset.slideMonth) === activeSlideMonth;
+            pill.classList.toggle("is-active", isSel);
+            pill.setAttribute("aria-selected", String(isSel));
+        });
+    };
+
+    const scrollYearSlideToMonth = (monthNum, { instant = false } = {}) => {
+        const safeMonth = Math.min(12, Math.max(1, Number(monthNum) || 1));
+        updateMobileMonthsBarUI(safeMonth);
+        if (!isMobileYearSlide()) return;
+        const gridEl = document.getElementById("year-months-grid");
+        const card = gridEl?.querySelector(`.month-cal--mini[data-month="${safeMonth}"]`);
+        if (!gridEl || !card) return;
+        const left = Math.max(0, card.offsetLeft - gridEl.offsetLeft);
+        gridEl.scrollTo({ left, behavior: instant ? "auto" : "smooth" });
+    };
+
+    const renderMobileMonthsPills = (model) => {
+        const pillsEl = document.getElementById("year-mobile-months-pills");
+        if (!pillsEl || !model) return;
+        pillsEl.innerHTML = model.months
+            .map(
+                (mObj) => `
+                  <button
+                      type="button"
+                      role="tab"
+                      aria-selected="${mObj.month === activeSlideMonth}"
+                      class="year-mobile-months-bar__pill ${mObj.isCurrentMonth ? "is-current-real" : ""} ${mObj.month === activeSlideMonth ? "is-active" : ""}"
+                      data-slide-month="${mObj.month}"
+                  >
+                      T${mObj.month}
+                  </button>
+              `,
+            )
+            .join("");
+        updateMobileMonthsBarUI(activeSlideMonth);
+    };
+
+    const syncMobileMonthsSpotlight = () => {
+        const pills = document.querySelectorAll("#year-mobile-months-pills .year-mobile-months-bar__pill");
+        if (!pills.length) return;
+        pills.forEach((pill) => {
+            if (activeSpotlight === "all") {
+                pill.removeAttribute("data-has-match");
+                pill.classList.remove("is-muted");
+                return;
+            }
+            const m = pill.dataset.slideMonth;
+            const hasMatch = Boolean(
+                document.querySelector(`#year-months-grid .month-cal--mini[data-month="${m}"] .is-spotlight-match`),
+            );
+            pill.dataset.hasMatch = String(hasMatch);
+            pill.classList.toggle("is-muted", !hasMatch);
+        });
+    };
+
     const replayMonthsWaveAnimation = () => {
         const gridEl = document.getElementById("year-months-grid");
         if (!gridEl) return;
@@ -818,6 +887,12 @@
 
         applySpotlightFilter();
         replayMonthsWaveAnimation();
+        const now = new Date();
+        const defaultMonth = model.year === now.getFullYear() ? now.getMonth() + 1 : 1;
+        activeSlideMonth = defaultMonth;
+        renderMobileMonthsPills(model);
+        syncMobileMonthsSpotlight();
+        requestAnimationFrame(() => scrollYearSlideToMonth(defaultMonth, { instant: true }));
     };
 
     const applySpotlightFilter = () => {
@@ -830,6 +905,7 @@
                 statusEl.textContent =
                     "Rê chuột vào từng ô ngày để xem Âm lịch & Can Chi; bấm vào ngày để mở trang Chi Tiết Ngày.";
             }
+            syncMobileMonthsSpotlight();
             return;
         }
 
@@ -1009,7 +1085,13 @@
             el.classList.remove("is-flash-focus");
         });
 
-        cell.scrollIntoView({ behavior: "smooth", block: "center" });
+        const monthCard = cell.closest(".month-cal--mini");
+        if (isMobileYearSlide() && monthCard?.dataset.month) {
+            scrollYearSlideToMonth(Number(monthCard.dataset.month), { instant: false });
+            document.getElementById("year-mobile-months-bar")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+            cell.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         setTimeout(() => {
             cell.classList.add("is-flash-focus");
             setTimeout(() => cell.classList.remove("is-flash-focus"), 2400);
@@ -1100,6 +1182,49 @@
             if (yearSearch) yearSearch.value = "";
             window.BentoPicker?.closeAll();
         });
+
+        // Mobile Slide 12 tháng: bấm < / >, chọn pill T1–T12 & đồng bộ khi vuốt tay
+        document.getElementById("year-slide-prev")?.addEventListener("click", () => {
+            if (activeSlideMonth > 1) scrollYearSlideToMonth(activeSlideMonth - 1);
+        });
+
+        document.getElementById("year-slide-next")?.addEventListener("click", () => {
+            if (activeSlideMonth < 12) scrollYearSlideToMonth(activeSlideMonth + 1);
+        });
+
+        document.getElementById("year-mobile-months-pills")?.addEventListener("click", (e) => {
+            const pill = e.target.closest("[data-slide-month]");
+            if (!pill) return;
+            scrollYearSlideToMonth(Number(pill.dataset.slideMonth));
+        });
+
+        let yearSlideTimer = null;
+        document.getElementById("year-months-grid")?.addEventListener(
+            "scroll",
+            () => {
+                if (!isMobileYearSlide()) return;
+                clearTimeout(yearSlideTimer);
+                yearSlideTimer = setTimeout(() => {
+                    const gridEl = document.getElementById("year-months-grid");
+                    const cards = Array.from(gridEl?.querySelectorAll(".month-cal--mini") || []);
+                    if (!gridEl || !cards.length) return;
+                    const gridLeft = gridEl.getBoundingClientRect().left;
+                    let closest = cards[0];
+                    let minDist = Infinity;
+                    cards.forEach((c) => {
+                        const dist = Math.abs(c.getBoundingClientRect().left - gridLeft);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            closest = c;
+                        }
+                    });
+                    if (closest?.dataset.month) {
+                        updateMobileMonthsBarUI(Number(closest.dataset.month));
+                    }
+                }, 70);
+            },
+            { passive: true },
+        );
 
         // Tầng 2: Bộ lọc Spotlight 12 tháng
         const spotlightWrap = document.getElementById("year-spotlight-filters");

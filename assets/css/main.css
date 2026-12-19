@@ -13234,6 +13234,202 @@ body.is-picker-sheet-open {
     display: none !important;
   }
 }
+@keyframes shareSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.bento-share-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1090;
+  display: none;
+  background-color: var(--overlay-bg);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  touch-action: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+@media (max-width: 767.98px) {
+  .bento-share-backdrop {
+    display: block;
+  }
+  .bento-share-backdrop.is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.bento-share-sheet {
+  position: fixed;
+  z-index: 1100;
+  width: 31rem;
+  max-width: calc(100vw - 2.4rem);
+  padding: 1.4rem;
+  border-radius: 2rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1.8rem 4rem rgba(15, 23, 42, 0.16), 0 0.4rem 1.2rem var(--shadow-color);
+  color: var(--text-color);
+}
+.bento-share-sheet[hidden] {
+  display: none !important;
+}
+.bento-share-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1.1rem;
+  border-bottom: 1px dashed var(--border-color);
+}
+.bento-share-sheet__title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-color);
+}
+.bento-share-sheet__sub {
+  margin-top: 0.2rem;
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.bento-share-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.bento-share-sheet__close:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+.bento-share-sheet__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
+  gap: 0.75rem;
+}
+.bento-share-sheet__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.9rem 0.4rem;
+  border-radius: 1.3rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+.bento-share-sheet__item[hidden] {
+  display: none !important;
+}
+.bento-share-sheet__item:hover, .bento-share-sheet__item:focus-visible {
+  border-color: var(--primary-color);
+  background-color: var(--body-bg);
+  transform: translateY(-2px);
+}
+.bento-share-sheet__item.is-copied {
+  border-color: var(--color-success);
+  background-color: color-mix(in srgb, var(--color-success) 12%, var(--body-bg));
+  color: var(--color-success);
+}
+.bento-share-sheet__item.is-copied .bento-share-sheet__ico {
+  background-color: var(--color-success);
+  color: #ffffff;
+}
+.bento-share-sheet__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 1.15rem;
+  background-color: var(--body-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-color);
+}
+.bento-share-sheet__ico svg {
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.bento-share-sheet__ico--fb {
+  color: #1877f2;
+}
+.bento-share-sheet__ico--threads {
+  color: var(--text-color);
+}
+.bento-share-sheet__ico--x {
+  color: var(--text-color);
+}
+.bento-share-sheet__ico--native {
+  color: var(--primary-color);
+}
+.bento-share-sheet__ico--link {
+  color: var(--primary-color);
+}
+.bento-share-sheet__label {
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 767.98px) {
+  .bento-share-sheet {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100%;
+    max-width: 100vw;
+    padding: 1.2rem 1.6rem calc(2rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 2.2rem 2.2rem 0 0;
+    border-bottom: none;
+    box-shadow: 0 -1.2rem 3.6rem rgba(15, 23, 42, 0.22);
+    animation: shareSheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .bento-share-sheet::before {
+    content: "";
+    display: block;
+    width: 4.2rem;
+    height: 0.45rem;
+    margin: 0 auto 1.2rem;
+    border-radius: 99.9rem;
+    background-color: var(--border-color);
+  }
+  .bento-share-sheet__grid {
+    grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr));
+    gap: 0.85rem;
+  }
+}
+
+html.is-share-sheet-open,
+body.is-share-sheet-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 .home-page {
   padding-bottom: 30px;
 }
@@ -13308,6 +13504,7 @@ body.is-picker-sheet-open {
 }
 .day-page {
   padding-bottom: 30px;
+  overflow-x: clip;
 }
 .day-page__toolbar {
   flex-wrap: wrap;
@@ -14020,6 +14217,11 @@ body.is-picker-sheet-open {
   opacity: 0.22;
   transform: scale(0.99);
 }
+@media (max-width: 767.98px) {
+  .day-hour-row.is-dimmed {
+    display: none;
+  }
+}
 @media (max-width: 991.98px) {
   .day-hour-row {
     grid-template-columns: repeat(2, 1fr);
@@ -14416,6 +14618,111 @@ body.is-week-modal-open {
   overscroll-behavior: none;
 }
 
+.week-cal__mobile-nav {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .week-cal__mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.45rem;
+    width: 100%;
+    margin-bottom: -0.6rem;
+  }
+  .week-cal__mobile-pill {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    height: 4.4rem;
+    padding: 0.35rem 0.2rem;
+    border-radius: 1.15rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .week-cal__mobile-pill strong {
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .week-cal__mobile-pill small {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .week-cal__mobile-pill[data-fortune=good]::after {
+    content: "";
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 50%;
+    background-color: #eab308;
+  }
+  .week-cal__mobile-pill.is-today {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
+  }
+  .week-cal__mobile-pill.is-in-view:not(.is-active) {
+    border-color: color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
+    background-color: var(--body-bg);
+  }
+  .week-cal__mobile-pill.is-active {
+    background-color: var(--primary-color);
+    border-style: solid;
+    border-color: var(--primary-color);
+    color: #ffffff;
+    box-shadow: 0 0.4rem 1rem var(--shadow-color);
+  }
+  .week-cal__mobile-pill.is-active strong,
+  .week-cal__mobile-pill.is-active small {
+    color: #ffffff;
+  }
+  .week-cal__mobile-pill.is-active[data-fortune=good]::after {
+    background-color: #ffffff;
+  }
+  #week-days-grid.week-cal__grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.3rem 0.2rem 1.2rem;
+    scrollbar-width: none;
+  }
+  #week-days-grid.week-cal__grid::-webkit-scrollbar {
+    display: none;
+  }
+  #week-days-grid.week-cal__grid .week-cal__card,
+  #week-days-grid.week-cal__grid .week-cal__card.day-card--full-width {
+    flex: 0 0 85%;
+    width: 85%;
+    max-width: 34rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    scroll-snap-align: start;
+  }
+  #week-days-grid.week-cal__grid .week-cal__card.day-card--full-width .day-card__col-left,
+  #week-days-grid.week-cal__grid .week-cal__card.day-card--full-width .day-card__col-right {
+    width: 100%;
+    padding: 0;
+    border: none;
+  }
+}
 .year-page {
   padding-bottom: 30px;
 }
@@ -14510,6 +14817,19 @@ body.is-week-modal-open {
 }
 .year-cal-app__dropdown .bento-picker__summary {
   width: 100%;
+}
+@media (max-width: 767.98px) {
+  .year-cal-app__dropdown .bento-picker__summary {
+    position: relative;
+    justify-content: center;
+    padding: 0 3.6rem;
+  }
+}
+@media (max-width: 767.98px) {
+  .year-cal-app__dropdown .bento-picker__arrow {
+    position: absolute;
+    right: 1.4rem;
+  }
 }
 .year-cal-app__grid {
   gap: 2rem;
@@ -15364,6 +15684,129 @@ body.is-week-modal-open {
   .month-cal--mini .month-cal__cell.is-flash-focus {
     animation: none !important;
     transition: none !important;
+  }
+}
+.year-mobile-months-bar {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  .year-page {
+    overflow-x: clip;
+  }
+  .year-mobile-months-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.2rem 1.4rem;
+    border-radius: 2rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0.4rem 1.4rem var(--shadow-color);
+  }
+  .year-mobile-months-bar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .year-mobile-months-bar__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 1rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    cursor: pointer;
+  }
+  .year-mobile-months-bar__step:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .year-mobile-months-bar__current {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    font-variant-numeric: tabular-nums;
+  }
+  .year-mobile-months-bar__pills {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .year-mobile-months-bar__pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.4rem;
+    border-radius: 0.95rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-color);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  }
+  .year-mobile-months-bar__pill.is-current-real {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--primary-color) 60%, var(--border-color));
+  }
+  .year-mobile-months-bar__pill[data-has-match=true]::after {
+    content: "";
+    position: absolute;
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 0.48rem;
+    height: 0.48rem;
+    border-radius: 50%;
+    background-color: var(--primary-color);
+  }
+  .year-mobile-months-bar__pill.is-muted {
+    opacity: 0.4;
+  }
+  .year-mobile-months-bar__pill.is-active {
+    background-color: var(--primary-color);
+    border-style: solid;
+    border-color: var(--primary-color);
+    color: #ffffff;
+    opacity: 1;
+    box-shadow: 0 0.4rem 1rem var(--shadow-color);
+  }
+  .year-mobile-months-bar__pill.is-active[data-has-match=true]::after {
+    background-color: #ffffff;
+  }
+  .year-cal-app__grid,
+  .year-cal-app[data-layout=quarter] .year-cal-app__grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.3rem 0.2rem 1.2rem;
+    scrollbar-width: none;
+  }
+  .year-cal-app__grid::-webkit-scrollbar,
+  .year-cal-app[data-layout=quarter] .year-cal-app__grid::-webkit-scrollbar {
+    display: none;
+  }
+  .year-cal-app__grid .month-cal--mini,
+  .year-cal-app[data-layout=quarter] .year-cal-app__grid .month-cal--mini {
+    flex: 0 0 88%;
+    width: 88%;
+    max-width: 38rem;
+    min-width: 0;
+    scroll-snap-align: start;
+    animation: none !important;
   }
 }
 .detail-page {
@@ -16666,6 +17109,11 @@ body.is-festival-modal-open {
 }
 
 @media (max-width: 767.98px) {
+  .festival-controls__year-toolbar {
+    align-self: center;
+    margin-inline: auto;
+    justify-content: center;
+  }
   .festival-upcoming-bar,
   .festival-page :has(> #festival-upcoming-strip) {
     display: flex;

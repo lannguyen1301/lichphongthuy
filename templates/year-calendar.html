@@ -211,6 +211,25 @@
     </section>
 
     <!-- ==================== TẦNG 3: LƯỚI BENTO 12 THÁNG TƯƠNG TÁC (RENDER ĐỘNG 100%) ==================== -->
+    <!-- Thanh chọn nhanh 12 tháng cho chế độ Slide trên Mobile (< 768px) -->
+    <div class="year-mobile-months-bar" id="year-mobile-months-bar"
+        aria-label="Chọn nhanh tháng trong năm trên di động">
+        <div class="year-mobile-months-bar__head">
+            <button type="button" class="year-mobile-months-bar__step" id="year-slide-prev"
+                aria-label="Xem tháng trước">
+                <i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i>
+            </button>
+            <strong class="year-mobile-months-bar__current" id="year-slide-current-label" aria-live="polite">
+                Tháng 1 / 12
+            </strong>
+            <button type="button" class="year-mobile-months-bar__step" id="year-slide-next" aria-label="Xem tháng sau">
+                <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="year-mobile-months-bar__pills" id="year-mobile-months-pills" role="tablist"
+            aria-label="Danh sách 12 tháng"></div>
+    </div>
+
     <div class="year-cal-app__grid" id="year-months-grid" role="group" aria-label="12 tháng trong năm"></div>
 
     <!-- ==================== TẦNG 4: DẤU MỐC CẢ NĂM (NGÀY LỄ – TẾT & BẢNG 24 TIẾT KHÍ) ==================== -->

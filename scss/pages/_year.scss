@@ -109,6 +109,19 @@
 
         .bento-picker__summary {
             width: 100%;
+
+            @include abs.screen(md) {
+                position: relative;
+                justify-content: center;
+                padding: 0 3.6rem;
+            }
+        }
+
+        @include abs.screen(md) {
+            .bento-picker__arrow {
+                position: absolute;
+                right: 1.4rem;
+            }
         }
     }
 
@@ -1185,5 +1198,149 @@
     .month-cal--mini .month-cal__cell.is-flash-focus {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+// ==========================================================================
+// 8. MOBILE (< 768PX): SLIDE NGANG 12 THÁNG + THANH NHẢY NHANH T1 - T12
+// ==========================================================================
+.year-mobile-months-bar {
+    display: none;
+}
+
+@include abs.screen(md) {
+    .year-page {
+        overflow-x: clip;
+    }
+
+    .year-mobile-months-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        padding: 1.2rem 1.4rem;
+        border-radius: 2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 0.4rem 1.4rem var(--shadow-color);
+
+        &__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        &__step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3.6rem;
+            height: 3.6rem;
+            border-radius: 1rem;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            cursor: pointer;
+
+            &:disabled {
+                opacity: 0.35;
+                cursor: not-allowed;
+            }
+        }
+
+        &__current {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            font-variant-numeric: tabular-nums;
+        }
+
+        &__pills {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.5rem;
+        }
+
+        &__pill {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 3.4rem;
+            border-radius: 0.95rem;
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-color);
+            font-variant-numeric: tabular-nums;
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                opacity 0.2s ease;
+
+            &.is-current-real {
+                border-style: dashed;
+                border-color: color-mix(in srgb, var(--primary-color) 60%, var(--border-color));
+            }
+
+            &[data-has-match="true"]::after {
+                content: "";
+                position: absolute;
+                top: 0.35rem;
+                right: 0.35rem;
+                width: 0.48rem;
+                height: 0.48rem;
+                border-radius: 50%;
+                background-color: var(--primary-color);
+            }
+
+            &.is-muted {
+                opacity: 0.4;
+            }
+
+            &.is-active {
+                background-color: var(--primary-color);
+                border-style: solid;
+                border-color: var(--primary-color);
+                color: #ffffff;
+                opacity: 1;
+                box-shadow: 0 0.4rem 1rem var(--shadow-color);
+
+                &[data-has-match="true"]::after {
+                    background-color: #ffffff;
+                }
+            }
+        }
+    }
+
+    .year-cal-app__grid,
+    .year-cal-app[data-layout="quarter"] .year-cal-app__grid {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 1.2rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 0.3rem 0.2rem 1.2rem;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        .month-cal--mini {
+            flex: 0 0 88%;
+            width: 88%;
+            max-width: 38rem;
+            min-width: 0;
+            scroll-snap-align: start;
+            animation: none !important; // Hiển thị tức thì khi tự nhảy tới Tháng 12
+        }
     }
 }

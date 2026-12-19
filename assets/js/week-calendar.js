@@ -1030,6 +1030,40 @@
         syncTaskDayChips(dayModel.iso);
     };
 
+    const isMobileWeekSlide = () => window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
+
+    const scrollWeekGridToIso = (isoStr, { instant = false } = {}) => {
+        if (!isMobileWeekSlide()) return;
+        const grid = document.getElementById("week-days-grid");
+        const card = grid?.querySelector(`.week-cal__card[data-date="${isoStr}"]`);
+        if (!grid || !card) return;
+        const left = Math.max(0, card.offsetLeft - grid.offsetLeft);
+        grid.scrollTo({ left, behavior: instant ? "auto" : "smooth" });
+    };
+
+    const renderMobileDayNav = () => {
+        const navEl = document.getElementById("week-mobile-day-nav");
+        if (!navEl) return;
+        navEl.innerHTML = currentWeekDays
+            .map((day) => {
+                const isSel = day.iso === activeIsoDate;
+                return `
+                  <button
+                      type="button"
+                      role="tab"
+                      aria-selected="${isSel}"
+                      class="week-cal__mobile-pill ${day.isToday ? "is-today" : ""} ${isSel ? "is-active is-in-view" : ""}"
+                      data-mobile-day="${day.iso}"
+                      data-fortune="${day.fortune}"
+                  >
+                      <strong>${escapeHtml(day.weekdayShort)}</strong>
+                      <small>${escapeHtml(pad(day.dateObj.getDate()))}</small>
+                  </button>
+              `;
+            })
+            .join("");
+    };
+
     const renderSevenDayCards = () => {
         const grid = document.getElementById("week-days-grid");
         if (!grid) return;
@@ -1205,6 +1239,8 @@
             .join("");
 
         applyCardHighlights();
+        renderMobileDayNav();
+        requestAnimationFrame(() => scrollWeekGridToIso(activeIsoDate, { instant: true }));
     };
 
     const applyCardHighlights = () => {
@@ -1787,6 +1823,14 @@
             else card.removeAttribute("aria-current");
         });
 
+        document.querySelectorAll("#week-mobile-day-nav .week-cal__mobile-pill").forEach((pill) => {
+            const isSel = pill.dataset.mobileDay === activeIsoDate;
+            pill.classList.toggle("is-active", isSel);
+            pill.classList.toggle("is-in-view", isSel);
+            pill.setAttribute("aria-selected", String(isSel));
+        });
+        scrollWeekGridToIso(activeIsoDate);
+
         // Đồng bộ trạng thái active trên biểu đồ Tầng 3
         document.querySelectorAll("#week-pulse-chart .week-pulse__col").forEach((col) => {
             const isSel = col.dataset.pulseDate === activeIsoDate;
@@ -1890,6 +1934,40 @@
                 selectDayByIso(cards[nextIdx].dataset.date, { shouldFocus: true });
             }
         });
+
+        document.getElementById("week-mobile-day-nav")?.addEventListener("click", (e) => {
+            const pill = e.target.closest("[data-mobile-day]");
+            if (!pill) return;
+            selectDayByIso(pill.dataset.mobileDay);
+        });
+
+        let weekSlideSyncTimer = null;
+        gridEl?.addEventListener(
+            "scroll",
+            () => {
+                if (!isMobileWeekSlide()) return;
+                clearTimeout(weekSlideSyncTimer);
+                weekSlideSyncTimer = setTimeout(() => {
+                    const cards = Array.from(gridEl.querySelectorAll(".week-cal__card"));
+                    if (!cards.length) return;
+                    const gridLeft = gridEl.getBoundingClientRect().left;
+                    let closest = cards[0];
+                    let minDist = Infinity;
+                    cards.forEach((c) => {
+                        const dist = Math.abs(c.getBoundingClientRect().left - gridLeft);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            closest = c;
+                        }
+                    });
+                    const viewIso = closest.dataset.date;
+                    document.querySelectorAll("#week-mobile-day-nav .week-cal__mobile-pill").forEach((p) => {
+                        p.classList.toggle("is-in-view", p.dataset.mobileDay === viewIso);
+                    });
+                }, 70);
+            },
+            { passive: true },
+        );
 
         // Mở Modal Tiết khí, Trực, nút ? Giờ Hoàng/Hắc Đạo & từng chip giờ ở cột trái
         document.getElementById("week-hero-card")?.addEventListener("click", (e) => {
