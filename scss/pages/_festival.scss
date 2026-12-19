@@ -8,6 +8,28 @@
         position: relative;
         top: 0;
     }
+
+    // Desktop giữ nguyên layout 4 khối Quý cũ; nút tiêu đề Quý có thể bấm lọc cả quý
+    .festival-seasons-bento__q-label {
+        width: 100%;
+        padding: 0;
+        border: none;
+        background: transparent;
+        font: inherit;
+        color: inherit;
+        text-align: center;
+        cursor: pointer;
+
+        &:hover,
+        &.is-active {
+            color: var(--primary-color);
+        }
+    }
+
+    .festival-seasons-bento__q-meta,
+    .festival-seasons-bento__mobile-months {
+        display: none !important;
+    }
 }
 
 .festival-page {
@@ -26,9 +48,79 @@
     }
 }
 
-// ==================== FIX MOBILE (< 768PX): TRÀN "SẮP DIỄN RA" & BOTTOM SHEET CHỌN NĂM / SỰ KIỆN ====================
+@keyframes festivalMonthsReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// ==================== FIX CUỘN & Z-INDEX MODAL CẨM NANG & LỜI CHÚC (ẢNH 5) ====================
+#festival-guide-modal.day-term-modal {
+    z-index: 1200;
+
+    .day-term-modal__backdrop {
+        touch-action: none;
+    }
+
+    .day-term-modal__dialog {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 2.4rem);
+        max-height: calc(100dvh - 2.4rem);
+        overflow: hidden;
+    }
+
+    .day-term-modal__header,
+    .day-term-modal__footer {
+        flex-shrink: 0;
+    }
+
+    .day-term-modal__body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        align-content: start;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1rem;
+
+        .day-term-modal__dialog {
+            max-height: calc(100vh - 2rem);
+            max-height: calc(100dvh - 2rem);
+            border-radius: 2rem;
+        }
+
+        .day-term-modal__footer {
+            flex-wrap: wrap;
+            gap: 0.8rem;
+
+            .day-term-modal__btn-close,
+            .day-term-modal__btn-seo {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+        }
+    }
+}
+
+html.is-festival-modal-open,
+body.is-festival-modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+// ==================== FIX MOBILE (< 768PX): SẮP DIỄN RA, BOTTOM SHEET & BENTO QUÝ SOLE ====================
 @include abs.screen(md) {
-    // 1. Chống tràn layout khối "Sắp diễn ra:" (Ảnh 5)
+    // 1. Chống tràn layout khối "Sắp diễn ra:"
     .festival-upcoming-bar,
     .festival-page :has(> #festival-upcoming-strip) {
         display: flex;
@@ -95,7 +187,251 @@
         white-space: nowrap;
     }
 
-    // 2. Chuyển bộ chọn Năm & bộ chọn Sự kiện đếm ngược sang Bottom Sheet toàn chiều ngang (Ảnh 6)
+    // 2. BẢN LAI BENTO 1 + 2x2 SOLE THEO QUÝ HIỆN TẠI + BUNG 3 THÁNG (ẢNH 6)
+    #festival-jump-grid.festival-seasons-bento {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 0.85rem;
+        width: 100%;
+        min-width: 0;
+
+        .festival-seasons-bento__master {
+            grid-column: 1 / -1;
+            width: 100%;
+            min-height: 4.4rem;
+        }
+
+        .festival-seasons-bento__quarter {
+            grid-column: span 6;
+            min-width: 0;
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .festival-seasons-bento__q-grid {
+            display: none;
+        }
+
+        // Sole diện tích tự động theo Quý hiện tại (hàng thường 6:6, hàng chứa Quý hiện tại 7:5 hoặc 5:7)
+        &[data-current-quarter="1"] {
+            .festival-seasons-bento__quarter[data-quarter="1"] {
+                grid-column: span 7;
+            }
+            .festival-seasons-bento__quarter[data-quarter="2"] {
+                grid-column: span 5;
+            }
+        }
+
+        &[data-current-quarter="2"] {
+            .festival-seasons-bento__quarter[data-quarter="1"] {
+                grid-column: span 5;
+            }
+            .festival-seasons-bento__quarter[data-quarter="2"] {
+                grid-column: span 7;
+            }
+        }
+
+        &[data-current-quarter="3"] {
+            .festival-seasons-bento__quarter[data-quarter="3"] {
+                grid-column: span 7;
+            }
+            .festival-seasons-bento__quarter[data-quarter="4"] {
+                grid-column: span 5;
+            }
+        }
+
+        &[data-current-quarter="4"] {
+            .festival-seasons-bento__quarter[data-quarter="3"] {
+                grid-column: span 5;
+            }
+            .festival-seasons-bento__quarter[data-quarter="4"] {
+                grid-column: span 7;
+            }
+        }
+
+        .festival-seasons-bento__q-label {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.55rem;
+            width: 100%;
+            height: 100%;
+            min-height: 7.4rem;
+            padding: 1.15rem 1.25rem;
+            border-radius: 1.6rem;
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            color: var(--text-color);
+            text-align: left;
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .festival-seasons-bento__q-title {
+            font-size: 1.32rem;
+            font-weight: 800;
+            line-height: 1.25;
+            color: inherit;
+        }
+
+        .festival-seasons-bento__q-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            width: 100%;
+        }
+
+        .festival-seasons-bento__q-months {
+            font-size: 1.16rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .festival-seasons-bento__q-now {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.18rem 0.7rem;
+            border-radius: 99.9rem;
+            background-color: var(--body-bg);
+            border: 1px solid color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            white-space: nowrap;
+
+            &[hidden] {
+                display: none;
+            }
+
+            &::before {
+                content: "";
+                width: 0.55rem;
+                height: 0.55rem;
+                border-radius: 50%;
+                background-color: var(--primary-color);
+            }
+        }
+
+        // Nhấn nhẹ ô Quý hiện tại khi đang ở chế độ Cả năm
+        .festival-seasons-bento__quarter.is-current-quarter .festival-seasons-bento__q-label {
+            border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+            background-color: var(--primary-soft-bg, var(--bg-surface));
+        }
+
+        // Trạng thái đang chọn Quý
+        .festival-seasons-bento__quarter.is-quarter-active .festival-seasons-bento__q-label,
+        .festival-seasons-bento__q-label.is-active {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+
+            .festival-seasons-bento__q-months {
+                color: rgba(255, 255, 255, 0.88);
+            }
+
+            .festival-seasons-bento__q-now {
+                background-color: rgba(255, 255, 255, 0.2);
+                border-color: rgba(255, 255, 255, 0.45);
+                color: #ffffff;
+
+                &::before {
+                    background-color: #ffffff;
+                }
+            }
+        }
+
+        // Hàng 4 nút tháng bung ra dưới khối 2x2 khi chọn 1 Quý
+        .festival-seasons-bento__mobile-months {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.6rem;
+            padding: 0.85rem;
+            border-radius: 1.6rem;
+            background-color: var(--bg-surface);
+            border: 1px dashed var(--border-color);
+            animation: festivalMonthsReveal 0.2s ease both;
+
+            &[hidden] {
+                display: none;
+            }
+        }
+
+        .festival-seasons-bento__m-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 3.8rem;
+            padding: 0 0.4rem;
+            border-radius: 1.1rem;
+            background-color: var(--body-bg);
+            border: 1px solid var(--border-color);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                color 0.2s ease;
+
+            &[data-has-major="true"]::after {
+                content: "";
+                position: absolute;
+                top: 0.45rem;
+                right: 0.45rem;
+                width: 0.55rem;
+                height: 0.55rem;
+                border-radius: 50%;
+                background-color: var(--primary-color);
+            }
+
+            &.is-active {
+                background-color: var(--primary-color);
+                border-color: var(--primary-color);
+                color: #ffffff;
+
+                &[data-has-major="true"]::after {
+                    background-color: #ffffff;
+                }
+            }
+        }
+
+        .festival-seasons-bento__m-note {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.15rem;
+            font-size: 1.12rem;
+            font-weight: 600;
+            color: var(--text-muted);
+
+            i {
+                display: inline-block;
+                width: 0.6rem;
+                height: 0.6rem;
+                border-radius: 50%;
+                background-color: var(--primary-color);
+                flex-shrink: 0;
+            }
+        }
+    }
+
+    // 3. Chuyển bộ chọn Năm & bộ chọn Sự kiện đếm ngược sang Bottom Sheet toàn chiều ngang
     #festival-year-dropdown[open] > :not(summary),
     #festival-countdown-dropdown[open] > :not(summary) {
         position: fixed !important;
@@ -138,7 +474,7 @@
         width: 100%;
         max-width: 100%;
         box-sizing: border-box;
-        font-size: 1.6rem; // Chặn Safari iOS tự zoom khi người dùng chạm ô tìm kiếm
+        font-size: 1.6rem;
     }
 
     #festival-year-list,
@@ -152,7 +488,6 @@
         touch-action: pan-y;
     }
 
-    // Nâng tạm stacking context của thẻ cha chứa dropdown đang mở để không bị backdrop che
     .has-open-festival-sheet {
         z-index: 995 !important;
     }
@@ -187,7 +522,8 @@ body.is-festival-sheet-open {
 
 @media (prefers-reduced-motion: reduce) {
     #festival-year-dropdown[open] > :not(summary),
-    #festival-countdown-dropdown[open] > :not(summary) {
+    #festival-countdown-dropdown[open] > :not(summary),
+    #festival-jump-grid.festival-seasons-bento .festival-seasons-bento__mobile-months {
         animation: none !important;
     }
 }

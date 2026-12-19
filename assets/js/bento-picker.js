@@ -62,6 +62,19 @@
     const canAutoFocusSearch = () =>
         window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches ?? window.innerWidth > 768;
 
+    const supportsTopLayerPopover =
+        typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
+
+    const releaseTopLayerPopover = (el) => {
+        if (!el) return;
+        try {
+            if (el.matches(":popover-open")) el.hidePopover();
+        } catch (err) {
+            // ignore
+        }
+        el.removeAttribute("popover");
+    };
+
     const ensurePickerBackdrop = () => {
         let backdrop = document.getElementById("bento-picker-backdrop");
         if (!backdrop) {
@@ -69,6 +82,9 @@
             backdrop.id = "bento-picker-backdrop";
             backdrop.className = "bento-picker-backdrop";
             backdrop.setAttribute("aria-hidden", "true");
+            if (supportsTopLayerPopover) {
+                backdrop.setAttribute("popover", "manual");
+            }
             document.body.appendChild(backdrop);
         }
         if (backdrop.dataset.bound !== "true") {
@@ -82,8 +98,8 @@
     };
 
     const clearRaisedAncestors = () => {
-        document.querySelectorAll(".has-open-picker-sheet").forEach((el) => {
-            el.classList.remove("has-open-picker-sheet");
+        document.querySelectorAll(".has-open-picker-sheet, .has-open-picker-sheet--rel").forEach((el) => {
+            el.classList.remove("has-open-picker-sheet", "has-open-picker-sheet--rel");
         });
     };
 
@@ -91,27 +107,97 @@
         const isMobile = isMobileSheetViewport();
         const openPickers = Array.from(document.querySelectorAll(".bento-picker[open]"));
         const hasSheet = isMobile && openPickers.length > 0;
-        const needsGlobalBackdrop =
-            hasSheet && openPickers.some((p) => !p.closest("[role='dialog'], .converter-modal, .tuvi-modal"));
+
+        // Dọn thuộc tính popover trên các picker đã đóng hoặc khi chuyển về Desktop
+        document.querySelectorAll(".bento-picker__popover[popover]").forEach((el) => {
+            const owner = el.closest(".bento-picker");
+            if (!isMobile || !owner || !owner.hasAttribute("open")) {
+                releaseTopLayerPopover(el);
+            }
+        });
 
         clearRaisedAncestors();
-        if (hasSheet) {
-            openPickers.forEach((p) => {
-                let cur = p.parentElement;
-                while (cur && cur !== document.body && cur !== document.documentElement) {
-                    const zNum = Number(window.getComputedStyle(cur).zIndex);
-                    if (Number.isFinite(zNum) && zNum < 995) {
-                        cur.classList.add("has-open-picker-sheet");
-                    }
-                    cur = cur.parentElement;
-                }
-            });
-        }
 
-        const backdrop =
-            document.getElementById("bento-picker-backdrop") || (needsGlobalBackdrop ? ensurePickerBackdrop() : null);
-        if (backdrop) {
-            backdrop.classList.toggle("is-active", needsGlobalBackdrop);
+        if (supportsTopLayerPopover) {
+            const backdrop =
+                document.getElementById("bento-picker-backdrop") || (hasSheet ? ensurePickerBackdrop() : null);
+
+            if (hasSheet) {
+                const activePopovers = openPickers
+                    .map((p) => p.querySelector(":scope > .bento-picker__popover"))
+                    .filter(Boolean);
+
+                // Luôn đưa backdrop vào Top Layer TRƯỚC để Bottom Sheet nằm đè phía trên tuyệt đối
+                if (backdrop && !backdrop.matches(":popover-open")) {
+                    activePopovers.forEach((pop) => {
+                        try {
+                            if (pop.matches(":popover-open")) pop.hidePopover();
+                        } catch (err) {
+                            // ignore
+                        }
+                    });
+                    try {
+                        backdrop.showPopover();
+                    } catch (err) {
+                        // ignore
+                    }
+                }
+
+                activePopovers.forEach((pop) => {
+                    if (pop.getAttribute("popover") !== "manual") {
+                        pop.setAttribute("popover", "manual");
+                    }
+                    if (!pop.matches(":popover-open")) {
+                        try {
+                            pop.showPopover();
+                        } catch (err) {
+                            // ignore
+                        }
+                    }
+                });
+            } else if (backdrop) {
+                try {
+                    if (backdrop.matches(":popover-open")) backdrop.hidePopover();
+                } catch (err) {
+                    // ignore
+                }
+                backdrop.classList.remove("is-active");
+            }
+        } else {
+            const needsGlobalBackdrop =
+                hasSheet && openPickers.some((p) => !p.closest("[role='dialog'], .converter-modal, .tuvi-modal"));
+
+            if (hasSheet) {
+                openPickers.forEach((p) => {
+                    let cur = p.parentElement;
+                    while (cur && cur !== document.body && cur !== document.documentElement) {
+                        const cs = window.getComputedStyle(cur);
+                        const createsContext =
+                            cs.zIndex !== "auto" ||
+                            cs.isolation === "isolate" ||
+                            cs.transform !== "none" ||
+                            cs.filter !== "none" ||
+                            cs.backdropFilter !== "none" ||
+                            cs.contain !== "none" ||
+                            Number(cs.opacity) < 1;
+
+                        if (createsContext && cs.display !== "contents") {
+                            cur.classList.add("has-open-picker-sheet");
+                            if (cs.position === "static") {
+                                cur.classList.add("has-open-picker-sheet--rel");
+                            }
+                        }
+                        cur = cur.parentElement;
+                    }
+                });
+            }
+
+            const backdrop =
+                document.getElementById("bento-picker-backdrop") ||
+                (needsGlobalBackdrop ? ensurePickerBackdrop() : null);
+            if (backdrop) {
+                backdrop.classList.toggle("is-active", needsGlobalBackdrop);
+            }
         }
 
         document.documentElement.classList.toggle("is-picker-sheet-open", hasSheet);

@@ -919,6 +919,18 @@
         setText("week-range-short", `Thứ Hai, ${mon.solarShort} – Chủ Nhật, ${sun.solarShort}`);
     };
 
+    const syncTaskDayChips = (iso) => {
+        if (!iso || !currentWeekDays.some((d) => d.iso === iso)) return;
+        const hiddenInput = document.getElementById("week-task-day-select");
+        if (hiddenInput) hiddenInput.value = iso;
+        document.querySelectorAll("#week-task-day-chips .week-agenda__day-chip").forEach((chip) => {
+            const isSel = chip.dataset.taskDay === iso;
+            chip.classList.toggle("is-active", isSel);
+            chip.setAttribute("aria-checked", String(isSel));
+            chip.setAttribute("tabindex", isSel ? "0" : "-1");
+        });
+    };
+
     const renderHeroCard = (dayModel) => {
         if (!dayModel) return;
         const app = document.getElementById("week-cal-app");
@@ -1015,10 +1027,7 @@
         if (dayLink) dayLink.href = `./day.html?date=${dayModel.iso}`;
         if (zodiacImg) zodiacImg.src = `./assets/icons/zodiac/${dayModel.info.zodiacFile}.svg`;
 
-        const taskDaySelect = document.getElementById("week-task-day-select");
-        if (taskDaySelect && taskDaySelect.querySelector(`option[value="${dayModel.iso}"]`)) {
-            taskDaySelect.value = dayModel.iso;
-        }
+        syncTaskDayChips(dayModel.iso);
     };
 
     const renderSevenDayCards = () => {
@@ -1520,16 +1529,37 @@
             }
         }
 
-        // Cột phải: Select ngày & danh sách nhắc việc trong tuần
-        const selectEl = document.getElementById("week-task-day-select");
-        if (selectEl) {
-            selectEl.innerHTML = currentWeekDays
-                .map(
-                    (d) =>
-                        `<option value="${d.iso}" ${d.iso === activeIsoDate ? "selected" : ""}>${escapeHtml(d.weekdayShort)} (${escapeHtml(d.solarShort)})</option>`,
-                )
+        // Cột phải: Dải 7 chip chọn ngày & danh sách nhắc việc trong tuần
+        const chipsEl = document.getElementById("week-task-day-chips");
+        if (chipsEl) {
+            chipsEl.innerHTML = currentWeekDays
+                .map((d) => {
+                    const isSel = d.iso === activeIsoDate;
+                    const cls = [
+                        "week-agenda__day-chip",
+                        d.isSunday ? "week-agenda__day-chip--sun" : "",
+                        d.isToday ? "week-agenda__day-chip--today" : "",
+                        isSel ? "is-active" : "",
+                    ]
+                        .filter(Boolean)
+                        .join(" ");
+                    return `
+                      <button
+                          type="button"
+                          role="radio"
+                          aria-checked="${isSel}"
+                          tabindex="${isSel ? "0" : "-1"}"
+                          class="${cls}"
+                          data-task-day="${d.iso}"
+                      >
+                          <strong>${escapeHtml(d.weekdayShort)}</strong>
+                          <small>${escapeHtml(d.solarShort)}</small>
+                      </button>
+                  `;
+                })
                 .join("");
         }
+        syncTaskDayChips(activeIsoDate);
 
         renderWeekTasksList();
     };
@@ -1586,7 +1616,8 @@
         const modal = document.getElementById("week-term-modal");
         if (!modal || modal.hidden) return;
         modal.hidden = true;
-        document.body.style.overflow = "";
+        document.documentElement.classList.remove("is-week-modal-open");
+        document.body.classList.remove("is-week-modal-open");
         if (lastFocusedBeforeWeekModal && typeof lastFocusedBeforeWeekModal.focus === "function") {
             lastFocusedBeforeWeekModal.focus();
             lastFocusedBeforeWeekModal = null;
@@ -1732,7 +1763,8 @@
         }
 
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-week-modal-open");
+        document.body.classList.add("is-week-modal-open");
         document.getElementById("week-term-modal-close")?.focus();
     };
 
@@ -1947,6 +1979,28 @@
         });
 
         // Tầng 4: Thêm / Đánh dấu hoàn thành / Xóa nhắc việc tuần
+        const taskDayChipsEl = document.getElementById("week-task-day-chips");
+        taskDayChipsEl?.addEventListener("click", (e) => {
+            const chip = e.target.closest("[data-task-day]");
+            if (!chip) return;
+            syncTaskDayChips(chip.dataset.taskDay);
+        });
+
+        taskDayChipsEl?.addEventListener("keydown", (e) => {
+            const chip = e.target.closest("[data-task-day]");
+            if (!chip) return;
+            const chips = Array.from(taskDayChipsEl.querySelectorAll("[data-task-day]"));
+            const idx = chips.indexOf(chip);
+            let nextIdx = -1;
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") nextIdx = (idx + 1) % chips.length;
+            if (e.key === "ArrowLeft" || e.key === "ArrowUp") nextIdx = (idx - 1 + chips.length) % chips.length;
+            if (nextIdx !== -1) {
+                e.preventDefault();
+                syncTaskDayChips(chips[nextIdx].dataset.taskDay);
+                chips[nextIdx].focus();
+            }
+        });
+
         document.getElementById("week-task-form")?.addEventListener("submit", (e) => {
             e.preventDefault();
             const inputEl = document.getElementById("week-task-input");

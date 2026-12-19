@@ -3,4 +3,173 @@
 
 .week-page {
     padding-bottom: abs.$gap-section-default;
+    overflow-x: clip;
+}
+
+// ==================== LƯỚI 7 CHIP CHỌN NGÀY NHẮC VIỆC (THAY <select> GỐC) ====================
+#week-task-form.week-agenda__form {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.1rem;
+}
+
+.week-agenda {
+    &__day-picker {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        width: 100%;
+        min-width: 0;
+    }
+
+    &__day-picker-label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__day-chips {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.55rem;
+        width: 100%;
+
+        @include abs.screen(sm) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.6rem;
+        }
+    }
+
+    &__day-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        min-height: 4.4rem;
+        padding: 0.5rem 0.35rem;
+        border-radius: 1.15rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+        cursor: pointer;
+        user-select: none;
+        transition:
+            background-color 0.2s ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        strong {
+            font-size: 1.28rem;
+            font-weight: 800;
+            line-height: 1.15;
+        }
+
+        small {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.15;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+        }
+
+        &--sun strong {
+            color: var(--color-danger);
+        }
+
+        &--today {
+            border-style: dashed;
+            border-color: color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
+        }
+
+        &.is-active {
+            background-color: var(--primary-color);
+            border-style: solid;
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.4rem 1rem var(--shadow-color);
+
+            strong,
+            small {
+                color: #ffffff;
+            }
+        }
+
+        @include abs.screen(sm) {
+            &--sun {
+                grid-column: span 2;
+                flex-direction: row;
+                gap: 0.6rem;
+            }
+        }
+    }
+
+    &__input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 0.8rem;
+        width: 100%;
+        min-width: 0;
+
+        .week-agenda__input {
+            flex: 1 1 auto;
+            min-width: 0;
+
+            @include abs.screen(md) {
+                font-size: 1.6rem; // Tránh iOS Safari tự zoom khi chạm ô nhập
+            }
+        }
+
+        .week-agenda__submit-btn {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+    }
+}
+
+// ==================== FIX CUỘN & Z-INDEX CHO MODAL GIẢI NGHĨA TRANG TUẦN ====================
+#week-term-modal.day-term-modal {
+    z-index: 1200;
+
+    .day-term-modal__backdrop {
+        touch-action: none;
+    }
+
+    .day-term-modal__dialog {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 2.4rem);
+        max-height: calc(100dvh - 2.4rem);
+        overflow: hidden;
+    }
+
+    .day-term-modal__header,
+    .day-term-modal__footer {
+        flex-shrink: 0;
+    }
+
+    .day-term-modal__body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        align-content: start;
+    }
+}
+
+html.is-week-modal-open,
+body.is-week-modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
 }

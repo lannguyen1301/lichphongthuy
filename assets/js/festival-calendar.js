@@ -631,6 +631,8 @@
         const modal = document.getElementById("festival-guide-modal");
         if (!modal || modal.hidden) return;
         modal.hidden = true;
+        document.documentElement.classList.remove("is-festival-modal-open");
+        document.body.classList.remove("is-festival-modal-open");
         document.body.style.overflow = "";
         if (lastFocusedBeforeGuideModal && typeof lastFocusedBeforeGuideModal.focus === "function") {
             lastFocusedBeforeGuideModal.focus();
@@ -688,7 +690,9 @@
 
         document.getElementById("festival-guide-day-link")?.setAttribute("href", `./day.html?date=${ev.iso}`);
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "festival-guide-modal" } }));
+        document.documentElement.classList.add("is-festival-modal-open");
+        document.body.classList.add("is-festival-modal-open");
         document.getElementById("festival-guide-close")?.focus();
     };
 
@@ -866,6 +870,22 @@
         const gridEl = document.getElementById("festival-bento-grid");
         const filterBtns = Array.from(app.querySelectorAll("[data-festival-filter]"));
         const monthTabs = Array.from(app.querySelectorAll("[data-month-filter]"));
+        const jumpGridEl = document.getElementById("festival-jump-grid");
+        const quarterBtns = Array.from(app.querySelectorAll("[data-quarter-filter]"));
+        const mobileMonthsEl = document.getElementById("festival-mobile-months");
+        let monthsWithMajorSet = new Set();
+
+        // Đánh dấu Quý hiện tại theo thời gian thực để Bento 2x2 tự sole diện tích
+        const realCurrentQuarter = String(Math.floor(new Date().getMonth() / 3) + 1);
+        if (jumpGridEl) {
+            jumpGridEl.dataset.currentQuarter = realCurrentQuarter;
+            jumpGridEl.querySelectorAll(".festival-seasons-bento__quarter").forEach((qBox) => {
+                const isCur = qBox.dataset.quarter === realCurrentQuarter;
+                qBox.classList.toggle("is-current-quarter", isCur);
+                const nowBadge = qBox.querySelector(".festival-seasons-bento__q-now");
+                if (nowBadge) nowBadge.hidden = !isCur;
+            });
+        }
         const moreBtn = document.getElementById("festival-more-btn");
         const moreLabel = document.getElementById("festival-more-label");
         const collapseBtn = document.getElementById("festival-collapse-btn");
@@ -1228,13 +1248,13 @@
         const renderBentoGridMarkup = () => {
             if (!gridEl) return;
 
-            const monthsWithMajor = new Set(
+            monthsWithMajorSet = new Set(
                 currentYearEvents.filter((e) => e.major || e.dayOff).map((e) => String(e.sMonth)),
             );
             monthTabs.forEach((tab) => {
                 const m = tab.dataset.monthFilter;
                 if (m && m !== "all") {
-                    if (monthsWithMajor.has(m)) tab.dataset.hasMajor = "true";
+                    if (monthsWithMajorSet.has(m)) tab.dataset.hasMajor = "true";
                     else tab.removeAttribute("data-has-major");
                 }
             });
@@ -1320,11 +1340,12 @@
 
         // Lọc sự kiện + Mở rộng theo từng đợt (+24 sự kiện mỗi lần bấm)
         const applyGridFilters = () => {
-            const { activeFilter = "all", activeMonth = "all" } = app.dataset;
+            const { activeFilter = "all", activeMonth = "all", activeQuarter = "all" } = app.dataset;
             const query = normalizeSearch(searchInput?.value || "");
             const now = new Date();
             const todayIso = toIsoDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
-            const isFilteringSpecific = activeFilter !== "all" || activeMonth !== "all" || Boolean(query);
+            const isFilteringSpecific =
+                activeFilter !== "all" || activeMonth !== "all" || activeQuarter !== "all" || Boolean(query);
 
             const tiles = Array.from(gridEl?.querySelectorAll(".festival-tile") || []);
             const matchingAll = [];
@@ -1340,7 +1361,11 @@
                 const ev = currentYearEvents.find((e) => e.id === tile.dataset.eventId);
                 if (!ev) return;
 
-                const inMonth = activeMonth === "all" || String(ev.sMonth) === String(activeMonth);
+                const inMonth =
+                    activeMonth !== "all"
+                        ? String(ev.sMonth) === String(activeMonth)
+                        : activeQuarter === "all" || String(Math.ceil(ev.sMonth / 3)) === String(activeQuarter);
+
                 const matchQuery =
                     !query ||
                     normalizeSearch(
@@ -1440,6 +1465,7 @@
             renderYearSummaryCard(activeYear, currentYearEvents);
             renderYearDropdownList(yearSearch?.value || "");
             renderBentoGridMarkup();
+            renderMobileMonthsBar();
             applyGridFilters();
             buildHolidayPlannerCards(activeYear);
 
@@ -1617,24 +1643,101 @@
             applyGridFilters();
         });
 
-        const selectMonthTab = (targetTab, shouldFocus = false) => {
-            if (!targetTab) return;
-            visibleBatch = 0;
-            const { monthFilter = "all", quarter = "all" } = targetTab.dataset;
-            app.dataset.activeMonth = monthFilter;
-            app.dataset.activeQuarter = quarter;
+        const renderMobileMonthsBar = () => {
+            if (!mobileMonthsEl) return;
+            const activeQ = app.dataset.activeQuarter || "all";
+            const activeM = app.dataset.activeMonth || "all";
+
+            if (activeQ === "all") {
+                mobileMonthsEl.hidden = true;
+                mobileMonthsEl.innerHTML = "";
+                return;
+            }
+
+            const qNum = Number(activeQ);
+            const startM = (qNum - 1) * 3 + 1;
+            const months = [startM, startM + 1, startM + 2];
+            const hasAnyMajor = months.some((m) => monthsWithMajorSet.has(String(m)));
+
+            mobileMonthsEl.innerHTML = `
+              <button
+                  type="button"
+                  class="festival-seasons-bento__m-btn ${activeM === "all" ? "is-active" : ""}"
+                  data-mobile-month="all"
+                  aria-pressed="${activeM === "all"}"
+              >
+                  Cả Q${qNum}
+              </button>
+              ${months
+                  .map((m) => {
+                      const isSel = activeM === String(m);
+                      const hasMajor = monthsWithMajorSet.has(String(m));
+                      return `
+                          <button
+                              type="button"
+                              class="festival-seasons-bento__m-btn ${isSel ? "is-active" : ""}"
+                              data-mobile-month="${m}"
+                              ${hasMajor ? 'data-has-major="true"' : ""}
+                              aria-pressed="${isSel}"
+                          >
+                              T${m}
+                          </button>
+                      `;
+                  })
+                  .join("")}
+              ${
+                  hasAnyMajor
+                      ? `<span class="festival-seasons-bento__m-note"><i aria-hidden="true"></i><span>Chấm màu: tháng có Đại lễ hoặc ngày nghỉ lễ chính thức</span></span>`
+                      : ""
+              }
+          `;
+            mobileMonthsEl.hidden = false;
+        };
+
+        const syncQuarterMonthVisuals = () => {
+            const activeM = app.dataset.activeMonth || "all";
+            const activeQ = app.dataset.activeQuarter || "all";
 
             monthTabs.forEach((tab) => {
-                const isSel = tab === targetTab;
+                const isMaster = tab.dataset.monthFilter === "all";
+                const isSel = isMaster ? activeQ === "all" && activeM === "all" : tab.dataset.monthFilter === activeM;
                 tab.classList.toggle("is-active", isSel);
                 tab.setAttribute("aria-selected", String(isSel));
                 tab.setAttribute("tabindex", isSel ? "0" : "-1");
             });
 
-            app.querySelectorAll(".festival-seasons-bento__quarter").forEach((qBox) => {
-                qBox.classList.toggle("is-quarter-active", qBox.dataset.quarter === quarter);
+            quarterBtns.forEach((btn) => {
+                const isSel = btn.dataset.quarterFilter === activeQ;
+                btn.classList.toggle("is-active", isSel);
+                btn.setAttribute("aria-selected", String(isSel));
+                btn.setAttribute("tabindex", isSel ? "0" : "-1");
             });
 
+            app.querySelectorAll(".festival-seasons-bento__quarter").forEach((qBox) => {
+                qBox.classList.toggle("is-quarter-active", qBox.dataset.quarter === activeQ);
+            });
+
+            renderMobileMonthsBar();
+        };
+
+        const selectQuarterTab = (quarterStr, shouldFocus = false) => {
+            visibleBatch = 0;
+            app.dataset.activeQuarter = quarterStr || "all";
+            app.dataset.activeMonth = "all";
+            syncQuarterMonthVisuals();
+            applyGridFilters();
+            if (shouldFocus) {
+                quarterBtns.find((b) => b.dataset.quarterFilter === quarterStr)?.focus();
+            }
+        };
+
+        const selectMonthTab = (targetTab, shouldFocus = false) => {
+            if (!targetTab) return;
+            visibleBatch = 0;
+            const { monthFilter = "all", quarter = "all" } = targetTab.dataset;
+            app.dataset.activeMonth = monthFilter;
+            app.dataset.activeQuarter = monthFilter === "all" ? "all" : quarter;
+            syncQuarterMonthVisuals();
             applyGridFilters();
             if (shouldFocus) targetTab.focus();
         };
@@ -1651,6 +1754,24 @@
                     selectMonthTab(monthTabs[nextIdx], true);
                 }
             });
+        });
+
+        quarterBtns.forEach((btn) => {
+            btn.addEventListener("click", () => selectQuarterTab(btn.dataset.quarterFilter, false));
+        });
+
+        mobileMonthsEl?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-mobile-month]");
+            if (!btn) return;
+            const m = btn.dataset.mobileMonth;
+            if (m === "all") {
+                selectQuarterTab(app.dataset.activeQuarter || "all", false);
+                return;
+            }
+            const matchingDesktopTab = monthTabs.find((t) => t.dataset.monthFilter === m);
+            if (matchingDesktopTab) {
+                selectMonthTab(matchingDesktopTab, false);
+            }
         });
 
         resetBtn?.addEventListener("click", () => {

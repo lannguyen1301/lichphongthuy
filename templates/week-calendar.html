@@ -344,15 +344,21 @@
             </header>
 
             <form class="week-agenda__form" id="week-task-form" autocomplete="off">
-                <label for="week-task-day-select" class="clock-page__sr-only">Chọn ngày trong tuần</label>
-                <select id="week-task-day-select" class="week-agenda__select"
-                    aria-label="Chọn ngày gắn nhắc việc"></select>
+                <div class="week-agenda__day-picker">
+                    <span class="week-agenda__day-picker-label" id="week-task-day-label">
+                        Chọn ngày gắn nhắc việc:
+                    </span>
+                    <div class="week-agenda__day-chips" id="week-task-day-chips" role="radiogroup"
+                        aria-labelledby="week-task-day-label"></div>
+                    <input type="hidden" id="week-task-day-select" value="" />
+                </div>
 
-                <label for="week-task-input" class="clock-page__sr-only">Nội dung nhắc việc</label>
-                <input type="text" id="week-task-input" class="week-agenda__input" maxlength="120"
-                    placeholder="VD: Ký hợp đồng giờ Thìn, cúng Rằm, họp đối tác..." required />
-
-                <button type="submit" class="week-agenda__submit-btn">+ Thêm</button>
+                <div class="week-agenda__input-row">
+                    <label for="week-task-input" class="clock-page__sr-only">Nội dung nhắc việc</label>
+                    <input type="text" id="week-task-input" class="week-agenda__input" maxlength="120"
+                        placeholder="VD: Ký hợp đồng giờ Thìn, cúng Rằm, họp đối tác..." required />
+                    <button type="submit" class="week-agenda__submit-btn">+ Thêm</button>
+                </div>
             </form>
 
             <ul class="week-agenda__tasks" id="week-tasks-list" aria-label="Danh sách nhắc việc trong tuần"></ul>

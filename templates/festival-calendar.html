@@ -355,7 +355,15 @@
                     </button>
 
                     <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="1">
-                        <span class="festival-seasons-bento__q-label" id="festival-q1-label">Quý I • Mùa Xuân</span>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
+                            class="festival-seasons-bento__q-label" id="festival-q1-label" tabindex="-1"
+                            data-quarter-filter="1" data-quarter="1">
+                            <span class="festival-seasons-bento__q-title">Quý I • Mùa Xuân</span>
+                            <span class="festival-seasons-bento__q-meta">
+                                <small class="festival-seasons-bento__q-months">Thg 1 – 3</small>
+                                <span class="festival-seasons-bento__q-now" hidden>Hiện tại</span>
+                            </span>
+                        </button>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
@@ -376,7 +384,15 @@
                     </div>
 
                     <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="2">
-                        <span class="festival-seasons-bento__q-label" id="festival-q2-label">Quý II • Mùa Hạ</span>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
+                            class="festival-seasons-bento__q-label" id="festival-q2-label" tabindex="-1"
+                            data-quarter-filter="2" data-quarter="2">
+                            <span class="festival-seasons-bento__q-title">Quý II • Mùa Hạ</span>
+                            <span class="festival-seasons-bento__q-meta">
+                                <small class="festival-seasons-bento__q-months">Thg 4 – 6</small>
+                                <span class="festival-seasons-bento__q-now" hidden>Hiện tại</span>
+                            </span>
+                        </button>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
@@ -397,7 +413,15 @@
                     </div>
 
                     <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="3">
-                        <span class="festival-seasons-bento__q-label" id="festival-q3-label">Quý III • Mùa Thu</span>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
+                            class="festival-seasons-bento__q-label" id="festival-q3-label" tabindex="-1"
+                            data-quarter-filter="3" data-quarter="3">
+                            <span class="festival-seasons-bento__q-title">Quý III • Mùa Thu</span>
+                            <span class="festival-seasons-bento__q-meta">
+                                <small class="festival-seasons-bento__q-months">Thg 7 – 9</small>
+                                <span class="festival-seasons-bento__q-now" hidden>Hiện tại</span>
+                            </span>
+                        </button>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
@@ -418,7 +442,15 @@
                     </div>
 
                     <div class="festival-seasons-bento__quarter" role="presentation" data-quarter="4">
-                        <span class="festival-seasons-bento__q-label" id="festival-q4-label">Quý IV • Mùa Đông</span>
+                        <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
+                            class="festival-seasons-bento__q-label" id="festival-q4-label" tabindex="-1"
+                            data-quarter-filter="4" data-quarter="4">
+                            <span class="festival-seasons-bento__q-title">Quý IV • Mùa Đông</span>
+                            <span class="festival-seasons-bento__q-meta">
+                                <small class="festival-seasons-bento__q-months">Thg 10 – 12</small>
+                                <span class="festival-seasons-bento__q-now" hidden>Hiện tại</span>
+                            </span>
+                        </button>
                         <div class="festival-seasons-bento__q-grid" role="presentation">
                             <button type="button" role="tab" aria-selected="false" aria-controls="festival-bento-grid"
                                 class="festival-seasons-bento__btn festival-controls__jump-btn" tabindex="-1"
@@ -437,6 +469,10 @@
                             </button>
                         </div>
                     </div>
+
+                    <!-- Hàng tháng bung gọn chỉ hiển thị trên Mobile khi người dùng chọn 1 Quý -->
+                    <div class="festival-seasons-bento__mobile-months" id="festival-mobile-months" role="group"
+                        aria-label="Chọn nhanh tháng trong quý đang xem" hidden></div>
                 </div>
             </header>
 
