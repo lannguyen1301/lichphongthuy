@@ -922,7 +922,7 @@
         });
     };
 
-    const renderRelatedSidebarList = ({ autoScroll = true } = {}) => {
+    const renderRelatedSidebarList = ({ resetTop = true } = {}) => {
         const relatedCountEl = document.getElementById("related-events-count");
         const relatedListEl = document.getElementById("related-events-list");
         if (!relatedListEl || !window.HistoryEngine) return;
@@ -976,20 +976,8 @@
             })
             .join("");
 
-        if (autoScroll) {
-            const activeSidebarItem = relatedListEl.querySelector(".detail-sidebar__item.is-current");
-            if (activeSidebarItem) {
-                const targetScrollTop =
-                    activeSidebarItem.offsetTop -
-                    relatedListEl.offsetTop -
-                    relatedListEl.clientHeight / 2 +
-                    activeSidebarItem.clientHeight / 2;
-
-                relatedListEl.scrollTo({
-                    top: Math.max(0, targetScrollTop),
-                    behavior: "smooth",
-                });
-            }
+        if (resetTop) {
+            relatedListEl.scrollTop = 0;
         }
     };
 
@@ -1235,7 +1223,7 @@
         HE.onAllMonthsHydrated(async () => {
             allMonthItemsCache = await HE.getMonthItems(currentEventMonth);
             syncPrevNextNavigation();
-            renderRelatedSidebarList({ autoScroll: false });
+            renderRelatedSidebarList({ resetTop: false });
         });
 
         if (typeof App.bindShareButton === "function") {

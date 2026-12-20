@@ -76,6 +76,17 @@
                 grid-row: 2;
             }
         }
+
+        #cal-current-year-btn:disabled {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            box-shadow: none;
+            opacity: 0.65;
+            cursor: not-allowed;
+            pointer-events: none;
+            transform: none;
+        }
     }
 
     &__heading-group {

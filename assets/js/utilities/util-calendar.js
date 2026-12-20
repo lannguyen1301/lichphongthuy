@@ -521,8 +521,15 @@
 
         const prevBtn = document.getElementById("st-prev-year");
         const nextBtn = document.getElementById("st-next-year");
+        const currentBtn = document.getElementById("st-current-year");
+        const isCurrentYear = stViewingYear === new Date().getFullYear();
+
         if (prevBtn) prevBtn.disabled = stViewingYear <= MIN_YEAR;
         if (nextBtn) nextBtn.disabled = stViewingYear >= MAX_YEAR;
+        if (currentBtn) {
+            currentBtn.disabled = isCurrentYear;
+            currentBtn.setAttribute("aria-disabled", String(isCurrentYear));
+        }
 
         if (!grid || !Shared?.TERMS_24) return;
 

@@ -190,7 +190,7 @@
   min-width: 0;
 }
 
-.profile-banner__avatar-wrap, .profile-life-todo__badge, .profile-life-todo__add .btn, .profile-todo-item__label input[type=checkbox], .profile-todo-item__tag, .profile-todo-item__del, .profile-member-card__icon, .profile-zodiac-row__icon, .auth-hero__perk-icon, .auth-form__check input[type=checkbox], .auth-social__icon, .util-bio-liquid__wave, .util-tarot-back, .util-hex-card__hanzi, .util-hex-card .util-tr-card__num, .util-hex-card__status-tag, .util-conv-leap__switch, .util-bento-item__icon-box, .util-live-dot, .util-sound-bento__icon, .util-cd-history-tile__replay, .util-alarm-ring-banner__bell, .util-al-hero__countdown-icon, .util-alarm-item__period::before, .util-alarm-item__meta-icon, .util-header__logo-box, .util-primary-nav__step, .util-primary-nav__item, .util-primary-nav__icon-box, .util-ico, .util-btn__icon, .bazi-card__tag, .bazi-card__badge, .bazi-toolbar__gender-dot, .bazi-master-card__icon-box, .bazi-pillar-col__char-icon, .bazi-wuxing-card__dot, .bazi-god-box__icon-wrap, .bazi-remedy-box__icon-wrap, .bazi-remedy-box__tag, .bazi-luck-card__zodiac-box, .bazi-boundary-notice__badge, .detail-stat-card__icon-box, .detail-gallery__caption-badge, .detail-sidebar__date-box, .year-hero__zodiac-box, .year-spotlight__layout-switch, .year-dot, .year-milestone-card__count, .year-holiday-item__date, .year-holiday-item__right, .year-term-chip img, .day-page__hours-icon, .day-dir-box__icon-wrap, .day-solarterm-box__icon-wrap, .day-lucdieu-cell__icon, .day-sun-table__th-icon, .day-sun-table__time-icon, .day-hour-row__napam-icon-box, .day-hour-row__dao-icon, .day-hour-row__bagua-ring, .wuxing-mini, .week-cal__dao-icon, .week-cal__dao-help, .week-cal__card-note-dot, .week-cal__badge-dot, .week-agenda__count, .week-agenda__event-date, .week-agenda__event-tag, .week-agenda__task-check-wrap input[type=checkbox], .week-agenda__task-del, .segmented-control__dot, .segmented-control__icon, .header__search-icon, .quick-search__bar-icon, .quick-search__close, .quick-search__item-meta, .header__logo, .header__widget, .header__widget-icon, .festival-cal__dot, .festival-countdown-bar__badge, .festival-countdown-bar__select-label, .festival-countdown-bar__sub-icon, .festival-upcoming-bar__days, .festival-picker__summary-date, .festival-picker__arrow, .festival-picker__opt-date, .festival-hero__type-badge, .festival-wish-item__copy, .fengshui-hours__icon, .fengshui-hours__help, .fengshui-hours__dot, .header__weather-icon-wrap, .header__weather-gps-btn, .header__weather-hero-icon, .header__weather-status-pill, .header__weather-metric-icon, .header__weather-search-item span, .header__weather-toast-dot, .header__weather-toast-close, .converter-modal__summary-icon, .converter-modal__checkbox, .converter-modal__stat-icon-box, .converter-modal__hour-dot, .clock-zodiac-section__dao-icon, .clock-zodiac-card__dao-icon, .clock-pillar-card__icon-box, .clock-hero__status-icon, .clock-hero__next-icon, .clock-hero__loc-pin, .clock-hero__coord-icon, .clock-hero__meta-icon, .clock-world-card__period-icon, .bloc-card__event-dot, .bloc-card__caption-badge, .bento-picker__arrow, .bento-picker__step, .footer__element-icon, .footer__contact-icon, .header__notif-icon, .header__notif-settings, .header__profile-avatar, .header__profile-arrow, .header__profile-card-avatar, .header__profile-link .icon,
+.profile-banner__avatar-wrap, .profile-life-todo__badge, .profile-life-todo__add .btn, .profile-todo-item__label input[type=checkbox], .profile-todo-item__tag, .profile-todo-item__del, .profile-member-card__icon, .profile-zodiac-row__icon, .auth-hero__perk-icon, .auth-form__check input[type=checkbox], .auth-social__icon, .util-bio-liquid__wave, .util-tarot-back, .util-hex-card__hanzi, .util-hex-card .util-tr-card__num, .util-hex-card__status-tag, .util-conv-leap__switch, .util-bento-item__icon-box, .util-live-dot, .util-sound-bento__icon, .util-cd-history-tile__replay, .util-alarm-ring-banner__bell, .util-al-hero__countdown-icon, .util-alarm-item__period::before, .util-alarm-item__meta-icon, .util-header__logo-box, .util-primary-nav__step, .util-primary-nav__item, .util-primary-nav__icon-box, .util-ico, .util-btn__icon, .bazi-card__tag, .bazi-card__badge, .bazi-toolbar__gender-dot, .bazi-master-card__icon-box, .bazi-pillar-col__char-icon, .bazi-wuxing-card__dot, .bazi-god-box__icon-wrap, .bazi-remedy-box__icon-wrap, .bazi-remedy-box__tag, .bazi-luck-card__zodiac-box, .bazi-boundary-notice__badge, .detail-stat-card__icon-box, .detail-gallery__caption-badge, .detail-sidebar__date-box, .year-hero__zodiac-box, .year-spotlight__layout-switch, .year-dot, .year-milestone-card__count, .year-holiday-item__date, .year-holiday-item__right, .year-term-chip img, .day-page__hours-icon, .day-dir-box__icon-wrap, .day-solarterm-box__icon-wrap, .day-lucdieu-cell__icon, .day-sun-table__th-icon, .day-sun-table__time-icon, .day-hour-row__napam-icon-box, .day-hour-row__dao-icon, .day-hour-row__bagua-ring, .wuxing-mini, .week-cal__dao-icon, .week-cal__dao-help, .week-cal__card-note-dot, .week-cal__badge-dot, .week-agenda__count, .week-agenda__event-date, .week-agenda__event-tag, .week-agenda__task-check-wrap input[type=checkbox], .week-agenda__task-del, .day-term-modal__close, .segmented-control__dot, .segmented-control__icon, .header__search-icon, .quick-search__bar-icon, .quick-search__close, .quick-search__item-meta, .header__logo, .header__widget, .header__widget-icon, .festival-cal__dot, .festival-countdown-bar__badge, .festival-countdown-bar__select-label, .festival-countdown-bar__sub-icon, .festival-upcoming-bar__days, .festival-picker__summary-date, .festival-picker__arrow, .festival-picker__opt-date, .festival-hero__type-badge, .festival-wish-item__copy, .fengshui-hours__icon, .fengshui-hours__help, .fengshui-hours__dot, .header__weather-icon-wrap, .header__weather-gps-btn, .header__weather-hero-icon, .header__weather-status-pill, .header__weather-metric-icon, .header__weather-search-item span, .header__weather-toast-dot, .header__weather-toast-close, .converter-modal__summary-icon, .converter-modal__checkbox, .converter-modal__stat-icon-box, .converter-modal__hour-dot, .clock-zodiac-section__dao-icon, .clock-zodiac-card__dao-icon, .clock-pillar-card__icon-box, .clock-hero__status-icon, .clock-hero__next-icon, .clock-hero__loc-pin, .clock-hero__coord-icon, .clock-hero__meta-icon, .clock-world-card__period-icon, .bloc-card__event-dot, .bloc-card__caption-badge, .bento-picker__arrow, .bento-picker__step, .footer__element-icon, .footer__contact-icon, .header__notif-icon, .header__notif-settings, .header__profile-avatar, .header__profile-arrow, .header__profile-card-avatar, .header__profile-link .icon,
 .header__profile-link svg {
   flex: 0 0 auto;
 }
@@ -827,8 +827,8 @@ strong {
   -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-2.64-6.36'/%3E%3Cpolyline points='21 3 21 9 15 9'/%3E%3C/svg%3E");
 }
 .ui-ico--plus {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='12' y1='5' x2='12' y2='19' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='5' y1='12' x2='19' y2='12' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='12' y1='5' x2='12' y2='19' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3Cline x1='5' y1='12' x2='19' y2='12' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'/%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='12' y1='5' x2='12' y2='19'/%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
 }
 .ui-ico--minus {
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='5' y1='12' x2='19' y2='12'/%3E%3C/svg%3E");
@@ -5977,7 +5977,7 @@ body.is-picker-sheet-open {
   }
 }
 .converter-modal {
-  z-index: 90;
+  z-index: 1150;
   padding: 2.4rem;
 }
 @media (max-width: 575.98px) {
@@ -5988,6 +5988,7 @@ body.is-picker-sheet-open {
 .converter-modal__backdrop {
   background-color: var(--overlay-bg);
   backdrop-filter: blur(6px);
+  touch-action: none;
 }
 .converter-modal__dialog {
   position: relative;
@@ -5995,7 +5996,11 @@ body.is-picker-sheet-open {
   width: 100%;
   max-width: 112rem;
   max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 3.2rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 3.2rem 3.6rem;
   border-radius: 3rem;
   box-shadow: 0 2.4rem 6.4rem var(--shadow-color);
@@ -6019,6 +6024,7 @@ body.is-picker-sheet-open {
     border-radius: 2rem;
     gap: 1.6rem;
     max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
   }
 }
 .converter-modal__header {
@@ -6029,7 +6035,16 @@ body.is-picker-sheet-open {
   padding-bottom: 2.2rem;
   border-bottom: 1px solid var(--border-color);
 }
+@media (max-width: 575.98px) {
+  .converter-modal__header {
+    align-items: flex-start;
+    gap: 1.2rem;
+    padding-bottom: 1.4rem;
+  }
+}
 .converter-modal__title-wrap {
+  flex: 1 1 0%;
+  min-width: 0;
   gap: 1rem;
 }
 .converter-modal__badge {
@@ -6090,6 +6105,7 @@ body.is-picker-sheet-open {
   }
 }
 .converter-modal__close-btn {
+  flex-shrink: 0;
   width: 4.4rem;
   height: 4.4rem;
   border-radius: 1.4rem;
@@ -6551,6 +6567,12 @@ body.is-picker-sheet-open {
   order: 3;
   border-color: var(--primary-color);
   background-color: var(--body-bg);
+}
+
+html.is-converter-modal-open,
+body.is-converter-modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
 @property --datetime-orbit-angle {
@@ -11673,31 +11695,56 @@ body.is-picker-sheet-open {
 }
 
 .day-term-modal {
-  z-index: 120;
+  z-index: 1200;
   padding: 2rem;
+}
+@media (max-width: 575.98px) {
+  .day-term-modal {
+    padding: 1rem;
+  }
 }
 .day-term-modal__backdrop {
   background-color: var(--overlay-bg);
   backdrop-filter: blur(6px);
+  touch-action: none;
 }
 .day-term-modal__dialog {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 68rem;
+  max-height: calc(100vh - 3.2rem);
+  max-height: calc(100dvh - 3.2rem);
   border-width: 2px;
   border-radius: 2.8rem;
   box-shadow: 0 2.4rem 5rem var(--shadow-color);
   overflow: hidden;
 }
+@media (max-width: 575.98px) {
+  .day-term-modal__dialog {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    border-radius: 2rem;
+  }
+}
 .day-term-modal__header {
+  flex-shrink: 0;
   gap: 1.6rem;
   padding: 2rem 2.6rem;
   background-color: var(--tooltip-bg, var(--bg-surface));
   border-bottom: 1px solid var(--tooltip-border, var(--border-color));
 }
+@media (max-width: 575.98px) {
+  .day-term-modal__header {
+    padding: 1.5rem 1.8rem;
+    gap: 1.2rem;
+  }
+}
 .day-term-modal__title-group {
   gap: 0.4rem;
+  min-width: 0;
 }
 .day-term-modal__category {
   width: fit-content;
@@ -11712,6 +11759,12 @@ body.is-picker-sheet-open {
   font-size: 2.4rem;
   font-weight: 800;
   color: var(--tooltip-text, var(--text-color));
+}
+@media (max-width: 575.98px) {
+  .day-term-modal__title {
+    font-size: 1.95rem;
+    line-height: 1.25;
+  }
 }
 .day-term-modal__close {
   width: 4.2rem;
@@ -11736,6 +11789,13 @@ body.is-picker-sheet-open {
   gap: 2.2rem;
   padding: 2.4rem 2.6rem;
   align-items: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  align-content: start;
 }
 @media (max-width: 575.98px) {
   .day-term-modal__body {
@@ -11833,6 +11893,18 @@ body.is-picker-sheet-open {
   padding: 1.6rem 2.6rem;
   background-color: var(--bg-surface);
   border-top: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+@media (max-width: 575.98px) {
+  .day-term-modal__footer {
+    padding: 1.3rem 1.8rem;
+    gap: 0.8rem;
+  }
+  .day-term-modal__footer .day-term-modal__btn-close,
+  .day-term-modal__footer .day-term-modal__btn-seo {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
 }
 .day-term-modal__btn-close {
   height: 4.2rem;
@@ -14789,6 +14861,16 @@ body.is-week-modal-open {
     grid-row: 2;
   }
 }
+.year-cal-app__side #cal-current-year-btn:disabled {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 0.65;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
 .year-cal-app__heading-group {
   gap: 0.2rem;
   text-align: center;
@@ -15811,6 +15893,7 @@ body.is-week-modal-open {
 }
 .detail-page {
   padding-bottom: 30px;
+  overflow-x: clip;
 }
 .detail-page__top-bar {
   flex-wrap: wrap;
@@ -15819,9 +15902,24 @@ body.is-week-modal-open {
   padding: 1.4rem 1.8rem;
   border-radius: 2rem;
 }
+@media (max-width: 767.98px) {
+  .detail-page__top-bar {
+    display: grid;
+    grid-template-columns: 3.8rem minmax(0, 1fr) 3.8rem;
+    align-items: center;
+    gap: 1rem 0.8rem;
+    padding: 1.2rem;
+    border-radius: 1.8rem;
+  }
+}
 .detail-page__top-left, .detail-page__top-right, .detail-page__badges {
   flex-wrap: wrap;
   gap: 1rem;
+}
+@media (max-width: 767.98px) {
+  .detail-page__top-left, .detail-page__top-right {
+    display: contents;
+  }
 }
 .detail-page__back-btn, .detail-page__step-btn, .detail-page__share-btn {
   height: 4rem;
@@ -15847,7 +15945,7 @@ body.is-week-modal-open {
   background-color: var(--primary-hover);
   color: #ffffff;
 }
-@media (max-width: 575.98px) {
+@media (max-width: 767.98px) {
   .detail-page__step-text {
     display: none;
   }
@@ -15866,6 +15964,50 @@ body.is-week-modal-open {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
   color: var(--text-color);
+}
+@media (max-width: 767.98px) {
+  .detail-page__back-btn {
+    grid-column: 1/3;
+    grid-row: 1;
+    justify-self: start;
+    height: 3.8rem;
+    padding: 0 1.2rem;
+    font-size: 1.28rem;
+  }
+  .detail-page__share-btn {
+    grid-column: 2/4;
+    grid-row: 1;
+    justify-self: end;
+    height: 3.8rem;
+    padding: 0 1.4rem;
+    font-size: 1.28rem;
+  }
+  .detail-page__badges {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: center;
+    gap: 0.55rem;
+  }
+  .detail-page__cat-pill, .detail-page__date-pill {
+    height: 3.2rem;
+    padding: 0 1rem;
+    font-size: 1.2rem;
+  }
+  .detail-page__step-btn {
+    grid-row: 2;
+    width: 3.8rem;
+    height: 3.8rem;
+    padding: 0;
+    justify-content: center;
+  }
+  .detail-page #detail-prev-item-btn {
+    grid-column: 1;
+    justify-self: start;
+  }
+  .detail-page #detail-next-item-btn {
+    grid-column: 3;
+    justify-self: end;
+  }
 }
 .detail-page__content-row {
   --grid-gutter-y: 2.4rem;
@@ -16915,7 +17057,7 @@ body.is-week-modal-open {
 }
 
 .detail-lightbox {
-  z-index: 95;
+  z-index: 1200;
   padding: 2.4rem;
 }
 .detail-lightbox__backdrop {
@@ -22013,6 +22155,17 @@ body.is-festival-sheet-open {
     transition-duration: 0.01ms !important;
   }
 }
+#st-current-year:disabled {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 0.65;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}
+
 .util-divination-actions {
   flex-wrap: wrap;
   gap: 1.2rem;

@@ -131,6 +131,7 @@
             dd.removeAttribute("open");
             dd.querySelector("summary")?.setAttribute("aria-expanded", "false");
         });
+        window.BentoPicker?.closeAll();
     };
 
     const syncModeTabsUI = (mode) => {
@@ -164,6 +165,7 @@
         if (shouldOpen === isCurrentlyOpen) return;
 
         if (shouldOpen) {
+            window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "converter-modal" } }));
             lastFocusedBeforeModal = document.activeElement;
             syncModeTabsUI(convertMode);
         } else {
@@ -177,7 +179,8 @@
             triggerBtn.setAttribute("aria-expanded", String(shouldOpen));
         }
 
-        document.body.style.overflow = shouldOpen ? "hidden" : "";
+        document.documentElement.classList.toggle("is-converter-modal-open", shouldOpen);
+        document.body.classList.toggle("is-converter-modal-open", shouldOpen);
 
         if (shouldOpen) {
             document.getElementById("converter-modal-close")?.focus();
@@ -779,6 +782,13 @@
                     openDd.querySelector("summary")?.focus();
                     return;
                 }
+                toggleConverterModal(false);
+            }
+        });
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            const except = e.detail?.except;
+            if (except !== "converter-modal" && except !== "bento-picker") {
                 toggleConverterModal(false);
             }
         });

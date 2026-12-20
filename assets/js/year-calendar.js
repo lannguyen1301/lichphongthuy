@@ -492,6 +492,13 @@
             nextBtn.title = `Chuyển sang năm ${model.year + 1}`;
         }
 
+        const currentYearBtn = document.getElementById("cal-current-year-btn");
+        if (currentYearBtn) {
+            const isCurrentYear = model.year === new Date().getFullYear();
+            currentYearBtn.disabled = isCurrentYear;
+            currentYearBtn.setAttribute("aria-disabled", String(isCurrentYear));
+        }
+
         yearGridStart = Math.floor((model.year - MIN_YEAR) / 12) * 12 + MIN_YEAR;
         renderYearPickerGrid();
     };

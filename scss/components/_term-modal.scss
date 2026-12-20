@@ -5,13 +5,18 @@
 .day-term-modal {
     @extend %fixedCover;
     @extend %flexCenterSafe;
-    z-index: 120;
+    z-index: 1200;
     padding: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1rem;
+    }
 
     &__backdrop {
         @extend %absCover;
         background-color: var(--overlay-bg);
         backdrop-filter: blur(6px);
+        touch-action: none;
         @extend %animModalBackdrop;
     }
 
@@ -20,25 +25,42 @@
         @extend %animModalDialog;
         position: relative;
         z-index: 1;
+        display: flex;
+        flex-direction: column;
         width: 100%;
         max-width: 68rem;
+        max-height: calc(100vh - 3.2rem);
+        max-height: calc(100dvh - 3.2rem);
         border-width: 2px;
         border-radius: 2.8rem;
         box-shadow: 0 2.4rem 5rem var(--shadow-color);
         overflow: hidden;
+
+        @include abs.screen(sm) {
+            max-height: calc(100vh - 2rem);
+            max-height: calc(100dvh - 2rem);
+            border-radius: 2rem;
+        }
     }
 
     &__header {
         @extend %flexBetween;
+        flex-shrink: 0;
         gap: 1.6rem;
         padding: 2rem 2.6rem;
         background-color: var(--tooltip-bg, var(--bg-surface));
         border-bottom: 1px solid var(--tooltip-border, var(--border-color));
+
+        @include abs.screen(sm) {
+            padding: 1.5rem 1.8rem;
+            gap: 1.2rem;
+        }
     }
 
     &__title-group {
         @extend %flexColumn;
         gap: 0.4rem;
+        min-width: 0;
     }
 
     &__category {
@@ -56,10 +78,16 @@
         font-size: 2.4rem;
         font-weight: 800;
         color: var(--tooltip-text, var(--text-color));
+
+        @include abs.screen(sm) {
+            font-size: 1.95rem;
+            line-height: 1.25;
+        }
     }
 
     &__close {
         @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
         width: 4.2rem;
         height: 4.2rem;
         border-radius: 50%;
@@ -85,6 +113,14 @@
         gap: 2.2rem;
         padding: 2.4rem 2.6rem;
         align-items: center;
+
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+        align-content: start;
 
         @include abs.screen(sm) {
             grid-template-columns: 1fr;
@@ -262,6 +298,19 @@
         padding: 1.6rem 2.6rem;
         background-color: var(--bg-surface);
         border-top: 1px solid var(--border-color);
+
+        flex-shrink: 0;
+
+        @include abs.screen(sm) {
+          padding: 1.3rem 1.8rem;
+          gap: 0.8rem;
+
+          .day-term-modal__btn-close,
+          .day-term-modal__btn-seo {
+              flex: 1 1 auto;
+              justify-content: center;
+          }
+      }
     }
 
     &__btn-close {

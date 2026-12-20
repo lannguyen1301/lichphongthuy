@@ -4,7 +4,7 @@
 .converter-modal {
     @extend %fixedCover;
     @extend %flexCenter;
-    z-index: 90;
+    z-index: 1150;
     padding: 2.4rem;
 
     @include abs.screen(sm) {
@@ -15,6 +15,7 @@
         @extend %absCover;
         background-color: var(--overlay-bg);
         backdrop-filter: blur(6px);
+        touch-action: none;
     }
 
     &__dialog {
@@ -26,7 +27,11 @@
         width: 100%;
         max-width: 112rem;
         max-height: calc(100vh - 4rem);
+        max-height: calc(100dvh - 3.2rem);
         overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
         padding: 3.2rem 3.6rem;
         border-radius: 3rem;
         box-shadow: 0 2.4rem 6.4rem var(--shadow-color);
@@ -47,6 +52,7 @@
             border-radius: 2rem;
             gap: 1.6rem;
             max-height: calc(100vh - 2rem);
+            max-height: calc(100dvh - 2rem);
         }
     }
 
@@ -58,10 +64,18 @@
         padding-top: 0.4rem;
         padding-bottom: 2.2rem;
         border-bottom: 1px solid var(--border-color);
+
+        @include abs.screen(sm) {
+            align-items: flex-start;
+            gap: 1.2rem;
+            padding-bottom: 1.4rem;
+        }
     }
 
     &__title-wrap {
         @extend %flexColumn;
+        flex: 1 1 0%;
+        min-width: 0;
         gap: 1rem;
     }
 
@@ -130,6 +144,7 @@
 
     &__close-btn {
         @extend %inlineFlexCenter;
+        flex-shrink: 0;
         width: 4.4rem;
         height: 4.4rem;
         border-radius: 1.4rem;
@@ -703,4 +718,10 @@
         border-color: var(--primary-color);
         background-color: var(--body-bg);
     }
+}
+
+html.is-converter-modal-open,
+body.is-converter-modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
 }
