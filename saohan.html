@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Primary SEO Meta -->
+    <title>Xem Sao Hạn Gia Đình (Cửu Diệu, Bát Hạn, Tam Tai &amp; Cúng Sao) — Lịch Phong Thủy</title>
+    <meta name="description"
+        content="Tra cứu bảng Sao Hạn gia đình chuẩn Âm lịch (tự xử lý người sinh trước Tết): tính tuổi mụ, Cửu Diệu chiếu mệnh, Bát Hạn, Tam Tai, Kim Lâu, Hoang Ốc, hướng dẫn cúng sao giải hạn và xuất PDF / Word." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lichphongthuy.vn/saohan.html" />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title" content="Xem Sao Hạn Gia Đình — Cửu Diệu, Bát Hạn &amp; Hóa Giải | Lịch Phong Thủy" />
+    <meta property="og:description"
+        content="Lập bảng sao hạn cho cả gia đình, tự quy đổi ngày sinh trước Tết sang năm Âm, đồng bộ tự động từ Hồ sơ cá nhân và hỗ trợ xuất PDF, Word." />
+    <meta property="og:url" content="https://lichphongthuy.vn/saohan.html" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+
+    <!-- PWA & Mobile App Shell -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Favicon & Manifest -->
+    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Core Loader -->
+    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <script src="./assets/js/script.js"></script>
+</head>
+
+<body data-page="saohan">
+    <!-- Header dùng chung -->
+    <header id="header" class="header"></header>
+    <script>
+        load("#header", "./templates/header.html");
+    </script>
+
+    <!-- Sidebar dùng chung (1 lớp sạch) -->
+    <div id="sidebar"></div>
+    <script>
+        load("#sidebar", "./templates/sidebar.html");
+    </script>
+
+    <main id="main-content" class="sh-page" itemscope itemtype="https://schema.org/WebApplication">
+        <meta itemprop="applicationCategory" content="LifestyleApplication" />
+        <meta itemprop="operatingSystem" content="Web" />
+
+        <div class="container">
+            <!-- ==================== 1. BENTO CONTROL BAR & CHỌN NĂM XEM ==================== -->
+            <section class="sh-hero" aria-label="Điều khiển tra cứu Sao Hạn">
+                <div class="sh-hero__bar">
+                    <div class="sh-hero__brand">
+                        <span class="sh-hero__badge">
+                            <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                                class="sh-hero__badge-ico" />
+                            <span>Cửu Diệu • Bát Hạn • Tam Tai</span>
+                        </span>
+                        <h1 class="sh-hero__title" itemprop="name">
+                            Bảng Sao Hạn Gia Đình <span id="sh-hero-year-label">Năm 2026 (Bính Ngọ)</span>
+                        </h1>
+                        <p class="sh-hero__sub" itemprop="description">
+                            Nhập năm Âm lịch hoặc ngày Dương lịch (tự đổi năm Âm nếu sinh trước Tết) để lập bảng sao
+                            chiếu mệnh, niên hạn và lịch cúng giải hạn cho cả nhà.
+                        </p>
+                    </div>
+
+                    <div class="sh-hero__year-box">
+                        <span class="sh-field__label">Năm Âm lịch cần xem</span>
+                        <div class="bento-year-stepper sh-year-stepper">
+                            <button type="button" class="bento-year-stepper__btn" id="sh-year-prev"
+                                aria-label="Lùi 1 năm" title="Lùi 1 năm">
+                                <i class="sh-sym sh-sym--minus" aria-hidden="true"></i>
+                            </button>
+                            <div id="sh-year-ctrl"></div>
+                            <button type="button" class="bento-year-stepper__btn" id="sh-year-next"
+                                aria-label="Tăng 1 năm" title="Tăng 1 năm">
+                                <i class="sh-sym sh-sym--plus" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dải đồng bộ tự động từ Hồ sơ cá nhân -->
+                <div class="sh-sync-strip" id="sh-sync-strip" aria-live="polite">
+                    <span class="sh-sync-strip__dot" aria-hidden="true"></span>
+                    <p class="sh-sync-strip__text" id="sh-sync-text">
+                        Đang kiểm tra đồng bộ thành viên từ Hồ sơ cá nhân...
+                    </p>
+                    <a href="./profile.html#family" class="sh-sync-strip__link" id="sh-sync-link">
+                        <span>Quản lý Gia đình</span>
+                        <i class="sh-sym sh-sym--arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ==================== 2. CỤM BENTO 2 CỘT: FORM NHẬP + TỔNG QUAN & XUẤT FILE ==================== -->
+            <section class="sh-workspace" aria-label="Thêm thành viên và thống kê gia đạo">
+                <!-- Trái (7 cột): Form thêm thành viên vào bảng -->
+                <article class="sh-card sh-form-card">
+                    <header class="sh-card__head">
+                        <div>
+                            <h2 class="sh-card__title">Thêm Thành Viên Vào Bảng</h2>
+                            <p class="sh-card__sub">
+                                Gõ nhanh năm Âm (vd: <strong>1986</strong>) hoặc ngày Dương (vd:
+                                <strong>20/01/1987</strong>) — hoặc bấm lịch chọn ngày.
+                            </p>
+                        </div>
+                    </header>
+
+                    <form class="sh-form" id="sh-add-form" novalidate>
+                        <div class="sh-form__row">
+                            <div class="sh-field">
+                                <label for="sh-input-name" class="sh-field__label">Họ và tên</label>
+                                <input type="text" id="sh-input-name" class="sh-input"
+                                    placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name" required />
+                            </div>
+
+                            <div class="sh-field">
+                                <span class="sh-field__label">Giới tính</span>
+                                <div class="sh-gender-seg" role="group" aria-label="Chọn giới tính">
+                                    <button type="button" class="sh-gender-seg__btn is-active" data-sh-gender="male"
+                                        aria-pressed="true">
+                                        Nam mạng
+                                    </button>
+                                    <button type="button" class="sh-gender-seg__btn" data-sh-gender="female"
+                                        aria-pressed="false">
+                                        Nữ mạng
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sh-form__row sh-form__row--birth">
+                            <div class="sh-field sh-field--grow">
+                                <label for="sh-input-birth" class="sh-field__label">
+                                    Năm sinh Âm hoặc Ngày sinh Dương
+                                </label>
+                                <div class="sh-birth-input-wrap">
+                                    <input type="text" id="sh-input-birth" class="sh-input"
+                                        placeholder="1986 hoặc 20/01/1987" autocomplete="off" required />
+                                    <div id="sh-birth-picker-mount" class="sh-birth-picker-mount"
+                                        title="Chọn nhanh ngày Dương lịch"></div>
+                                </div>
+                                <p class="sh-birth-preview" id="sh-birth-preview" aria-live="polite">
+                                    Hệ thống tự nhận diện sinh trước Tết để tính đúng tuổi mụ Âm lịch.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="sh-form__foot">
+                            <label class="sh-checkbox" id="sh-save-profile-wrap" hidden>
+                                <input type="checkbox" id="sh-save-to-profile" />
+                                <span>Lưu luôn vào Danh sách Người thân trên Hồ sơ</span>
+                            </label>
+
+                            <button type="submit" class="sh-btn sh-btn--primary" id="sh-submit-btn">
+                                <i class="sh-sym sh-sym--plus" aria-hidden="true"></i>
+                                <span>Thêm vào bảng</span>
+                            </button>
+                        </div>
+                    </form>
+                </article>
+
+                <!-- Phải (5 cột): Thống kê nhanh cả nhà & Thanh xuất PDF / Word / Copy -->
+                <article class="sh-card sh-summary-card">
+                    <header class="sh-card__head">
+                        <div>
+                            <h2 class="sh-card__title">Tổng Quan Gia Đạo <span id="sh-summary-year">2026</span></h2>
+                            <p class="sh-card__sub" id="sh-summary-sub">
+                                Bấm vào từng thành viên trong bảng để xem giờ cúng, hướng lạy và cách hóa giải.
+                            </p>
+                        </div>
+                    </header>
+
+                    <div class="sh-kpi-grid" aria-live="polite">
+                        <div class="sh-kpi sh-kpi--good">
+                            <small>Cát tinh</small>
+                            <strong id="sh-kpi-good">0</strong>
+                            <span>Thái Dương, Thái Âm, Mộc Đức, Thủy Diệu</span>
+                        </div>
+                        <div class="sh-kpi sh-kpi--neutral">
+                            <small>Trung tinh</small>
+                            <strong id="sh-kpi-neutral">0</strong>
+                            <span>Thổ Tú, Vân Hán</span>
+                        </div>
+                        <div class="sh-kpi sh-kpi--bad">
+                            <small>Cần hóa giải</small>
+                            <strong id="sh-kpi-bad">0</strong>
+                            <span>La Hầu, Kế Đô, Thái Bạch</span>
+                        </div>
+                    </div>
+
+                    <div class="sh-export-bar" role="group" aria-label="Tiện ích xuất và sao chép bảng">
+                        <button type="button" class="sh-btn sh-btn--ghost" id="sh-export-pdf">
+                            <i class="sh-sym sh-sym--print" aria-hidden="true"></i>
+                            <span>Xuất PDF</span>
+                        </button>
+                        <button type="button" class="sh-btn sh-btn--ghost" id="sh-export-word">
+                            <i class="sh-sym sh-sym--doc" aria-hidden="true"></i>
+                            <span>Xuất Word</span>
+                        </button>
+                        <button type="button" class="sh-btn sh-btn--ghost" id="sh-copy-table">
+                            <i class="sh-sym sh-sym--copy" aria-hidden="true"></i>
+                            <span>Sao chép</span>
+                        </button>
+                        <button type="button" class="sh-btn sh-btn--danger-ghost" id="sh-clear-manual">
+                            <i class="sh-sym sh-sym--trash" aria-hidden="true"></i>
+                            <span>Xóa DS tạm</span>
+                        </button>
+                    </div>
+
+                    <p class="sh-toast-inline" id="sh-inline-feedback" role="status" aria-live="polite" hidden></p>
+                </article>
+            </section>
+
+            <!-- ==================== 3. BẢNG BENTO SAO HẠN GIA ĐÌNH (DESKTOP TABLE + MOBILE BENTO CARDS) ==================== -->
+            <section class="sh-table-card" aria-labelledby="sh-table-heading">
+                <header class="sh-table-card__head">
+                    <div>
+                        <h2 class="sh-card__title" id="sh-table-heading">
+                            Danh Sách Sao Chiếu Mệnh &amp; Niên Hạn
+                        </h2>
+                        <p class="sh-card__sub" id="sh-table-count-label">0 thành viên trong bảng</p>
+                    </div>
+
+                    <div class="sh-table-card__legend" aria-hidden="true">
+                        <span class="sh-dot-legend sh-dot-legend--good"><i></i>Cát tinh</span>
+                        <span class="sh-dot-legend sh-dot-legend--neutral"><i></i>Trung tinh</span>
+                        <span class="sh-dot-legend sh-dot-legend--bad"><i></i>Hung tinh</span>
+                    </div>
+                </header>
+
+                <div class="sh-table-wrap" id="sh-table-wrap" aria-live="polite">
+                    <!-- Render động: Table trên Desktop, Bento Cards trên Mobile -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL CHI TIẾT CÚNG SAO & HÓA GIẢI ==================== -->
+    <div class="sh-modal" id="sh-detail-modal" role="dialog" aria-modal="true" aria-labelledby="sh-modal-title" hidden>
+        <div class="sh-modal__backdrop" data-sh-close-modal></div>
+        <div class="sh-modal__dialog">
+            <header class="sh-modal__head">
+                <div>
+                    <span class="sh-modal__badge" id="sh-modal-badge">Cửu Diệu &amp; Bát Hạn</span>
+                    <h3 class="sh-modal__title" id="sh-modal-title">Chi tiết Sao Hạn</h3>
+                </div>
+                <button type="button" class="sh-modal__close" data-sh-close-modal
+                    aria-label="Đóng hộp thoại chi tiết sao hạn">
+                    <i class="sh-sym sh-sym--close" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <div class="sh-modal__scroll" id="sh-modal-body">
+                <!-- Render động chi tiết Sao, Lễ cúng, Niên hạn & Tam Tai / Kim Lâu / Hoang Ốc -->
+            </div>
+
+            <footer class="sh-modal__foot">
+                <button type="button" class="sh-btn sh-btn--primary" data-sh-close-modal>
+                    <span>Đã nắm rõ</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Footer dùng chung -->
+    <footer id="footer" class="footer"></footer>
+    <script>
+        load("#footer", "./templates/footer.html");
+    </script>
+
+    <!-- Scripts đồng bộ đầy đủ với toàn hệ thống -->
+    <script src="./assets/js/lunar-engine.js" defer></script>
+    <script src="./assets/js/reminder-engine.js" defer></script>
+    <script src="./assets/js/bento-picker.js" defer></script>
+    <script src="./assets/js/bento-select.js" defer></script>
+    <script src="./assets/js/saohan-engine.js" defer></script>
+    <script src="./assets/js/saohan-ui.js" defer></script>
+    <script src="./assets/js/header.js" defer></script>
+    <script src="./assets/js/converter-modal.js" defer></script>
+    <script src="./assets/js/sidebar.js" defer></script>
+    <script src="./assets/js/auth.js" defer></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+    <script src="./assets/js/tts-reader.js" defer></script>
+    <script src="./assets/js/footer.js" defer></script>
+</body>
+
+</html>

@@ -3,7 +3,7 @@
 // Radar Thời Vận, Checklist Đời Sống (Life Todo), 4 Thẻ Chỉ Số Mở Rộng, Tab "Bản Đồ Huyền Học",
 // Form Thông Tin Cá Nhân (Điểm chạm 3: ghi chú sát trường, SĐT tùy chọn, 3 chế độ giờ sinh Chính xác / Ước lượng / Bỏ qua),
 // Đồng bộ 2 chiều vào feng_shui_registered_users (chống mất ngày giờ sinh khi đăng xuất -> đăng nhập lại),
-// Gia đình Hợp/Xung, Ăn chay, Ngày giỗ & Backup JSON.
+// Gia đình Hợp/Xung + Bảng Sao Hạn Gia Đình, Ăn chay, Ngày giỗ & Backup JSON.
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const USERS_DB_KEY = "feng_shui_registered_users";
@@ -55,6 +55,7 @@
     let pickerHourPrecision = "exact"; // "exact" | "estimated" | "unknown"
     let pickerHourKnown = true;
     let activeRadarMode = "today";
+    let profileSaoHanYear = new Date().getFullYear();
     let activateProfileTabRef = null;
 
     const pad = (n) => String(n).padStart(2, "0");
@@ -1234,6 +1235,79 @@
             .join("");
     };
 
+    // ==================== 6B. BẢNG SAO HẠN GIA ĐÌNH TRONG TAB GIA ĐÌNH ====================
+    const renderProfileSaoHanTable = () => {
+        const wrap = document.getElementById("profile-saohan-table-wrap");
+        if (!wrap || !window.SaoHanEngine) return;
+
+        const canChi = window.SaoHanEngine.getCanChiYear(profileSaoHanYear);
+        setText("profile-saohan-year-text", `${profileSaoHanYear} (${canChi})`);
+        setText("profile-sh-year-num", String(profileSaoHanYear));
+        document
+            .getElementById("profile-sh-full-link")
+            ?.setAttribute("href", `./saohan.html?year=${profileSaoHanYear}`);
+
+        const { members } = window.SaoHanEngine.getProfileMembers();
+        const rows = members.map((m) => window.SaoHanEngine.evaluatePerson(m, profileSaoHanYear)).filter(Boolean);
+
+        if (!rows.length) {
+            wrap.innerHTML = `<div class="profile-empty">Cập nhật ngày sinh của bạn hoặc thêm người thân để tự động hiện Bảng Sao Hạn gia đình.</div>`;
+            return;
+        }
+
+        const trs = rows
+            .map((r, i) => {
+                const tag = `<span class="sh-source-tag">${escapeHtml(r.relation || "Hồ sơ")}</span>`;
+                const starHtml = r.isUnderAge
+                    ? `<span class="sh-han-pill">Dưới 10t</span>`
+                    : `<span class="sh-star-pill sh-star-pill--${r.star.level}">${escapeHtml(r.star.name)}</span>`;
+                const hanHtml = r.han
+                    ? `<span class="sh-han-pill ${r.han.level === "bad" ? "sh-han-pill--bad" : ""}">${escapeHtml(r.han.name)}</span>`
+                    : "—";
+                const extras = [
+                    r.tamTai?.has ? r.tamTai.label : "",
+                    r.kimLau?.has ? r.kimLau.label : "",
+                    r.hoangOc?.has ? r.hoangOc.label : "",
+                ].filter(Boolean);
+                const extraHtml = extras.length
+                    ? extras.map((t) => `<span>${escapeHtml(t)}</span>`).join("")
+                    : `<span class="is-safe">Bình an</span>`;
+
+                return `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td data-label="Thành viên">
+                            <div class="sh-member-cell">
+                                <strong>${escapeHtml(r.name)}${tag}</strong>
+                                <small>${escapeHtml(r.birth.displayBirth)} • ${r.tuoiMu} tuổi mụ</small>
+                            </div>
+                        </td>
+                        <td data-label="Sao chiếu mệnh">${starHtml}</td>
+                        <td data-label="Niên hạn">${hanHtml}</td>
+                        <td data-label="Tam Tai / Kim Lâu / Hoang Ốc">
+                            <div class="sh-extra-flags">${extraHtml}</div>
+                        </td>
+                    </tr>
+                `;
+            })
+            .join("");
+
+        wrap.innerHTML = `
+            <table class="sh-table">
+                <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Thành viên</th>
+                        <th>Sao</th>
+                        <th>Hạn</th>
+                        <th>Hạn phụ</th>
+                    </tr>
+                </thead>
+                <tbody>${trs}</tbody>
+            </table>
+        `;
+    };
+
     // ==================== 7. TAB ĂN CHAY + NGÀY GIỖ ====================
     const renderVeganTabUI = (user) => {
         const veg = user.vegetarian;
@@ -1427,6 +1501,7 @@
         renderBirthPickers();
         renderTopDashboard(user);
         renderFamilyGrid();
+        renderProfileSaoHanTable();
         renderVeganTabUI(user);
         renderAnniversaries();
 
@@ -1434,6 +1509,17 @@
         document.querySelector('.profile-banner [data-auth-action="logout"]')?.addEventListener("click", () => {
             localStorage.removeItem(USER_STORAGE_KEY);
             window.location.href = "./sign-in.html";
+        });
+
+        // Đổi năm xem Bảng Sao Hạn trong Tab Gia đình
+        document.getElementById("profile-sh-year-prev")?.addEventListener("click", () => {
+            profileSaoHanYear = Math.max(1900, profileSaoHanYear - 1);
+            renderProfileSaoHanTable();
+        });
+
+        document.getElementById("profile-sh-year-next")?.addEventListener("click", () => {
+            profileSaoHanYear = Math.min(2100, profileSaoHanYear + 1);
+            renderProfileSaoHanTable();
         });
 
         // Checklist Đời Sống
@@ -1716,6 +1802,7 @@
             saveUser(user, { syncDb: true, prevEmail: prevUser.email });
             renderTopDashboard(user);
             renderFamilyGrid();
+            renderProfileSaoHanTable();
             showAlert("Đã lưu hồ sơ, đồng bộ Bản Mệnh, Bản Đồ Huyền Học & giữ nguyên dữ liệu cho lần đăng nhập sau!");
         });
 
@@ -1767,8 +1854,9 @@
             famPanel.hidden = true;
             toggleFamBtn.setAttribute("aria-expanded", "false");
             renderFamilyGrid();
+            renderProfileSaoHanTable();
             renderTopDashboard(ensureUser());
-            showAlert("Đã thêm hồ sơ người thân và chấm độ Hợp/Xung!");
+            showAlert("Đã thêm hồ sơ người thân, chấm độ Hợp/Xung và cập nhật Bảng Sao Hạn!");
         });
 
         document.getElementById("profile-family-list")?.addEventListener("click", (e) => {
@@ -1779,6 +1867,7 @@
             );
             localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(list));
             renderFamilyGrid();
+            renderProfileSaoHanTable();
             renderTopDashboard(ensureUser());
             showAlert("Đã xóa hồ sơ khỏi danh sách người thân.");
         });

@@ -934,6 +934,11 @@
             detailPage: "./numerology-detail.html",
             paramKey: "slug",
         },
+        phitinh: {
+            url: "./api/phitinh-data.json",
+            detailPage: "./phitinh-detail.html",
+            paramKey: "star",
+        },
     };
 
     let deepIchingItems = [];

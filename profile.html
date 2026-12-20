@@ -793,6 +793,41 @@
 
                             <!-- Lưới Bento 2x2 Danh sách người thân -->
                             <div class="profile-family-grid" id="profile-family-list" aria-live="polite"></div>
+                            <!-- Bảng Sao Hạn Gia Đình tự đồng bộ Bản thân + Người thân -->
+                            <section class="profile-subcard profile-saohan-card" id="profile-saohan-section"
+                                aria-labelledby="profile-saohan-heading">
+                                <div class="profile-saohan-card__head">
+                                    <div>
+                                        <h3 class="profile-subcard__title" id="profile-saohan-heading">
+                                            Bảng Sao Hạn Gia Đình Năm <span id="profile-saohan-year-text">2026</span>
+                                        </h3>
+                                        <p class="profile-panel-head__sub">
+                                            Tự động tính Cửu Diệu, Bát Hạn &amp; Tam Tai cho bản thân và toàn bộ người
+                                            thân bên trên.
+                                        </p>
+                                    </div>
+
+                                    <div class="profile-saohan-card__controls">
+                                        <div class="profile-saohan-card__year-mini" aria-label="Đổi năm xem sao hạn">
+                                            <button type="button" id="profile-sh-year-prev" aria-label="Năm trước">
+                                                <i class="sh-sym sh-sym--minus" aria-hidden="true"></i>
+                                            </button>
+                                            <strong id="profile-sh-year-num">2026</strong>
+                                            <button type="button" id="profile-sh-year-next" aria-label="Năm sau">
+                                                <i class="sh-sym sh-sym--plus" aria-hidden="true"></i>
+                                            </button>
+                                        </div>
+
+                                        <a href="./saohan.html" class="btn profile-btn-outline"
+                                            id="profile-sh-full-link">
+                                            <span>Mở bản đầy đủ &amp; Xuất PDF</span>
+                                            <i class="sh-sym sh-sym--arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="sh-table-wrap" id="profile-saohan-table-wrap" aria-live="polite"></div>
+                            </section>
                         </div>
 
                         <!-- ==================== TAB 3: LỊCH ĂN CHAY & CÀI ĐẶT NHẮC NHỞ (T-1 & T-0) ==================== -->
@@ -1209,6 +1244,7 @@
 
     <!-- 5. Bộ Script Modular (profile.js nạp trước auth.js để tránh gắn trùng listener) -->
     <script src="./assets/js/lunar-engine.js"></script>
+    <script src="./assets/js/saohan-engine.js"></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/profile.js"></script>
