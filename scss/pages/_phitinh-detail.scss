@@ -1,0 +1,794 @@
+// scss/pages/_phitinh-detail.scss
+// Trang luận giải chuyên sâu từng ngôi sao Cửu Tinh (phitinh-detail.html)
+@use "../abstracts" as abs;
+
+.ptd-page {
+    padding-bottom: 5.6rem;
+    overflow-x: clip;
+
+    .is-kim {
+        color: var(--el-kim);
+    }
+    .is-moc {
+        color: var(--el-moc);
+    }
+    .is-thuy {
+        color: var(--el-thuy);
+    }
+    .is-hoa {
+        color: var(--el-hoa);
+    }
+    .is-tho {
+        color: var(--el-tho);
+    }
+}
+
+// ==========================================================================
+// 1. BREADCRUMB & THANH CHUYỂN NHANH 9 SAO
+// ==========================================================================
+.ptd-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    margin-bottom: 2.2rem;
+}
+
+.ptd-breadcrumb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+
+    ol {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        font-size: 1.32rem;
+        font-weight: 700;
+        color: var(--text-muted);
+
+        a {
+            color: var(--text-muted);
+            transition: color 0.18s ease;
+
+            &:hover {
+                color: var(--primary-color);
+            }
+        }
+
+        [aria-current="page"] {
+            color: var(--primary-color);
+            font-weight: 800;
+        }
+    }
+
+    &__sep {
+        display: inline-flex;
+        align-items: center;
+        opacity: 0.55;
+
+        .pt-sym {
+            width: 1.3rem;
+            height: 1.3rem;
+        }
+    }
+}
+
+.ptd-back-btn {
+    height: 3.8rem;
+    padding: 0 1.4rem;
+    font-size: 1.25rem;
+}
+
+.ptd-star-strip {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0.7rem;
+    padding: 0.7rem;
+    border-radius: 1.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    @include abs.screen(xl) {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+.ptd-star-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    height: 4.2rem;
+    padding: 0 1rem;
+    border-radius: 1.25rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid transparent;
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: var(--text-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.16s ease;
+
+    .pt-ico {
+        width: 1.85rem;
+        height: 1.85rem;
+    }
+
+    &:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        transform: translateY(-1px);
+    }
+
+    &.is-active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: #ffffff;
+        box-shadow: 0 0.5rem 1.4rem var(--shadow-color);
+    }
+}
+
+// ==========================================================================
+// 2. HERO BENTO 2 CỘT (THẺ SVG ĐỘNG + TỔNG QUAN & VỊ TRÍ THỜI GIAN THỰC)
+// ==========================================================================
+.ptd-article {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+}
+
+.ptd-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 38rem) minmax(0, 1fr);
+    gap: 2.6rem;
+    align-items: start;
+    padding: 2.6rem;
+    border-radius: 2.6rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 1rem 3rem var(--shadow-color);
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+        gap: 2.2rem;
+        padding: 2rem;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.5rem;
+        border-radius: 2rem;
+    }
+
+    &__card-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        position: sticky;
+        top: calc(#{abs.$header-top-offset} + #{abs.$header-height-pc} + 1.8rem);
+
+        @include abs.screen(lg) {
+            position: static;
+            max-width: 36rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+    }
+
+    &__info-col {
+        display: flex;
+        flex-direction: column;
+        gap: 1.6rem;
+        min-width: 0;
+    }
+
+    &__badges {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    &__title {
+        font-size: clamp(2.5rem, 3vw, 3.4rem);
+        font-weight: 800;
+        line-height: 1.18;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        font-size: 1.48rem;
+        font-weight: 600;
+        line-height: 1.65;
+        color: var(--text-muted);
+    }
+
+    &__keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+    }
+}
+
+.ptd-card-stage {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 2rem;
+    overflow: hidden;
+    background-color: #0b1426;
+    border: 1.5px solid color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+    box-shadow: 0 1.4rem 3.4rem var(--shadow-color);
+
+    object,
+    img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        border: none;
+    }
+}
+
+.ptd-card-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ptd-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ptd-spec-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.35rem 1.55rem;
+    border-radius: 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+
+    small {
+        font-size: 1.12rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text-color);
+        line-height: 1.3;
+    }
+
+    span {
+        font-size: 1.22rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+// Khối Radar vị trí thời gian thực của ngôi sao
+.ptd-live-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.7rem 1.9rem;
+    border-radius: 2rem;
+    background: linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--primary-soft-bg) 75%, var(--bg-surface)) 0%,
+        var(--bg-surface) 100%
+    );
+    border: 1.5px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+    }
+
+    &__title-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    &__dot {
+        width: 0.9rem;
+        height: 0.9rem;
+        border-radius: 50%;
+        background-color: var(--primary-color);
+        box-shadow: 0 0 0 4px var(--primary-soft-bg);
+    }
+
+    &__title {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__stamp {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+.ptd-live-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.ptd-live-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: 1.35rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+
+    small {
+        font-size: 1.1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--text-muted);
+    }
+
+    strong {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    span {
+        font-size: 1.16rem;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+}
+
+// ==========================================================================
+// 3. SECTION HEAD CHUNG & 2 THẺ KÍCH HOẠT / HÓA GIẢI
+// ==========================================================================
+.ptd-section-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    &__eyebrow {
+        font-size: 1.18rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--primary-color);
+    }
+
+    &__title {
+        font-size: clamp(2rem, 2.3vw, 2.5rem);
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__sub {
+        font-size: 1.34rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+}
+
+.ptd-guides {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.8rem;
+
+        @include abs.screen(md) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.ptd-guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 2.2rem 2.4rem;
+    border-radius: 2.2rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-top-width: 4px;
+    box-shadow: 0 0.8rem 2.2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.7rem;
+        border-radius: 1.8rem;
+    }
+
+    &--activate {
+        border-top-color: var(--color-success);
+
+        .ptd-guide-card__badge {
+            background-color: var(--status-good-bg);
+            color: var(--status-good-text);
+            border-color: var(--status-good-border);
+        }
+    }
+
+    &--remedy {
+        border-top-color: var(--color-warning);
+
+        .ptd-guide-card__badge {
+            background-color: var(--status-warn-bg);
+            color: var(--status-warn-text);
+            border-color: var(--status-warn-border);
+        }
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        width: fit-content;
+        padding: 0.35rem 1.1rem;
+        border-radius: 99.9rem;
+        border: 1px solid var(--border-color);
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    h3 {
+        font-size: 1.85rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    p {
+        font-size: 1.4rem;
+        line-height: 1.65;
+        color: var(--text-muted);
+    }
+
+    &__meta {
+        margin-top: auto;
+        padding-top: 1.2rem;
+        border-top: 1px dashed var(--border-color);
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        font-size: 1.28rem;
+        color: var(--text-color);
+
+        strong {
+            color: var(--primary-color);
+        }
+    }
+}
+
+// ==========================================================================
+// 4. BẢNG TRA 9 CẶP TỔ HỢP NHỊ TINH
+// ==========================================================================
+.ptd-combos {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    &__head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.6rem;
+    }
+
+    &__controls {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0.9rem;
+
+        @include abs.screen(lg) {
+            align-items: flex-start;
+            width: 100%;
+        }
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.6rem;
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
+.ptd-role-seg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: auto;
+    min-width: 34rem;
+
+    @include abs.screen(sm) {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+.ptd-rating-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.ptd-combo-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.1rem;
+    padding: 1.8rem 1.9rem;
+    border-radius: 2rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    border-left-width: 4px;
+    box-shadow: 0 0.6rem 1.8rem var(--shadow-color);
+    transition:
+        transform 0.18s ease,
+        border-color 0.2s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+    }
+
+    &--good {
+        border-left-color: var(--color-success);
+    }
+    &--neutral {
+        border-left-color: var(--primary-color);
+    }
+    &--bad {
+        border-left-color: var(--color-danger);
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+    }
+
+    &__pair {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.24rem;
+        font-weight: 800;
+        color: var(--text-color);
+
+        .pt-ico {
+            width: 1.65rem;
+            height: 1.65rem;
+        }
+    }
+
+    &__rating {
+        padding: 0.24rem 0.85rem;
+        border-radius: 99.9rem;
+        font-size: 1.1rem;
+        font-weight: 800;
+
+        &--good {
+            background-color: var(--status-good-bg);
+            color: var(--status-good-text);
+        }
+        &--neutral {
+            background-color: var(--primary-soft-bg);
+            color: var(--primary-color);
+        }
+        &--bad {
+            background-color: var(--status-bad-bg);
+            color: var(--status-bad-text);
+        }
+    }
+
+    &__title {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__summary {
+        font-size: 1.3rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+    }
+
+    &__advice {
+        padding: 1rem 1.15rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        font-size: 1.24rem;
+        line-height: 1.5;
+        color: var(--text-color);
+
+        strong {
+            color: var(--primary-color);
+        }
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.85rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__partner-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: var(--primary-color);
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+.ptd-empty {
+    grid-column: 1 / -1;
+    padding: 2.8rem;
+    text-align: center;
+    border-radius: 1.8rem;
+    background-color: var(--body-bg);
+    border: 1.5px dashed var(--border-color);
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+// ==========================================================================
+// 5. THANH ĐIỀU HƯỚNG SAO TRƯỚC / SAO SAU & LIGHTBOX PHÓNG TO
+// ==========================================================================
+.ptd-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1.4rem;
+    padding-top: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 1.5rem 1.8rem;
+        border-radius: 1.8rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        transition:
+            border-color 0.2s ease,
+            transform 0.18s ease;
+
+        &:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        &--next {
+            align-items: flex-end;
+            text-align: right;
+
+            @include abs.screen(md) {
+                align-items: flex-start;
+                text-align: left;
+            }
+        }
+    }
+
+    &__dir {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 1.18rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--primary-color);
+    }
+
+    &__name {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__center {
+        @include abs.screen(md) {
+            width: 100%;
+        }
+    }
+}
+
+.ptd-lightbox {
+    &__dialog {
+        max-width: 58rem;
+    }
+
+    &__body {
+        display: flex;
+        justify-content: center;
+    }
+
+    &__frame {
+        width: 100%;
+        max-width: 48rem;
+        aspect-ratio: 2 / 3;
+        border-radius: 1.8rem;
+        overflow: hidden;
+        background-color: #0b1426;
+        border: 1.5px solid color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+
+        object,
+        img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            border: none;
+        }
+    }
+}

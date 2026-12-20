@@ -30,7 +30,6 @@
     <meta name="twitter:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
 
     <!-- PWA & Mobile App Shell -->
-    <meta name="theme-color" content="#d97706" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -56,8 +55,7 @@
     </script>
 
     <!-- Sidebar dùng chung -->
-    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
-    <aside id="sidebar" class="sidebar"></aside>
+    <div id="sidebar"></div>
     <script>
         load("#sidebar", "./templates/sidebar.html");
     </script>
@@ -102,7 +100,8 @@
 
                         <button type="button" class="pt-btn pt-btn--ghost" id="pt-open-guide-btn"
                             aria-haspopup="dialog">
-                            Hướng dẫn đọc
+                            <i class="pt-sym pt-sym--info" aria-hidden="true"></i>
+                            <span>Hướng dẫn đọc</span>
                         </button>
                     </div>
                 </div>
@@ -114,33 +113,38 @@
                         Đang nạp dữ liệu hồ sơ Cung Phi để đối chiếu phương vị Đại Cát Kép...
                     </p>
                     <a href="./profile.html#info" class="pt-profile-strip__link" id="pt-profile-strip-link">
-                        Cập nhật Hồ sơ →
+                        <span>Cập nhật Hồ sơ</span>
+                        <i class="pt-sym pt-sym--arrow-right" aria-hidden="true"></i>
                     </a>
                 </div>
             </section>
 
             <!-- ==================== 2. TAB 1: THỜI KHÔNG PHI TINH (NIÊN - NGUYỆT - NHẬT - THỜI) ==================== -->
             <section id="pt-panel-time" class="pt-panel" role="tabpanel" aria-labelledby="pt-tab-time">
-                <!-- Thanh chọn ngày/giờ & lọc 4 lớp sao -->
+                <!-- Thanh chọn ngày/giờ bằng BentoControls & lọc 4 lớp sao -->
                 <div class="pt-toolbar">
                     <div class="pt-toolbar__inputs">
                         <div class="pt-field">
-                            <label for="pt-time-date" class="pt-field__label">Ngày dương lịch</label>
-                            <input type="date" id="pt-time-date" class="pt-input" />
+                            <span class="pt-field__label">Ngày dương lịch</span>
+                            <div id="pt-time-date-ctrl" class="pt-ctrl-mount"></div>
                         </div>
                         <div class="pt-field pt-field--time">
-                            <label for="pt-time-clock" class="pt-field__label">Giờ (GMT+7)</label>
-                            <input type="time" id="pt-time-clock" class="pt-input" />
+                            <span class="pt-field__label">Giờ (GMT+7)</span>
+                            <div id="pt-time-clock-ctrl" class="pt-ctrl-mount"></div>
                         </div>
                         <div class="pt-toolbar__quick">
                             <button type="button" class="pt-btn pt-btn--ghost" id="pt-prev-day-btn" title="Lùi 1 ngày">
-                                ← Hôm qua
+                                <i class="pt-sym pt-sym--arrow-left" aria-hidden="true"></i>
+                                <span>Hôm qua</span>
                             </button>
                             <button type="button" class="pt-btn pt-btn--primary" id="pt-now-btn">
-                                Bây giờ
+                                <img src="./assets/icons/clock.svg" alt="" aria-hidden="true"
+                                    class="pt-btn__img-ico pt-btn__img-ico--invert" />
+                                <span>Bây giờ</span>
                             </button>
                             <button type="button" class="pt-btn pt-btn--ghost" id="pt-next-day-btn" title="Tới 1 ngày">
-                                Ngày mai →
+                                <span>Ngày mai</span>
+                                <i class="pt-sym pt-sym--arrow-right" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -176,7 +180,7 @@
                     </div>
                 </div>
 
-                <!-- 3 Thẻ Hành Động Nhanh (dịch ngay ra ứng dụng đời sống trong 5 giây) -->
+                <!-- 3 Thẻ Hành Động Nhanh (bấm mở Modal luận giải chuyên sâu) -->
                 <div class="pt-quick-grid" id="pt-quick-actions" aria-label="Tóm tắt 3 phương vị trọng tâm">
                     <!-- Render động từ phitinh-ui.js -->
                 </div>
@@ -197,18 +201,25 @@
                             <span>Đại Cát Kép (Hợp Cung Phi cá nhân)</span>
                         </span>
                     </div>
-                    <span class="pt-legend-bar__compass">Quy ước cổ học: Trên là Nam • Dưới là Bắc • Bấm ô để xem giải
-                        nghĩa</span>
+                    <span class="pt-legend-bar__compass">
+                        Rê chuột vào ô để xem nhanh • Bấm ô để mở luận giải chi tiết
+                    </span>
                 </div>
 
                 <!-- Lưới Tinh Bàn 3x3 (Thời Không) -->
                 <div class="pt-board-shell">
-                    <div class="pt-board-axis pt-board-axis--top" aria-hidden="true">▲ CHÍNH NAM (LY)</div>
+                    <div class="pt-board-axis pt-board-axis--top" aria-hidden="true">
+                        <i class="pt-sym pt-sym--chevron-up" aria-hidden="true"></i>
+                        <span>CHÍNH NAM (LY)</span>
+                    </div>
                     <div class="pt-board" id="pt-time-board" role="region"
                         aria-label="Tinh bàn Huyền Không Phi Tinh 9 cung theo thời gian">
                         <!-- 9 ô cung render động -->
                     </div>
-                    <div class="pt-board-axis pt-board-axis--bottom" aria-hidden="true">▼ CHÍNH BẮC (KHẢM)</div>
+                    <div class="pt-board-axis pt-board-axis--bottom" aria-hidden="true">
+                        <i class="pt-sym pt-sym--chevron-down" aria-hidden="true"></i>
+                        <span>CHÍNH BẮC (KHẢM)</span>
+                    </div>
                 </div>
             </section>
 
@@ -218,7 +229,9 @@
                     <!-- Cụm La bàn 24 Sơn trực quan xoay theo độ số -->
                     <div class="pt-luopan-card">
                         <div class="pt-luopan-card__stage">
-                            <span class="pt-luopan-card__pointer" aria-hidden="true">▼</span>
+                            <span class="pt-luopan-card__pointer" aria-hidden="true">
+                                <i class="pt-sym pt-sym--chevron-down" aria-hidden="true"></i>
+                            </span>
                             <div class="pt-luopan-card__dial" id="pt-luopan-dial" aria-hidden="true">
                                 <span class="pt-ico pt-ico--luopan pt-luopan-card__ring"></span>
                             </div>
@@ -232,43 +245,33 @@
                             <span class="pt-luopan-card__eyebrow">Tọa Sơn — Hướng Thủ</span>
                             <h2 class="pt-luopan-card__title" id="pt-house-axis-title">Tọa Tý — Hướng Ngọ</h2>
                             <div class="pt-luopan-card__badges">
-                                <span class="pt-pill pt-pill--accent" id="pt-house-chart-type">Hạ Quái (Chính
-                                    hướng)</span>
+                                <span class="pt-pill pt-pill--accent" id="pt-house-chart-type">
+                                    Hạ Quái (Chính hướng)
+                                </span>
                                 <span class="pt-pill" id="pt-house-kiem-badge">Lệch tâm: 0.0°</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Bảng thông số đầu vào cho Nhà Ở -->
+                    <!-- Bảng thông số đầu vào cho Nhà Ở (dùng hoàn toàn BentoControls custom) -->
                     <div class="pt-house-form">
                         <div class="pt-house-form__row">
                             <div class="pt-field">
-                                <label for="pt-house-period" class="pt-field__label">Vận xây dựng / Nhập trạch</label>
-                                <select id="pt-house-period" class="pt-input">
-                                    <option value="9" selected>Vận 9 (2024 – 2043) • Hiện tại</option>
-                                    <option value="8">Vận 8 (2004 – 2023)</option>
-                                    <option value="7">Vận 7 (1984 – 2003)</option>
-                                    <option value="6">Vận 6 (1964 – 1983)</option>
-                                    <option value="5">Vận 5 (1944 – 1963)</option>
-                                    <option value="4">Vận 4 (1924 – 1943)</option>
-                                    <option value="3">Vận 3 (1904 – 1923)</option>
-                                    <option value="2">Vận 2 (1884 – 1903)</option>
-                                    <option value="1">Vận 1 (1864 – 1883)</option>
-                                </select>
+                                <span class="pt-field__label">Vận xây dựng / Nhập trạch</span>
+                                <div id="pt-house-period-ctrl" class="pt-ctrl-mount"></div>
                             </div>
 
                             <div class="pt-field">
-                                <label for="pt-house-mountain" class="pt-field__label">Chọn nhanh 24 Sơn hướng</label>
-                                <select id="pt-house-mountain" class="pt-input">
-                                    <!-- Render 24 sơn từ phitinh-data.json -->
-                                </select>
+                                <span class="pt-field__label">Chọn nhanh 24 Sơn hướng</span>
+                                <div id="pt-house-mountain-ctrl" class="pt-ctrl-mount"></div>
                             </div>
                         </div>
 
                         <div class="pt-field">
                             <div class="pt-field__head">
-                                <label for="pt-house-deg-input" class="pt-field__label">Độ số la bàn mặt tiền (0° –
-                                    359°)</label>
+                                <label for="pt-house-deg-input" class="pt-field__label">
+                                    Độ số la bàn mặt tiền (0° – 359°)
+                                </label>
                                 <input type="number" id="pt-house-deg-input" class="pt-input pt-input--deg" min="0"
                                     max="359.9" step="0.5" value="180" />
                             </div>
@@ -298,19 +301,23 @@
 
                             <div class="pt-field">
                                 <span class="pt-field__label">Năm Lưu Niên chồng lên bàn</span>
-                                <div class="pt-year-step">
-                                    <button type="button" class="pt-year-step__btn" id="pt-house-year-prev"
-                                        aria-label="Năm trước">−</button>
-                                    <strong class="pt-year-step__val" id="pt-house-year-val">2026</strong>
-                                    <button type="button" class="pt-year-step__btn" id="pt-house-year-next"
-                                        aria-label="Năm sau">+</button>
+                                <div class="bento-year-stepper">
+                                    <button type="button" class="bento-year-stepper__btn" id="pt-house-year-prev"
+                                        aria-label="Lùi 1 năm" title="Lùi 1 năm">
+                                        <i class="pt-sym pt-sym--minus" aria-hidden="true"></i>
+                                    </button>
+                                    <div id="pt-house-year-ctrl"></div>
+                                    <button type="button" class="bento-year-stepper__btn" id="pt-house-year-next"
+                                        aria-label="Tăng 1 năm" title="Tăng 1 năm">
+                                        <i class="pt-sym pt-sym--plus" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Dải Cách Cục Trạch Bàn (Vượng Sơn Vượng Hướng, Song Tinh Đáo Hướng, Hợp Thập...) -->
+                <!-- Dải Cách Cục Trạch Bàn -->
                 <div class="pt-formations" id="pt-house-formations" aria-live="polite">
                     <!-- Render động -->
                 </div>
@@ -323,18 +330,25 @@
                         <span class="pt-house-key"><b>Giữa:</b> Vận tinh</span>
                         <span class="pt-house-key"><b>Dưới phải:</b> Lưu Niên</span>
                     </div>
-                    <span class="pt-legend-bar__compass">Bấm vào từng cung để đọc luận giải cặp Sơn – Hướng (81 tổ
-                        hợp)</span>
+                    <span class="pt-legend-bar__compass">
+                        Rê chuột để xem nhanh • Bấm từng cung để đọc 81 tổ hợp Sơn – Hướng
+                    </span>
                 </div>
 
                 <!-- Lưới Tinh Bàn 3x3 (Nhà Ở) -->
                 <div class="pt-board-shell">
-                    <div class="pt-board-axis pt-board-axis--top" aria-hidden="true">▲ CHÍNH NAM (LY)</div>
+                    <div class="pt-board-axis pt-board-axis--top" aria-hidden="true">
+                        <i class="pt-sym pt-sym--chevron-up" aria-hidden="true"></i>
+                        <span>CHÍNH NAM (LY)</span>
+                    </div>
                     <div class="pt-board pt-board--house" id="pt-house-board" role="region"
                         aria-label="Tinh bàn Huyền Không Phi Tinh nhà ở 9 cung">
                         <!-- 9 ô cung render động -->
                     </div>
-                    <div class="pt-board-axis pt-board-axis--bottom" aria-hidden="true">▼ CHÍNH BẮC (KHẢM)</div>
+                    <div class="pt-board-axis pt-board-axis--bottom" aria-hidden="true">
+                        <i class="pt-sym pt-sym--chevron-down" aria-hidden="true"></i>
+                        <span>CHÍNH BẮC (KHẢM)</span>
+                    </div>
                 </div>
             </section>
 
@@ -347,8 +361,8 @@
                             Bộ 9 Thẻ Bài Huyền Không Phi Tinh
                         </h2>
                         <p class="pt-catalog__sub">
-                            Bấm vào từng lá bài để phóng to tranh thiên văn tương tác, xem chi tiết cách kích hoạt cát
-                            khí và hóa giải hung tinh theo Ngũ Hành.
+                            Bấm vào từng lá bài để phóng to tranh thiên văn tương tác, xem cách kích hoạt cát khí, hóa
+                            giải hung tinh hoặc mở trang luận giải chuyên sâu.
                         </p>
                     </div>
 
@@ -385,7 +399,7 @@
                 </div>
                 <button type="button" class="pt-modal__close" data-pt-close-modal="pt-palace-modal"
                     aria-label="Đóng hộp thoại chi tiết cung">
-                    &#10005;
+                    <i class="pt-sym pt-sym--close" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -413,7 +427,7 @@
                 </div>
                 <button type="button" class="pt-modal__close" data-pt-close-modal="pt-star-modal"
                     aria-label="Đóng hộp thoại thẻ bài Cửu Tinh">
-                    &#10005;
+                    <i class="pt-sym pt-sym--close" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -424,11 +438,18 @@
             </div>
 
             <div class="pt-modal__foot">
-                <button type="button" class="pt-btn pt-btn--ghost" id="pt-star-prev-btn">← Sao trước</button>
-                <button type="button" class="pt-btn pt-btn--ghost" id="pt-star-next-btn">Sao kế tiếp →</button>
-                <button type="button" class="pt-btn pt-btn--primary" data-pt-close-modal="pt-star-modal">
-                    Xong
+                <button type="button" class="pt-btn pt-btn--ghost" id="pt-star-prev-btn">
+                    <i class="pt-sym pt-sym--arrow-left" aria-hidden="true"></i>
+                    <span>Sao trước</span>
                 </button>
+                <button type="button" class="pt-btn pt-btn--ghost" id="pt-star-next-btn">
+                    <span>Sao kế tiếp</span>
+                    <i class="pt-sym pt-sym--arrow-right" aria-hidden="true"></i>
+                </button>
+                <a href="./phitinh-detail.html?star=1" class="pt-btn pt-btn--primary" id="pt-star-detail-link">
+                    <span>Xem luận giải chuyên sâu</span>
+                    <i class="pt-sym pt-sym--arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </div>
@@ -441,12 +462,13 @@
             <div class="pt-modal__head">
                 <div class="pt-modal__title-group">
                     <span class="pt-modal__badge">Cẩm nang nhanh • Vận 9</span>
-                    <h3 class="pt-modal__title" id="pt-guide-modal-title">Cách đọc &amp; ứng dụng Huyền Không Phi Tinh
+                    <h3 class="pt-modal__title" id="pt-guide-modal-title">
+                        Cách đọc &amp; ứng dụng Huyền Không Phi Tinh
                     </h3>
                 </div>
                 <button type="button" class="pt-modal__close" data-pt-close-modal="pt-guide-modal"
                     aria-label="Đóng hướng dẫn">
-                    &#10005;
+                    <i class="pt-sym pt-sym--close" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -475,14 +497,20 @@
                     <div class="pt-guide-block">
                         <h4>3. Mẹo dùng nhanh trong Vận 9 (2024 – 2043)</h4>
                         <ul>
-                            <li><strong>Cát tinh ưu tiên (9, 1, 8, 4, 6):</strong> Nên dùng làm nơi ngồi làm việc, tiếp
-                                khách, học tập và giữ sáng sủa, thông thoáng.</li>
-                            <li><strong>Hung tinh cần giữ tĩnh (5, 2, 3, 7):</strong> Đặc biệt là <strong>Ngũ Hoàng
+                            <li>
+                                <strong>Cát tinh ưu tiên (9, 1, 8, 4, 6):</strong> Nên dùng làm nơi ngồi làm việc, tiếp
+                                khách, học tập và giữ sáng sủa, thông thoáng.
+                            </li>
+                            <li>
+                                <strong>Hung tinh cần giữ tĩnh (5, 2, 3, 7):</strong> Đặc biệt là <strong>Ngũ Hoàng
                                     (5)</strong> và <strong>Nhị Hắc (2)</strong> — tránh khoan đục sửa chữa lớn và ưu
-                                tiên hóa giải bằng Ngũ Hành tương sinh (Kim tiết Thổ, Hỏa tiết Mộc, Thủy tiết Kim).</li>
-                            <li><strong>Đại Cát Kép:</strong> Nếu bạn đã đăng nhập và cập nhật ngày sinh tại trang Hồ
+                                tiên hóa giải bằng Ngũ Hành tương sinh (Kim tiết Thổ, Hỏa tiết Mộc, Thủy tiết Kim).
+                            </li>
+                            <li>
+                                <strong>Đại Cát Kép:</strong> Nếu bạn đã đăng nhập và cập nhật ngày sinh tại trang Hồ
                                 sơ, hệ thống sẽ tự đối chiếu 4 hướng tốt theo <strong>Cung Phi Bát Trạch</strong> để
-                                đánh dấu các phương vị vừa hợp tuổi vừa đón cát tinh.</li>
+                                đánh dấu các phương vị vừa hợp tuổi vừa đón cát tinh.
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -502,12 +530,20 @@
         load("#footer", "./templates/footer.html");
     </script>
 
-    <!-- Scripts -->
+    <!-- Scripts đồng bộ đầy đủ với toàn hệ thống (Theme, Header, Sidebar, Converter, TTS...) -->
     <script src="./assets/js/lunar-engine.js" defer></script>
-    <script src="./assets/js/reminder-engine.js" defer></script>
-    <script src="./assets/js/auth.js" defer></script>
+    <script src="./assets/js/bento-picker.js" defer></script>
+    <script src="./assets/js/bento-select.js" defer></script>
     <script src="./assets/js/phitinh-engine.js" defer></script>
     <script src="./assets/js/phitinh-ui.js" defer></script>
+    <script src="./assets/js/header.js" defer></script>
+    <script src="./assets/js/converter-modal.js" defer></script>
+    <script src="./assets/js/sidebar.js" defer></script>
+    <script src="./assets/js/auth.js" defer></script>
+    <script src="./assets/js/reminder-engine.js" defer></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+    <script src="./assets/js/tts-reader.js" defer></script>
+    <script src="./assets/js/footer.js" defer></script>
 </body>
 
 </html>

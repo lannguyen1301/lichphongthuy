@@ -1,0 +1,487 @@
+// scss/components/_bento-select.scss
+// Component dùng chung toàn site: Custom Select, Date Picker, Time Picker (kèm 12 Con Giáp dưới mỗi giờ) & Year Picker
+@use "../abstracts" as abs;
+
+.bento-ctrl {
+    position: relative;
+    width: 100%;
+
+    &__summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        height: 4.4rem;
+        padding: 0 1.4rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &:hover {
+            border-color: var(--primary-color);
+        }
+
+        &:focus-visible {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg);
+        }
+    }
+
+    &[open] > &__summary {
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+
+        .bento-ctrl__arrow {
+            transform: rotate(180deg);
+        }
+    }
+
+    &__summary-main {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    &__icon {
+        width: 2rem;
+        height: 2rem;
+        flex-shrink: 0;
+        opacity: 0.85;
+    }
+
+    &__text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__arrow {
+        width: 1.6rem;
+        height: 1.6rem;
+        flex-shrink: 0;
+        opacity: 0.72;
+        transition: transform 0.22s ease;
+    }
+
+    // Popover chung
+    &__popover {
+        position: absolute;
+        top: calc(100% + 0.7rem);
+        left: 0;
+        z-index: 80;
+        min-width: 100%;
+        padding: 1.2rem;
+        border-radius: 1.8rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        box-shadow: 0 1.4rem 3.4rem var(--shadow-color);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+
+        &--right {
+            left: auto;
+            right: 0;
+        }
+
+        &--date {
+            min-width: 0;
+            width: min(32rem, calc(100vw - 3.2rem));
+        }
+
+        &--time {
+            min-width: 0;
+            width: min(38rem, calc(100vw - 3.2rem));
+        }
+
+        &--year {
+            min-width: 0;
+            width: min(30rem, calc(100vw - 3.2rem));
+        }
+
+        @include abs.screen(sm) {
+            position: fixed;
+            left: 1.2rem;
+            right: 1.2rem;
+            top: auto;
+            bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+            width: auto;
+            max-height: 75dvh;
+            overflow-y: auto;
+            z-index: 1250;
+            box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.35);
+        }
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px dashed var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3.2rem;
+        height: 3.2rem;
+        border-radius: 0.9rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            color 0.2s ease;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    // Danh sách Select thường
+    &__list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        max-height: 26rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding-right: 0.25rem;
+    }
+
+    &__option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        width: 100%;
+        padding: 0.9rem 1.1rem;
+        border-radius: 1.1rem;
+        background-color: transparent;
+        font-size: 1.32rem;
+        font-weight: 700;
+        color: var(--text-color);
+        text-align: left;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover {
+            background-color: var(--bg-surface);
+            color: var(--primary-color);
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+
+            small {
+                color: rgba(255, 255, 255, 0.88);
+            }
+        }
+
+        small {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+    }
+
+    // Date Picker (Lưới 7 cột Thứ)
+    &__weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.35rem;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__days {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.35rem;
+    }
+
+    &__day-btn {
+        height: 3.4rem;
+        border-radius: 0.95rem;
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            color 0.16s ease;
+
+        &:hover {
+            background-color: var(--bg-surface);
+            color: var(--primary-color);
+        }
+
+        &.is-today {
+            border: 1.5px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        &.is-empty {
+            pointer-events: none;
+            opacity: 0;
+        }
+    }
+
+    // Time Picker (2 cột Giờ kèm Con Giáp phía dưới số giờ + Phút)
+    &__time-cols {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 1rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1.35fr 1fr;
+            gap: 0.75rem;
+        }
+    }
+
+    &__time-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+
+        > span {
+            font-size: 1.12rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            text-align: center;
+        }
+    }
+
+    &__time-scroll {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+        max-height: 23rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0.45rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+
+        &--mins {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    &__time-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.12rem;
+        min-height: 4.4rem;
+        padding: 0.35rem 0.2rem;
+        border-radius: 0.95rem;
+        background-color: transparent;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        transition:
+            background-color 0.16s ease,
+            color 0.16s ease;
+
+        strong {
+            font-size: 1.32rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        small {
+            font-size: 1.02rem;
+            font-weight: 700;
+            line-height: 1.1;
+            color: var(--text-muted);
+        }
+
+        &--min {
+            min-height: 3.6rem;
+        }
+
+        &:hover {
+            background-color: var(--body-bg);
+            color: var(--primary-color);
+
+            small {
+                color: var(--primary-color);
+            }
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+
+            small {
+                color: rgba(255, 255, 255, 0.9);
+            }
+        }
+    }
+
+    // Year Picker (Ô tự gõ năm + lưới 12 năm)
+    &__search {
+        width: 100%;
+        height: 3.8rem;
+        padding: 0 1.2rem;
+        border-radius: 1.1rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.32rem;
+        font-weight: 700;
+        color: var(--text-color);
+
+        &:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+        }
+    }
+
+    &__year-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    &__year-btn {
+        height: 3.6rem;
+        border-radius: 1rem;
+        background-color: var(--bg-surface);
+        border: 1px solid transparent;
+        font-size: 1.32rem;
+        font-weight: 800;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        &.is-selected {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-top: 0.8rem;
+        border-top: 1px dashed var(--border-color);
+    }
+
+    &__foot-btn {
+        height: 3.2rem;
+        padding: 0 1.2rem;
+        border-radius: 0.9rem;
+        background-color: var(--primary-soft-bg);
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        cursor: pointer;
+
+        &:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+// Biến thể Year Stepper (Nút - | Bấm mở Year Picker | Nút +)
+.bento-year-stepper {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr) 4.2rem;
+    align-items: center;
+    gap: 0.4rem;
+    height: 4.4rem;
+    padding: 0.35rem;
+    border-radius: 1.3rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+
+    &__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        border-radius: 0.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            color 0.2s ease;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    .bento-ctrl__summary {
+        height: 3.5rem;
+        border: none;
+        background-color: transparent;
+        justify-content: center;
+        padding: 0 0.6rem;
+        box-shadow: none;
+    }
+
+    .bento-ctrl__summary-main {
+        justify-content: center;
+    }
+
+    .bento-ctrl__text {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+}

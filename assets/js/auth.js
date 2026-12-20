@@ -182,6 +182,11 @@
 
         const user = getCurrentUser();
         if (user) {
+            // Đồng bộ màu Theme Ngũ Hành theo Bản mệnh của tài khoản đang đăng nhập
+            const savedTheme = localStorage.getItem("feng_shui_theme");
+            if (user.element && !savedTheme && typeof window.setFengShuiTheme === "function") {
+                window.setFengShuiTheme(user.element);
+            }
             authRoot.dataset.authState = "authenticated";
             guestBox.hidden = true;
             profileDetails.hidden = false;

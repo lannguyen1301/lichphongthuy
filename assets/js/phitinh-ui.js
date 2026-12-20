@@ -1,9 +1,9 @@
 // assets/js/phitinh-ui.js
-// Bộ điều khiển giao diện trang phitinh.html:
-// - Tab 1: Thời Không Phi Tinh (Niên - Nguyệt - Nhật - Thời, lọc 4 lớp sao, 3 Thẻ Hành Động Nhanh)
-// - Tab 2: Tinh Bàn Nhà Ở (Vận 1–9, xoay vòng La bàn 24 Sơn, Hạ Quái / Thế Quái, Năm Lưu Niên & Cách Cục)
-// - Kho 9 Thẻ Cửu Tinh động (.svg), Modal Chi Tiết Cung (81 tổ hợp Nhị Tinh) & Modal Soi Thẻ tương tác <object>
-// - Cá nhân hóa "Đại Cát Kép" theo Cung Phi Bát Trạch từ Profile + đồng bộ URL chia sẻ
+// Bộ điều khiển giao diện trang phitinh.html (v1.2):
+// - Dùng 100% BentoControls custom (Date Picker, Time Picker 12 Canh Giờ, Select Vận / 24 Sơn, Year Picker tự nhập)
+// - Dùng 100% icon vector .pt-sym / .pt-ico (không dùng ký tự thô)
+// - Tooltip giải thích nhanh cho người mới khi hover từng ô trên Tinh Bàn 3x3
+// - Kết nối sẵn link mở trang luận giải chuyên sâu ./phitinh-detail.html?star=X
 (() => {
     const DATA_URL = "./api/phitinh-data.json";
     const USER_STORAGE_KEY = "feng_shui_user_session";
@@ -16,13 +16,31 @@
         earth: "is-tho",
     };
 
+    const PERIOD_OPTIONS = [
+        { value: "9", label: "Vận 9 (2024 – 2043)", sub: "Hiện tại" },
+        { value: "8", label: "Vận 8 (2004 – 2023)", sub: "Thổ Vận" },
+        { value: "7", label: "Vận 7 (1984 – 2003)", sub: "Kim Vận" },
+        { value: "6", label: "Vận 6 (1964 – 1983)", sub: "Kim Vận" },
+        { value: "5", label: "Vận 5 (1944 – 1963)", sub: "Trung Vận" },
+        { value: "4", label: "Vận 4 (1924 – 1943)", sub: "Mộc Vận" },
+        { value: "3", label: "Vận 3 (1904 – 1923)", sub: "Mộc Vận" },
+        { value: "2", label: "Vận 2 (1884 – 1903)", sub: "Thổ Vận" },
+        { value: "1", label: "Vận 1 (1864 – 1883)", sub: "Thủy Vận" },
+    ];
+
     let ptData = null;
-    let activeMode = "time"; // "time" | "house"
-    let activeStarFilter = "all"; // "all" | "good" | "bad"
+    let activeMode = "time";
+    let activeStarFilter = "all";
     let activeModalStarNum = 9;
     let lastFocusedBeforeModal = null;
 
-    // Trạng thái Tab 1 (Thời Không)
+    // Instances của BentoControls dùng chung
+    let datePickerCtrl = null;
+    let timePickerCtrl = null;
+    let periodSelectCtrl = null;
+    let mountainSelectCtrl = null;
+    let houseYearCtrl = null;
+
     const timeState = {
         date: new Date(),
         hour: new Date().getHours(),
@@ -31,11 +49,10 @@
         lastChart: null,
     };
 
-    // Trạng thái Tab 2 (Nhà Ở)
     const houseState = {
         period: 9,
         degree: 180,
-        subMode: "auto", // "auto" | "haquai" | "thequai"
+        subMode: "auto",
         annualYear: new Date().getFullYear(),
         lastChart: null,
     };
@@ -54,6 +71,8 @@
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
+
+    const sym = (name) => `<i class="pt-sym pt-sym--${name}" aria-hidden="true"></i>`;
 
     const getStarClass = (num) => {
         if (num === 9 || num === 1) return "is-star-prime";
@@ -107,7 +126,7 @@
 
             window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
         } catch (err) {
-            // Bỏ qua khi chạy trực tiếp bằng file://
+            // Bỏ qua khi chạy file://
         }
     };
 
@@ -145,7 +164,7 @@
             const yrParam = Number(params.get("year"));
             if (yrParam >= 1900 && yrParam <= 2100) houseState.annualYear = yrParam;
         } catch (err) {
-            // Dùng mặc định hiện tại
+            // Mặc định hiện tại
         }
     };
 
@@ -186,7 +205,80 @@
         if (shouldSyncUrl) syncUrlParams();
     };
 
-    // ==================== 2. DẢI CÁ NHÂN HÓA CUNG PHI TỪ PROFILE ====================
+    // ==================== 2. KHỞI TẠO BENTO CONTROLS DÙNG CHUNG ====================
+    const initBentoControls = () => {
+        if (!window.BentoControls) return;
+
+        datePickerCtrl = window.BentoControls.createDatePicker(document.getElementById("pt-time-date-ctrl"), {
+            id: "pt-time-date-bento",
+            date: timeState.date,
+            onChange: (nextDate) => {
+                timeState.date = nextDate;
+                renderTimeView();
+                syncUrlParams();
+            },
+        });
+
+        timePickerCtrl = window.BentoControls.createTimePicker(document.getElementById("pt-time-clock-ctrl"), {
+            id: "pt-time-clock-bento",
+            hour: timeState.hour,
+            minute: timeState.minute,
+            onChange: (h, m) => {
+                timeState.hour = h;
+                timeState.minute = m;
+                renderTimeView();
+                syncUrlParams();
+            },
+        });
+
+        periodSelectCtrl = window.BentoControls.createSelect(document.getElementById("pt-house-period-ctrl"), {
+            id: "pt-house-period-bento",
+            icon: "./assets/icons/calendarYear.svg",
+            options: PERIOD_OPTIONS,
+            value: String(houseState.period),
+            onChange: (val) => {
+                houseState.period = Number(val) || 9;
+                renderHouseView();
+                syncUrlParams();
+            },
+        });
+
+        const mountainOpts = (ptData?.mountains24 || []).map((m) => {
+            const sit = ptData.mountains24[(m.index + 12) % 24];
+            return {
+                value: String(m.centerDeg),
+                label: `Hướng ${m.name} (${m.centerDeg}°)`,
+                sub: `Tọa ${sit.name} • ${m.palaceName}`,
+            };
+        });
+
+        mountainSelectCtrl = window.BentoControls.createSelect(document.getElementById("pt-house-mountain-ctrl"), {
+            id: "pt-house-mountain-bento",
+            icon: "./assets/icons/phitinh/luopan-ring.svg",
+            options: mountainOpts,
+            value: String(houseState.degree),
+            alignRight: true,
+            onChange: (val) => {
+                houseState.degree = window.PhiTinhEngine.normDeg(Number(val) || 0);
+                renderHouseView();
+                syncUrlParams();
+            },
+        });
+
+        houseYearCtrl = window.BentoControls.createYearPicker(document.getElementById("pt-house-year-ctrl"), {
+            id: "pt-house-year-bento",
+            year: houseState.annualYear,
+            minYear: 1900,
+            maxYear: 2100,
+            onChange: (nextYr) => {
+                houseState.annualYear = nextYr;
+                renderHouseView();
+                syncUrlParams();
+            },
+        });
+    };
+
+    // ==================== 3. DẢI CÁ NHÂN HÓA CUNG PHI TỪ PROFILE ====================
     const renderProfileStrip = () => {
         const strip = document.getElementById("pt-profile-strip");
         const textEl = document.getElementById("pt-profile-strip-text");
@@ -200,25 +292,17 @@
                 .join(", ");
             strip.classList.remove("is-guest");
             textEl.innerHTML = `Đang đối chiếu riêng cho <strong>${escapeHtml(cungPhi.name)}</strong> — Cung <strong>${escapeHtml(cungPhi.quai)}</strong> (${escapeHtml(cungPhi.group)} • Hợp hướng: <strong>${escapeHtml(goodDirNames)}</strong>). Các phương vị trùng cát tinh sẽ gắn nhãn <strong>Đại Cát Kép</strong>.`;
-            linkEl.textContent = "Đổi thông tin Hồ sơ →";
+            linkEl.innerHTML = `<span>Đổi thông tin Hồ sơ</span>${sym("arrow-right")}`;
             linkEl.href = "./profile.html#info";
         } else {
             strip.classList.add("is-guest");
             textEl.innerHTML = `Đăng nhập và cập nhật ngày sinh tại trang Hồ sơ để hệ thống tự đối chiếu <strong>Cung Phi Bát Trạch</strong> và đánh dấu phương vị <strong>Đại Cát Kép</strong> dành riêng cho bạn.`;
-            linkEl.textContent = "Đăng nhập / Cá nhân hóa →";
+            linkEl.innerHTML = `<span>Đăng nhập / Cá nhân hóa</span>${sym("arrow-right")}`;
             linkEl.href = "./sign-in.html";
         }
     };
 
-    // ==================== 3. RENDER TAB 1: THỜI KHÔNG PHI TINH ====================
-    const syncTimeInputsFromState = () => {
-        const dateEl = document.getElementById("pt-time-date");
-        const clockEl = document.getElementById("pt-time-clock");
-        const d = timeState.date;
-        if (dateEl) dateEl.value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-        if (clockEl) clockEl.value = `${pad(timeState.hour)}:${pad(timeState.minute)}`;
-    };
-
+    // ==================== 4. RENDER TAB 1: THỜI KHÔNG PHI TINH ====================
     const renderTimeQuickActions = (chart) => {
         const container = document.getElementById("pt-quick-actions");
         if (!container || !chart?.quickActions) return;
@@ -261,8 +345,11 @@
                         </p>
                     </div>
                     <div class="pt-quick-card__foot">
-                        <span>${escapeHtml(cell.palace.rooms || "Xem hướng dẫn kích hoạt / hóa giải")}</span>
-                        <span aria-hidden="true">→</span>
+                        <span>${escapeHtml(cell.palace.rooms || "Phương vị ứng dụng")}</span>
+                        <span class="pt-quick-card__cta">
+                            <span>Xem chi tiết</span>
+                            ${sym("arrow-right")}
+                        </span>
                     </div>
                 </button>
             `;
@@ -343,12 +430,16 @@
                     .join(" ");
 
                 const badgeHtml = cell.isDoubleLucky
-                    ? `<span class="pt-cell__badge pt-cell__badge--double" title="Hợp ${escapeHtml(cell.userGoodStarLabel)} của bạn và đón Cát tinh">✦ Đại Cát Kép</span>`
+                    ? `<span class="pt-cell__badge pt-cell__badge--double" title="Hợp ${escapeHtml(cell.userGoodStarLabel)} của bạn và đón Cát tinh">${sym("sparkle")}<span>Đại Cát Kép</span></span>`
                     : cell.isUserGoodDir
                       ? `<span class="pt-cell__badge pt-cell__badge--face">${escapeHtml(cell.userGoodStarLabel)}</span>`
                       : "";
 
+                const yStarData = getStarData(cell.stars.year);
+                const mStarData = getStarData(cell.stars.month);
                 const comboTitle = cell.ymCombo?.title || `Niên ${cell.stars.year} • Nguyệt ${cell.stars.month}`;
+                const tipAdvice =
+                    cell.ymCombo?.advice || (yStarData.nature === "good" ? yStarData.activate : yStarData.remedy);
 
                 return `
                     <button
@@ -357,6 +448,12 @@
                         data-open-time-palace="${cell.luoshu}"
                         aria-label="Cung ${escapeHtml(cell.palace.name)}: Niên ${cell.stars.year}, Nguyệt ${cell.stars.month}, Nhật ${cell.stars.day}, Thời ${cell.stars.hour}. Bấm để xem chi tiết."
                     >
+                        <div class="pt-cell__tip" role="tooltip">
+                            <strong>${escapeHtml(cell.palace.name)} • ${escapeHtml(comboTitle)}</strong>
+                            <p>Niên ${cell.stars.year} (${escapeHtml(yStarData.name)}) gặp Nguyệt ${cell.stars.month} (${escapeHtml(mStarData.name)}). ${escapeHtml(tipAdvice)}</p>
+                            <small><span>Bấm ô để xem trọn bộ 4 sao &amp; hóa giải</span>${sym("arrow-right")}</small>
+                        </div>
+
                         <div class="pt-cell__head">
                             <div class="pt-cell__palace">
                                 <span class="pt-cell__dir">${escapeHtml(cell.palace.name)}</span>
@@ -386,7 +483,7 @@
 
                         <div class="pt-cell__foot">
                             <span class="pt-cell__combo-name">${escapeHtml(comboTitle)}</span>
-                            <span aria-hidden="true">→</span>
+                            ${sym("arrow-right")}
                         </div>
                     </button>
                 `;
@@ -394,19 +491,7 @@
             .join("");
     };
 
-    // ==================== 4. RENDER TAB 2: TINH BÀN NHÀ Ở (24 SƠN • VẬN 1-9) ====================
-    const populateMountainsSelect = () => {
-        const select = document.getElementById("pt-house-mountain");
-        if (!select || !ptData?.mountains24?.length) return;
-
-        select.innerHTML = ptData.mountains24
-            .map((m) => {
-                const sit = ptData.mountains24[(m.index + 12) % 24];
-                return `<option value="${m.centerDeg}">Hướng ${escapeHtml(m.name)} (${m.centerDeg}°) — Tọa ${escapeHtml(sit.name)} • ${escapeHtml(m.palaceName)}</option>`;
-            })
-            .join("");
-    };
-
+    // ==================== 5. RENDER TAB 2: TINH BÀN NHÀ Ở (24 SƠN • VẬN 1-9) ====================
     const renderHouseView = () => {
         if (!ptData || !window.PhiTinhEngine) return;
 
@@ -425,7 +510,6 @@
 
         const { facing, sitting, offsetDeg, isKiem, isEmptyLine } = chart.resolved;
 
-        // Xoay vòng La bàn SVG theo đúng độ số mặt tiền
         const dialEl = document.getElementById("pt-luopan-dial");
         if (dialEl) {
             dialEl.style.transform = `rotate(${chart.resolved.degree}deg)`;
@@ -438,16 +522,15 @@
             `Tọa ${sitting.name} (${sitting.hanzi}) — Hướng ${facing.name} (${facing.hanzi})`,
         );
         setText("pt-house-chart-type", chart.chartTypeLabel);
-        setText("pt-house-year-val", String(houseState.annualYear));
 
         const kiemBadge = document.getElementById("pt-house-kiem-badge");
         if (kiemBadge) {
             const absOff = Math.abs(offsetDeg).toFixed(1);
             if (isEmptyLine) {
-                kiemBadge.textContent = `⚠ Sát Không Vong (lệch ${absOff}°)`;
+                kiemBadge.innerHTML = `${sym("warn")}<span>Sát Không Vong (lệch ${absOff}°)</span>`;
                 kiemBadge.className = "pt-pill pt-pill--warn";
             } else if (isKiem) {
-                kiemBadge.textContent = `Kiêm hướng (lệch ${absOff}°)`;
+                kiemBadge.innerHTML = `${sym("warn")}<span>Kiêm hướng (lệch ${absOff}°)</span>`;
                 kiemBadge.className = "pt-pill pt-pill--warn";
             } else {
                 kiemBadge.textContent = `Chính hướng (lệch ${absOff}°)`;
@@ -460,15 +543,15 @@
             `${chart.periodLabel} • Tọa ${sitting.name} Hướng ${facing.name} (${chart.resolved.degree}°) — ${chart.chartTypeLabel} • Chồng Lưu Niên ${chart.annualYear}.`,
         );
 
-        // Đồng bộ select/input
-        const periodSel = document.getElementById("pt-house-period");
-        if (periodSel) periodSel.value = String(houseState.period);
+        // Đồng bộ lại các BentoControls & thanh kéo độ
+        periodSelectCtrl?.setValue(String(houseState.period));
+        mountainSelectCtrl?.setValue(String(facing.centerDeg));
+        houseYearCtrl?.setYear(houseState.annualYear);
+
         const degInput = document.getElementById("pt-house-deg-input");
         if (degInput && document.activeElement !== degInput) degInput.value = String(chart.resolved.degree);
         const degRange = document.getElementById("pt-house-deg-range");
         if (degRange) degRange.value = String(Math.round(chart.resolved.degree) % 360);
-        const mntSel = document.getElementById("pt-house-mountain");
-        if (mntSel) mntSel.value = String(facing.centerDeg);
 
         // Render Cách Cục Trạch Bàn
         const formEl = document.getElementById("pt-house-formations");
@@ -480,7 +563,7 @@
                     .map(
                         (f) => `
                             <article class="pt-formation-card pt-formation-card--${f.level}">
-                                <strong>✦ ${escapeHtml(f.name)}</strong>
+                                <strong>${sym("sparkle")}<span>${escapeHtml(f.name)}</span></strong>
                                 <p>${escapeHtml(f.desc)}</p>
                             </article>
                         `,
@@ -489,7 +572,6 @@
             }
         }
 
-        // Render Lưới 3x3 Trạch Bàn Nhà Ở
         const boardEl = document.getElementById("pt-house-board");
         if (!boardEl) return;
 
@@ -510,10 +592,14 @@
                 if (cell.isSittingPalace) badges.push(`<span class="pt-cell__badge pt-cell__badge--sit">Tọa</span>`);
                 if (cell.isFacingPalace) badges.push(`<span class="pt-cell__badge pt-cell__badge--face">Hướng</span>`);
                 if (cell.isDoubleLucky) {
-                    badges.push(`<span class="pt-cell__badge pt-cell__badge--double">✦ Đại Cát Kép</span>`);
+                    badges.push(
+                        `<span class="pt-cell__badge pt-cell__badge--double">${sym("sparkle")}<span>Đại Cát Kép</span></span>`,
+                    );
                 }
 
                 const comboTitle = cell.mfCombo?.title || `Sơn ${cell.stars.mountain} • Hướng ${cell.stars.facing}`;
+                const tipAdvice =
+                    cell.mfCombo?.advice || "Bấm vào cung để xem chi tiết tương tác Sơn – Hướng – Lưu Niên.";
 
                 return `
                     <button
@@ -522,6 +608,12 @@
                         data-open-house-palace="${cell.luoshu}"
                         aria-label="Cung ${escapeHtml(cell.palace.name)}: Sơn tinh ${cell.stars.mountain}, Hướng tinh ${cell.stars.facing}, Vận tinh ${cell.stars.period}, Lưu Niên ${cell.stars.annual}. Bấm để xem chi tiết."
                     >
+                        <div class="pt-cell__tip" role="tooltip">
+                            <strong>${escapeHtml(cell.palace.name)} • ${escapeHtml(comboTitle)}</strong>
+                            <p>Sơn tinh ${cell.stars.mountain} (Nhân đinh) &amp; Hướng tinh ${cell.stars.facing} (Tài lộc). ${escapeHtml(tipAdvice)}</p>
+                            <small><span>Bấm ô để đọc trọn bộ luận giải</span>${sym("arrow-right")}</small>
+                        </div>
+
                         <div class="pt-cell__head">
                             <div class="pt-cell__palace">
                                 <span class="pt-cell__dir">${escapeHtml(cell.palace.name)}</span>
@@ -547,7 +639,7 @@
 
                         <div class="pt-cell__foot">
                             <span class="pt-cell__combo-name">${escapeHtml(comboTitle)}</span>
-                            <span aria-hidden="true">→</span>
+                            ${sym("arrow-right")}
                         </div>
                     </button>
                 `;
@@ -555,7 +647,7 @@
             .join("");
     };
 
-    // ==================== 5. KHO 9 THẺ BÀI CỬU TINH ĐỘNG (.SVG) ====================
+    // ==================== 6. KHO 9 THẺ BÀI CỬU TINH ĐỘNG (.SVG) + POPUP HOVER ====================
     const renderStarCatalog = () => {
         const grid = document.getElementById("pt-star-catalog");
         if (!grid || !ptData?.stars?.length) return;
@@ -569,6 +661,9 @@
             .map((star) => {
                 const elCls = ELEMENT_CLASS_MAP[star.element] || "";
                 const natureLabel = star.nature === "good" ? "Cát tinh" : "Cần hóa giải";
+                const actionLabel = star.nature === "good" ? "Kích hoạt" : "Hóa giải";
+                const actionText = star.nature === "good" ? star.activate : star.remedy;
+
                 return `
                     <button
                         type="button"
@@ -583,6 +678,20 @@
                                 loading="lazy"
                                 decoding="async"
                             />
+                            <div class="pt-star-card__hover-pop" aria-hidden="true">
+                                <span class="pt-star-card__hover-badge pt-star-card__hover-badge--${star.nature}">
+                                    ${escapeHtml(star.period9Status)}
+                                </span>
+                                <strong class="pt-star-card__hover-domain">${escapeHtml(star.domain)}</strong>
+                                <p class="pt-star-card__hover-desc">${escapeHtml(star.shortDesc)}</p>
+                                <p class="pt-star-card__hover-tip">
+                                    <strong>${actionLabel}:</strong> ${escapeHtml(actionText)}
+                                </p>
+                                <span class="pt-star-card__hover-cta">
+                                    <span>Phóng to thẻ &amp; xem chuyên sâu</span>
+                                    ${sym("arrow-right")}
+                                </span>
+                            </div>
                         </div>
                         <div class="pt-star-card__meta">
                             <div class="pt-star-card__name-group">
@@ -604,7 +713,7 @@
             .join("");
     };
 
-    // ==================== 6. QUẢN LÝ 3 MODAL (CHI TIẾT CUNG, THẺ SVG ĐỘNG, HƯỚNG DẪN) ====================
+    // ==================== 7. QUẢN LÝ 3 MODAL ====================
     const closeAllModals = ({ restoreFocus = true } = {}) => {
         document.querySelectorAll(".pt-modal").forEach((m) => {
             m.hidden = true;
@@ -626,7 +735,6 @@
             lastFocusedBeforeModal = document.activeElement;
         }
 
-        // Đóng các modal nội bộ khác nhưng không reset focus gốc
         document.querySelectorAll(".pt-modal").forEach((m) => {
             if (m.id !== modalId) m.hidden = true;
         });
@@ -685,7 +793,7 @@
                         <span class="pt-detail-star-btn__info">
                             <small>${escapeHtml(entry.role)}</small>
                             <strong>${escapeHtml(s.fullName)} (${escapeHtml(s.elementVn)})</strong>
-                            <span>${escapeHtml(s.period9Status)} • Soi thẻ bài →</span>
+                            <span><span>${escapeHtml(s.period9Status)} • Soi thẻ bài</span>${sym("arrow-right")}</span>
                         </span>
                     </button>
                 `;
@@ -703,7 +811,7 @@
         const personalBoxHtml = cell.isUserGoodDir
             ? `
                 <div class="pt-combo-box pt-combo-box--good">
-                    <span class="pt-combo-box__eyebrow">✦ Đối chiếu Cung Phi cá nhân (${escapeHtml(chart.userCungPhi?.quai || "")})</span>
+                    <span class="pt-combo-box__eyebrow">${sym("sparkle")}<span>Đối chiếu Cung Phi cá nhân (${escapeHtml(chart.userCungPhi?.quai || "")})</span></span>
                     <h4>${cell.isDoubleLucky ? "Phương vị Đại Cát Kép dành cho bạn" : `Thuộc nhóm hướng tốt (${escapeHtml(cell.userGoodStarLabel)})`}</h4>
                     <p>
                         ${escapeHtml(cell.palace.name)} là cung <strong>${escapeHtml(cell.userGoodStarLabel)}</strong> trong Bát Trạch của bạn${
@@ -770,6 +878,11 @@
         setText("pt-star-modal-badge", `${pad(star.num)}/09 • ${star.hanzi} • Hành ${star.elementVn}`);
         setText("pt-star-modal-title", star.fullName);
 
+        const detailLink = document.getElementById("pt-star-detail-link");
+        if (detailLink) {
+            detailLink.href = `./phitinh-detail.html?star=${star.num}`;
+        }
+
         const bodyEl = document.getElementById("pt-star-modal-body");
         if (!bodyEl) return;
 
@@ -791,11 +904,11 @@
             <div class="pt-star-showcase__info">
                 <div class="pt-star-showcase__pills">
                     <span class="pt-pill ${elCls}">
-                        <span class="pt-ico pt-ico--star-${star.num}" aria-hidden="true" style="margin-right:0.4rem;"></span>
-                        Hành ${escapeHtml(star.elementVn)} • Quẻ ${escapeHtml(star.trigram)}
+                        <span class="pt-ico pt-ico--star-${star.num}" aria-hidden="true"></span>
+                        <span>Hành ${escapeHtml(star.elementVn)} • Quẻ ${escapeHtml(star.trigram)}</span>
                     </span>
                     <span class="pt-pill ${star.nature === "good" ? "pt-pill--accent" : "pt-pill--warn"}">
-                        Vận 9: ${escapeHtml(star.period9Status)}
+                        <span>Vận 9: ${escapeHtml(star.period9Status)}</span>
                     </span>
                 </div>
 
@@ -804,13 +917,13 @@
                 <div class="pt-star-showcase__pills">${kwPills}</div>
 
                 <div class="pt-star-showcase__box pt-star-showcase__box--activate">
-                    <strong>✦ Chủ quản &amp; Cách kích hoạt cát khí</strong>
+                    <strong>${sym("sparkle")}<span>Chủ quản &amp; Cách kích hoạt cát khí</span></strong>
                     <p><strong>Chủ quản:</strong> ${escapeHtml(star.domain)}.</p>
                     <p style="margin-top:0.45rem;">${escapeHtml(star.activate)}</p>
                 </div>
 
                 <div class="pt-star-showcase__box pt-star-showcase__box--remedy">
-                    <strong>⚠ Lưu ý &amp; Cách hóa giải Ngũ Hành</strong>
+                    <strong>${sym("warn")}<span>Lưu ý &amp; Cách hóa giải Ngũ Hành</span></strong>
                     <p>${escapeHtml(star.remedy)}</p>
                 </div>
             </div>
@@ -819,34 +932,13 @@
         openModalById("pt-star-modal");
     };
 
-    // ==================== 7. GẮN SỰ KIỆN & KHỞI TẠO TOÀN TRANG ====================
+    // ==================== 8. GẮN SỰ KIỆN & KHỞI TẠO ====================
     const bindEvents = () => {
-        // Chuyển 2 chế độ Thời Không / Nhà Ở
         document.querySelectorAll("[data-pt-mode]").forEach((btn) => {
             btn.addEventListener("click", () => switchMode(btn.dataset.ptMode));
         });
 
         window.addEventListener("resize", () => requestAnimationFrame(updateModeGlider));
-
-        // Tab 1: Chọn ngày / giờ
-        document.getElementById("pt-time-date")?.addEventListener("change", (e) => {
-            const val = e.target.value;
-            if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
-            const [y, m, d] = val.split("-").map(Number);
-            timeState.date = new Date(y, m - 1, d);
-            renderTimeView();
-            syncUrlParams();
-        });
-
-        document.getElementById("pt-time-clock")?.addEventListener("change", (e) => {
-            const val = e.target.value;
-            if (!val || !/^\d{1,2}:\d{2}$/.test(val)) return;
-            const [h, min] = val.split(":").map(Number);
-            timeState.hour = h;
-            timeState.minute = min;
-            renderTimeView();
-            syncUrlParams();
-        });
 
         document.getElementById("pt-prev-day-btn")?.addEventListener("click", () => {
             timeState.date = new Date(
@@ -854,7 +946,7 @@
                 timeState.date.getMonth(),
                 timeState.date.getDate() - 1,
             );
-            syncTimeInputsFromState();
+            datePickerCtrl?.setDate(timeState.date);
             renderTimeView();
             syncUrlParams();
         });
@@ -865,7 +957,7 @@
                 timeState.date.getMonth(),
                 timeState.date.getDate() + 1,
             );
-            syncTimeInputsFromState();
+            datePickerCtrl?.setDate(timeState.date);
             renderTimeView();
             syncUrlParams();
         });
@@ -875,12 +967,12 @@
             timeState.date = now;
             timeState.hour = now.getHours();
             timeState.minute = now.getMinutes();
-            syncTimeInputsFromState();
+            datePickerCtrl?.setDate(timeState.date);
+            timePickerCtrl?.setTime(timeState.hour, timeState.minute);
             renderTimeView();
             syncUrlParams();
         });
 
-        // Công tắc ẩn/hiện 4 lớp sao (luôn giữ tối thiểu 1 lớp bật)
         document.querySelectorAll("[data-layer-toggle]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 const key = btn.dataset.layerToggle;
@@ -892,19 +984,6 @@
                 btn.setAttribute("aria-pressed", String(timeState.layers[key]));
                 renderTimeView();
             });
-        });
-
-        // Tab 2: Thiết lập Trạch Bàn Nhà Ở
-        document.getElementById("pt-house-period")?.addEventListener("change", (e) => {
-            houseState.period = Number(e.target.value) || 9;
-            renderHouseView();
-            syncUrlParams();
-        });
-
-        document.getElementById("pt-house-mountain")?.addEventListener("change", (e) => {
-            houseState.degree = window.PhiTinhEngine.normDeg(Number(e.target.value) || 0);
-            renderHouseView();
-            syncUrlParams();
         });
 
         document.getElementById("pt-house-deg-range")?.addEventListener("input", (e) => {
@@ -947,7 +1026,6 @@
             syncUrlParams();
         });
 
-        // Bộ lọc Kho 9 Thẻ Cửu Tinh
         document.querySelectorAll("[data-star-filter]").forEach((btn) => {
             btn.addEventListener("click", () => {
                 activeStarFilter = btn.dataset.starFilter;
@@ -960,7 +1038,6 @@
             });
         });
 
-        // Bấm mở Modal Chi Tiết Cung / Thẻ Bài Cửu Tinh (Event Delegation toàn trang)
         document.addEventListener("click", (e) => {
             const closeBtn = e.target.closest("[data-pt-close-modal]");
             if (closeBtn) {
@@ -998,7 +1075,6 @@
             openStarModal(activeModalStarNum + 1);
         });
 
-        // Phím tắt Escape & mũi tên chuyển lá bài trong Star Modal
         document.addEventListener("keydown", (e) => {
             const starModal = document.getElementById("pt-star-modal");
             const anyOpen = Array.from(document.querySelectorAll(".pt-modal")).some((m) => !m.hidden);
@@ -1012,7 +1088,6 @@
             }
         });
 
-        // Đồng bộ đóng chéo với Header / Sidebar / Converter Modal
         window.addEventListener("ui:close-overlays", (e) => {
             const except = e.detail?.except || "";
             if (!["pt-palace-modal", "pt-star-modal", "pt-guide-modal"].includes(except)) {
@@ -1020,7 +1095,6 @@
             }
         });
 
-        // Tự cập nhật cá nhân hóa khi đăng nhập / sửa Profile ở tab khác
         const handleProfileUpdate = () => {
             renderProfileStrip();
             if (activeMode === "time") renderTimeView();
@@ -1049,13 +1123,11 @@
         }
 
         readInitialUrlParams();
-        populateMountainsSelect();
-        syncTimeInputsFromState();
+        initBentoControls();
         renderProfileStrip();
         renderStarCatalog();
         bindEvents();
 
-        // Kích hoạt đúng chế độ từ URL (mặc định: time)
         switchMode(activeMode, { shouldSyncUrl: false });
     };
 
