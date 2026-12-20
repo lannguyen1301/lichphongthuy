@@ -1,8 +1,20 @@
 // scss/pages/_clock.scss
 @use "../abstracts" as abs;
 
+@keyframes clockSheetUp {
+    from {
+        opacity: 0;
+        transform: translateY(2.4rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .clock-page {
     padding-bottom: abs.$gap-section-default;
+    overflow-x: clip;
 
     &__sr-only {
         @extend %srOnly;
@@ -16,5 +28,101 @@
     &__mid-row {
         --grid-gutter-y: 2.4rem;
         align-items: stretch;
+    }
+}
+
+@include abs.screen(md) {
+    // 1. Ẩn hẳn 6 canh giờ không khớp bộ lọc Hoàng/Hắc Đạo trên mobile (đồng bộ day.html)
+    .clock-zodiac-card.is-dimmed {
+        display: none;
+    }
+
+    // 2. Chuyển bộ chọn 24 thành phố sang Bottom Sheet toàn chiều ngang
+    #clock-loc-dropdown[open] > #clock-loc-popover {
+        position: fixed !important;
+        inset: auto 0 0 0 !important;
+        z-index: 1050 !important;
+        display: flex;
+        flex-direction: column;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100vw !important;
+        max-height: min(74dvh, 52rem);
+        padding: 1.2rem 1.6rem calc(1.6rem + env(safe-area-inset-bottom, 0px));
+        box-sizing: border-box;
+        border-radius: 2.2rem 2.2rem 0 0;
+        border-bottom: none;
+        background-color: var(--body-bg);
+        box-shadow: 0 -1.2rem 3.6rem rgba(15, 23, 42, 0.22);
+        overflow: hidden;
+        overscroll-behavior: contain;
+        transform: none !important;
+        animation: clockSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+        &::before {
+            content: "";
+            display: block;
+            width: 4.2rem;
+            height: 0.45rem;
+            margin: 0 auto 1.2rem;
+            border-radius: 99.9rem;
+            background-color: var(--border-color);
+            flex-shrink: 0;
+        }
+    }
+
+    #clock-loc-search {
+        width: 100%;
+        font-size: 1.6rem; // Tránh iOS Safari tự zoom
+    }
+
+    #clock-loc-menu {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+    }
+
+    .has-open-clock-sheet {
+        z-index: 1045 !important;
+    }
+}
+
+.clock-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1040;
+    display: none;
+    background-color: var(--overlay-bg);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    visibility: hidden;
+    touch-action: none;
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+
+    @include abs.screen(md) {
+        display: block;
+
+        &.is-active {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+}
+
+html.is-clock-overlay-open,
+body.is-clock-overlay-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #clock-loc-dropdown[open] > #clock-loc-popover {
+        animation: none !important;
     }
 }

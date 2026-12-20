@@ -2,31 +2,23 @@
 // Mục 1: Bộ 3 Đồng Hồ Bento (Stopwatch, Countdown, Alarm)
 @use "../../abstracts" as abs;
 
-.util-live-dot {
-    width: 0.85rem;
-    height: 0.85rem;
-    border-radius: 50%;
-    background-color: var(--text-muted);
-    @extend %flexItemFixed;
-    @extend %transTheme;
-}
+// ==========================================================================
+// BIẾN, MAP, PLACEHOLDER & MIXIN CỤC BỘ
+// ==========================================================================
+$cd-ring-circumference: 728.85; // 2 * π * r (r = 116)
+$danger-icon-filter: brightness(0) saturate(100%) invert(37%) sepia(85%) saturate(3012%) hue-rotate(340deg)
+    brightness(98%) contrast(94%);
 
-.util-clock-stage__tag {
-    @extend %pillBadge;
-    gap: 0.75rem;
-    min-height: 3.6rem;
-    padding: 0.55rem 1.6rem;
-    background-color: var(--body-bg);
-    border: 1.5px solid var(--border-color);
-    font-size: 1.25rem;
-    color: var(--text-color);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
+$alarm-bento-spans: (4, 5, 6, 7, 12);
+$alarm-period-colors: (
+    morning: #f59e0b,
+    noon: #ef4444,
+    afternoon: #0ea5e9,
+    evening: #8b5cf6,
+    night: #334155,
+);
 
-// Phím tắt nhỏ hiển thị trên desktop
-.util-sw-hero__hint kbd,
-.util-cd-presets-card__hint kbd {
+%utilClockKbd {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -44,7 +36,48 @@
     vertical-align: middle;
 }
 
-// Hiệu ứng chuông rung 3 cấp độ (hover nhích nhẹ / đang nghe thử rung dịu / đổ chuông rung mạnh)
+@mixin semantic-tint($color-var, $bg-pct: 10%, $border-pct: 38%) {
+    background-color: color-mix(in srgb, var(#{$color-var}) #{$bg-pct}, transparent);
+    border-color: color-mix(in srgb, var(#{$color-var}) #{$border-pct}, transparent);
+}
+
+@mixin bell-pulse-ring($color-value) {
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border-radius: inherit;
+        border: 2px solid #{$color-value};
+        animation: utilBellWave 1.25s ease-out infinite;
+    }
+}
+
+// ==========================================================================
+// THÀNH PHẦN DÙNG CHUNG TRONG MODULE ĐỒNG HỒ
+// ==========================================================================
+.util-live-dot {
+    @extend %flexItemFixed;
+    @extend %transTheme;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background-color: var(--text-muted);
+}
+
+.util-clock-stage__tag {
+    @extend %pillBadge;
+    gap: 0.75rem;
+    min-height: 3.6rem;
+    padding: 0.55rem 1.6rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+    font-size: 1.25rem;
+    color: var(--text-color);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+// Hiệu ứng chuông rung 3 cấp độ (hover nhích nhẹ / nghe thử rung dịu / đổ chuông rung mạnh)
 .util-btn--bell {
     .util-btn__icon {
         transform-origin: top center;
@@ -60,9 +93,9 @@
     }
 }
 
-// --------------------------------------------------------------------------
-// 1.1. STOPWATCH BENTO
-// --------------------------------------------------------------------------
+// ==========================================================================
+// 1.1. STOPWATCH BENTO (ĐỒNG HỒ BẤM GIỜ)
+// ==========================================================================
 .util-sw-bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -99,6 +132,7 @@
     @extend %flexColumn;
     grid-column: span 7;
     justify-content: space-between;
+    min-width: 0;
     gap: 2.2rem;
     padding: 2.6rem 2.8rem;
     border-width: 1.5px;
@@ -107,6 +141,12 @@
     @include abs.screen(lg) {
         grid-column: span 12;
         padding: 2rem;
+    }
+
+    @include abs.screen(sm) {
+        gap: 1.6rem;
+        padding: 1.6rem;
+        border-radius: 2rem;
     }
 
     &__top {
@@ -125,6 +165,10 @@
         font-weight: 700;
         color: var(--text-muted);
 
+        kbd {
+            @extend %utilClockKbd;
+        }
+
         @include abs.screen(sm) {
             display: none;
         }
@@ -132,13 +176,20 @@
 
     &__stage {
         @extend %flexCenter;
-        padding: 3.4rem 1rem;
+        width: 100%;
+        min-width: 0;
+        padding: 3.4rem 0;
         text-align: center;
+
+        @include abs.screen(sm) {
+            padding: 2rem 0;
+        }
     }
 
     &__digits {
         @extend %inlineFlexCenter;
         align-items: baseline;
+        max-width: 100%;
         gap: 1.4rem;
         font-size: clamp(5.8rem, 7.6vw, 9.6rem);
         font-weight: 800;
@@ -148,7 +199,8 @@
         font-variant-numeric: tabular-nums;
 
         @include abs.screen(sm) {
-            gap: 0.8rem;
+            gap: 0.65rem;
+            font-size: clamp(3.2rem, 10vw, 4.6rem);
         }
 
         small {
@@ -163,6 +215,13 @@
             letter-spacing: 0;
             color: var(--primary-color);
             box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
+
+            @include abs.screen(sm) {
+                min-width: 5.4rem;
+                padding: 0.35rem 0.75rem;
+                border-radius: 1rem;
+                font-size: 0.42em;
+            }
         }
     }
 
@@ -180,8 +239,8 @@
 }
 
 .util-sw-side {
-    grid-column: span 5;
     @extend %flexColumn;
+    grid-column: span 5;
     gap: 1.4rem;
     min-width: 0;
 
@@ -200,6 +259,7 @@
     @extend %bentoSubCard;
     @extend %flexColumn;
     justify-content: space-between;
+    min-width: 0;
     gap: 0.5rem;
     padding: 1.4rem 1.6rem;
     border-width: 1.5px;
@@ -233,9 +293,8 @@
     }
 
     &--best {
+        @include semantic-tint(--color-success, 7%, 40%);
         grid-column: span 7;
-        border-color: rgba(34, 197, 94, 0.4);
-        background-color: rgba(34, 197, 94, 0.07);
 
         .util-sw-stat__val {
             color: var(--color-success);
@@ -247,9 +306,8 @@
     }
 
     &--worst {
+        @include semantic-tint(--color-danger, 6%, 35%);
         grid-column: span 7;
-        border-color: rgba(239, 68, 68, 0.35);
-        background-color: rgba(239, 68, 68, 0.06);
 
         .util-sw-stat__val {
             color: var(--color-danger);
@@ -315,11 +373,12 @@
     @extend %bentoSubCard;
     @extend %flexColumn;
     flex: 1;
+    min-width: 0;
+    min-height: 20rem;
     gap: 1rem;
     padding: 1.5rem 1.6rem;
     border-width: 1.5px;
     border-radius: 2rem;
-    min-height: 20rem;
 
     &__head {
         @extend %flexBetween;
@@ -350,19 +409,19 @@
 
 .util-sw-lap-row {
     @extend %flexColumn;
+    @extend %transTheme;
     gap: 0.5rem;
     padding: 1rem 1.2rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
     border-radius: 1.3rem;
     font-variant-numeric: tabular-nums;
-    @extend %transTheme;
 
     &[data-lap-rank="best"] {
-        border-color: rgba(34, 197, 94, 0.45);
+        border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
 
         .util-sw-lap-row__badge {
-            background-color: rgba(34, 197, 94, 0.14);
+            background-color: color-mix(in srgb, var(--color-success) 14%, transparent);
             color: var(--color-success);
         }
 
@@ -372,10 +431,10 @@
     }
 
     &[data-lap-rank="worst"] {
-        border-color: rgba(239, 68, 68, 0.38);
+        border-color: color-mix(in srgb, var(--color-danger) 38%, transparent);
 
         .util-sw-lap-row__badge {
-            background-color: rgba(239, 68, 68, 0.12);
+            background-color: color-mix(in srgb, var(--color-danger) 12%, transparent);
             color: var(--color-danger);
         }
 
@@ -436,9 +495,9 @@
     }
 }
 
-// --------------------------------------------------------------------------
-// 1.2. COUNTDOWN BENTO
-// --------------------------------------------------------------------------
+// ==========================================================================
+// 1.2. COUNTDOWN BENTO (ĐỒNG HỒ ĐẾM NGƯỢC)
+// ==========================================================================
 .util-cd-bento {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -458,12 +517,20 @@
         }
     }
 
-    // Cảnh báo 10 giây cuối
-    &[data-clock-warning="true"] {
+    // Cảnh báo 10 giây cuối & trạng thái hết giờ
+    &[data-clock-warning="true"],
+    &[data-clock-state="done"] {
         .util-cd-ring__fill {
             stroke: var(--color-danger);
         }
 
+        .util-cd-hero__end-at {
+            @include semantic-tint(--color-danger, 12%, 40%);
+            color: var(--color-danger);
+        }
+    }
+
+    &[data-clock-warning="true"] {
         .util-cd-hero__digits {
             color: var(--color-danger);
             animation: pulse 0.9s ease-in-out infinite;
@@ -474,27 +541,11 @@
             border-color: var(--color-danger);
             color: #ffffff;
         }
-
-        .util-cd-hero__end-at {
-            background-color: rgba(239, 68, 68, 0.1);
-            border-color: rgba(239, 68, 68, 0.35);
-            color: var(--color-danger);
-        }
     }
 
     &[data-clock-state="done"] {
         .util-cd-hero {
             border-color: var(--color-danger);
-        }
-
-        .util-cd-ring__fill {
-            stroke: var(--color-danger);
-        }
-
-        .util-cd-hero__end-at {
-            background-color: rgba(239, 68, 68, 0.12);
-            border-color: rgba(239, 68, 68, 0.42);
-            color: var(--color-danger);
         }
     }
 }
@@ -504,6 +555,7 @@
     @extend %flexColumn;
     grid-column: span 7;
     justify-content: space-between;
+    min-width: 0;
     gap: 1.6rem;
     padding: 2.4rem 2.6rem;
     border-width: 1.5px;
@@ -511,6 +563,11 @@
 
     @include abs.screen(lg) {
         grid-column: span 12;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 2rem;
     }
 
     &__top {
@@ -521,6 +578,7 @@
 
     &__pct {
         @extend %inlineFlexCenter;
+        @extend %transTheme;
         min-height: 4.2rem;
         padding: 0.6rem 1.8rem;
         border-radius: 1.4rem;
@@ -532,30 +590,23 @@
         color: var(--primary-color);
         font-variant-numeric: tabular-nums;
         box-shadow: 0 0.4rem 1.2rem var(--shadow-color);
-        @extend %transTheme;
     }
 
     &__bell-wrap {
-        position: relative;
         @extend %inlineFlexCenter;
+        @include semantic-tint(--color-danger, 12%, 42%);
+        position: relative;
         width: 3.8rem;
         height: 3.8rem;
         border-radius: 50%;
-        background-color: rgba(239, 68, 68, 0.12);
-        border: 1.5px solid rgba(239, 68, 68, 0.42);
+        border-width: 1.5px;
+        border-style: solid;
 
         &[hidden] {
             display: none;
         }
 
-        &::before {
-            content: "";
-            position: absolute;
-            inset: -2px;
-            border-radius: inherit;
-            border: 2px solid var(--color-danger);
-            animation: utilBellWave 1.25s ease-out infinite;
-        }
+        @include bell-pulse-ring(var(--color-danger));
     }
 
     &__bell-icon {
@@ -563,24 +614,23 @@
         height: 2rem;
         object-fit: contain;
         transform-origin: top center;
-        filter: brightness(0) saturate(100%) invert(37%) sepia(85%) saturate(3012%) hue-rotate(340deg) brightness(98%)
-            contrast(94%);
+        filter: $danger-icon-filter;
         animation: utilBellRingStrong 0.85s ease-in-out infinite;
     }
 
     &__digits {
-        font-size: clamp(3.6rem, 3.8vw, 4.8rem);
+        @extend %transTheme;
+        font-size: clamp(3.4rem, 3.8vw, 4.8rem);
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.02em;
         color: var(--text-color);
         font-variant-numeric: tabular-nums;
-        @extend %transTheme;
     }
 
-    // Pill trạng thái có nền nhạt + viền nhạt lấy theo theme hiện tại
     &__end-at {
         @extend %inlineFlexCenter;
+        @extend %transTheme;
         max-width: 100%;
         padding: 0.5rem 1.35rem;
         border-radius: 99.9rem;
@@ -590,7 +640,6 @@
         font-weight: 700;
         line-height: 1.35;
         color: var(--primary-color);
-        @extend %transTheme;
     }
 
     &__dock {
@@ -607,24 +656,25 @@
 }
 
 .util-cd-ring-stage {
+    @extend %flexCenter;
     position: relative;
     width: 31rem;
     height: 31rem;
     margin: 0.6rem auto;
-    @extend %flexCenter;
 
     @include abs.screen(sm) {
-        width: 26rem;
-        height: 26rem;
+        width: min(24rem, 100%);
+        height: auto;
+        aspect-ratio: 1 / 1;
     }
 
     &__inner {
+        @extend %flexColumnCenterAll;
         position: relative;
         z-index: 2;
-        @extend %flexColumnCenterAll;
         gap: 1rem;
         text-align: center;
-        padding: 0 3rem;
+        padding: 0 2.4rem;
     }
 }
 
@@ -645,7 +695,7 @@
         stroke: var(--primary-color);
         stroke-width: 11;
         stroke-linecap: round;
-        stroke-dasharray: 728.85;
+        stroke-dasharray: $cd-ring-circumference;
         stroke-dashoffset: 0;
         transition:
             stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1),
@@ -657,6 +707,7 @@
     @extend %bentoSubCard;
     @extend %flexColumn;
     grid-column: span 5;
+    min-width: 0;
     gap: 1.2rem;
     padding: 2rem;
     border-width: 1.5px;
@@ -664,6 +715,11 @@
 
     @include abs.screen(lg) {
         grid-column: span 12;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 2rem;
     }
 
     &__head {
@@ -682,6 +738,10 @@
         font-size: 1.2rem;
         font-weight: 700;
         color: var(--text-muted);
+
+        kbd {
+            @extend %utilClockKbd;
+        }
     }
 }
 
@@ -697,43 +757,34 @@
     }
 }
 
+// Chuẩn BEM: mặc định là ô gọn 1 cột, modifier --wide mở rộng 2 cột
 .util-preset-tile {
-    position: relative;
-    grid-column: span 2;
     @extend %flexColumn;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.45rem;
-    min-height: 11.4rem;
-    padding: 1.4rem 1.5rem;
+    @extend %transInteractive;
+    position: relative;
+    grid-column: span 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 10.6rem;
+    padding: 1.2rem 0.6rem;
     background-color: var(--body-bg);
     border: 1.5px solid var(--border-color);
     border-radius: 1.8rem;
-    text-align: left;
+    text-align: center;
     color: var(--text-color);
-    @extend %transInteractive;
 
-    &:not(&--wide) {
-        grid-column: span 1;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        gap: 0.25rem;
-        padding: 1.2rem 0.6rem;
-        min-height: 10.6rem;
+    &--wide {
+        grid-column: span 2;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.45rem;
+        min-height: 11.4rem;
+        padding: 1.4rem 1.5rem;
+        text-align: left;
 
         .util-preset-tile__num {
-            font-size: 3rem;
-        }
-    }
-
-    @include abs.screen(sm) {
-        &--wide {
-            grid-column: span 2;
-        }
-
-        &:not(&--wide) {
-            grid-column: span 1;
+            font-size: 4rem;
         }
     }
 
@@ -759,7 +810,7 @@
     }
 
     &__num {
-        font-size: 4rem;
+        font-size: 3rem;
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.03em;
@@ -798,8 +849,8 @@
             color: #ffffff;
         }
 
-        .util-preset-tile__desc,
-        .util-preset-tile__unit {
+        .util-preset-tile__unit,
+        .util-preset-tile__desc {
             opacity: 0.9;
         }
     }
@@ -810,22 +861,29 @@
     @extend %flexColumn;
     grid-column: span 7;
     justify-content: space-between;
+    min-width: 0;
     gap: 1.2rem;
     padding: 1.8rem 2rem;
     border-width: 1.5px;
     border-radius: 2.2rem;
 
+    .util-stepper-box {
+        background-color: var(--body-bg);
+    }
+
     @include abs.screen(lg) {
         grid-column: span 12;
     }
 
-    .util-stepper-box {
-        background-color: var(--body-bg);
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 2rem;
     }
 }
 
 .util-cd-sound-card {
     grid-column: span 5;
+    min-width: 0;
     border-radius: 2.2rem;
 
     @include abs.screen(lg) {
@@ -837,6 +895,7 @@
     @extend %bentoSubCard;
     @extend %flexColumn;
     justify-content: space-between;
+    min-width: 0;
     gap: 1.4rem;
     padding: 1.8rem 2rem;
     border-width: 1.5px;
@@ -868,12 +927,12 @@
     }
 
     &__icon {
+        @extend %flexItemFixed;
         width: 1.85rem;
         height: 1.85rem;
         object-fit: contain;
         transform-origin: top center;
         filter: var(--zodiac-filter);
-        @extend %flexItemFixed;
 
         &.is-ringing {
             animation: utilBellRingGentle 0.65s ease-in-out infinite;
@@ -881,15 +940,19 @@
     }
 
     &__name {
+        @extend %textEllipsis;
         font-size: 1.3rem;
         font-weight: 800;
         color: var(--primary-color);
-        @extend %textEllipsis;
     }
 
     &__actions {
         @extend %flexWrapGap;
         gap: 0.7rem;
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
     }
 }
 
@@ -897,10 +960,16 @@
     @extend %bentoSubCard;
     @extend %flexColumn;
     grid-column: span 12;
+    min-width: 0;
     gap: 1.2rem;
     padding: 1.8rem 2rem;
     border-width: 1.5px;
     border-radius: 2.2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 2rem;
+    }
 
     &__actions {
         @extend %flexItemCenter;
@@ -909,6 +978,7 @@
     }
 
     &__clear {
+        @extend %transInteractive;
         padding: 0.35rem 1rem;
         border-radius: 99.9rem;
         background-color: var(--body-bg);
@@ -917,7 +987,6 @@
         font-weight: 800;
         color: var(--color-danger);
         cursor: pointer;
-        @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
@@ -933,6 +1002,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
 
+    .util-data-table__empty {
+        grid-column: 1 / -1;
+        padding: 1.6rem;
+    }
+
     @include abs.screen(lg) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -940,21 +1014,16 @@
     @include abs.screen(sm) {
         grid-template-columns: 1fr;
     }
-
-    .util-data-table__empty {
-        grid-column: 1 / -1;
-        padding: 1.6rem;
-    }
 }
 
 .util-cd-history-tile {
     @extend %flexBetween;
+    @extend %transInteractive;
     gap: 1.2rem;
     padding: 1.3rem 1.5rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
     border-radius: 1.6rem;
-    @extend %transInteractive;
 
     &:hover {
         border-color: var(--primary-color);
@@ -967,10 +1036,10 @@
         min-width: 0;
 
         strong {
+            @extend %textEllipsis;
             font-size: 1.4rem;
             font-weight: 800;
             color: var(--text-color);
-            @extend %textEllipsis;
         }
 
         small {
@@ -984,6 +1053,7 @@
     &__replay {
         @extend %inlineFlexCenter;
         @extend %flexItemFixed;
+        @extend %transInteractive;
         height: 3.4rem;
         padding: 0 1.2rem;
         border-radius: 1rem;
@@ -992,7 +1062,6 @@
         font-size: 1.2rem;
         font-weight: 800;
         color: var(--primary-color);
-        @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
@@ -1002,9 +1071,9 @@
     }
 }
 
-// --------------------------------------------------------------------------
-// 1.3. ALARM BENTO
-// --------------------------------------------------------------------------
+// ==========================================================================
+// 1.3. ALARM BENTO (ĐỒNG HỒ BÁO THỨC)
+// ==========================================================================
 .util-alarm-ring-banner {
     @extend %flexBetween;
     flex-wrap: wrap;
@@ -1014,6 +1083,10 @@
     border: 2px solid var(--primary-color);
     border-radius: 2rem;
 
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+    }
+
     &__left {
         @extend %flexItemCenter;
         gap: 1.4rem;
@@ -1021,22 +1094,15 @@
     }
 
     &__bell {
-        position: relative;
         @extend %inlineFlexCenter;
         @extend %flexItemFixed;
+        position: relative;
         width: 4.8rem;
         height: 4.8rem;
         border-radius: 50%;
         background-color: var(--primary-color);
 
-        &::before {
-            content: "";
-            position: absolute;
-            inset: -2px;
-            border-radius: inherit;
-            border: 2px solid var(--primary-color);
-            animation: utilBellWave 1.25s ease-out infinite;
-        }
+        @include bell-pulse-ring(var(--primary-color));
     }
 
     &__bell-icon {
@@ -1080,11 +1146,13 @@
 }
 
 .util-al-hero {
+    @extend %flexColumn;
+    @extend %transTheme;
     position: relative;
     overflow: hidden;
     grid-column: span 5;
-    @extend %flexColumn;
     justify-content: space-between;
+    min-width: 0;
     gap: 1.8rem;
     padding: 2.6rem;
     background-color: var(--primary-color);
@@ -1092,10 +1160,14 @@
     border-radius: 2.4rem;
     color: #ffffff;
     box-shadow: 0 1rem 2.6rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(lg) {
         grid-column: span 12;
+    }
+
+    @include abs.screen(sm) {
+        padding: 2rem 1.8rem;
+        border-radius: 2rem;
     }
 
     &[data-empty="true"] {
@@ -1176,13 +1248,17 @@
         letter-spacing: -0.03em;
         color: #ffffff;
         font-variant-numeric: tabular-nums;
+
+        @include abs.screen(sm) {
+            font-size: clamp(4.8rem, 14vw, 6.4rem);
+        }
     }
 
     &__title {
+        @extend %textClamp2;
         font-size: 1.65rem;
         font-weight: 700;
         color: #ffffff;
-        @extend %textClamp2;
     }
 
     &__countdown {
@@ -1198,23 +1274,23 @@
     }
 
     &__countdown-icon {
+        @extend %flexItemFixed;
         width: 1.7rem;
         height: 1.7rem;
         object-fit: contain;
         filter: brightness(0) invert(1);
-        @extend %flexItemFixed;
     }
 
     &__watermark {
         position: absolute;
         right: -1.4rem;
         bottom: -1.4rem;
+        z-index: 1;
         width: 13rem;
         height: 13rem;
         opacity: 0.14;
         filter: brightness(0) invert(1);
         pointer-events: none;
-        z-index: 1;
     }
 }
 
@@ -1223,6 +1299,7 @@
     @extend %flexColumn;
     grid-column: span 7;
     justify-content: space-between;
+    min-width: 0;
     gap: 1.4rem;
     padding: 2.2rem 2.4rem;
     border-width: 1.5px;
@@ -1244,8 +1321,11 @@
         background-color: var(--body-bg);
     }
 
-    .bento-picker__popover {
-        min-width: 26rem;
+    // Chỉ khóa min-width popover trên Desktop để không xung đột với Bottom Sheet trên Mobile
+    @media (min-width: 768px) {
+        .bento-picker__popover {
+            min-width: 26rem;
+        }
     }
 
     &__top {
@@ -1356,29 +1436,49 @@
 .util-alarm-item {
     @extend %bentoSubCard;
     @extend %flexColumn;
+    @extend %transInteractive;
     position: relative;
     grid-column: span 4;
     justify-content: space-between;
+    min-width: 0;
     gap: 1.4rem;
     padding: 2rem 2.2rem;
     border-width: 1.5px;
     border-radius: 2.2rem;
-    @extend %transInteractive;
 
-    &[data-bento-span="4"] {
-        grid-column: span 4;
+    @each $span in $alarm-bento-spans {
+        &[data-bento-span="#{$span}"] {
+            grid-column: span #{$span};
+        }
     }
-    &[data-bento-span="5"] {
-        grid-column: span 5;
+
+    @each $period, $dot-color in $alarm-period-colors {
+        &[data-alarm-period="#{$period}"] {
+            --period-dot: #{$dot-color};
+        }
     }
-    &[data-bento-span="6"] {
-        grid-column: span 6;
+
+    @include abs.screen(xl) {
+        &[data-bento-span]:not([data-bento-span="12"]) {
+            grid-column: span 6;
+        }
     }
-    &[data-bento-span="7"] {
-        grid-column: span 7;
-    }
-    &[data-bento-span="12"] {
+
+    @include abs.screen(md) {
         grid-column: span 12;
+
+        &[data-bento-span] {
+            grid-column: span 12;
+        }
+
+        &[data-is-next="true"] .util-alarm-item__time {
+            font-size: 4.2rem;
+        }
+    }
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 2rem;
     }
 
     &[data-is-next="true"] {
@@ -1394,45 +1494,6 @@
     &[data-editing="true"] {
         border-color: var(--primary-color);
         box-shadow: 0 0 0 3px var(--primary-soft-bg);
-    }
-
-    &[data-alarm-period="morning"] {
-        --period-dot: #f59e0b;
-    }
-    &[data-alarm-period="noon"] {
-        --period-dot: #ef4444;
-    }
-    &[data-alarm-period="afternoon"] {
-        --period-dot: #0ea5e9;
-    }
-    &[data-alarm-period="evening"] {
-        --period-dot: #8b5cf6;
-    }
-    &[data-alarm-period="night"] {
-        --period-dot: #334155;
-    }
-
-    @include abs.screen(xl) {
-        &[data-bento-span="4"],
-        &[data-bento-span="5"],
-        &[data-bento-span="6"],
-        &[data-bento-span="7"] {
-            grid-column: span 6;
-        }
-    }
-
-    @include abs.screen(md) {
-        &[data-bento-span="4"],
-        &[data-bento-span="5"],
-        &[data-bento-span="6"],
-        &[data-bento-span="7"],
-        &[data-bento-span="12"] {
-            grid-column: span 12;
-        }
-
-        &[data-is-next="true"] .util-alarm-item__time {
-            font-size: 4.2rem;
-        }
     }
 
     &.is-disabled {
@@ -1460,12 +1521,12 @@
         color: var(--text-color);
 
         &::before {
+            @extend %flexItemFixed;
             content: "";
             width: 0.75rem;
             height: 0.75rem;
             border-radius: 50%;
             background-color: var(--period-dot, var(--primary-color));
-            @extend %flexItemFixed;
         }
     }
 
@@ -1493,14 +1554,15 @@
         text-align: left;
         cursor: pointer;
 
-        &:hover .util-alarm-item__time,
-        &:focus-visible .util-alarm-item__time {
-            opacity: 0.84;
-        }
+        &:hover,
+        &:focus-visible {
+            .util-alarm-item__time {
+                opacity: 0.84;
+            }
 
-        &:hover .util-alarm-item__title,
-        &:focus-visible .util-alarm-item__title {
-            color: var(--primary-color);
+            .util-alarm-item__title {
+                color: var(--primary-color);
+            }
         }
     }
 
@@ -1515,12 +1577,12 @@
     }
 
     &__title {
+        @extend %textEllipsis;
         max-width: 100%;
         font-size: 1.55rem;
         font-weight: 800;
         color: var(--text-color);
         transition: color 0.2s ease;
-        @extend %textEllipsis;
     }
 
     &__remain {
@@ -1539,6 +1601,7 @@
     // Nút bấm đổi nhanh chế độ lặp 1 chạm
     &__meta {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         gap: 0.55rem;
         height: 3.3rem;
         padding: 0 1.15rem;
@@ -1549,7 +1612,6 @@
         font-weight: 700;
         color: var(--text-muted);
         cursor: pointer;
-        @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
@@ -1575,6 +1637,7 @@
     }
 
     &__meta-icon {
+        @extend %flexItemFixed;
         width: 1.55rem;
         height: 1.55rem;
         object-fit: contain;
@@ -1582,7 +1645,6 @@
         transition:
             filter 0.2s ease,
             opacity 0.2s ease;
-        @extend %flexItemFixed;
     }
 
     &__right {
@@ -1642,6 +1704,7 @@
 
     &__del {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         width: 3.8rem;
         height: 3.8rem;
         border-radius: 1.1rem;
@@ -1649,14 +1712,12 @@
         border: 1px solid var(--border-color);
         color: var(--color-danger);
         cursor: pointer;
-        @extend %transInteractive;
 
         &-icon {
             width: 1.8rem;
             height: 1.8rem;
             object-fit: contain;
-            filter: brightness(0) saturate(100%) invert(37%) sepia(85%) saturate(3012%) hue-rotate(340deg)
-                brightness(98%) contrast(94%);
+            filter: $danger-icon-filter;
             transition: filter 0.2s ease;
         }
 
@@ -1666,11 +1727,10 @@
             border-color: var(--color-danger);
             color: #ffffff;
             transform: scale(1.05);
-        }
 
-        &:hover &-icon,
-        &:focus-visible &-icon {
-            filter: brightness(0) invert(1);
+            .util-alarm-item__del-icon {
+                filter: brightness(0) invert(1);
+            }
         }
     }
 }

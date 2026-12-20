@@ -45,13 +45,13 @@
     }
 
     &__switch {
+        @extend %flexItemFixed;
         position: relative;
         width: 4.8rem;
         height: 2.6rem;
         border-radius: 99.9rem;
         background-color: var(--border-color);
         cursor: pointer;
-        @extend %flexItemFixed;
         transition:
             background-color 0.25s ease,
             box-shadow 0.25s ease;
@@ -137,6 +137,7 @@
 .util-year-step {
     &__btn {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         width: 3.6rem;
         height: 3.6rem;
         border-radius: 1rem;
@@ -145,7 +146,6 @@
         font-weight: 800;
         color: var(--text-color);
         cursor: pointer;
-        @extend %transInteractive;
 
         &:hover:not(:disabled),
         &:focus-visible:not(:disabled) {
@@ -202,6 +202,7 @@
 .util-bento-item {
     @extend %bentoSubCard;
     @extend %flexColumn;
+    @extend %transInteractive;
     position: relative;
     overflow: visible;
     min-width: 0;
@@ -214,7 +215,6 @@
     border-radius: 2.2rem;
     text-align: left;
     cursor: pointer;
-    @extend %transInteractive;
 
     &--reveal {
         animation: utilCardReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
@@ -284,9 +284,9 @@
     }
 
     &__top {
+        @extend %flexBetween;
         position: relative;
         z-index: 2;
-        @extend %flexBetween;
         gap: 1rem;
     }
 
@@ -322,9 +322,9 @@
     }
 
     &__body {
+        @extend %flexColumn;
         position: relative;
         z-index: 2;
-        @extend %flexColumn;
         gap: 0.3rem;
     }
 
@@ -349,9 +349,9 @@
     }
 
     &__foot {
+        @extend %flexBetween;
         position: relative;
         z-index: 2;
-        @extend %flexBetween;
         margin-top: auto;
         padding-top: 0.8rem;
         border-top: 1px dashed var(--border-color);
@@ -378,6 +378,11 @@
     padding: 1.8rem 2rem;
     border-width: 1.5px;
     border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.5rem 1.4rem;
+        border-radius: 1.8rem;
+    }
 
     &.is-swapped {
         animation: utilSwapFlash 0.65s ease-out;
@@ -419,6 +424,8 @@
 
 .util-mini-chip {
     @extend %inlineFlexCenter;
+    @extend %textNoWrap;
+    @extend %transInteractive;
     height: 2.7rem;
     padding: 0 0.95rem;
     border-radius: 99.9rem;
@@ -428,8 +435,6 @@
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
-    @extend %textNoWrap;
-    @extend %transInteractive;
 
     &:hover,
     &:focus-visible {
@@ -469,12 +474,12 @@
     }
 
     &__label {
+        @extend %textNoWrap;
         font-size: 1.22rem;
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.03em;
         color: var(--text-muted);
-        @extend %textNoWrap;
     }
 
     &__seg {
@@ -520,11 +525,12 @@
 
 // 1. HERO CARD (5 cột x 2 hàng) — Điểm nhấn trung tâm Bento
 .util-dd-hero {
+    @extend %flexColumn;
+    @extend %transInteractive;
     grid-column: span 5;
     grid-row: span 2;
     position: relative;
     overflow: hidden;
-    @extend %flexColumn;
     justify-content: space-between;
     gap: 1.8rem;
     padding: 2.2rem 2.4rem;
@@ -536,7 +542,6 @@
     );
     color: #ffffff;
     box-shadow: 0 1.2rem 2.8rem color-mix(in srgb, var(--primary-color) 28%, var(--shadow-color));
-    @extend %transInteractive;
 
     &::before {
         content: "";
@@ -673,6 +678,11 @@
         grid-column: 1 / -1;
         grid-row: auto;
     }
+
+    @include abs.screen(sm) {
+        padding: 1.8rem;
+        border-radius: 2rem;
+    }
 }
 
 .util-dd-ratio-bar {
@@ -742,6 +752,7 @@
 .util-diff-stat {
     @extend %bentoSubCard;
     @extend %flexColumn;
+    @extend %transInteractive;
     position: relative;
     overflow: hidden;
     justify-content: space-between;
@@ -750,7 +761,6 @@
     padding: 1.8rem 2rem;
     border-width: 1.5px;
     border-radius: 2rem;
-    @extend %transInteractive;
 
     &:hover {
         border-color: var(--primary-color);
@@ -806,12 +816,17 @@
 .util-office-card {
     @extend %bentoSubCard;
     @extend %flexColumn;
+    @extend %transInteractive;
     gap: 1.1rem;
     padding: 2rem 2.2rem;
     border-width: 1.5px;
     border-radius: 2.2rem;
     min-width: 0;
-    @extend %transInteractive;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
 
     &:hover {
         border-color: var(--primary-color);
@@ -971,6 +986,7 @@
 }
 
 .util-milestone-row {
+    @extend %transInteractive;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
@@ -982,7 +998,6 @@
     text-decoration: none;
     color: var(--text-color);
     animation: utilMilestoneIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) var(--ms-delay, 0ms) both;
-    @extend %transInteractive;
 
     &:hover,
     &:focus-visible {
@@ -1044,6 +1059,7 @@
 
     &__badge {
         @extend %inlineFlexCenter;
+        @extend %textNoWrap;
         gap: 0.5rem;
         padding: 0.25rem 0.8rem;
         border-radius: 99.9rem;
@@ -1052,7 +1068,6 @@
         font-size: 1.1rem;
         font-weight: 800;
         color: var(--text-muted);
-        @extend %textNoWrap;
     }
 
     &--holiday &__badge {
@@ -1112,6 +1127,11 @@
     border: 1.5px solid var(--primary-color);
     border-radius: 2.2rem;
 
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.8rem;
+    }
+
     &__main {
         @extend %flexColumn;
         gap: 0.45rem;
@@ -1130,6 +1150,10 @@
         font-size: 2.2rem;
         font-weight: 800;
         color: var(--text-color);
+
+        @include abs.screen(sm) {
+            font-size: 1.85rem;
+        }
     }
 
     &__lunar {
@@ -1161,6 +1185,47 @@
     }
 }
 
+#st-current-year:disabled {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    box-shadow: none;
+    opacity: 0.65;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+}
+
+// ==========================================================================
+// MOBILE (< 576PX): CHỐNG ÉP HÀNG SEGMENTED CONTROL & DÒNG NGÀY QUAN TRỌNG
+// ==========================================================================
+@include abs.screen(sm) {
+    .util-conv-mode-bar__seg,
+    .util-office-bar__seg,
+    .util-office-bar__seg--wide {
+        width: 100%;
+        min-width: 0;
+
+        .segmented-control__item {
+            padding: 0 0.8rem;
+            font-size: 1.18rem;
+            white-space: normal;
+            line-height: 1.25;
+            text-align: center;
+        }
+    }
+
+    .util-milestone-row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.65rem;
+        padding: 0.7rem 0.9rem;
+
+        &__arrow {
+            display: none;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .util-bento-item--reveal,
     .util-bento-item__icon-box img,
@@ -1177,15 +1242,4 @@
         animation: none !important;
         transition-duration: 0.01ms !important;
     }
-}
-
-#st-current-year:disabled {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    color: var(--text-muted);
-    box-shadow: none;
-    opacity: 0.65;
-    cursor: not-allowed;
-    pointer-events: none;
-    transform: none;
 }

@@ -5,6 +5,7 @@
 // - Tự tính chênh lệch UTC/DST theo Intl.DateTimeFormat & đếm ngược chuyển canh giờ từng giây
 // - Gợi ý Việc nên/không nên làm + Hướng xuất hành theo từng canh giờ, tự cá nhân hóa theo Profile (feng_shui_user_session)
 // - Hover Bento Tooltip trên pill trạng thái + 12 canh giờ, bấm mở Modal giải thích 4 Trụ & Hành sự
+// - Mobile (< 768px): Bottom Sheet chọn 24 thành phố không tự bật bàn phím ảo + đồng bộ đóng chéo ui:close-overlays
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const FALLBACK_PIN_ICON = "./assets/icons/weather/location-pin.svg";
@@ -1238,6 +1239,8 @@
         const modal = document.getElementById("clock-pillar-modal");
         if (!modal || modal.hidden) return;
         modal.hidden = true;
+        document.documentElement.classList.remove("is-clock-overlay-open");
+        document.body.classList.remove("is-clock-overlay-open");
         document.body.style.overflow = "";
         if (lastFocusedBeforePillarModal && typeof lastFocusedBeforePillarModal.focus === "function") {
             lastFocusedBeforePillarModal.focus();
@@ -1355,8 +1358,10 @@
                 .join("");
         }
 
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "clock-pillar-modal" } }));
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-clock-overlay-open");
+        document.body.classList.add("is-clock-overlay-open");
         document.getElementById("clock-pillar-modal-close")?.focus();
     };
 
@@ -1669,20 +1674,59 @@
             openPillarModal("advice", targetHour);
         });
 
-        // Sự kiện Dropdown Khu vực + Tìm kiếm
+        // Sự kiện Dropdown Khu vực + Tìm kiếm (Bottom Sheet trên Mobile, không tự bật bàn phím ảo)
         const locDropdown = document.getElementById("clock-loc-dropdown");
         const locSearch = document.getElementById("clock-loc-search");
         const locMenu = document.getElementById("clock-loc-menu");
 
         if (locDropdown) {
             const summary = locDropdown.querySelector("summary");
+            const isMobileClock = () =>
+                window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
+
+            const ensureClockBackdrop = () => {
+                let bd = document.getElementById("clock-sheet-backdrop");
+                if (!bd) {
+                    bd = document.createElement("div");
+                    bd.id = "clock-sheet-backdrop";
+                    bd.className = "clock-sheet-backdrop";
+                    bd.setAttribute("aria-hidden", "true");
+                    bd.addEventListener("click", () => locDropdown.removeAttribute("open"));
+                    document.body.appendChild(bd);
+                }
+                return bd;
+            };
+
+            const syncClockCitySheet = () => {
+                const isOpen = locDropdown.open;
+                const isSheet = isOpen && isMobileClock();
+                const heroCard = locDropdown.closest(".clock-hero");
+                const bd = isSheet ? ensureClockBackdrop() : document.getElementById("clock-sheet-backdrop");
+
+                heroCard?.classList.toggle("has-open-clock-sheet", isSheet);
+                bd?.classList.toggle("is-active", isSheet);
+                document.documentElement.classList.toggle("is-clock-overlay-open", isSheet);
+                document.body.classList.toggle("is-clock-overlay-open", isSheet);
+            };
+
             locDropdown.ontoggle = () => {
                 summary?.setAttribute("aria-expanded", String(locDropdown.open));
+                syncClockCitySheet();
                 if (locDropdown.open) {
+                    window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "clock-loc" } }));
                     renderCityDropdownMenu(locSearch?.value || "");
-                    setTimeout(() => locSearch?.focus(), 40);
+                    if (!isMobileClock()) {
+                        setTimeout(() => locSearch?.focus(), 40);
+                    }
                 }
             };
+
+            window.addEventListener("ui:close-overlays", (e) => {
+                if (e.detail?.except !== "clock-loc" && locDropdown.open) {
+                    locDropdown.removeAttribute("open");
+                }
+            });
+            window.addEventListener("resize", syncClockCitySheet);
         }
 
         locSearch?.addEventListener("input", () => {
@@ -1756,6 +1800,9 @@
         document.addEventListener("keydown", (e) => {
             const modal = document.getElementById("clock-pillar-modal");
             if (e.key === "Escape" && modal && !modal.hidden) closePillarModal();
+        });
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "clock-pillar-modal") closePillarModal();
         });
 
         // Tự cập nhật lại gợi ý hành sự ngay lập tức khi đăng nhập / đăng xuất / đổi Profile

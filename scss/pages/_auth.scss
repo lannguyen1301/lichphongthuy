@@ -4,6 +4,7 @@
 
 .auth-page {
     padding-bottom: abs.$gap-section-default;
+    overflow-x: clip;
 }
 
 .auth-bento {
@@ -19,9 +20,10 @@
 }
 
 .auth-hero {
+    @extend %flexColumn;
+    @extend %transTheme;
     position: relative;
     overflow: hidden;
-    @extend %flexColumn;
     justify-content: space-between;
     gap: 2.4rem;
     padding: 3.2rem;
@@ -30,7 +32,6 @@
     border-radius: 2.8rem;
     color: #ffffff;
     box-shadow: 0 1.2rem 3.2rem var(--shadow-color);
-    @extend %transTheme;
 
     @include abs.screen(sm) {
         padding: 2.2rem 1.8rem;
@@ -127,6 +128,7 @@
 
     &__back-link {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         gap: 0.8rem;
         height: 4.2rem;
         padding: 0 1.8rem;
@@ -136,7 +138,6 @@
         font-size: 1.35rem;
         font-weight: 700;
         color: #ffffff;
-        @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
@@ -166,6 +167,10 @@
     padding: 3.2rem 3.4rem;
     border-radius: 2.8rem;
     box-shadow: 0 0.8rem 2.8rem var(--shadow-color);
+
+    @include abs.screen(lg) {
+        order: -1;
+    }
 
     @include abs.screen(sm) {
         padding: 2.2rem 1.8rem;
@@ -260,8 +265,8 @@
     }
 
     &__input-wrap {
-        position: relative;
         @extend %flexItemCenter;
+        position: relative;
     }
 
     &__input {
@@ -281,14 +286,14 @@
     }
 
     &__eye-btn {
+        @extend %inlineFlexCenter;
+        @extend %transTheme;
         position: absolute;
         right: 0.6rem;
-        @extend %inlineFlexCenter;
         width: 3.6rem;
         height: 3.6rem;
         border-radius: 1rem;
         color: var(--text-muted);
-        @extend %transTheme;
 
         &:hover,
         &[aria-pressed="true"] {
@@ -316,15 +321,16 @@
         cursor: pointer;
 
         input[type="checkbox"] {
+            @extend %flexItemFixed;
             width: 1.8rem;
             height: 1.8rem;
             accent-color: var(--primary-color);
-            @extend %flexItemFixed;
         }
     }
 
     &__submit {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         gap: 0.8rem;
         width: 100%;
         height: 4.8rem;
@@ -334,7 +340,6 @@
         font-weight: 800;
         border-radius: 1.4rem;
         box-shadow: 0 0.8rem 2rem var(--shadow-color);
-        @extend %transInteractive;
 
         &:hover {
             background-color: var(--primary-hover);
@@ -344,6 +349,7 @@
 
     &__demo-btn {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         gap: 0.8rem;
         width: 100%;
         height: 4.4rem;
@@ -353,7 +359,6 @@
         font-size: 1.35rem;
         font-weight: 800;
         color: var(--primary-color);
-        @extend %transInteractive;
 
         &:hover {
             background-color: var(--primary-color);
@@ -402,6 +407,7 @@
 
     &__btn {
         @extend %inlineFlexCenter;
+        @extend %transInteractive;
         gap: 0.9rem;
         width: 100%;
         height: 4.6rem;
@@ -412,7 +418,6 @@
         font-size: 1.4rem;
         font-weight: 700;
         color: var(--text-color);
-        @extend %transInteractive;
 
         &:hover,
         &:focus-visible {
@@ -440,10 +445,10 @@
     }
 
     &__icon {
+        @extend %flexItemFixed;
         width: 2rem;
         height: 2rem;
         display: block;
-        @extend %flexItemFixed;
     }
 }
 
