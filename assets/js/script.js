@@ -4,7 +4,7 @@ const $$ = document.querySelectorAll.bind(document);
 const TEMPLATE_CACHE_PREFIX = "lpt_tpl_v2:";
 
 /**
- * Hàm tải template (đã bỏ cache cũ dễ bị cụt UTF-8, luôn fetch bản mới không dùng HTTP cache)
+ * Hàm tải template (luôn fetch bản mới ưu tiên mạng, tự dọn cache cũ lỗi UTF-8)
  *
  * Cách dùng:
  * <div id="parent"></div>
@@ -80,8 +80,7 @@ function load(selector, path) {
 }
 
 /**
- * Hàm kiểm tra một phần tử
- * có bị ẩn bởi display: none không
+ * Hàm kiểm tra một phần tử có bị ẩn bởi display: none không
  */
 function isHidden(element) {
     if (!element) return true;
@@ -102,8 +101,7 @@ function isHidden(element) {
 }
 
 /**
- * Hàm buộc một hành động phải đợi
- * sau một khoảng thời gian mới được thực thi
+ * Hàm buộc một hành động phải đợi sau một khoảng thời gian mới được thực thi
  */
 function debounce(func, timeout = 300) {
     let timer;
@@ -114,6 +112,55 @@ function debounce(func, timeout = 300) {
         }, timeout);
     };
 }
+
+/**
+ * Đồng bộ thẻ <meta name="theme-color"> trên thanh địa chỉ Mobile theo 5 Theme Ngũ Hành & Dark Mode
+ */
+const syncBrowserThemeColor = () => {
+    const rootStyle = window.getComputedStyle(document.documentElement);
+    const isDark = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+    const rawColor = (rootStyle.getPropertyValue(isDark ? "--body-bg" : "--primary-color") || "").trim();
+    if (!rawColor) return;
+
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute("name", "theme-color");
+        document.head.appendChild(meta);
+    }
+    meta.setAttribute("content", rawColor);
+};
+
+(() => {
+    if (typeof MutationObserver !== "undefined") {
+        const observer = new MutationObserver(() => requestAnimationFrame(syncBrowserThemeColor));
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+
+    const darkMq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (darkMq) {
+        const onSchemeChange = () => requestAnimationFrame(syncBrowserThemeColor);
+        if (typeof darkMq.addEventListener === "function") darkMq.addEventListener("change", onSchemeChange);
+        else if (typeof darkMq.addListener === "function") darkMq.addListener(onSchemeChange);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(syncBrowserThemeColor));
+    window.addEventListener("load", syncBrowserThemeColor);
+})();
+
+/**
+ * Đăng ký Service Worker (PWA) an toàn trên toàn bộ trang
+ */
+window.addEventListener("load", () => {
+    if (window.__lptSwRegistered) return;
+    if (!("serviceWorker" in navigator)) return;
+    if (!/^https?:$/i.test(window.location.protocol)) return;
+
+    window.__lptSwRegistered = true;
+    navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.warn("[PWA] Không thể đăng ký sw.js:", err?.message || err);
+    });
+});
 
 /**
  * Hàm tính toán vị trí arrow cho dropdown

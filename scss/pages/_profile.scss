@@ -234,6 +234,209 @@
 }
 
 // ==========================================================================
+// ĐIỂM CHẠM 2: THẺ TIẾN ĐỘ HOÀN THIỆN HỒ SƠ BẢN MỆNH
+// ==========================================================================
+.profile-completeness {
+    @extend %bentoCard;
+    @extend %flexColumn;
+    gap: 1.4rem;
+    margin-top: 1.8rem;
+    padding: 2rem 2.4rem;
+    border-width: 1.5px;
+    border-color: color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
+    background-color: var(--primary-soft-bg, var(--body-bg));
+    border-radius: 2.2rem;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.5rem;
+        border-radius: 1.8rem;
+        gap: 1.1rem;
+    }
+
+    &.is-complete {
+        padding: 1.25rem 1.8rem;
+        border-color: var(--status-good-border, rgba(34, 197, 94, 0.35));
+        background-color: var(--status-good-bg, var(--body-bg));
+        box-shadow: none;
+
+        @include abs.screen(sm) {
+            padding: 1.2rem 1.4rem;
+        }
+    }
+
+    &__compact {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__compact-main {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.85rem 1.2rem;
+        min-width: 0;
+    }
+
+    &__status-pill {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        gap: 0.55rem;
+        padding: 0.35rem 1.15rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--status-good-border, rgba(34, 197, 94, 0.35));
+        font-size: 1.22rem;
+        font-weight: 800;
+        color: var(--status-good-text, var(--color-success));
+    }
+
+    &__compact-note {
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--text-color);
+    }
+
+    &__edit-link {
+        @extend %flexItemFixed;
+        padding: 0.45rem 1.1rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.24rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__top {
+        @extend %flexBetween;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1.4rem;
+    }
+
+    &__head-text {
+        @extend %flexColumn;
+        flex: 1 1 36rem;
+        min-width: 0;
+        gap: 0.45rem;
+    }
+
+    &__eyebrow {
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary-color);
+    }
+
+    &__title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+
+        strong {
+            color: var(--primary-color);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__desc {
+        font-size: 1.32rem;
+        line-height: 1.55;
+        color: var(--text-color);
+
+        strong {
+            font-weight: 800;
+        }
+    }
+
+    &__cta {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        gap: 0.65rem;
+        height: 4.2rem;
+        padding: 0 1.8rem;
+        border-radius: 1.3rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.35rem;
+        font-weight: 800;
+        box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        @include abs.screen(sm) {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    &__bar {
+        width: 100%;
+        height: 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+
+        span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background-color: var(--primary-color);
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    }
+
+    &__chips {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__chip {
+        @extend %inlineFlexCenter;
+        gap: 0.45rem;
+        padding: 0.35rem 1rem;
+        border-radius: 99.9rem;
+        font-size: 1.2rem;
+        font-weight: 700;
+        border: 1px solid var(--border-color);
+        background-color: var(--body-bg);
+
+        &.is-done {
+            background-color: var(--status-good-bg, var(--body-bg));
+            border-color: var(--status-good-border, rgba(34, 197, 94, 0.35));
+            color: var(--status-good-text, var(--color-success));
+        }
+
+        &.is-missing {
+            background-color: var(--status-warn-bg, var(--body-bg));
+            border-color: var(--status-warn-border, rgba(245, 158, 11, 0.4));
+            color: var(--status-warn-text, var(--color-warning));
+        }
+    }
+}
+
+// ==========================================================================
 // THANH NHẮC THÔNG MINH GHIM ĐẦU TRANG (T-1 & T-0)
 // ==========================================================================
 .profile-digest {
@@ -1116,11 +1319,55 @@
 }
 
 // ==========================================================================
-// FORM, SUBCARD, ELEMENTS & FAMILY 2X2 GRID
+// FORM, ĐIỂM CHẠM 3 (GỢI Ý SÁT TRƯỜNG & 3 MỨC GIỜ SINH), ELEMENTS & FAMILY 2X2
 // ==========================================================================
 .profile-form {
     @extend %flexColumn;
     gap: 1.8rem;
+
+    &__notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.3rem 1.6rem;
+        border-radius: 1.6rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid color-mix(in srgb, var(--primary-color) 36%, var(--border-color));
+        border-left: 4px solid var(--primary-color);
+        color: var(--text-color);
+
+        .util-ico {
+            margin-top: 0.2rem;
+            color: var(--primary-color);
+        }
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.55;
+        }
+
+        strong {
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+    }
+
+    &__guide {
+        font-size: 1.2rem;
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    &__precision-note {
+        padding: 1rem 1.35rem;
+        border-radius: 1.2rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        font-size: 1.24rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
 
     &__row-2 {
         display: grid;
@@ -1207,7 +1454,7 @@
     }
 }
 
-// Thanh chuyển Dương/Âm lịch + checkbox không nhớ giờ sinh (Tab 1)
+// Thanh chuyển Dương/Âm lịch + 3 chế độ Giờ sinh (Chính xác / Ước lượng / Bỏ qua)
 .profile-birth-controls {
     @extend %bentoSubCard;
     @extend %flexBetween;
@@ -1239,10 +1486,39 @@
         font-size: 1.25rem;
         font-weight: 800;
         color: var(--text-muted);
+        white-space: nowrap;
 
         &.is-active {
             background-color: var(--primary-color);
             color: #ffffff;
+        }
+    }
+}
+
+.profile-hour-precision {
+    @extend %flexItemCenter;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+
+    @include abs.screen(md) {
+        width: 100%;
+    }
+
+    &__label {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__switch {
+        @include abs.screen(sm) {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            .profile-cal-switch__btn:last-child {
+                grid-column: 1 / -1;
+            }
         }
     }
 }

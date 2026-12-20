@@ -213,6 +213,41 @@
     }
 }
 
+// Điểm chạm 1: Hộp lưu ý bảo mật đăng nhập bên thứ 3 & độ chính xác Bản mệnh
+.auth-guidance {
+    @extend %flexColumn;
+    gap: 0.65rem;
+    padding: 1.35rem 1.6rem;
+    border-radius: 1.6rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px solid color-mix(in srgb, var(--primary-color) 36%, var(--border-color));
+    border-left: 4px solid var(--primary-color);
+
+    &__badge {
+        @extend %pillBadge;
+        width: fit-content;
+        padding: 0.24rem 0.95rem;
+        background-color: var(--body-bg);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    &__text {
+        font-size: 1.3rem;
+        line-height: 1.55;
+        color: var(--text-color);
+
+        strong {
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+    }
+}
+
 .auth-alert {
     padding: 1.2rem 1.6rem;
     border-radius: 1.4rem;

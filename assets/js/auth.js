@@ -1,5 +1,7 @@
 // assets/js/auth.js
 // Chuyên trách: Đồng bộ Header Auth/Profile Toggle trên mọi trang + Xử lý form Sign-in, Sign-up & Social OAuth
+// - Giữ đồng bộ trọn bộ hồ sơ (họ tên, ngày giờ sinh, độ chính xác giờ sinh, SĐT, bản mệnh) qua feng_shui_registered_users
+// - Tự gắn Điểm chạm 1 (lưu ý bảo mật bên thứ 3 & độ chính xác thông tin Bản mệnh) trên sign-in.html / sign-up.html
 // Toàn bộ các tab của profile.html do assets/js/profile.js quản lý độc lập.
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
@@ -10,12 +12,16 @@
     const DEFAULT_DEMO_USER = {
         name: "Nguyễn Ngọc Lân",
         email: "ngoclan@lichphongthuy.vn",
+        phone: "",
         birthdate: "1987-01-13",
+        birthdateConfirmed: true,
         inputCalendar: "solar",
         birthHourKnown: true,
+        birthHourPrecision: "exact", // "exact" | "estimated" | "unknown"
         birthHourKey: "mao",
         gender: "male",
         element: "fire",
+        profileCompleted: true,
         password: "Demo@1234",
     };
 
@@ -63,8 +69,37 @@
         }
     };
 
-    const saveCurrentUser = (userObj) => {
+    const getRegisteredUsers = () => {
+        try {
+            const raw = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "[]");
+            return Array.isArray(raw) ? raw : [];
+        } catch (err) {
+            return [];
+        }
+    };
+
+    const upsertRegisteredUser = (userObj) => {
+        if (!userObj?.email) return;
+        const emailLower = userObj.email.trim().toLowerCase();
+        const registered = getRegisteredUsers();
+        const idx = registered.findIndex(
+            (u) =>
+                String(u?.email || "")
+                    .trim()
+                    .toLowerCase() === emailLower,
+        );
+
+        if (idx !== -1) {
+            registered[idx] = { ...registered[idx], ...userObj };
+        } else {
+            registered.push(userObj);
+        }
+        localStorage.setItem(USERS_DB_KEY, JSON.stringify(registered));
+    };
+
+    const saveCurrentUser = (userObj, { syncDb = true } = {}) => {
         localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userObj));
+        if (syncDb) upsertRegisteredUser(userObj);
         if (userObj?.element && typeof window.setFengShuiTheme === "function") {
             window.setFengShuiTheme(userObj.element);
         }
@@ -74,6 +109,33 @@
     const setText = (id, value) => {
         const el = document.getElementById(id);
         if (el) el.textContent = value;
+    };
+
+    // Điểm chạm 1: Gắn lưu ý bảo mật đăng nhập bên thứ 3 & độ chính xác Bản mệnh trên sign-in / sign-up
+    const mountAuthGuidanceNote = () => {
+        const page = document.body.dataset.page || "";
+        if (page !== "signin" && page !== "signup") return;
+        if (document.getElementById("auth-guidance-note")) return;
+
+        const cardHead = document.querySelector(".auth-card__head");
+        if (!cardHead) return;
+
+        const isSignup = page === "signup";
+        const noteEl = document.createElement("aside");
+        noteEl.id = "auth-guidance-note";
+        noteEl.className = "auth-guidance";
+        noteEl.setAttribute("aria-label", "Lưu ý bảo mật và độ chính xác hồ sơ Bản mệnh");
+        noteEl.innerHTML = `
+            <span class="auth-guidance__badge">Bảo mật &amp; Độ chính xác Bản mệnh</span>
+            <p class="auth-guidance__text">
+                ${
+                    isSignup
+                        ? "Mật khẩu và phiên xác thực được bảo vệ độc lập khi kết nối qua đối tác đăng nhập. Ngay sau khi vào Hồ sơ, vui lòng nhập đầy đủ <strong>Họ tên</strong>, <strong>Ngày tháng năm sinh</strong> và <strong>Giờ sinh</strong> (có thể ước lượng hoặc bỏ qua) để dự đoán Bát Tự, Tử Vi và Thần Số Học chính xác nhất."
+                        : "Đăng nhập nhanh qua đối tác bảo mật — hệ thống không lưu mật khẩu của bạn. Để các luận giải chính xác nhất, hãy đảm bảo đã cập nhật đủ <strong>Họ tên</strong>, <strong>Ngày/Giờ sinh</strong> (ước lượng hoặc bỏ qua) và <strong>Email / SĐT</strong> nhận lịch nhắc trong trang Hồ sơ."
+                }
+            </p>
+        `;
+        cardHead.insertAdjacentElement("afterend", noteEl);
     };
 
     // 1. ĐỒNG BỘ HEADER AUTH & PROFILE TOGGLE TRÊN MỌI TRANG
@@ -137,8 +199,8 @@
 
             const baziLink = document.getElementById("header-profile-bazi-link");
             if (baziLink) {
-                const hourParam =
-                    user.birthHourKnown !== false && user.birthHourKey ? `&hour=${user.birthHourKey}` : "";
+                const hourKnown = user.birthHourPrecision !== "unknown" && user.birthHourKnown !== false;
+                const hourParam = hourKnown && user.birthHourKey ? `&hour=${user.birthHourKey}` : "";
                 const genderParam = user.gender ? `&gender=${user.gender}` : "";
                 baziLink.href = user.birthdate
                     ? `./bazi.html?date=${user.birthdate}${hourParam}${genderParam}`
@@ -219,7 +281,7 @@
         });
     };
 
-    // 3. MÔ PHỎNG ĐĂNG NHẬP MẠNG XÃ HỘI (Sẵn sàng thay bằng endpoint OAuth 2.0 khi nối Backend)
+    // 3. ĐĂNG NHẬP MẠNG XÃ HỘI (Tự khôi phục hồ sơ đã lưu nếu email đã tồn tại; sẵn sàng nối OAuth 2.0)
     const bindSocialAuthButtons = () => {
         const alertId = document.body.dataset.page === "signup" ? "signup-alert" : "signin-alert";
 
@@ -233,22 +295,38 @@
                 if (!provider) return;
 
                 const labelSpan = btn.querySelector("span");
-                const originalText = labelSpan?.textContent || provider.label;
                 btn.disabled = true;
                 if (labelSpan) labelSpan.textContent = `Đang kết nối ${provider.label}...`;
 
                 const activeTheme = document.documentElement.getAttribute("data-theme") || DEFAULT_DEMO_USER.element;
-                const existing = getCurrentUser();
+                const registered = getRegisteredUsers();
+                const savedRecord = registered.find(
+                    (u) =>
+                        String(u?.email || "")
+                            .trim()
+                            .toLowerCase() === provider.mockEmail.toLowerCase(),
+                );
 
                 setTimeout(() => {
-                    saveCurrentUser({
-                        ...DEFAULT_DEMO_USER,
-                        ...(existing || {}),
-                        name: existing?.name || provider.mockName,
-                        email: provider.mockEmail,
-                        element: existing?.element || activeTheme,
-                        authProvider: providerKey,
-                    });
+                    const nextUser = savedRecord
+                        ? {
+                              ...DEFAULT_DEMO_USER,
+                              ...savedRecord,
+                              authProvider: providerKey,
+                          }
+                        : {
+                              ...DEFAULT_DEMO_USER,
+                              name: provider.mockName,
+                              email: provider.mockEmail,
+                              phone: "",
+                              birthdateConfirmed: false,
+                              profileCompleted: false,
+                              birthHourPrecision: "exact",
+                              element: activeTheme,
+                              authProvider: providerKey,
+                          };
+
+                    saveCurrentUser(nextUser, { syncDb: true });
 
                     showBannerAlert(
                         alertId,
@@ -257,7 +335,9 @@
                     );
 
                     setTimeout(() => {
-                        window.location.href = "./profile.html";
+                        window.location.href = savedRecord?.birthdateConfirmed
+                            ? "./profile.html"
+                            : "./profile.html#info";
                     }, 450);
                 }, 380);
             });
@@ -265,6 +345,7 @@
     };
 
     const initAuthForms = () => {
+        mountAuthGuidanceNote();
         bindPasswordToggles();
         bindSocialAuthButtons();
 
@@ -306,10 +387,17 @@
             });
         }
 
-        // Đăng nhập nhanh bằng tài khoản Demo
+        // Đăng nhập nhanh bằng tài khoản Demo (ưu tiên khôi phục bản đã chỉnh sửa nếu có)
         document.querySelectorAll("[data-auth-action='demo-login']").forEach((btn) => {
             btn.onclick = () => {
-                saveCurrentUser({ ...DEFAULT_DEMO_USER });
+                const registered = getRegisteredUsers();
+                const savedDemo = registered.find(
+                    (u) =>
+                        String(u?.email || "")
+                            .trim()
+                            .toLowerCase() === DEFAULT_DEMO_USER.email.toLowerCase(),
+                );
+                saveCurrentUser({ ...DEFAULT_DEMO_USER, ...(savedDemo || {}) }, { syncDb: true });
                 window.location.href = "./profile.html";
             };
         });
@@ -319,7 +407,7 @@
                 e.preventDefault();
                 showBannerAlert(
                     "signin-alert",
-                    "Chế độ bản tĩnh (Frontend): Bấm 'Dùng thử nhanh tài khoản Demo' (mật khẩu Demo@1234), kết nối Google/Facebook/X hoặc tạo tài khoản mới ở trang Đăng ký.",
+                    "Chế độ bản tĩnh (Frontend): Bạn có thể đăng nhập qua Google / Facebook / X, dùng thử tài khoản Demo hoặc tạo tài khoản mới ở trang Đăng ký.",
                     "success",
                 );
             };
@@ -354,32 +442,48 @@
 
                 if (!isValid) return;
 
-                const registered = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "[]");
-                const found = registered.find((u) => u.email.toLowerCase() === emailVal.toLowerCase());
+                const registered = getRegisteredUsers();
+                const found = registered.find(
+                    (u) =>
+                        String(u?.email || "")
+                            .trim()
+                            .toLowerCase() === emailVal.toLowerCase(),
+                );
 
                 if (found && found.password && found.password !== pwVal) {
                     setFieldError(pwInput, "signin-password-error", "Mật khẩu chưa chính xác.");
                     return;
                 }
 
-                saveCurrentUser({
-                    ...DEFAULT_DEMO_USER,
-                    ...(found || {}),
-                    name:
-                        found?.name ||
-                        (emailVal === DEFAULT_DEMO_USER.email ? DEFAULT_DEMO_USER.name : emailVal.split("@")[0]),
-                    email: emailVal,
-                    password: pwVal,
-                });
+                const isDemoEmail = emailVal.toLowerCase() === DEFAULT_DEMO_USER.email.toLowerCase();
+                const nextUser = found
+                    ? {
+                          ...DEFAULT_DEMO_USER,
+                          ...found,
+                          email: emailVal,
+                          password: found.password || pwVal,
+                      }
+                    : {
+                          ...DEFAULT_DEMO_USER,
+                          name: isDemoEmail ? DEFAULT_DEMO_USER.name : emailVal.split("@")[0],
+                          email: emailVal,
+                          phone: "",
+                          birthdateConfirmed: isDemoEmail,
+                          profileCompleted: isDemoEmail,
+                          birthHourPrecision: "exact",
+                          password: pwVal,
+                      };
+
+                saveCurrentUser(nextUser, { syncDb: true });
 
                 showBannerAlert("signin-alert", "Đăng nhập thành công! Đang mở Không gian Bản mệnh...", "success");
                 setTimeout(() => {
-                    window.location.href = "./profile.html";
+                    window.location.href = nextUser.birthdateConfirmed ? "./profile.html" : "./profile.html#info";
                 }, 500);
             });
         }
 
-        // Submit Form Đăng Ký (gọn 4 trường, tự giữ theme đang chọn và dẫn vào Profile thiết lập ngày giờ sinh)
+        // Submit Form Đăng Ký (giữ theme đang chọn, gắn cờ cần xác nhận ngày giờ sinh ở Profile)
         const signupForm = document.getElementById("form-signup");
         if (signupForm && signupForm.dataset.bound !== "true") {
             signupForm.dataset.bound = "true";
@@ -438,24 +542,24 @@
                     ...DEFAULT_DEMO_USER,
                     name: nameInput.value.trim(),
                     email: emailInput.value.trim(),
+                    phone: "",
+                    birthdateConfirmed: false,
+                    profileCompleted: false,
+                    birthHourKnown: true,
+                    birthHourPrecision: "exact",
                     element: currentTheme,
                     password: pwInput.value.trim(),
                 };
 
-                const registered = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "[]").filter(
-                    (u) => u.email.toLowerCase() !== newUser.email.toLowerCase(),
-                );
-                registered.push(newUser);
-                localStorage.setItem(USERS_DB_KEY, JSON.stringify(registered));
-                saveCurrentUser(newUser);
+                saveCurrentUser(newUser, { syncDb: true });
 
                 showBannerAlert(
                     "signup-alert",
-                    "Tạo tài khoản thành công! Đang vào Hồ sơ thiết lập Bản mệnh...",
+                    "Tạo tài khoản thành công! Vui lòng cập nhật ngày giờ sinh trong Hồ sơ để luận giải chính xác...",
                     "success",
                 );
                 setTimeout(() => {
-                    window.location.href = "./profile.html";
+                    window.location.href = "./profile.html#info";
                 }, 500);
             });
         }

@@ -1,7 +1,9 @@
 // assets/js/profile.js
-// Điều khiển trọn bộ profile.html: Banner Bản Mệnh, Radar Thời Vận, Checklist Đời Sống (Life Todo),
-// 4 Thẻ Chỉ Số Mở Rộng, Tab "Bản Đồ Huyền Học" (Bát Tự 4 Trụ, Tử Vi Mệnh-Thân-Cục, 4 Hạn Năm, 6 Chỉ Số Thần Số Học, Nhật ký Quẻ/Tarot),
-// Inline Validation chuẩn a11y, Custom Picker Dương/Âm + Tam Trụ, Gia đình Hợp/Xung, Ăn chay, Ngày giỗ & Backup JSON
+// Điều khiển trọn bộ profile.html: Banner Bản Mệnh, Thẻ Tiến Độ Hoàn Thiện Hồ Sơ (Điểm chạm 2),
+// Radar Thời Vận, Checklist Đời Sống (Life Todo), 4 Thẻ Chỉ Số Mở Rộng, Tab "Bản Đồ Huyền Học",
+// Form Thông Tin Cá Nhân (Điểm chạm 3: ghi chú sát trường, SĐT tùy chọn, 3 chế độ giờ sinh Chính xác / Ước lượng / Bỏ qua),
+// Đồng bộ 2 chiều vào feng_shui_registered_users (chống mất ngày giờ sinh khi đăng xuất -> đăng nhập lại),
+// Gia đình Hợp/Xung, Ăn chay, Ngày giỗ & Backup JSON.
 (() => {
     const USER_STORAGE_KEY = "feng_shui_user_session";
     const USERS_DB_KEY = "feng_shui_registered_users";
@@ -10,6 +12,7 @@
     const LIFE_TODO_KEY = "feng_shui_life_todos_v1";
     const DIVINATION_JOURNAL_KEY = "feng_shui_divination_journal_v1";
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const PHONE_REGEX = /^(0|\+84)[0-9]{9,10}$/;
     const STRONG_PW_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
 
     const HOURS_12 = [
@@ -37,14 +40,22 @@
         water: "#2563eb",
     };
 
+    const HOUR_PRECISION_LABELS = {
+        exact: "Giờ sinh chính xác",
+        estimated: "Giờ sinh ước lượng",
+        unknown: "Bỏ qua giờ sinh (Tam Trụ)",
+    };
+
     let pickerCalMode = "solar"; // "solar" | "lunar"
     let pickerDay = 13;
     let pickerMonth = 1;
     let pickerYear = 1987;
     let pickerYearStart = 1980;
     let pickerHourKey = "mao";
+    let pickerHourPrecision = "exact"; // "exact" | "estimated" | "unknown"
     let pickerHourKnown = true;
     let activeRadarMode = "today";
+    let activateProfileTabRef = null;
 
     const pad = (n) => String(n).padStart(2, "0");
     const setText = (id, val) => {
@@ -61,6 +72,11 @@
 
     const ico = (name, size = "sm") =>
         `<i class="util-ico${size ? ` util-ico--${size}` : ""} util-ico--${name}" aria-hidden="true"></i>`;
+
+    const normalizePhone = (raw) =>
+        String(raw || "")
+            .replace(/[\s.-]/g, "")
+            .trim();
 
     const setFieldError = (inputId, errorId, message = "") => {
         const input = document.getElementById(inputId);
@@ -94,21 +110,78 @@
         return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
     };
 
+    const resolveHourPrecision = (user) => {
+        if (["exact", "estimated", "unknown"].includes(user?.birthHourPrecision)) {
+            return user.birthHourPrecision;
+        }
+        if (user?.birthHourKnown === false || user?.birthHourKey === "unknown") {
+            return "unknown";
+        }
+        return "exact";
+    };
+
+    const getRegisteredUsers = () => {
+        try {
+            const raw = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "[]");
+            return Array.isArray(raw) ? raw : [];
+        } catch (err) {
+            return [];
+        }
+    };
+
+    const syncUserToRegisteredDb = (userObj, prevEmail = "") => {
+        if (!userObj?.email) return;
+        const targetEmail = userObj.email.trim().toLowerCase();
+        const prevLower = String(prevEmail || "")
+            .trim()
+            .toLowerCase();
+        const list = getRegisteredUsers();
+
+        let idx = prevLower
+            ? list.findIndex(
+                  (u) =>
+                      String(u?.email || "")
+                          .trim()
+                          .toLowerCase() === prevLower,
+              )
+            : -1;
+        if (idx === -1) {
+            idx = list.findIndex(
+                (u) =>
+                    String(u?.email || "")
+                        .trim()
+                        .toLowerCase() === targetEmail,
+            );
+        }
+
+        if (idx !== -1) {
+            list[idx] = { ...list[idx], ...userObj };
+        } else {
+            list.push({ ...userObj });
+        }
+        localStorage.setItem(USERS_DB_KEY, JSON.stringify(list));
+    };
+
     const ensureUser = () => {
         let user = window.ReminderEngine?.getStoredUser();
         if (!user) {
             user = {
                 ...window.ReminderEngine.DEFAULT_USER_TEMPLATE,
+                phone: "",
+                birthdateConfirmed: true,
+                birthHourPrecision: "exact",
+                profileCompleted: true,
                 vegetarian: { ...window.ReminderEngine.DEFAULT_VEGETARIAN_CFG },
                 reminders: { ...window.ReminderEngine.DEFAULT_REMINDER_CFG },
             };
-            saveUser(user);
+            saveUser(user, { syncDb: true });
         }
         return user;
     };
 
-    const saveUser = (userObj) => {
+    const saveUser = (userObj, { syncDb = true, prevEmail = "" } = {}) => {
         localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(userObj));
+        if (syncDb) syncUserToRegisteredDb(userObj, prevEmail);
         if (userObj.element && typeof window.setFengShuiTheme === "function") {
             window.setFengShuiTheme(userObj.element);
         }
@@ -126,16 +199,311 @@
     };
 
     const getBaziLinkHref = (user) => {
-        const hParam = user.birthHourKnown !== false ? `&hour=${encodeURIComponent(user.birthHourKey || "mao")}` : "";
+        const precision = resolveHourPrecision(user);
+        const hParam =
+            precision !== "unknown" && user.birthHourKey ? `&hour=${encodeURIComponent(user.birthHourKey)}` : "";
         return `./bazi.html?date=${encodeURIComponent(user.birthdate)}${hParam}&gender=${encodeURIComponent(user.gender || "male")}`;
     };
 
-    // ==================== 1. CUSTOM BENTO PICKER (DƯƠNG/ÂM + TAM TRỤ) ====================
+    // ==================== 0. ĐIỂM CHẠM 2 & 3: TIẾN ĐỘ HỒ SƠ & GỢI Ý SÁT TRƯỜNG ====================
+    const evaluateProfileCompleteness = (user) => {
+        const nameParts = String(user?.name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean);
+        const hasFullName = nameParts.length >= 2;
+        const hasValidEmail = EMAIL_REGEX.test(String(user?.email || "").trim());
+        const hasPhone = PHONE_REGEX.test(normalizePhone(user?.phone));
+        const hasBirthdate =
+            Boolean(user?.birthdate && /^\d{4}-\d{2}-\d{2}$/.test(user.birthdate)) &&
+            user?.birthdateConfirmed !== false;
+        const precision = resolveHourPrecision(user);
+        const hasHourChoice = hasBirthdate && Boolean(precision);
+
+        let percent = 0;
+        if (hasFullName) percent += 25;
+        if (hasBirthdate) percent += 35;
+        if (hasHourChoice) percent += 25;
+        if (hasValidEmail) percent += 15;
+
+        const checks = [
+            {
+                key: "name",
+                done: hasFullName,
+                label: hasFullName ? "Họ tên đầy đủ" : "Bổ sung họ tên đầy đủ",
+            },
+            {
+                key: "birthdate",
+                done: hasBirthdate,
+                label: hasBirthdate ? "Ngày tháng năm sinh" : "Xác nhận ngày tháng năm sinh",
+            },
+            {
+                key: "hour",
+                done: hasHourChoice,
+                label: hasHourChoice ? HOUR_PRECISION_LABELS[precision] : "Chọn giờ sinh (hoặc bỏ qua)",
+            },
+            {
+                key: "contact",
+                done: hasValidEmail,
+                label: hasPhone
+                    ? "Email & SĐT liên hệ"
+                    : hasValidEmail
+                      ? "Email liên hệ (SĐT tùy chọn)"
+                      : "Cập nhật Email / SĐT",
+            },
+        ];
+
+        const firstMissingId = !hasFullName
+            ? "profile-name"
+            : !hasBirthdate
+              ? "pf-day-dropdown"
+              : !hasValidEmail
+                ? "profile-email"
+                : "profile-phone";
+
+        return {
+            percent,
+            isComplete: percent >= 100,
+            precision,
+            hasPhone,
+            checks,
+            firstMissingId,
+        };
+    };
+
+    const renderProfileCompleteness = (user) => {
+        const banner = document.querySelector(".profile-banner");
+        if (!banner) return;
+
+        let card = document.getElementById("profile-completeness-card");
+        if (!card) {
+            card = document.createElement("section");
+            card.id = "profile-completeness-card";
+            card.className = "profile-completeness";
+            card.setAttribute("aria-live", "polite");
+            banner.insertAdjacentElement("afterend", card);
+        }
+
+        const st = evaluateProfileCompleteness(user);
+        card.classList.toggle("is-complete", st.isComplete);
+
+        if (st.isComplete) {
+            const precisionNote =
+                st.precision === "estimated"
+                    ? "Đang dùng giờ sinh ước lượng — khi xem Tử Vi nên đối chiếu thêm 1 canh giờ lân cận."
+                    : st.precision === "unknown"
+                      ? "Đang dùng chế độ Tam Trụ (bỏ qua giờ sinh)."
+                      : "Mọi luận giải Bát Tự, Tử Vi và Thần Số Học đang tính theo hồ sơ chính chủ của bạn.";
+
+            card.innerHTML = `
+                <div class="profile-completeness__compact">
+                    <div class="profile-completeness__compact-main">
+                        <span class="profile-completeness__status-pill">
+                            ${ico("check-circle")}
+                            <span>Hồ sơ Bản mệnh đã đầy đủ (100%)</span>
+                        </span>
+                        <p class="profile-completeness__compact-note">${escapeHtml(precisionNote)}</p>
+                    </div>
+                    <button type="button" class="profile-completeness__edit-link" id="profile-complete-edit-btn">
+                        Chỉnh sửa thông tin
+                    </button>
+                </div>
+            `;
+
+            document.getElementById("profile-complete-edit-btn")?.addEventListener("click", () => {
+                if (typeof activateProfileTabRef === "function") activateProfileTabRef("info", false);
+                document.getElementById("form-profile")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            return;
+        }
+
+        const chipsHtml = st.checks
+            .map(
+                (c) => `
+                <span class="profile-completeness__chip ${c.done ? "is-done" : "is-missing"}">
+                    ${ico(c.done ? "check-circle" : "alert-triangle")}
+                    <span>${escapeHtml(c.label)}</span>
+                </span>
+            `,
+            )
+            .join("");
+
+        card.innerHTML = `
+            <div class="profile-completeness__top">
+                <div class="profile-completeness__head-text">
+                    <span class="profile-completeness__eyebrow">Hoàn thiện hồ sơ để luận giải chính xác nhất</span>
+                    <h2 class="profile-completeness__title">Tiến độ thông tin Bản mệnh: <strong>${st.percent}%</strong></h2>
+                    <p class="profile-completeness__desc">
+                        Vui lòng nhập đầy đủ <strong>Họ tên</strong>, xác nhận đúng <strong>Ngày tháng năm sinh</strong> và
+                        <strong>Giờ sinh</strong> (có thể ước lượng hoặc chọn bỏ qua theo chế độ Tam Trụ).
+                        Thông tin <strong>Email / SĐT</strong> chỉ dùng để đồng bộ tài khoản và gửi lịch nhắc riêng.
+                    </p>
+                </div>
+                <button type="button" class="btn profile-completeness__cta" id="profile-complete-now-btn">
+                    <span>Cập nhật ngay</span>
+                    ${ico("arrow-right")}
+                </button>
+            </div>
+            <div class="profile-completeness__bar" role="progressbar" aria-valuenow="${st.percent}" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ hoàn thiện hồ sơ Bản mệnh">
+                <span style="width:${st.percent}%"></span>
+            </div>
+            <div class="profile-completeness__chips">${chipsHtml}</div>
+        `;
+
+        document.getElementById("profile-complete-now-btn")?.addEventListener("click", () => {
+            if (typeof activateProfileTabRef === "function") activateProfileTabRef("info", false);
+            const formEl = document.getElementById("form-profile");
+            formEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+            setTimeout(() => {
+                const target = document.getElementById(st.firstMissingId);
+                if (target?.tagName === "DETAILS") {
+                    target.setAttribute("open", "");
+                    target.querySelector("summary")?.focus();
+                } else {
+                    target?.focus();
+                }
+            }, 320);
+        });
+    };
+
+    const syncHourPrecisionUI = () => {
+        pickerHourKnown = pickerHourPrecision !== "unknown";
+
+        const unknownCb = document.getElementById("pf-unknown-hour");
+        if (unknownCb) unknownCb.checked = !pickerHourKnown;
+
+        document.querySelectorAll("[data-hour-precision]").forEach((btn) => {
+            const active = btn.dataset.hourPrecision === pickerHourPrecision;
+            btn.classList.toggle("is-active", active);
+            btn.setAttribute("aria-pressed", String(active));
+        });
+
+        const noteEl = document.getElementById("pf-hour-precision-note");
+        if (noteEl) {
+            if (pickerHourPrecision === "estimated") {
+                noteEl.textContent =
+                    "Đang chọn giờ sinh ước lượng: khi xem Tử Vi hoặc Bát Tự, nên đối chiếu thêm 1 canh giờ liền kề để kiểm chứng độ khớp.";
+            } else if (pickerHourPrecision === "unknown") {
+                noteEl.textContent =
+                    "Đang bỏ qua giờ sinh: hệ thống tự động tính theo chế độ Tam Trụ (Năm – Tháng – Ngày) và ẩn Trụ Giờ.";
+            } else {
+                noteEl.textContent =
+                    "Giờ sinh chính xác giúp an đủ 4 Trụ Bát Tự và định chuẩn Cung Mệnh – Cung Thân trong Tử Vi.";
+            }
+        }
+    };
+
+    const enhanceProfileInfoForm = (user) => {
+        const form = document.getElementById("form-profile");
+        if (!form || form.dataset.enhanced === "true") return;
+        form.dataset.enhanced = "true";
+
+        // 1. Hộp nhắc ngắn ngay đầu Form Tab 1
+        const notice = document.createElement("div");
+        notice.className = "profile-form__notice";
+        notice.innerHTML = `
+            ${ico("sparkle")}
+            <p>
+                <strong>Để dữ liệu luận giải chính xác nhất:</strong> Hãy nhập đúng <strong>Họ tên đầy đủ</strong>,
+                <strong>Ngày tháng năm sinh</strong> và <strong>Giờ sinh</strong> (có thể chọn ước lượng hoặc bỏ qua).
+                <strong>Email / Số điện thoại</strong> chỉ phục vụ đồng bộ tài khoản &amp; nhận lịch nhắc riêng, hoàn toàn bảo mật.
+            </p>
+        `;
+        form.prepend(notice);
+
+        // 2. Ghi chú sát trường Họ tên & Email
+        const addFieldGuide = (inputId, text) => {
+            const input = document.getElementById(inputId);
+            const group = input?.closest(".profile-form__group");
+            if (!group || group.querySelector(".profile-form__guide")) return;
+            const guide = document.createElement("small");
+            guide.className = "profile-form__guide";
+            guide.textContent = text;
+            group.appendChild(guide);
+        };
+
+        addFieldGuide("profile-name", "Nhập đủ họ và tên có dấu để tính chuẩn 6 chỉ số Thần Số Học Pythagoras.");
+        addFieldGuide("profile-email", "Dùng để định danh tài khoản, khôi phục hồ sơ và đồng bộ nhắc lịch cá nhân.");
+
+        // 3. Bổ sung trường Số điện thoại (tùy chọn) ngay dưới hàng Tên/Email
+        const emailRow = document.getElementById("profile-email")?.closest(".profile-form__row-2");
+        if (emailRow && !document.getElementById("profile-phone")) {
+            const phoneWrap = document.createElement("div");
+            phoneWrap.className = "profile-form__group";
+            phoneWrap.innerHTML = `
+                <label for="profile-phone" class="profile-form__label">Số điện thoại (tùy chọn)</label>
+                <input
+                    type="tel"
+                    id="profile-phone"
+                    class="profile-form__input"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    placeholder="VD: 0912 345 678 (để nhận lịch nhắc &amp; bảo vệ tài khoản)"
+                />
+                <small class="profile-form__error" id="profile-phone-error" role="alert" hidden></small>
+                <small class="profile-form__guide">Không ảnh hưởng kết quả lá số — chỉ dùng cho bảo mật và nhắc lịch khi bạn bật thông báo.</small>
+            `;
+            emailRow.insertAdjacentElement("afterend", phoneWrap);
+        }
+
+        const phoneInput = document.getElementById("profile-phone");
+        if (phoneInput) phoneInput.value = user.phone || "";
+
+        // 4. Nâng cấp cụm giờ sinh trong .profile-birth-controls thành 3 chế độ (Chính xác / Ước lượng / Bỏ qua)
+        const birthControls = form.querySelector(".profile-birth-controls");
+        const unknownLabel = document.getElementById("pf-unknown-hour")?.closest("label");
+        if (birthControls && !document.getElementById("pf-hour-precision-group")) {
+            if (unknownLabel) unknownLabel.hidden = true;
+
+            const precisionWrap = document.createElement("div");
+            precisionWrap.className = "profile-hour-precision";
+            precisionWrap.id = "pf-hour-precision-group";
+            precisionWrap.setAttribute("role", "group");
+            precisionWrap.setAttribute("aria-label", "Độ chính xác của giờ sinh");
+            precisionWrap.innerHTML = `
+                <span class="profile-hour-precision__label">Giờ sinh:</span>
+                <div class="profile-cal-switch profile-hour-precision__switch">
+                    <button type="button" class="profile-cal-switch__btn" data-hour-precision="exact" aria-pressed="true">Chính xác</button>
+                    <button type="button" class="profile-cal-switch__btn" data-hour-precision="estimated" aria-pressed="false">Ước lượng</button>
+                    <button type="button" class="profile-cal-switch__btn" data-hour-precision="unknown" aria-pressed="false">Bỏ qua (Tam Trụ)</button>
+                </div>
+            `;
+            birthControls.appendChild(precisionWrap);
+
+            precisionWrap.addEventListener("click", (e) => {
+                const btn = e.target.closest("[data-hour-precision]");
+                if (!btn) return;
+                pickerHourPrecision = btn.dataset.hourPrecision;
+                syncHourPrecisionUI();
+                renderBirthPickers();
+            });
+        }
+
+        // 5. Ghi chú giải thích động ngay dưới lưới chọn ngày giờ sinh
+        const pickerGrid = form.querySelector(".profile-form__picker-grid");
+        if (pickerGrid && !document.getElementById("pf-hour-precision-note")) {
+            const note = document.createElement("p");
+            note.id = "pf-hour-precision-note";
+            note.className = "profile-form__precision-note";
+            pickerGrid.insertAdjacentElement("afterend", note);
+        }
+
+        syncHourPrecisionUI();
+    };
+
+    // ==================== 1. CUSTOM BENTO PICKER (DƯƠNG/ÂM + 3 CHẾ ĐỘ GIỜ SINH) ====================
     const renderBirthPickers = () => {
         const maxDays = pickerCalMode === "lunar" ? 30 : new Date(pickerYear, pickerMonth, 0).getDate();
         if (pickerDay > maxDays) pickerDay = maxDays;
         const hourObj = HOURS_12.find((h) => h.key === pickerHourKey) || HOURS_12[3];
         const calSuffix = pickerCalMode === "lunar" ? "(ÂL)" : "(DL)";
+
+        const hourDisplayText =
+            pickerHourPrecision === "unknown"
+                ? "Bỏ qua (Chế độ Tam Trụ)"
+                : pickerHourPrecision === "estimated"
+                  ? `Khoảng Giờ ${hourObj.name} (${hourObj.range})`
+                  : `Giờ ${hourObj.name} (${hourObj.range})`;
 
         setText("pf-label-day", `Ngày sinh ${calSuffix}`);
         setText("pf-label-month", `Tháng sinh ${calSuffix}`);
@@ -147,7 +515,7 @@
         setText("pf-day-text", `Ngày ${pad(pickerDay)}`);
         setText("pf-month-text", `Tháng ${pad(pickerMonth)}`);
         setText("pf-year-text", `Năm ${pickerYear}`);
-        setText("pf-hour-text", pickerHourKnown ? `Giờ ${hourObj.name} (${hourObj.range})` : "Bỏ qua (Chế độ Tam Trụ)");
+        setText("pf-hour-text", hourDisplayText);
         setText("pf-year-range-label", `${pickerYearStart} - ${pickerYearStart + 11}`);
 
         const hourDd = document.getElementById("pf-hour-dropdown");
@@ -451,10 +819,13 @@
 
         document.getElementById("meta-open-bazi-btn")?.setAttribute("href", getBaziLinkHref(user));
 
+        const precision = resolveHourPrecision(user);
+        const precisionSuffix = precision === "estimated" ? " • Giờ ước lượng" : "";
+
         // 1. Bát Tự 4 Trụ & Phân bổ 5 Hành
         const bazi = destiny.baziSummary;
         if (bazi) {
-            setText("meta-bazi-mode-tag", `${bazi.mode} • ${bazi.strengthLabel}`);
+            setText("meta-bazi-mode-tag", `${bazi.mode}${precisionSuffix} • ${bazi.strengthLabel}`);
             const pillarsEl = document.getElementById("meta-bazi-pillars");
             if (pillarsEl) {
                 pillarsEl.innerHTML = bazi.pillars
@@ -467,7 +838,7 @@
                             .filter(Boolean)
                             .join(" ");
                         const elemPair = p.hidden
-                            ? "Không nhớ giờ sinh"
+                            ? "Bỏ qua giờ sinh"
                             : `${ELEM_SHORT[p.canEl] || ""} • ${ELEM_SHORT[p.chiEl] || ""}`;
                         return `
                             <article class="${cls}">
@@ -528,13 +899,13 @@
                     label: "Cung Mệnh & Cung Thân",
                     val: tuvi.hourKnown ? `Mệnh ${tuvi.menhCanChi}` : "Cần giờ sinh",
                     sub: tuvi.hourKnown
-                        ? `Thân cư cung ${tuvi.thanChi} • ${destiny.yearNapAm}`
+                        ? `Thân cư cung ${tuvi.thanChi} • ${destiny.yearNapAm}${precisionSuffix}`
                         : `Niên mệnh: ${destiny.yearNapAm}`,
                 },
                 {
                     label: "Mệnh Chủ & Thân Chủ",
                     val: tuvi.hourKnown ? `Sao ${tuvi.menhChu}` : `Thân chủ ${tuvi.thanChu}`,
-                    sub: tuvi.hourKnown ? `Thân chủ: Sao ${tuvi.thanChu}` : "Bật giờ sinh để hiện đủ Mệnh Chủ",
+                    sub: tuvi.hourKnown ? `Thân chủ: Sao ${tuvi.thanChu}` : "Chọn giờ sinh để hiện đủ Mệnh Chủ",
                 },
             ]
                 .map(
@@ -643,21 +1014,22 @@
         renderDivinationJournal();
     };
 
-    // ==================== 5. BANNER + SMART DIGEST + RADAR ====================
+    // ==================== 5. BANNER + TIẾN ĐỘ HỒ SƠ + SMART DIGEST + RADAR ====================
     const renderTopDashboard = (user) => {
         if (!window.ReminderEngine) return;
         const destiny = window.ReminderEngine.buildUserDestinyProfile(user);
 
         setText("profile-hero-avatar", getInitials(user.name));
         setText("profile-hero-name", user.name);
-        setText("profile-hero-email", user.email);
+        setText("profile-hero-email", user.phone ? `${user.email} • ${user.phone}` : user.email);
 
         if (destiny) {
+            const precision = resolveHourPrecision(user);
+            const modeLabel =
+                precision === "estimated" ? `${destiny.calculationMode} • Ước lượng` : destiny.calculationMode;
+
             setText("profile-hero-element-pill", `Niên mệnh: ${destiny.yearNapAm}`);
-            setText(
-                "profile-hero-bazi-pill",
-                `Dụng Thần: ${ELEM_VN[destiny.yongShinKey]} (${destiny.calculationMode})`,
-            );
+            setText("profile-hero-bazi-pill", `Dụng Thần: ${ELEM_VN[destiny.yongShinKey]} (${modeLabel})`);
             setText("profile-hero-lifepath-pill", `Số chủ đạo ${destiny.lifePath}`);
             setText("profile-hero-canchi-pill", `${destiny.yearCanChi} (${destiny.lunarStr} ÂL)`);
 
@@ -667,6 +1039,8 @@
         }
 
         document.getElementById("profile-open-bazi-btn")?.setAttribute("href", getBaziLinkHref(user));
+
+        renderProfileCompleteness(user);
 
         const banner = document.getElementById("profile-reminder-banner");
         const state = window.ReminderEngine.getReminderState();
@@ -998,16 +1372,16 @@
         pickerMonth = m || 1;
         pickerDay = d || 13;
         pickerYearStart = Math.floor(pickerYear / 12) * 12;
-        pickerHourKey = user.birthHourKey || "mao";
-        pickerHourKnown = user.birthHourKnown !== false && pickerHourKey !== "unknown";
+        pickerHourKey = user.birthHourKey && user.birthHourKey !== "unknown" ? user.birthHourKey : "mao";
+        pickerHourPrecision = resolveHourPrecision(user);
+        pickerHourKnown = pickerHourPrecision !== "unknown";
 
         document.getElementById("profile-name").value = user.name || "";
         document.getElementById("profile-email").value = user.email || "";
         document.getElementById("profile-gender-input").value = user.gender || "male";
         document.getElementById("profile-element-input").value = user.element || "fire";
 
-        const unknownHourCb = document.getElementById("pf-unknown-hour");
-        if (unknownHourCb) unknownHourCb.checked = !pickerHourKnown;
+        enhanceProfileInfoForm(user);
 
         document.querySelectorAll("[data-profile-gender]").forEach((btn) => {
             const active = btn.dataset.profileGender === (user.gender || "male");
@@ -1023,6 +1397,7 @@
         bindClearErrorOnInput([
             ["profile-name", "profile-name-error"],
             ["profile-email", "profile-email-error"],
+            ["profile-phone", "profile-phone-error"],
             ["family-name", "family-name-error"],
             ["family-birthdate", "family-birthdate-error"],
             ["anniv-title", "anniv-title-error"],
@@ -1031,6 +1406,23 @@
             ["pw-confirm", "pw-confirm-error"],
             ["journal-note", "journal-note-error"],
         ]);
+
+        // 6 Tab (Roving Tabindex) — khởi tạo trước để nút "Cập nhật ngay" có thể điều hướng thẳng về Tab 1
+        const tabs = Array.from(tablist.querySelectorAll("[data-profile-tab]"));
+        const activateTab = (key, shouldFocus = false) => {
+            const target = tabs.find((t) => t.dataset.profileTab === key) || tabs[0];
+            tabs.forEach((btn) => {
+                const sel = btn === target;
+                btn.classList.toggle("is-active", sel);
+                btn.setAttribute("aria-selected", String(sel));
+                btn.setAttribute("tabindex", sel ? "0" : "-1");
+                const panel = document.getElementById(btn.getAttribute("aria-controls"));
+                if (panel) panel.hidden = !sel;
+            });
+            document.getElementById("profile-alert").hidden = true;
+            if (shouldFocus) target.focus();
+        };
+        activateProfileTabRef = activateTab;
 
         renderBirthPickers();
         renderTopDashboard(user);
@@ -1127,22 +1519,6 @@
             });
         });
 
-        // 6 Tab (Roving Tabindex)
-        const tabs = Array.from(tablist.querySelectorAll("[data-profile-tab]"));
-        const activateTab = (key, shouldFocus = false) => {
-            const target = tabs.find((t) => t.dataset.profileTab === key) || tabs[0];
-            tabs.forEach((btn) => {
-                const sel = btn === target;
-                btn.classList.toggle("is-active", sel);
-                btn.setAttribute("aria-selected", String(sel));
-                btn.setAttribute("tabindex", sel ? "0" : "-1");
-                const panel = document.getElementById(btn.getAttribute("aria-controls"));
-                if (panel) panel.hidden = !sel;
-            });
-            document.getElementById("profile-alert").hidden = true;
-            if (shouldFocus) target.focus();
-        };
-
         tabs.forEach((btn, idx) => {
             btn.addEventListener("click", () => activateTab(btn.dataset.profileTab, false));
             btn.addEventListener("keydown", (e) => {
@@ -1194,8 +1570,9 @@
             });
         });
 
-        unknownHourCb?.addEventListener("change", () => {
-            pickerHourKnown = !unknownHourCb.checked;
+        document.getElementById("pf-unknown-hour")?.addEventListener("change", (e) => {
+            pickerHourPrecision = e.target.checked ? "unknown" : "exact";
+            syncHourPrecisionUI();
             renderBirthPickers();
         });
 
@@ -1267,11 +1644,13 @@
             if (typeof window.setFengShuiTheme === "function") window.setFengShuiTheme(elem);
         });
 
-        // Submit Tab 1 (kèm inline validation chuẩn a11y)
+        // Submit Tab 1 (kèm inline validation + đồng bộ ngược về feng_shui_registered_users)
         document.getElementById("form-profile")?.addEventListener("submit", (e) => {
             e.preventDefault();
             const nameEl = document.getElementById("profile-name");
             const emailEl = document.getElementById("profile-email");
+            const phoneEl = document.getElementById("profile-phone");
+            const rawPhone = normalizePhone(phoneEl?.value || "");
             let hasError = false;
 
             if (nameEl.value.trim().length < 2) {
@@ -1286,6 +1665,17 @@
                 hasError = true;
             } else {
                 setFieldError("profile-email", "profile-email-error", "");
+            }
+
+            if (rawPhone && !PHONE_REGEX.test(rawPhone)) {
+                setFieldError(
+                    "profile-phone",
+                    "profile-phone-error",
+                    "Số điện thoại chưa hợp lệ (gồm 10–11 chữ số, bắt đầu bằng 0 hoặc +84).",
+                );
+                hasError = true;
+            } else {
+                setFieldError("profile-phone", "profile-phone-error", "");
             }
 
             if (hasError) {
@@ -1305,21 +1695,28 @@
                 }
             }
 
-            user = {
-                ...ensureUser(),
+            const prevUser = ensureUser();
+            const nextUser = {
+                ...prevUser,
                 name: nameEl.value.trim(),
                 email: emailEl.value.trim(),
+                phone: rawPhone,
                 birthdate: `${saveY}-${pad(saveM)}-${pad(saveD)}`,
+                birthdateConfirmed: true,
                 inputCalendar: pickerCalMode,
-                birthHourKnown: pickerHourKnown,
-                birthHourKey: pickerHourKnown ? pickerHourKey : "unknown",
+                birthHourPrecision: pickerHourPrecision,
+                birthHourKnown: pickerHourPrecision !== "unknown",
+                birthHourKey: pickerHourPrecision !== "unknown" ? pickerHourKey : "unknown",
                 gender: document.getElementById("profile-gender-input").value,
                 element: document.getElementById("profile-element-input").value,
             };
-            saveUser(user);
+            nextUser.profileCompleted = evaluateProfileCompleteness(nextUser).isComplete;
+
+            user = nextUser;
+            saveUser(user, { syncDb: true, prevEmail: prevUser.email });
             renderTopDashboard(user);
             renderFamilyGrid();
-            showAlert("Đã lưu hồ sơ, đồng bộ Bản Mệnh, Bản Đồ Huyền Học & Nhịp Sinh Học!");
+            showAlert("Đã lưu hồ sơ, đồng bộ Bản Mệnh, Bản Đồ Huyền Học & giữ nguyên dữ liệu cho lần đăng nhập sau!");
         });
 
         // Tab Gia đình & Người thân
@@ -1468,7 +1865,7 @@
                 },
             };
 
-            saveUser(user);
+            saveUser(user, { syncDb: true });
             renderTopDashboard(user);
             renderVeganTabUI(user);
             showAlert("Đã lưu cài đặt Lịch Ăn Chay & Trợ lý Nhắc nhở!");
@@ -1594,13 +1991,7 @@
                 return;
             }
 
-            saveUser({ ...curUser, password: next });
-            const reg = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "[]");
-            const idx = reg.findIndex((u) => u.email?.toLowerCase() === curUser.email?.toLowerCase());
-            if (idx !== -1) {
-                reg[idx].password = next;
-                localStorage.setItem(USERS_DB_KEY, JSON.stringify(reg));
-            }
+            saveUser({ ...curUser, password: next }, { syncDb: true });
             e.target.reset();
             if (pwMeter) pwMeter.value = 0;
             setText("pw-new-strength-text", "Độ mạnh mật khẩu mới: Chưa nhập");
@@ -1640,7 +2031,7 @@
             if (!file) return;
             try {
                 const parsed = JSON.parse(await file.text());
-                if (parsed.user) saveUser(parsed.user);
+                if (parsed.user) saveUser(parsed.user, { syncDb: true });
                 if (Array.isArray(parsed.family))
                     localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(parsed.family));
                 if (Array.isArray(parsed.anniversaries))
