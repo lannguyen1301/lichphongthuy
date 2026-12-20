@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" stroke="currentColor" stroke-width="4.5">
+  
+  <polygon points="76,16 42,61 59,61 52,112 86,67 69,67" />
+  
+  <path d="M55 44 Q40 24 18 28 Q26 48 48 53" />
+  <path d="M26 33 Q39 38 51 48" stroke-width="2.5" />
+  
+  <path d="M73 84 Q88 100 110 96 Q102 76 80 75" />
+  <path d="M102 91 Q89 86 77 79" stroke-width="2.5" />
+  
+  <circle cx="96" cy="34" r="2.5" fill="currentColor" stroke="none" />
+  <circle cx="32" cy="94" r="2.5" fill="currentColor" stroke="none" />
+</svg>

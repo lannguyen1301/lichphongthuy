@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" stroke="currentColor" stroke-width="4.5">
+  
+  <path d="M64 16 C82 36, 98 54, 96 76 C94 96, 80 110, 64 110 C48 110, 34 96, 32 76 C30 54, 46 36, 64 16 Z" />
+  <path d="M52 108 C28 105, 17 90, 18 68 Q26 62 34 60" />
+  <path d="M76 108 C100 105, 111 90, 110 68 Q102 62 94 60" />
+  <line x1="46" y1="113" x2="82" y2="113" stroke-width="2.5" />
+  
+  <path d="M64 55 Q64 72 81 72 Q64 72 64 89 Q64 72 47 72 Q64 72 64 55 Z" fill="currentColor" stroke="none" />
+  <line x1="54" y1="62" x2="74" y2="82" stroke-width="2.5" />
+  <line x1="74" y1="62" x2="54" y2="82" stroke-width="2.5" />
+  <circle cx="64" cy="39" r="2.5" fill="currentColor" stroke="none" />
+</svg>

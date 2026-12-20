@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" stroke="currentColor" stroke-width="4.5">
+  
+  <path d="M76 20 A46 46 0 1 0 76 108 A44.1 44.1 0 0 1 76 20 Z" />
+  
+  <line x1="50" y1="90" x2="102" y2="38" />
+  <path d="M90 38 H102 V50" />
+  <line x1="54" y1="76" x2="64" y2="86" stroke-width="2.5" />
+  <line x1="102" y1="90" x2="50" y2="38" />
+  <path d="M62 38 H50 V50" />
+  <line x1="98" y1="76" x2="88" y2="86" stroke-width="2.5" />
+</svg>

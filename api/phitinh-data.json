@@ -1,0 +1,1121 @@
+{
+    "version": "1.1.0",
+    "currentPeriod": 9,
+    "stars": [
+        {
+            "num": 1,
+            "name": "Nhất Bạch",
+            "fullName": "Nhất Bạch Tham Lang",
+            "hanzi": "一白貪狼",
+            "element": "water",
+            "elementVn": "Thủy",
+            "trigram": "Khảm",
+            "period9Status": "Tiến Khí (Đại Cát)",
+            "nature": "good",
+            "domain": "Quý Nhân, Trí Tuệ & Nhân Duyên",
+            "keywords": ["Quý Nhân", "Đào Hoa", "Hanh Thông"],
+            "icon": "./assets/icons/phitinh/star-1-nhat-bach.svg",
+            "cardSvg": "./assets/images/phitinh/01-nhat-bach-tham-lang.svg",
+            "shortDesc": "Sao Thủy chủ quản quý nhân, giao tiếp, trí tuệ và các mối quan hệ hanh thông; sang Vận 9 thuộc Tiến Khí rất cát lành.",
+            "activate": "Giữ không gian sáng sủa, sạch thoáng; hợp đặt bàn làm việc, nước sạch, bình hoa tươi hoặc điểm nhấn màu trắng, xám bạc, xanh dương.",
+            "remedy": "Tránh để khu vực ẩm mốc, nước tù đọng hoặc bừa bộn khiến Thủy khí bị đục, dễ sinh phiền toái tình cảm."
+        },
+        {
+            "num": 2,
+            "name": "Nhị Hắc",
+            "fullName": "Nhị Hắc Cự Môn",
+            "hanzi": "二黑巨門",
+            "element": "earth",
+            "elementVn": "Thổ",
+            "trigram": "Khôn",
+            "period9Status": "Viễn Sinh Khí (Cần giữ tĩnh)",
+            "nature": "bad",
+            "domain": "Sức Khỏe, Tĩnh Dưỡng & Điền Sản",
+            "keywords": ["Tĩnh Dưỡng", "Thận Trọng", "Tích Lũy"],
+            "icon": "./assets/icons/phitinh/star-2-nhi-hac.svg",
+            "cardSvg": "./assets/images/phitinh/02-nhi-hac-cu-mon.svg",
+            "shortDesc": "Sao Thổ truyền thống gọi là Bệnh Phù, dễ ảnh hưởng sức khỏe, giấc ngủ và tiêu hóa nếu bị kích động mạnh; Vận 9 đã giảm hung nhưng vẫn nên giữ tĩnh.",
+            "activate": "Nếu gặp cát tinh trợ lực, có thể dùng làm khu vực lưu trữ hồ sơ, tích lũy tài sản tĩnh hoặc nghỉ ngơi yên bình.",
+            "remedy": "Giữ yên tĩnh, tránh khoan đục sửa chữa; dùng tông trắng, xám bạc hoặc vật trang trí kim loại (Kim tiết Thổ), hạn chế tông đỏ gắt và đèn chiếu quá nóng."
+        },
+        {
+            "num": 3,
+            "name": "Tam Bích",
+            "fullName": "Tam Bích Lộc Tồn",
+            "hanzi": "三碧祿存",
+            "element": "wood",
+            "elementVn": "Mộc",
+            "trigram": "Chấn",
+            "period9Status": "Suy Khí (Hung tinh)",
+            "nature": "bad",
+            "domain": "Hành Động, Cạnh Tranh & Thị Phi",
+            "keywords": ["Kiềm Chế", "Bình Tĩnh", "Hành Động"],
+            "icon": "./assets/icons/phitinh/star-3-tam-bich.svg",
+            "cardSvg": "./assets/images/phitinh/03-tam-bich-loc-ton.svg",
+            "shortDesc": "Sao Mộc tính động mạnh, khi thất vận dễ kích hoạt nóng nảy, tranh luận khẩu thiệt, va chạm pháp lý hoặc vội vàng.",
+            "activate": "Hợp cho các công việc cần quyết đoán nhanh, thể thao hoặc cạnh tranh lành mạnh khi có Hỏa khí điều tiết.",
+            "remedy": "Dùng ánh đèn vàng ấm, điểm nhấn đỏ, hồng hoặc cam dịu (Hỏa tiết Mộc) để hạ hỏa khí tranh cãi; tránh đặt nhiều cây xanh rậm hoặc nước chảy mạnh."
+        },
+        {
+            "num": 4,
+            "name": "Tứ Lục",
+            "fullName": "Tứ Lục Văn Khúc",
+            "hanzi": "四綠文曲",
+            "element": "wood",
+            "elementVn": "Mộc",
+            "trigram": "Tốn",
+            "period9Status": "Văn Xương (Bình Cát)",
+            "nature": "good",
+            "domain": "Học Vấn, Sáng Tạo & Danh Tiếng",
+            "keywords": ["Văn Xương", "Sáng Tạo", "Nhân Duyên"],
+            "icon": "./assets/icons/phitinh/star-4-tu-luc.svg",
+            "cardSvg": "./assets/images/phitinh/04-tu-luc-van-khuc.svg",
+            "shortDesc": "Sao Mộc chủ Văn Xương, học hành, nghiên cứu, nghệ thuật, truyền thông và kết nối xã hội mềm mỏng.",
+            "activate": "Đặt bàn học, góc đọc sách, 4 nhánh trúc thủy sinh hoặc giữ không gian gọn gàng kết hợp sắc xanh lá và xanh dương nhẹ.",
+            "remedy": "Tránh để góc tối, dây điện rối hoặc kim loại sắc nhọn vì Kim khắc Mộc làm phân tán tư duy."
+        },
+        {
+            "num": 5,
+            "name": "Ngũ Hoàng",
+            "fullName": "Ngũ Hoàng Liêm Trinh",
+            "hanzi": "五黃廉貞",
+            "element": "earth",
+            "elementVn": "Thổ",
+            "trigram": "Trung Cung",
+            "period9Status": "Đại Sát (Kỵ động thổ)",
+            "nature": "bad",
+            "domain": "Biến Động, Kỷ Luật & Chuyển Hóa",
+            "keywords": ["Bất Động", "Hóa Giải", "An Tĩnh"],
+            "icon": "./assets/icons/phitinh/star-5-ngu-hoang.svg",
+            "cardSvg": "./assets/images/phitinh/05-ngu-hoang-liem-trinh.svg",
+            "shortDesc": "Ngôi sao quyền lực nhưng sát khí mạnh nhất trong Cửu Tinh khi thất vận; kỵ nhất là động thổ, tiếng ồn lớn và lửa đỏ.",
+            "activate": "Không kích hoạt trực tiếp; ưu tiên giữ tĩnh lặng tuyệt đối để biến động lắng xuống thành sự ổn định.",
+            "remedy": "Tuyệt đối tránh sửa chữa, khoan đục, loa công suất lớn hay tông đỏ/cam rực; dùng gam trắng, xám bạc, vật kim loại tròn hoặc chuông đồng nhẹ (Kim tiết Thổ)."
+        },
+        {
+            "num": 6,
+            "name": "Lục Bạch",
+            "fullName": "Lục Bạch Vũ Khúc",
+            "hanzi": "六白武曲",
+            "element": "metal",
+            "elementVn": "Kim",
+            "trigram": "Càn",
+            "period9Status": "Thoái Khí (Tiểu Cát)",
+            "nature": "good",
+            "domain": "Quyền Uy, Kỷ Luật & Hoạch Tài",
+            "keywords": ["Kỷ Luật", "Quyền Uy", "Dịch Chuyển"],
+            "icon": "./assets/icons/phitinh/star-6-luc-bach.svg",
+            "cardSvg": "./assets/images/phitinh/06-luc-bach-vu-khuc.svg",
+            "shortDesc": "Sao Kim chủ quản năng lực tổ chức, thăng tiến, quý nhân cấp trên, công tác xa và nguồn thu ngoài dự kiến.",
+            "activate": "Giữ gọn gàng, ngăn nắp; phối hợp gam màu trắng, ánh kim hoặc vàng đất nhẹ (Thổ sinh Kim) để củng cố sự tập trung.",
+            "remedy": "Tránh đặt bếp lửa, nến đỏ hay vật sắc nhọn lộn xộn vì Hỏa khắc Kim dễ gây áp lực và căng thẳng công việc."
+        },
+        {
+            "num": 7,
+            "name": "Thất Xích",
+            "fullName": "Thất Xích Phá Quân",
+            "hanzi": "七赤破軍",
+            "element": "metal",
+            "elementVn": "Kim",
+            "trigram": "Đoài",
+            "period9Status": "Tử Khí (Hung tinh)",
+            "nature": "bad",
+            "domain": "Khẩu Thiệt, Hợp Đồng & Bảo Toàn",
+            "keywords": ["Cẩn Ngôn", "Giữ Tài", "Kín Đáo"],
+            "icon": "./assets/icons/phitinh/star-7-that-xich.svg",
+            "cardSvg": "./assets/images/phitinh/07-that-xich-pha-quan.svg",
+            "shortDesc": "Sao Kim sắc bén, khi thất vận dễ phát sinh hiểu lầm lời nói, hao hụt tiền bạc nhỏ, trộm cắp vặt hoặc sai sót điều khoản.",
+            "activate": "Thích hợp rà soát chặt chẽ giấy tờ, đàm phán rõ ràng hoặc làm nghề nói, tư vấn nếu biết tiết chế lời ăn tiếng nói.",
+            "remedy": "Đặt bình nước tĩnh hoặc điểm nhấn màu xanh dương, đen (Thủy tiết Kim); chú ý khóa cửa an toàn và cất gọn vật sắc nhọn."
+        },
+        {
+            "num": 8,
+            "name": "Bát Bạch",
+            "fullName": "Bát Bạch Tả Phụ",
+            "hanzi": "八白左輔",
+            "element": "earth",
+            "elementVn": "Thổ",
+            "trigram": "Cấn",
+            "period9Status": "Thoái Khí (Chính Tài ổn định)",
+            "nature": "good",
+            "domain": "Chính Tài, Tích Lũy & Bền Vững",
+            "keywords": ["Chính Tài", "Vững Bền", "Tích Lũy"],
+            "icon": "./assets/icons/phitinh/star-8-bat-bach.svg",
+            "cardSvg": "./assets/images/phitinh/08-bat-bach-ta-phu.svg",
+            "shortDesc": "Sao Thổ phúc hậu chủ Chính Tài và sự bền bỉ; đã chuyển từ Đương Vận sang Thoái Khí ở Vận 9 nên vẫn cát nhưng cần nỗ lực chắc chắn.",
+            "activate": "Duy trì sinh khí sạch sẽ, dùng đèn sáng ấm hoặc gốm sứ tông be, vàng đất để giữ dòng tiền ổn định.",
+            "remedy": "Tránh đầu tư mạo hiểm thiếu kiểm chứng hoặc để góc này quá ẩm ướt, tối tăm làm suy giảm sự vững chãi."
+        },
+        {
+            "num": 9,
+            "name": "Cửu Tử",
+            "fullName": "Cửu Tử Hữu Bật",
+            "hanzi": "九紫右弼",
+            "element": "fire",
+            "elementVn": "Hỏa",
+            "trigram": "Ly",
+            "period9Status": "Đương Vận (Đại Cát số 1)",
+            "nature": "good",
+            "domain": "Tài Lộc Vận 9, Danh Vọng & Hỷ Khánh",
+            "keywords": ["Đương Vận", "Hỷ Khánh", "Bứt Phá"],
+            "icon": "./assets/icons/phitinh/star-9-cuu-tu.svg",
+            "cardSvg": "./assets/images/phitinh/09-cuu-tu-huu-bat.svg",
+            "shortDesc": "Ngôi sao quyền uy và vượng khí bậc nhất suốt 20 năm Vận 9 (2024–2043), chủ tài lộc bứt phá, danh tiếng, hỷ sự và đổi mới công nghệ.",
+            "activate": "Mở thoáng ánh sáng tự nhiên, đặt cây xanh lá tròn khỏe mạnh (Mộc sinh Hỏa), đèn ấm hoặc điểm nhấn đỏ rượu, tím thanh lịch.",
+            "remedy": "Tránh đặt bể nước quá lớn, tông đen lạnh dày đặc hoặc để không gian tối ẩm làm dập tắt vượng khí Đương Vận."
+        }
+    ],
+    "palaces": [
+        {
+            "id": "SE",
+            "luoshu": 4,
+            "name": "Đông Nam",
+            "shortName": "Đ.Nam",
+            "trigram": "Tốn",
+            "hanzi": "巽",
+            "element": "wood",
+            "elementVn": "Mộc",
+            "rooms": "Phòng làm việc, góc học tập, ban công cây xanh",
+            "gridRow": 1,
+            "gridCol": 1
+        },
+        {
+            "id": "S",
+            "luoshu": 9,
+            "name": "Chính Nam",
+            "shortName": "Nam",
+            "trigram": "Ly",
+            "hanzi": "離",
+            "element": "fire",
+            "elementVn": "Hỏa",
+            "rooms": "Phòng khách, khu vực tiếp đón, mặt tiền sáng",
+            "gridRow": 1,
+            "gridCol": 2
+        },
+        {
+            "id": "SW",
+            "luoshu": 2,
+            "name": "Tây Nam",
+            "shortName": "T.Nam",
+            "trigram": "Khôn",
+            "hanzi": "坤",
+            "element": "earth",
+            "elementVn": "Thổ",
+            "rooms": "Phòng ngủ chính, không gian gia đạo",
+            "gridRow": 1,
+            "gridCol": 3
+        },
+        {
+            "id": "E",
+            "luoshu": 3,
+            "name": "Chính Đông",
+            "shortName": "Đông",
+            "trigram": "Chấn",
+            "hanzi": "震",
+            "element": "wood",
+            "elementVn": "Mộc",
+            "rooms": "Phòng sinh hoạt chung, lối đi, cửa phụ",
+            "gridRow": 2,
+            "gridCol": 1
+        },
+        {
+            "id": "C",
+            "luoshu": 5,
+            "name": "Trung Cung",
+            "shortName": "Trung",
+            "trigram": "Trung",
+            "hanzi": "中",
+            "element": "earth",
+            "elementVn": "Thổ",
+            "rooms": "Tâm nhà, sảnh kết nối — cần giữ thông thoáng",
+            "gridRow": 2,
+            "gridCol": 2
+        },
+        {
+            "id": "W",
+            "luoshu": 7,
+            "name": "Chính Tây",
+            "shortName": "Tây",
+            "trigram": "Đoài",
+            "hanzi": "兌",
+            "element": "metal",
+            "elementVn": "Kim",
+            "rooms": "Phòng họp nhỏ, góc sáng tạo, phòng trẻ em",
+            "gridRow": 2,
+            "gridCol": 3
+        },
+        {
+            "id": "NE",
+            "luoshu": 8,
+            "name": "Đông Bắc",
+            "shortName": "Đ.Bắc",
+            "trigram": "Cấn",
+            "hanzi": "艮",
+            "element": "earth",
+            "elementVn": "Thổ",
+            "rooms": "Phòng đọc sách, kho lưu trữ, góc tĩnh tâm",
+            "gridRow": 3,
+            "gridCol": 1
+        },
+        {
+            "id": "N",
+            "luoshu": 1,
+            "name": "Chính Bắc",
+            "shortName": "Bắc",
+            "trigram": "Khảm",
+            "hanzi": "坎",
+            "element": "water",
+            "elementVn": "Thủy",
+            "rooms": "Bàn làm việc tư duy, khu vực tài chính",
+            "gridRow": 3,
+            "gridCol": 2
+        },
+        {
+            "id": "NW",
+            "luoshu": 6,
+            "name": "Tây Bắc",
+            "shortName": "T.Bắc",
+            "trigram": "Càn",
+            "hanzi": "乾",
+            "element": "metal",
+            "elementVn": "Kim",
+            "rooms": "Phòng chủ nhà, vị trí lãnh đạo, bàn giám đốc",
+            "gridRow": 3,
+            "gridCol": 3
+        }
+    ],
+    "mountains24": [
+        {
+            "index": 0,
+            "name": "Tý",
+            "hanzi": "子",
+            "palaceLuoshu": 1,
+            "palaceId": "N",
+            "palaceName": "Bắc (Khảm)",
+            "yuanLong": "thien",
+            "polarity": "yin",
+            "centerDeg": 0,
+            "minDeg": 352.5,
+            "maxDeg": 7.5,
+            "substituteStar": 1
+        },
+        {
+            "index": 1,
+            "name": "Quý",
+            "hanzi": "癸",
+            "palaceLuoshu": 1,
+            "palaceId": "N",
+            "palaceName": "Bắc (Khảm)",
+            "yuanLong": "nhan",
+            "polarity": "yin",
+            "centerDeg": 15,
+            "minDeg": 7.5,
+            "maxDeg": 22.5,
+            "substituteStar": 1
+        },
+        {
+            "index": 2,
+            "name": "Sửu",
+            "hanzi": "丑",
+            "palaceLuoshu": 8,
+            "palaceId": "NE",
+            "palaceName": "Đông Bắc (Cấn)",
+            "yuanLong": "dia",
+            "polarity": "yin",
+            "centerDeg": 30,
+            "minDeg": 22.5,
+            "maxDeg": 37.5,
+            "substituteStar": 7
+        },
+        {
+            "index": 3,
+            "name": "Cấn",
+            "hanzi": "艮",
+            "palaceLuoshu": 8,
+            "palaceId": "NE",
+            "palaceName": "Đông Bắc (Cấn)",
+            "yuanLong": "thien",
+            "polarity": "yang",
+            "centerDeg": 45,
+            "minDeg": 37.5,
+            "maxDeg": 52.5,
+            "substituteStar": 7
+        },
+        {
+            "index": 4,
+            "name": "Dần",
+            "hanzi": "寅",
+            "palaceLuoshu": 8,
+            "palaceId": "NE",
+            "palaceName": "Đông Bắc (Cấn)",
+            "yuanLong": "nhan",
+            "polarity": "yang",
+            "centerDeg": 60,
+            "minDeg": 52.5,
+            "maxDeg": 67.5,
+            "substituteStar": 9
+        },
+        {
+            "index": 5,
+            "name": "Giáp",
+            "hanzi": "甲",
+            "palaceLuoshu": 3,
+            "palaceId": "E",
+            "palaceName": "Đông (Chấn)",
+            "yuanLong": "dia",
+            "polarity": "yang",
+            "centerDeg": 75,
+            "minDeg": 67.5,
+            "maxDeg": 82.5,
+            "substituteStar": 1
+        },
+        {
+            "index": 6,
+            "name": "Mão",
+            "hanzi": "卯",
+            "palaceLuoshu": 3,
+            "palaceId": "E",
+            "palaceName": "Đông (Chấn)",
+            "yuanLong": "thien",
+            "polarity": "yin",
+            "centerDeg": 90,
+            "minDeg": 82.5,
+            "maxDeg": 97.5,
+            "substituteStar": 2
+        },
+        {
+            "index": 7,
+            "name": "Ất",
+            "hanzi": "乙",
+            "palaceLuoshu": 3,
+            "palaceId": "E",
+            "palaceName": "Đông (Chấn)",
+            "yuanLong": "nhan",
+            "polarity": "yin",
+            "centerDeg": 105,
+            "minDeg": 97.5,
+            "maxDeg": 112.5,
+            "substituteStar": 2
+        },
+        {
+            "index": 8,
+            "name": "Thìn",
+            "hanzi": "辰",
+            "palaceLuoshu": 4,
+            "palaceId": "SE",
+            "palaceName": "Đông Nam (Tốn)",
+            "yuanLong": "dia",
+            "polarity": "yin",
+            "centerDeg": 120,
+            "minDeg": 112.5,
+            "maxDeg": 127.5,
+            "substituteStar": 6
+        },
+        {
+            "index": 9,
+            "name": "Tốn",
+            "hanzi": "巽",
+            "palaceLuoshu": 4,
+            "palaceId": "SE",
+            "palaceName": "Đông Nam (Tốn)",
+            "yuanLong": "thien",
+            "polarity": "yang",
+            "centerDeg": 135,
+            "minDeg": 127.5,
+            "maxDeg": 142.5,
+            "substituteStar": 6
+        },
+        {
+            "index": 10,
+            "name": "Tỵ",
+            "hanzi": "巳",
+            "palaceLuoshu": 4,
+            "palaceId": "SE",
+            "palaceName": "Đông Nam (Tốn)",
+            "yuanLong": "nhan",
+            "polarity": "yang",
+            "centerDeg": 150,
+            "minDeg": 142.5,
+            "maxDeg": 157.5,
+            "substituteStar": 6
+        },
+        {
+            "index": 11,
+            "name": "Bính",
+            "hanzi": "丙",
+            "palaceLuoshu": 9,
+            "palaceId": "S",
+            "palaceName": "Nam (Ly)",
+            "yuanLong": "dia",
+            "polarity": "yang",
+            "centerDeg": 165,
+            "minDeg": 157.5,
+            "maxDeg": 172.5,
+            "substituteStar": 7
+        },
+        {
+            "index": 12,
+            "name": "Ngọ",
+            "hanzi": "午",
+            "palaceLuoshu": 9,
+            "palaceId": "S",
+            "palaceName": "Nam (Ly)",
+            "yuanLong": "thien",
+            "polarity": "yin",
+            "centerDeg": 180,
+            "minDeg": 172.5,
+            "maxDeg": 187.5,
+            "substituteStar": 9
+        },
+        {
+            "index": 13,
+            "name": "Đinh",
+            "hanzi": "丁",
+            "palaceLuoshu": 9,
+            "palaceId": "S",
+            "palaceName": "Nam (Ly)",
+            "yuanLong": "nhan",
+            "polarity": "yin",
+            "centerDeg": 195,
+            "minDeg": 187.5,
+            "maxDeg": 202.5,
+            "substituteStar": 9
+        },
+        {
+            "index": 14,
+            "name": "Mùi",
+            "hanzi": "未",
+            "palaceLuoshu": 2,
+            "palaceId": "SW",
+            "palaceName": "Tây Nam (Khôn)",
+            "yuanLong": "dia",
+            "polarity": "yin",
+            "centerDeg": 210,
+            "minDeg": 202.5,
+            "maxDeg": 217.5,
+            "substituteStar": 2
+        },
+        {
+            "index": 15,
+            "name": "Khôn",
+            "hanzi": "坤",
+            "palaceLuoshu": 2,
+            "palaceId": "SW",
+            "palaceName": "Tây Nam (Khôn)",
+            "yuanLong": "thien",
+            "polarity": "yang",
+            "centerDeg": 225,
+            "minDeg": 217.5,
+            "maxDeg": 232.5,
+            "substituteStar": 2
+        },
+        {
+            "index": 16,
+            "name": "Thân",
+            "hanzi": "申",
+            "palaceLuoshu": 2,
+            "palaceId": "SW",
+            "palaceName": "Tây Nam (Khôn)",
+            "yuanLong": "nhan",
+            "polarity": "yang",
+            "centerDeg": 240,
+            "minDeg": 232.5,
+            "maxDeg": 247.5,
+            "substituteStar": 1
+        },
+        {
+            "index": 17,
+            "name": "Canh",
+            "hanzi": "庚",
+            "palaceLuoshu": 7,
+            "palaceId": "W",
+            "palaceName": "Tây (Đoài)",
+            "yuanLong": "dia",
+            "polarity": "yang",
+            "centerDeg": 255,
+            "minDeg": 247.5,
+            "maxDeg": 262.5,
+            "substituteStar": 9
+        },
+        {
+            "index": 18,
+            "name": "Dậu",
+            "hanzi": "酉",
+            "palaceLuoshu": 7,
+            "palaceId": "W",
+            "palaceName": "Tây (Đoài)",
+            "yuanLong": "thien",
+            "polarity": "yin",
+            "centerDeg": 270,
+            "minDeg": 262.5,
+            "maxDeg": 277.5,
+            "substituteStar": 7
+        },
+        {
+            "index": 19,
+            "name": "Tân",
+            "hanzi": "辛",
+            "palaceLuoshu": 7,
+            "palaceId": "W",
+            "palaceName": "Tây (Đoài)",
+            "yuanLong": "nhan",
+            "polarity": "yin",
+            "centerDeg": 285,
+            "minDeg": 277.5,
+            "maxDeg": 292.5,
+            "substituteStar": 7
+        },
+        {
+            "index": 20,
+            "name": "Tuất",
+            "hanzi": "戌",
+            "palaceLuoshu": 6,
+            "palaceId": "NW",
+            "palaceName": "Tây Bắc (Càn)",
+            "yuanLong": "dia",
+            "polarity": "yin",
+            "centerDeg": 300,
+            "minDeg": 292.5,
+            "maxDeg": 307.5,
+            "substituteStar": 6
+        },
+        {
+            "index": 21,
+            "name": "Càn",
+            "hanzi": "乾",
+            "palaceLuoshu": 6,
+            "palaceId": "NW",
+            "palaceName": "Tây Bắc (Càn)",
+            "yuanLong": "thien",
+            "polarity": "yang",
+            "centerDeg": 315,
+            "minDeg": 307.5,
+            "maxDeg": 322.5,
+            "substituteStar": 6
+        },
+        {
+            "index": 22,
+            "name": "Hợi",
+            "hanzi": "亥",
+            "palaceLuoshu": 6,
+            "palaceId": "NW",
+            "palaceName": "Tây Bắc (Càn)",
+            "yuanLong": "nhan",
+            "polarity": "yang",
+            "centerDeg": 330,
+            "minDeg": 322.5,
+            "maxDeg": 337.5,
+            "substituteStar": 6
+        },
+        {
+            "index": 23,
+            "name": "Nhâm",
+            "hanzi": "壬",
+            "palaceLuoshu": 1,
+            "palaceId": "N",
+            "palaceName": "Bắc (Khảm)",
+            "yuanLong": "dia",
+            "polarity": "yang",
+            "centerDeg": 345,
+            "minDeg": 337.5,
+            "maxDeg": 352.5,
+            "substituteStar": 2
+        }
+    ],
+    "combinations81": {
+        "1-1": {
+            "title": "Song Thủy Đồng Khí",
+            "rating": "good",
+            "summary": "Nhất Bạch gặp Nhất Bạch tăng mạnh tư duy, quý nhân và duyên giao tiếp; Vận 9 rất lợi mở rộng kết nối.",
+            "advice": "Giữ thông thoáng, sạch sẽ; tránh ẩm lạnh quá mức dễ gây trì trệ."
+        },
+        "1-2": {
+            "title": "Thổ Khắc Thủy",
+            "rating": "bad",
+            "summary": "Nhị Hắc Thổ khắc Nhất Bạch Thủy, dễ mệt mỏi đường tiêu hóa hoặc phát sinh áp lực trong gia đạo.",
+            "advice": "Dùng tông trắng/bạc hoặc vật kim loại làm cầu nối (Thổ sinh Kim, Kim sinh Thủy)."
+        },
+        "1-3": {
+            "title": "Thủy Sinh Mộc Khí Động",
+            "rating": "neutral",
+            "summary": "Thủy dưỡng Tam Bích Mộc, vừa kích thích năng lượng hành động vừa dễ nảy sinh tranh luận nếu mất bình tĩnh.",
+            "advice": "Thêm ánh đèn vàng ấm (Hỏa) để chuyển hóa xung động thành sáng tạo."
+        },
+        "1-4": {
+            "title": "Tứ Nhất Đồng Cung • Văn Xương",
+            "rating": "good",
+            "summary": "Tổ hợp kinh điển về học vấn, thi cử, nghiên cứu, viết lách và danh tiếng chuyên môn.",
+            "advice": "Rất hợp đặt bàn học, bàn làm việc sáng tạo hoặc 4 cành trúc thủy sinh."
+        },
+        "1-5": {
+            "title": "Ngũ Hoàng Khắc Thủy",
+            "rating": "bad",
+            "summary": "Ngũ Hoàng Thổ áp chế Nhất Bạch Thủy, dễ gây trở ngại kế hoạch hoặc ảnh hưởng thể lực vùng thận/tai.",
+            "advice": "Giữ yên tĩnh, dùng vật kim loại trắng/đồng để tiết Thổ dưỡng Thủy."
+        },
+        "1-6": {
+            "title": "Kim Thủy Tương Sinh • Quan Lộc",
+            "rating": "good",
+            "summary": "Lục Bạch Kim sinh Nhất Bạch Thủy — tổ hợp quý nhân, thăng tiến, trí tuệ sắc bén và cơ hội công tác xa.",
+            "advice": "Tận dụng để gặp đối tác, xử lý hồ sơ quan trọng; giữ gọn gàng, sáng rõ."
+        },
+        "1-7": {
+            "title": "Kim Thủy Đa Tình",
+            "rating": "neutral",
+            "summary": "Thất Xích sinh Nhất Bạch tăng sức hút giao tiếp nhưng khi thất vận dễ vướng lời ra tiếng vào.",
+            "advice": "Giữ lời nói chừng mực, rõ ràng giấy tờ; dùng cây xanh nhỏ điều hòa."
+        },
+        "1-8": {
+            "title": "Thổ Thủy Tương Chế",
+            "rating": "neutral",
+            "summary": "Bát Bạch Thổ khắc Nhất Bạch Thủy, lợi tích lũy ổn định nhưng dễ chậm nhịp nếu thiếu linh hoạt.",
+            "advice": "Bổ sung sắc trắng hoặc kim loại nhẹ để thông quan giữa Thổ và Thủy."
+        },
+        "1-9": {
+            "title": "Thủy Hỏa Ký Tế • Hợp Thập",
+            "rating": "good",
+            "summary": "1 + 9 thành Hợp Thập, kết hợp Tiến Khí (1) và Đương Vận (9) tạo bước đột phá lớn về danh tiếng và tài lộc.",
+            "advice": "Đặt thêm cây xanh lá tròn (Mộc thông quan Thủy–Hỏa) để cân bằng và kích hoạt tối đa."
+        },
+
+        "2-1": {
+            "title": "Thổ Chế Thủy",
+            "rating": "bad",
+            "summary": "Nhị Hắc chủ vị chế khắc Nhất Bạch, dễ gây nặng nề tinh thần hoặc trở ngại nhỏ trong quan hệ.",
+            "advice": "Đặt vật kim loại sáng màu, giữ khô ráo và thoáng khí."
+        },
+        "2-2": {
+            "title": "Nhị Hắc Phục Ngâm",
+            "rating": "bad",
+            "summary": "Hai sao Thổ tụ hội, dễ trì trệ sức khỏe, ngủ kém hoặc tích tụ căng thẳng nếu đặt phòng ngủ hay động thổ.",
+            "advice": "Giữ tĩnh, tránh sửa chữa; ưu tiên màu trắng/bạc và vật dụng bằng đồng/inox."
+        },
+        "2-3": {
+            "title": "Đấu Ngưu Sát",
+            "rating": "bad",
+            "summary": "Tam Bích Mộc khắc Nhị Hắc Thổ — tổ hợp kinh điển dễ sinh cãi vã, tranh chấp quyền lợi trong nhà hoặc công sở.",
+            "advice": "Dùng ánh đèn ấm hoặc điểm nhấn đỏ dịu (Hỏa thông quan Mộc–Thổ), tránh cây lớn."
+        },
+        "2-4": {
+            "title": "Mộc Khắc Khôn Thổ",
+            "rating": "bad",
+            "summary": "Tứ Lục Mộc khắc Nhị Hắc Thổ, dễ phát sinh bất đồng giữa các thế hệ hoặc mệt mỏi vì suy nghĩ nhiều.",
+            "advice": "Bổ sung ánh sáng ấm áp, hạn chế sắp xếp đồ đạc bừa bộn."
+        },
+        "2-5": {
+            "title": "Nhị Ngũ Giao Gia • Đại Kỵ",
+            "rating": "bad",
+            "summary": "Hai hung tinh hành Thổ hội tụ — tổ hợp cần đề phòng cao nhất về sức khỏe, tai nạn vặt và hao tổn.",
+            "advice": "Tuyệt đối không động thổ hay kê giường ở đây; dùng kim loại trắng/đồng và giữ hoàn toàn yên tĩnh."
+        },
+        "2-6": {
+            "title": "Thổ Sinh Kim • Tích Lũy",
+            "rating": "good",
+            "summary": "Nhị Hắc Thổ sinh Lục Bạch Kim, hỗ trợ tốt cho tích lũy bất động sản, tiết kiệm và kỷ luật quản lý.",
+            "advice": "Giữ ngăn nắp, tránh ẩm thấp; hợp màu trắng, kem và ánh kim."
+        },
+        "2-7": {
+            "title": "Hậu Thiên Hỏa • Thổ Sinh Kim",
+            "rating": "neutral",
+            "summary": "2–7 hợp hóa Hỏa theo Hà Đồ, tăng tốc giao dịch nhưng dễ sinh nóng vội và tranh cãi nhỏ.",
+            "advice": "Chú ý an toàn điện lửa và giữ tông màu trung tính, mát mắt."
+        },
+        "2-8": {
+            "title": "Song Thổ Vượng Điền",
+            "rating": "good",
+            "summary": "Nhị Hắc gặp Bát Bạch tạo sự vững chãi về điền sản và tài chính lâu dài, tuy nhiên cần giữ thông thoáng.",
+            "advice": "Hợp lưu trữ tài sản bền vững; thêm chút kim loại sáng để khí lưu thông."
+        },
+        "2-9": {
+            "title": "Hỏa Sinh Thổ • Bùng Nổ",
+            "rating": "neutral",
+            "summary": "Cửu Tử Đương Vận sinh Nhị Hắc vừa kích hoạt cơ hội tài sản nhanh vừa dễ làm tăng tính nóng nảy, huyết áp.",
+            "advice": "Giữ mát mẻ, dùng thêm sắc trắng hoặc xám sáng để cân bằng Hỏa–Thổ."
+        },
+
+        "3-1": {
+            "title": "Mộc Được Thủy Dưỡng",
+            "rating": "neutral",
+            "summary": "Tam Bích được Nhất Bạch sinh trợ: đầu óc nhạy bén, làm việc nhanh nhưng cần kiểm soát sự bốc đồng.",
+            "advice": "Định hướng vào việc sáng tạo, tránh tranh luận hơn thua."
+        },
+        "3-2": {
+            "title": "Đấu Ngưu Sát",
+            "rating": "bad",
+            "summary": "Mộc khắc Thổ mạnh dễ gây bất hòa, căng thẳng lời nói hoặc tranh chấp thủ tục.",
+            "advice": "Bật đèn ánh sáng vàng ấm và dùng điểm nhấn màu đỏ/hồng để hóa giải."
+        },
+        "3-3": {
+            "title": "Song Mộc Tranh Đấu",
+            "rating": "bad",
+            "summary": "Hai sao Tam Bích tụ hội khiến khí quá động, dễ nổi nóng, hấp tấp hoặc gặp trục trặc pháp lý nhỏ.",
+            "advice": "Tăng ánh sáng ấm áp, tránh tiếng ồn và giữ thái độ mềm mỏng khi đàm phán."
+        },
+        "3-4": {
+            "title": "Bích Lục Phong Sát",
+            "rating": "neutral",
+            "summary": "Tam Bích gặp Tứ Lục tăng mạnh Mộc khí, dễ bồn chồn, mất tập trung hoặc phân tán năng lượng.",
+            "advice": "Dùng đèn ấm màu vàng cam để tiết Mộc khí và giữ sự tập trung."
+        },
+        "3-5": {
+            "title": "Mộc Khắc Ngũ Hoàng",
+            "rating": "bad",
+            "summary": "Tam Bích kích động Ngũ Hoàng đại sát, dễ phát sinh rắc rối bất ngờ về sức khỏe hoặc công việc.",
+            "advice": "Tuyệt đối giữ yên tĩnh, không sửa chữa; hóa giải bằng ánh sáng nhẹ và vật kim loại."
+        },
+        "3-6": {
+            "title": "Kim Khắc Mộc",
+            "rating": "bad",
+            "summary": "Lục Bạch Kim chặt Tam Bích Mộc, dễ đau nhức chân tay, áp lực từ cấp trên hoặc va chạm cứng rắn.",
+            "advice": "Đặt bình nước sạch hoặc dùng tông xanh dương (Thủy thông quan Kim–Mộc)."
+        },
+        "3-7": {
+            "title": "Xuyên Tâm Sát",
+            "rating": "bad",
+            "summary": "Thất Xích Kim khắc Tam Bích Mộc mạnh, cảnh báo khẩu thiệt, mất mát đồ đạc nhỏ hoặc chấn thương nhẹ.",
+            "advice": "Dùng bình nước tĩnh màu xanh/đen để hóa giải; cẩn thận hợp đồng và vật sắc nhọn."
+        },
+        "3-8": {
+            "title": "Mộc Khắc Cấn Thổ",
+            "rating": "bad",
+            "summary": "Tam Bích khắc Bát Bạch dễ gây áp lực tài chính ngắn hạn hoặc ảnh hưởng sức khỏe người nhỏ tuổi.",
+            "advice": "Dùng ánh đèn vàng ấm hoặc điểm nhấn đỏ dịu để chuyển Mộc sinh Hỏa, Hỏa sinh Thổ."
+        },
+        "3-9": {
+            "title": "Mộc Hỏa Thông Minh",
+            "rating": "good",
+            "summary": "Tam Bích sinh Cửu Tử Đương Vận — biến tính động thành sáng kiến đột phá, danh tiếng và cơ hội mới.",
+            "advice": "Rất hợp triển khai ý tưởng sáng tạo, truyền thông; nhớ giữ nhịp nghỉ hợp lý."
+        },
+
+        "4-1": {
+            "title": "Đồng Cung Văn Xương",
+            "rating": "good",
+            "summary": "Nhất Bạch Thủy sinh Tứ Lục Mộc, thúc đẩy mạnh học vấn, thi cử, sáng tác và nhân duyên tốt đẹp.",
+            "advice": "Lý tưởng cho bàn học, góc nghiên cứu và làm việc trí óc."
+        },
+        "4-2": {
+            "title": "Phong Địa Tương Khắc",
+            "rating": "bad",
+            "summary": "Tứ Lục Mộc khắc Nhị Hắc Thổ, dễ phát sinh hiểu lầm trong gia đình hoặc tiêu hóa kém.",
+            "advice": "Thêm ánh sáng ấm và giữ không gian gọn gàng, sạch sẽ."
+        },
+        "4-3": {
+            "title": "Mộc Khí Quá Vượng",
+            "rating": "neutral",
+            "summary": "Song Mộc hội tụ tạo nhiều ý tưởng nhưng dễ thiếu kiên nhẫn và nảy sinh tranh luận.",
+            "advice": "Dùng đèn vàng ấm làm dịu năng lượng, tập trung làm dứt điểm từng việc."
+        },
+        "4-4": {
+            "title": "Song Mộc Văn Xương",
+            "rating": "good",
+            "summary": "Tứ Lục hội Tứ Lục rất lợi cho học thuật, nghệ thuật, du lịch và xây dựng hình ảnh cá nhân.",
+            "advice": "Giữ bàn làm việc ngăn nắp, tránh để giấy tờ chất đống gây rối tâm trí."
+        },
+        "4-5": {
+            "title": "Tốn Mộc Phạm Ngũ Hoàng",
+            "rating": "bad",
+            "summary": "Tứ Lục khắc Ngũ Hoàng, cần cẩn trọng khi ra quyết định tài chính lớn hoặc sức khỏe da/dạ dày.",
+            "advice": "Giữ tĩnh, không khoan đục; dùng gam trắng/ánh kim tiết bớt Thổ sát."
+        },
+        "4-6": {
+            "title": "Kim Khắc Văn Khúc",
+            "rating": "neutral",
+            "summary": "Lục Bạch Kim chế Tứ Lục Mộc, dễ tạo áp lực kỷ luật cao khiến tư duy sáng tạo bị gò bó.",
+            "advice": "Đặt ly nước sạch hoặc màu xanh dương làm cầu nối Kim–Thủy–Mộc."
+        },
+        "4-7": {
+            "title": "Đao Kiếm Sát Khí",
+            "rating": "bad",
+            "summary": "Thất Xích Kim khắc Tứ Lục Mộc dễ sinh lời nói sắc bén làm tổn thương quan hệ hoặc tranh cãi cảm xúc.",
+            "advice": "Đặt nước tĩnh, dùng sắc xanh lam dịu và giữ giao tiếp ôn hòa."
+        },
+        "4-8": {
+            "title": "Mộc Chế Sơn Thổ",
+            "rating": "neutral",
+            "summary": "Tứ Lục khắc Bát Bạch, công việc có tiến triển nhưng cần kiên trì vượt qua trở ngại ban đầu.",
+            "advice": "Thêm ánh đèn ấm áp (Hỏa) để thông quan Mộc–Hỏa–Thổ."
+        },
+        "4-9": {
+            "title": "Mộc Hỏa Văn Minh • Đại Cát",
+            "rating": "good",
+            "summary": "Tứ Lục sinh Cửu Tử Đương Vận — cực kỳ rực rỡ cho danh vọng, thi cử, truyền thông và hỷ sự Vận 9.",
+            "advice": "Ưu tiên ngồi làm việc, tiếp khách hoặc đặt cây xanh khỏe mạnh để đón vượng khí."
+        },
+
+        "5-1": {
+            "title": "Hoàng Thổ Áp Thủy",
+            "rating": "bad",
+            "summary": "Ngũ Hoàng chế Nhất Bạch, dễ gây trắc trở công việc hoặc mệt mỏi nếu khu vực này quá ồn ào.",
+            "advice": "Giữ yên tĩnh, dùng sắc trắng/kim loại tròn tiết Thổ sinh Thủy."
+        },
+        "5-2": {
+            "title": "Ngũ Nhị Giao Gia • Đại Kỵ",
+            "rating": "bad",
+            "summary": "Hai hung tinh hành Thổ hội tụ, rủi ro cao nhất về sức khỏe và trục trặc ngoài ý muốn khi động thổ.",
+            "advice": "Tuyệt đối tránh sửa chữa, tiếng ồn; đặt vật kim loại trắng/đồng hóa giải."
+        },
+        "5-3": {
+            "title": "Mộc Kích Ngũ Hoàng",
+            "rating": "bad",
+            "summary": "Tam Bích chạm Ngũ Hoàng dễ bùng phát xung đột, nóng nảy hoặc hao tốn do quyết định vội.",
+            "advice": "Giữ tĩnh lặng, không đặt cây lớn hay đồ rung động; dùng màu trắng/xám bạc."
+        },
+        "5-4": {
+            "title": "Phong Động Hoàng Sát",
+            "rating": "bad",
+            "summary": "Tứ Lục khắc Ngũ Hoàng, cần thận trọng với giấy tờ, đầu tư cảm tính và sức khỏe tiêu hóa.",
+            "advice": "Hạn chế xáo trộn không gian; ưu tiên tông màu sáng sạch, vật liệu kim loại."
+        },
+        "5-5": {
+            "title": "Ngũ Hoàng Trùng Phùng",
+            "rating": "bad",
+            "summary": "Song Ngũ Hoàng hội tụ, sát khí cực mạnh — nguyên tắc vàng là bất động và hóa giải bằng Kim khí.",
+            "advice": "Không khoan đục, không dùng màu đỏ rực; giữ yên tĩnh tuyệt đối cùng tông trắng/bạc."
+        },
+        "5-6": {
+            "title": "Thổ Sinh Càn Kim",
+            "rating": "neutral",
+            "summary": "Lục Bạch Kim tiết giảm phần lớn sát khí của Ngũ Hoàng, chuyển áp lực thành kỷ luật nhưng vẫn cần thận trọng.",
+            "advice": "Giữ gọn gàng, tránh căng thẳng đầu óc kéo dài; hợp màu trắng và xám."
+        },
+        "5-7": {
+            "title": "Tử Hoàng Độc Dược",
+            "rating": "bad",
+            "summary": "Ngũ Hoàng sinh Thất Xích thất vận dễ gây rắc rối miệng tiếng, ăn uống kém an toàn hoặc hao tài.",
+            "advice": "Đặt bình nước tĩnh và giữ sạch sẽ; tránh tranh cãi và ăn uống thiếu điều độ."
+        },
+        "5-8": {
+            "title": "Thổ Tụ Chứa Sát",
+            "rating": "bad",
+            "summary": "Bát Bạch gặp Ngũ Hoàng khiến Thổ khí quá nặng, dễ đau nhức xương khớp hoặc chậm luân chuyển dòng tiền.",
+            "advice": "Dùng vật kim loại sáng màu hoặc chuông gió nhẹ để tiết bớt Thổ khí."
+        },
+        "5-9": {
+            "title": "Tử Hoàng Độc Hỏa",
+            "rating": "bad",
+            "summary": "Cửu Tử Hỏa sinh vượng Ngũ Hoàng Thổ sát — dễ nóng nảy, mắt/tim mệt hoặc trục trặc bất ngờ dù Vận 9.",
+            "advice": "Hạn chế màu đỏ gắt và nhiệt độ cao; dùng sắc trắng, xám bạc hoặc kim loại để tiết Thổ."
+        },
+
+        "6-1": {
+            "title": "Kim Bạch Sinh Thủy • Quý Nhân",
+            "rating": "good",
+            "summary": "Lục Bạch sinh Nhất Bạch: rất cát cho chức vụ, trí tuệ, tài chính và gặp người dẫn đường đắc lực.",
+            "advice": "Hợp đặt bàn làm việc, xử lý kế hoạch dài hạn; giữ sáng sủa và tinh gọn."
+        },
+        "6-2": {
+            "title": "Thổ Dưỡng Càn Kim",
+            "rating": "good",
+            "summary": "Nhị Hắc sinh Lục Bạch giúp công việc chắc chắn, tích lũy tài sản ổn định; lưu ý chăm sóc sức khỏe.",
+            "advice": "Giữ không gian khô thoáng, gọn gàng với tông trắng hoặc be nhạt."
+        },
+        "6-3": {
+            "title": "Kim Chế Chấn Mộc",
+            "rating": "bad",
+            "summary": "Lục Bạch khắc Tam Bích dễ sinh cứng nhắc trong giao tiếp, áp lực quyền lực hoặc va chạm nhỏ.",
+            "advice": "Thêm bình nước sạch màu xanh dương để thông quan Kim–Thủy–Mộc."
+        },
+        "6-4": {
+            "title": "Kim Khắc Tốn Mộc",
+            "rating": "neutral",
+            "summary": "Kỷ luật của Lục Bạch gặp nét sáng tạo của Tứ Lục — dễ xung khắc nếu thiếu sự linh hoạt.",
+            "advice": "Đặt cốc nước sạch hoặc màu xanh lam nhẹ trên bàn để cân bằng."
+        },
+        "6-5": {
+            "title": "Kim Tiết Hoàng Sát",
+            "rating": "neutral",
+            "summary": "Lục Bạch giúp xả bớt sát khí Ngũ Hoàng nhưng vẫn dễ gây mệt mỏi thần kinh nếu làm việc quá sức.",
+            "advice": "Tránh động thổ, duy trì sự ngăn nắp và ngủ nghỉ điều độ."
+        },
+        "6-6": {
+            "title": "Song Kim Uy Quyền",
+            "rating": "good",
+            "summary": "Lục Bạch hội Lục Bạch tăng mạnh tính tổ chức, uy tín và năng lực thực thi; chú ý tránh quá khắt khe.",
+            "advice": "Giữ sạch gọn, thêm chút nước sạch hoặc xanh dương để làm mềm Kim khí."
+        },
+        "6-7": {
+            "title": "Giao Kiếm Sát",
+            "rating": "bad",
+            "summary": "Lục Bạch gặp Thất Xích tạo Song Kim tranh đấu — tổ hợp kinh điển về tranh chấp, cạnh tranh gay gắt.",
+            "advice": "Đặt bình nước tĩnh hoặc sắc xanh lam/đen (Thủy tiết Kim); tránh đồ kim loại sắc."
+        },
+        "6-8": {
+            "title": "Phú Quý Song Toàn",
+            "rating": "good",
+            "summary": "Bát Bạch Thổ sinh Lục Bạch Kim — đại cát cho tài lộc bền vững, sự nghiệp thăng tiến và uy tín.",
+            "advice": "Tận dụng làm vị trí làm việc hoặc lưu trữ tài chính; hợp tông kem, vàng nhạt và trắng."
+        },
+        "6-9": {
+            "title": "Hỏa Thiêu Thiên Môn",
+            "rating": "bad",
+            "summary": "Cửu Tử Hỏa khắc Lục Bạch Kim — dễ gây áp lực lên người trụ cột, đau đầu hoặc mâu thuẫn thế hệ.",
+            "advice": "Dùng gốm sứ màu vàng đất/be (Thổ thông quan Hỏa–Kim) để hóa giải êm đẹp."
+        },
+
+        "7-1": {
+            "title": "Kim Thủy Đào Hoa",
+            "rating": "neutral",
+            "summary": "Thất Xích sinh Nhất Bạch giúp ăn nói khéo léo, tăng sức hút nhưng cần giữ ranh giới rõ ràng trong quan hệ.",
+            "advice": "Dùng cây xanh nhỏ hoặc tông xanh dương nhạt để thanh lọc năng lượng."
+        },
+        "7-2": {
+            "title": "Hợp Hóa Hỏa Khí",
+            "rating": "neutral",
+            "summary": "Nhị Hắc sinh Thất Xích có thể tạo cơ hội thương mại nhanh nhưng dễ kèm tranh luận hoặc tốn kém vặt.",
+            "advice": "Kiểm tra kỹ hóa đơn, thiết bị điện và giữ tông màu dịu mắt."
+        },
+        "7-3": {
+            "title": "Xuyên Tâm Tranh Chấp",
+            "rating": "bad",
+            "summary": "Thất Xích Kim khắc Tam Bích Mộc, dễ vướng khẩu thiệt, bất đồng quan điểm hoặc trầy xước nhỏ.",
+            "advice": "Đặt bình nước tĩnh (Thủy) để hòa giải Kim–Mộc; hạn chế tranh cãi nóng vội."
+        },
+        "7-4": {
+            "title": "Kim Chế Tốn Mộc",
+            "rating": "bad",
+            "summary": "Thất Xích khắc Tứ Lục dễ sinh hiểu lầm cảm xúc hoặc lời nói vô tình làm mất lòng người thân.",
+            "advice": "Dùng sắc xanh dương, nước sạch và giữ thái độ lắng nghe."
+        },
+        "7-5": {
+            "title": "Thổ Sát Sinh Phá Quân",
+            "rating": "bad",
+            "summary": "Ngũ Hoàng nuôi Thất Xích thất vận, cần đề phòng hao tài, trục trặc sức khỏe hoặc lời đồn bất lợi.",
+            "advice": "Giữ yên tĩnh, đặt nước tĩnh tông xanh đen và tránh quyết định tài chính vội vàng."
+        },
+        "7-6": {
+            "title": "Giao Kiếm Cạnh Tranh",
+            "rating": "bad",
+            "summary": "Song Kim chạm nhau dễ sinh cạnh tranh gắt gao, va chạm xe cộ nhỏ hoặc bất đồng công việc.",
+            "advice": "Hóa giải bằng bình nước tĩnh hoặc điểm nhấn xanh lam/đen (Thủy tiết Kim)."
+        },
+        "7-7": {
+            "title": "Song Kim Phá Quân",
+            "rating": "bad",
+            "summary": "Hai sao Thất Xích gặp nhau dễ gây khẩu thiệt, thất thoát nhỏ hoặc căng thẳng tài chính.",
+            "advice": "Đặt nước tĩnh, giữ kín đáo kế hoạch và rà soát kỹ các cam kết."
+        },
+        "7-8": {
+            "title": "Thổ Sinh Đoài Kim",
+            "rating": "good",
+            "summary": "Bát Bạch Thổ trung hòa và sinh trợ Thất Xích, thuận lợi cho bán hàng, tư vấn và giao dịch nhỏ.",
+            "advice": "Giữ sáng sủa, phối màu be nhạt kết hợp xanh dương nhẹ để bền vững."
+        },
+        "7-9": {
+            "title": "Hỏa Luyện Kim • Cẩn Trọng",
+            "rating": "neutral",
+            "summary": "Cửu Tử Hỏa khắc Thất Xích Kim vừa giúp bứt phá doanh số vừa dễ gây nóng nảy, hao hụt nếu vội vàng.",
+            "advice": "Dùng gốm sứ tông vàng đất/be (Thổ thông quan Hỏa–Kim) để giữ sự điềm tĩnh."
+        },
+
+        "8-1": {
+            "title": "Trung Nam Thổ Thủy",
+            "rating": "neutral",
+            "summary": "Bát Bạch Thổ khắc Nhất Bạch Thủy, nền tảng vững nhưng dễ chậm cơ hội nếu quá bảo thủ.",
+            "advice": "Thêm sắc trắng hoặc vật kim loại nhẹ để thông quan Thổ–Kim–Thủy."
+        },
+        "8-2": {
+            "title": "Song Thổ Điền Trạch",
+            "rating": "good",
+            "summary": "Hai sao Thổ hội tụ giúp tích sản chắc chắn, phù hợp chuyện đất đai nhưng cần tránh sự trì trệ.",
+            "advice": "Giữ thông thoáng, sạch sẽ và điểm xuyết sắc trắng/xám sáng."
+        },
+        "8-3": {
+            "title": "Mộc Khắc Cấn Sơn",
+            "rating": "bad",
+            "summary": "Tam Bích khắc Bát Bạch dễ gây áp lực dòng tiền hoặc xao nhãng học tập của trẻ nhỏ.",
+            "advice": "Thắp đèn ánh sáng vàng ấm (Hỏa thông quan Mộc–Thổ)."
+        },
+        "8-4": {
+            "title": "Tốn Mộc Chế Cấn Thổ",
+            "rating": "neutral",
+            "summary": "Tứ Lục khắc Bát Bạch khiến kế hoạch tài chính ban đầu hơi chậm trước khi ổn định.",
+            "advice": "Dùng ánh sáng ấm hoặc sắc đỏ/cam dịu để điều hòa."
+        },
+        "8-5": {
+            "title": "Thổ Sát Tụ Hội",
+            "rating": "bad",
+            "summary": "Ngũ Hoàng lấn át Bát Bạch, tránh sửa chữa mạnh tay và lưu ý sức khỏe cơ xương khớp.",
+            "advice": "Giữ yên tĩnh, dùng vật kim loại trắng/đồng để tiết Thổ sát."
+        },
+        "8-6": {
+            "title": "Văn Võ Song Toàn • Đại Cát",
+            "rating": "good",
+            "summary": "Bát Bạch Thổ sinh Lục Bạch Kim — rất vượng cho sự nghiệp, tích lũy tài sản và danh tiếng vững chắc.",
+            "advice": "Giữ sạch thoáng, rất hợp đặt bàn làm việc hoặc góc quản lý tài chính."
+        },
+        "8-7": {
+            "title": "Thổ Sinh Kim Hài Hòa",
+            "rating": "good",
+            "summary": "Bát Bạch dưỡng Thất Xích giúp hoạt ngôn, dễ chốt giao dịch và mở rộng khách hàng.",
+            "advice": "Giữ gọn gàng, phối tông màu kem và trắng thanh lịch."
+        },
+        "8-8": {
+            "title": "Song Bát Chính Tài",
+            "rating": "good",
+            "summary": "Hai sao Bát Bạch hội tụ mang lại sự ổn định cao về tài chính, tích lũy và gia đạo an hòa.",
+            "advice": "Duy trì ánh sáng ấm và không gian gọn gàng để giữ sinh khí."
+        },
+        "8-9": {
+            "title": "Hỏa Thổ Tương Sinh • Vượng Tài Hỷ Sự",
+            "rating": "good",
+            "summary": "Cửu Tử Đương Vận sinh Bát Bạch — một trong những tổ hợp cát lành nhất Vận 9 về tài lộc, mua nhà và hỷ sự.",
+            "advice": "Mở thoáng ánh sáng tự nhiên, dùng đèn ấm hoặc gốm sứ để kích hoạt mạnh vượng khí."
+        },
+
+        "9-1": {
+            "title": "Hợp Thập Thủy Hỏa • Đại Cát",
+            "rating": "good",
+            "summary": "Cửu Tử Đương Vận gặp Nhất Bạch Tiến Khí tạo thành Hợp Thập (10) — cực kỳ lợi cho bứt phá sự nghiệp và danh tiếng.",
+            "advice": "Đặt cây xanh lá tròn (Mộc) ở vị trí này để thông quan Thủy–Hỏa hoàn hảo."
+        },
+        "9-2": {
+            "title": "Hỏa Sinh Khôn Thổ",
+            "rating": "neutral",
+            "summary": "Cửu Tử sinh Nhị Hắc giúp có lộc về bất động sản nhưng cũng dễ làm tăng nhiệt tính và áp lực sức khỏe.",
+            "advice": "Giữ thoáng mát, phối sắc trắng/xám sáng để tiết Thổ nhẹ nhàng."
+        },
+        "9-3": {
+            "title": "Mộc Hỏa Tương Sinh • Sáng Tạo",
+            "rating": "good",
+            "summary": "Tam Bích sinh Cửu Tử Đương Vận chuyển hóa sức mạnh hành động thành thành tựu rõ rệt và uy tín.",
+            "advice": "Rất hợp khởi chạy dự án mới, sáng tạo nội dung; giữ nhịp sinh hoạt điều độ."
+        },
+        "9-4": {
+            "title": "Mộc Hỏa Thông Minh • Danh Vọng",
+            "rating": "good",
+            "summary": "Tứ Lục Văn Xương sinh Cửu Tử Đương Vận — cực cát cho học hành, truyền thông, nghệ thuật và hỷ tín.",
+            "advice": "Đặt bàn làm việc, sách vở hoặc 1 chậu cây xanh tươi tốt để đón trọn sinh khí."
+        },
+        "9-5": {
+            "title": "Hỏa Sinh Ngũ Hoàng • Cẩn Trọng",
+            "rating": "bad",
+            "summary": "Cửu Tử Hỏa tiếp thêm lực cho Ngũ Hoàng Thổ sát — tuyệt đối không động thổ, tránh lửa và tiếng ồn.",
+            "advice": "Giữ yên tĩnh, giảm sắc đỏ, bổ sung màu trắng/xám bạc và vật kim loại hóa giải."
+        },
+        "9-6": {
+            "title": "Hỏa Khắc Càn Kim",
+            "rating": "bad",
+            "summary": "Cửu Tử Hỏa khắc Lục Bạch Kim dễ gây áp lực cho lãnh đạo/chủ nhà, nóng nảy hoặc mỏi mắt, đau đầu.",
+            "advice": "Đặt đồ gốm sứ màu vàng đất/be (Thổ) để chuyển Hỏa sinh Thổ, Thổ sinh Kim."
+        },
+        "9-7": {
+            "title": "Hỏa Khắc Đoài Kim",
+            "rating": "neutral",
+            "summary": "Cửu Tử khắc Thất Xích mang lại sức hút nhanh nhưng dễ sinh lời nói sắc bén hoặc chi tiêu cảm hứng.",
+            "advice": "Dùng gốm sứ tông be/vàng nhạt điều hòa, kiểm soát chi tiêu và lời nói."
+        },
+        "9-8": {
+            "title": "Hỏa Thổ Vượng Tài • Đại Cát",
+            "rating": "good",
+            "summary": "Cửu Tử Đương Vận sinh Bát Bạch Chính Tài — cực vượng về tiền bạc bền vững, thăng chức và niềm vui gia đình.",
+            "advice": "Ưu tiên làm không gian sinh hoạt chính, giữ sáng sủa với ánh đèn ấm."
+        },
+        "9-9": {
+            "title": "Song Cửu Đương Vận • Cực Vượng",
+            "rating": "good",
+            "summary": "Hai sao Cửu Tử hội tụ trong Vận 9 mang đến năng lượng bứt phá đỉnh cao về danh vọng, tài lộc và hỷ khánh.",
+            "advice": "Mở thoáng ánh sáng, đặt cây xanh lá tròn; tránh quá nhiều đồ vật gây nóng bức hoặc dễ cháy."
+        }
+    }
+}
