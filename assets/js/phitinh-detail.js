@@ -325,13 +325,12 @@
             natureEl.className = `pt-pill ${star.nature === "good" ? "pt-pill--accent" : "pt-pill--warn"}`;
         }
 
-        // Thẻ bài .svg động
-        const cardObj = document.getElementById("ptd-card-object");
-        const cardFallback = document.getElementById("ptd-card-fallback");
-        if (cardObj) {
-            cardObj.setAttribute("data", star.cardSvg);
-            cardObj.setAttribute("aria-label", `Thẻ bài động ${star.fullName}`);
+        const cardImg = document.getElementById("ptd-card-img");
+        if (cardImg) {
+            cardImg.src = star.cardSvg;
+            cardImg.alt = `Thẻ bài động ${star.fullName}`;
         }
+
         if (cardFallback) {
             cardFallback.src = star.cardSvg;
             cardFallback.alt = star.fullName;
@@ -412,11 +411,7 @@
         setText("ptd-lightbox-badge", `${pad(star.num)}/09 • ${star.hanzi} • Hành ${star.elementVn}`);
         setText("ptd-lightbox-title", star.fullName);
 
-        frame.innerHTML = `
-            <object type="image/svg+xml" data="${escapeHtml(star.cardSvg)}" aria-label="${escapeHtml(star.fullName)}">
-                <img src="${escapeHtml(star.cardSvg)}" alt="${escapeHtml(star.fullName)}" />
-            </object>
-        `;
+        frame.innerHTML = `<img src="${escapeHtml(star.cardSvg)}" alt="Thẻ bài động ${escapeHtml(star.fullName)}" decoding="async" />`;
 
         window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "ptd-lightbox-modal" } }));
         modal.hidden = false;

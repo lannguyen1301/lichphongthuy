@@ -35,8 +35,65 @@
     <url>
         <loc>https://lichphongthuy.vn/utilities.html</loc>
         <lastmod>2026-12-20</lastmod>
-    </url><url>
+    <!-- Huyền Không Phi Tinh (Trang chính + 9 Sao chi tiết) -->
+    <url>
         <loc>https://lichphongthuy.vn/phitinh.html</loc>
         <lastmod>2026-12-20</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=1</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=2</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=3</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=4</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=5</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=6</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=7</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=8</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://lichphongthuy.vn/phitinh-detail.html?star=9</loc>
+        <lastmod>2026-12-20</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
     </url>
 </urlset>

@@ -2511,7 +2511,6 @@ strong {
 .header--scrolled .header__container {
   box-shadow: 0 1rem 2.8rem var(--shadow-color);
   border-color: var(--primary-color);
-  backdrop-filter: blur(10px);
 }
 .header__left, .header__right {
   gap: 1.2rem;
@@ -3100,10 +3099,14 @@ body[data-page=signup] .header__auth-register[data-auth-link=signup] {
   }
 }
 
-html.is-mobile-overlay-open,
-body.is-mobile-overlay-open {
+html.is-mobile-overlay-open {
   overflow: hidden !important;
   overscroll-behavior: none;
+}
+html.is-mobile-overlay-open .header.header--hidden {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .footer {
@@ -13607,12 +13610,12 @@ body.is-share-sheet-open {
     left: 1.2rem;
     right: 1.2rem;
     top: auto;
-    bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    bottom: max(1.2rem, env(safe-area-inset-bottom, 0px));
     width: auto;
-    max-height: 75dvh;
+    max-height: 68dvh;
     overflow-y: auto;
     z-index: 1250;
-    box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.35);
+    box-shadow: 0 1.6rem 4rem rgba(0, 0, 0, 0.28), 0 0 0 100vmax rgba(15, 23, 42, 0.45);
   }
 }
 .bento-ctrl__head {
@@ -32818,6 +32821,69 @@ body.is-pt-modal-open {
   .pt-quick-card,
   .pt-star-card {
     transition-duration: 0.01ms !important;
+  }
+}
+@media (max-width: 575.98px) {
+  .pt-star-showcase {
+    gap: 1.2rem;
+  }
+  .pt-star-showcase__frame {
+    max-width: 23rem;
+  }
+  .pt-modal__foot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .pt-modal__foot .pt-btn {
+    height: 4rem;
+    font-size: 1.24rem;
+  }
+  .pt-modal__foot .pt-btn--primary {
+    grid-column: 1/-1;
+  }
+}
+@media (hover: none) {
+  .pt-star-showcase__frame object,
+  .ptd-card-stage object {
+    pointer-events: none;
+  }
+}
+.pt-star-showcase__frame {
+  position: relative;
+  background-color: #09101e;
+  color-scheme: dark;
+}
+.pt-star-showcase__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.pt-star-showcase__img.is-current {
+  opacity: 1;
+  z-index: 2;
+}
+
+.pt-btn,
+.pt-star-card,
+.pt-cell,
+.pt-quick-card {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+  .pt-btn--ghost:hover {
+    border-color: var(--border-color);
+    color: var(--text-color);
+  }
+  .pt-btn--ghost:active {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
   }
 }
 .ptd-page {

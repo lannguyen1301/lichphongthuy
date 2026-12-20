@@ -1,8 +1,14 @@
 User-agent: *
 Allow: /
+Allow: /api/
+Allow: /assets/
+Allow: /templates/
 
-Disallow: /profile.html
+# Không index mã nguồn SCSS và các trang tài khoản cá nhân
+Disallow: /scss/
 Disallow: /sign-in.html
 Disallow: /sign-up.html
+Disallow: /profile.html
 
+# Khai báo Sitemap chính
 Sitemap: https://lichphongthuy.vn/sitemap.xml

@@ -869,11 +869,55 @@
         openModalById("pt-palace-modal");
     };
 
+    const preloadedSvgs = new Set();
+    const preloadStarSvg = (starNum) => {
+        const star = getStarData(window.PhiTinhEngine.normStar(starNum));
+        if (!star?.cardSvg || preloadedSvgs.has(star.cardSvg)) return;
+        preloadedSvgs.add(star.cardSvg);
+        const img = new Image();
+        img.decoding = "async";
+        img.src = star.cardSvg;
+    };
+
+    const swapCardImageSmooth = (frameEl, src, alt) => {
+        if (!frameEl) return;
+        const currentImg = frameEl.querySelector("img.is-current");
+        if (currentImg && currentImg.getAttribute("src") === src) return;
+
+        const nextImg = document.createElement("img");
+        nextImg.src = src;
+        nextImg.alt = alt;
+        nextImg.decoding = "async";
+        nextImg.className = "pt-star-showcase__img";
+
+        const finishSwap = () => {
+            // Bỏ qua nếu người dùng đã bấm nhanh sang lá khác trước khi lá này tải xong
+            if (frameEl.dataset.pendingSrc !== src) return;
+            frameEl.appendChild(nextImg);
+            requestAnimationFrame(() => {
+                nextImg.classList.add("is-current");
+                if (currentImg) {
+                    setTimeout(() => currentImg.remove(), 220);
+                }
+            });
+        };
+
+        frameEl.dataset.pendingSrc = src;
+        if (typeof nextImg.decode === "function") {
+            nextImg.decode().then(finishSwap).catch(finishSwap);
+        } else {
+            nextImg.onload = finishSwap;
+            nextImg.onerror = finishSwap;
+        }
+    };
+
     const openStarModal = (starNum) => {
         const num = window.PhiTinhEngine.normStar(starNum);
         activeModalStarNum = num;
         const star = getStarData(num);
         const elCls = ELEMENT_CLASS_MAP[star.element] || "";
+        const modal = document.getElementById("pt-star-modal");
+        const alreadyOpen = Boolean(modal && !modal.hidden);
 
         setText("pt-star-modal-badge", `${pad(star.num)}/09 • ${star.hanzi} • Hành ${star.elementVn}`);
         setText("pt-star-modal-title", star.fullName);
@@ -890,46 +934,56 @@
             .map((k) => `<span class="pt-pill pt-pill--accent">${escapeHtml(k)}</span>`)
             .join("");
 
-        bodyEl.innerHTML = `
-            <div class="pt-star-showcase__frame">
-                <object
-                    type="image/svg+xml"
-                    data="${escapeHtml(star.cardSvg)}"
-                    aria-label="Thẻ bài động ${escapeHtml(star.fullName)}"
-                >
-                    <img src="${escapeHtml(star.cardSvg)}" alt="${escapeHtml(star.fullName)}" />
-                </object>
+        const infoHtml = `
+            <div class="pt-star-showcase__pills">
+                <span class="pt-pill ${elCls}">
+                    <span class="pt-ico pt-ico--star-${star.num}" aria-hidden="true"></span>
+                    <span>Hành ${escapeHtml(star.elementVn)} • Quẻ ${escapeHtml(star.trigram)}</span>
+                </span>
+                <span class="pt-pill ${star.nature === "good" ? "pt-pill--accent" : "pt-pill--warn"}">
+                    <span>Vận 9: ${escapeHtml(star.period9Status)}</span>
+                </span>
             </div>
 
-            <div class="pt-star-showcase__info">
-                <div class="pt-star-showcase__pills">
-                    <span class="pt-pill ${elCls}">
-                        <span class="pt-ico pt-ico--star-${star.num}" aria-hidden="true"></span>
-                        <span>Hành ${escapeHtml(star.elementVn)} • Quẻ ${escapeHtml(star.trigram)}</span>
-                    </span>
-                    <span class="pt-pill ${star.nature === "good" ? "pt-pill--accent" : "pt-pill--warn"}">
-                        <span>Vận 9: ${escapeHtml(star.period9Status)}</span>
-                    </span>
-                </div>
+            <p class="pt-star-showcase__desc">${escapeHtml(star.shortDesc)}</p>
 
-                <p class="pt-star-showcase__desc">${escapeHtml(star.shortDesc)}</p>
+            <div class="pt-star-showcase__pills">${kwPills}</div>
 
-                <div class="pt-star-showcase__pills">${kwPills}</div>
+            <div class="pt-star-showcase__box pt-star-showcase__box--activate">
+                <strong>${sym("sparkle")}<span>Chủ quản &amp; Cách kích hoạt cát khí</span></strong>
+                <p><strong>Chủ quản:</strong> ${escapeHtml(star.domain)}.</p>
+                <p style="margin-top:0.45rem;">${escapeHtml(star.activate)}</p>
+            </div>
 
-                <div class="pt-star-showcase__box pt-star-showcase__box--activate">
-                    <strong>${sym("sparkle")}<span>Chủ quản &amp; Cách kích hoạt cát khí</span></strong>
-                    <p><strong>Chủ quản:</strong> ${escapeHtml(star.domain)}.</p>
-                    <p style="margin-top:0.45rem;">${escapeHtml(star.activate)}</p>
-                </div>
-
-                <div class="pt-star-showcase__box pt-star-showcase__box--remedy">
-                    <strong>${sym("warn")}<span>Lưu ý &amp; Cách hóa giải Ngũ Hành</span></strong>
-                    <p>${escapeHtml(star.remedy)}</p>
-                </div>
+            <div class="pt-star-showcase__box pt-star-showcase__box--remedy">
+                <strong>${sym("warn")}<span>Lưu ý &amp; Cách hóa giải Ngũ Hành</span></strong>
+                <p>${escapeHtml(star.remedy)}</p>
             </div>
         `;
 
-        openModalById("pt-star-modal");
+        // Lần đầu mở mới tạo vỏ khung; các lần bấm Sao trước / kế tiếp giữ nguyên khung để crossfade không nháy
+        let frameEl = bodyEl.querySelector(".pt-star-showcase__frame");
+        let infoEl = bodyEl.querySelector(".pt-star-showcase__info");
+
+        if (!frameEl || !infoEl) {
+            bodyEl.innerHTML = `
+                <div class="pt-star-showcase__frame"></div>
+                <div class="pt-star-showcase__info">${infoHtml}</div>
+            `;
+            frameEl = bodyEl.querySelector(".pt-star-showcase__frame");
+        } else {
+            infoEl.innerHTML = infoHtml;
+        }
+
+        swapCardImageSmooth(frameEl, star.cardSvg, `Thẻ bài ${star.fullName}`);
+
+        // Preload sẵn 2 sao liền kề để lần bấm tiếp theo chuyển tức thì
+        preloadStarSvg(num - 1);
+        preloadStarSvg(num + 1);
+
+        if (!alreadyOpen) {
+            openModalById("pt-star-modal");
+        }
     };
 
     // ==================== 8. GẮN SỰ KIỆN & KHỞI TẠO ====================

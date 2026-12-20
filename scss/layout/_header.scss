@@ -61,7 +61,6 @@
     &--scrolled &__container {
         box-shadow: 0 1rem 2.8rem var(--shadow-color);
         border-color: var(--primary-color);
-        backdrop-filter: blur(10px);
     }
 
     &__left,
@@ -820,8 +819,14 @@ body[data-page="signup"] {
     }
 }
 
-html.is-mobile-overlay-open,
-body.is-mobile-overlay-open {
+// Chỉ khóa cuộn trên html (không đặt overflow: hidden trên body để không làm tụt position: sticky của .header)
+html.is-mobile-overlay-open {
     overflow: hidden !important;
     overscroll-behavior: none;
+
+    .header.header--hidden {
+        transform: none;
+        opacity: 1;
+        pointer-events: auto;
+    }
 }

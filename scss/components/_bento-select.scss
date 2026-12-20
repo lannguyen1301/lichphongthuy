@@ -124,12 +124,14 @@
             left: 1.2rem;
             right: 1.2rem;
             top: auto;
-            bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+            bottom: max(1.2rem, env(safe-area-inset-bottom, 0px));
             width: auto;
-            max-height: 75dvh;
+            max-height: 68dvh;
             overflow-y: auto;
             z-index: 1250;
-            box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.35);
+            box-shadow:
+                0 1.6rem 4rem rgba(0, 0, 0, 0.28),
+                0 0 0 100vmax rgba(15, 23, 42, 0.45);
         }
     }
 

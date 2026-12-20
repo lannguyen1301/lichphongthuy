@@ -2316,3 +2316,81 @@ body.is-pt-modal-open {
         transition-duration: 0.01ms !important;
     }
 }
+
+// Tối ưu Modal Soi Thẻ trên Mobile (gọn lá bài, tránh kẹt cuộn <object> trên cảm ứng)
+@include abs.screen(sm) {
+    .pt-star-showcase {
+        gap: 1.2rem;
+
+        &__frame {
+            max-width: 23rem;
+        }
+    }
+
+    .pt-modal__foot {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+
+        .pt-btn {
+            height: 4rem;
+            font-size: 1.24rem;
+        }
+
+        .pt-btn--primary {
+            grid-column: 1 / -1;
+        }
+    }
+}
+
+@media (hover: none) {
+    .pt-star-showcase__frame object,
+    .ptd-card-stage object {
+        pointer-events: none;
+    }
+}
+
+// Crossfade 2 lớp ảnh thẻ bài trong Modal (loại bỏ hoàn toàn nháy sáng trắng khi chuyển sao)
+.pt-star-showcase {
+    &__frame {
+        position: relative;
+        background-color: #09101e;
+        color-scheme: dark;
+    }
+
+    &__img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        opacity: 0;
+        transition: opacity 0.18s ease;
+
+        &.is-current {
+            opacity: 1;
+            z-index: 2;
+        }
+    }
+}
+
+// Khử flash chạm mặc định của iOS/Android và tránh dính trạng thái :hover trên màn hình cảm ứng
+.pt-btn,
+.pt-star-card,
+.pt-cell,
+.pt-quick-card {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: none) {
+    .pt-btn--ghost:hover {
+        border-color: var(--border-color);
+        color: var(--text-color);
+    }
+
+    .pt-btn--ghost:active {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+    }
+}

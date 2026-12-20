@@ -7,9 +7,11 @@ const PRECACHE_ASSETS = [
     "./",
     "./index.html",
     "./phitinh.html",
+    "./phitinh-detail.html",
     "./api/phitinh-data.json",
     "./assets/js/phitinh-engine.js",
     "./assets/js/phitinh-ui.js",
+    "./assets/js/phitinh-detail.js",
 ];
 
 self.addEventListener("install", (event) => {
