@@ -1,9 +1,8 @@
 // assets/js/saohan-ui.js
 // Điều khiển trang Xem Sao Hạn Gia Đình (saohan.html):
-// - Tự nạp Bản thân + Người thân từ Hồ sơ khi đã đăng nhập
-// - Hỗ trợ thêm người tạm (lưu session localStorage) hoặc tick lưu thẳng vào Hồ sơ Người thân
-// - Tích hợp BentoControls (Year Picker + Date Picker)
-// - Xuất PDF, Xuất Word (.doc), Sao chép bảng & Modal chi tiết cúng sao giải hạn
+// - Đồng bộ BentoControls (bento-select.js), 2 chế độ nhập ngày/năm sinh (Nhập nhanh | Chọn lịch DL 3 cột)
+// - Tự nạp Bản thân + Người thân từ Hồ sơ, Xuất PDF / Word / Copy
+// - Modal chi tiết cúng sao có nút mở thẳng bài Văn Khấn Cúng Sao Giải Hạn đúng tên sao
 (() => {
     const MANUAL_LIST_KEY = "feng_shui_saohan_manual_list_v1";
 
@@ -17,8 +16,13 @@
 
     let viewYear = new Date().getFullYear();
     let activeGender = "male";
+    let birthInputMode = "quick";
+    let pickDay = 13;
+    let pickMonth = 1;
+    let pickYear = 1987;
+    let pickYearStart = 1980;
+
     let yearPickerCtrl = null;
-    let birthDatePickerCtrl = null;
     let currentEvaluatedRows = [];
     let lastFocused = null;
 
@@ -83,7 +87,87 @@
         }
     };
 
-    // ==================== 1. DẢI ĐỒNG BỘ HỒ SƠ & RENDER BẢNG ====================
+    // ==================== 1. BỘ CHỌN 3 CỘT NGÀY • THÁNG • NĂM SINH ====================
+    const closeAllBirthPickers = (exceptEl = null) => {
+        document.querySelectorAll("#sh-birth-picker-panel .sh-picker[open]").forEach((dd) => {
+            if (dd !== exceptEl) dd.removeAttribute("open");
+        });
+    };
+
+    const getActiveBirthRawValue = () => {
+        if (birthInputMode === "picker") {
+            return `${pad(pickDay)}/${pad(pickMonth)}/${pickYear}`;
+        }
+        return document.getElementById("sh-input-birth")?.value.trim() || "";
+    };
+
+    const updateBirthPreview = () => {
+        const preview = document.getElementById("sh-birth-preview");
+        if (!preview || !window.SaoHanEngine) return;
+
+        const val = getActiveBirthRawValue();
+        if (!val) {
+            preview.className = "sh-birth-preview";
+            preview.textContent = "Hệ thống tự nhận diện sinh trước Tết để tính đúng tuổi mụ Âm lịch.";
+            return;
+        }
+
+        const parsed = window.SaoHanEngine.parseBirthInput(val);
+        if (parsed) {
+            preview.className = "sh-birth-preview is-valid";
+            preview.textContent = `Nhận diện: ${parsed.displayBirth} — ${parsed.note}`;
+        } else {
+            preview.className = "sh-birth-preview is-error";
+            preview.textContent =
+                "Định dạng chưa đúng. Hãy nhập năm 4 chữ số (VD: 1986) hoặc ngày dd/mm/yyyy (VD: 20/01/1987).";
+        }
+    };
+
+    const renderBirthPickerCells = () => {
+        const maxDays = new Date(pickYear, pickMonth, 0).getDate();
+        if (pickDay > maxDays) pickDay = maxDays;
+
+        setText("sh-pick-day-text", `Ngày ${pad(pickDay)}`);
+        setText("sh-pick-month-text", `Tháng ${pad(pickMonth)}`);
+        setText("sh-pick-year-text", `Năm ${pickYear}`);
+        setText("sh-pick-year-range", `${pickYearStart} – ${pickYearStart + 11}`);
+
+        const dayList = document.getElementById("sh-pick-day-list");
+        if (dayList) {
+            dayList.innerHTML = Array.from({ length: maxDays }, (_, i) => i + 1)
+                .map(
+                    (d) =>
+                        `<button type="button" data-pick-day="${d}" class="${d === pickDay ? "is-selected" : ""}">${pad(d)}</button>`,
+                )
+                .join("");
+        }
+
+        const monthList = document.getElementById("sh-pick-month-list");
+        if (monthList) {
+            monthList.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
+                .map(
+                    (m) =>
+                        `<button type="button" data-pick-month="${m}" class="${m === pickMonth ? "is-selected" : ""}">T${pad(m)}</button>`,
+                )
+                .join("");
+        }
+
+        const yearList = document.getElementById("sh-pick-year-list");
+        if (yearList) {
+            yearList.innerHTML = Array.from({ length: 12 }, (_, i) => pickYearStart + i)
+                .map(
+                    (y) =>
+                        `<button type="button" data-pick-year="${y}" class="${y === pickYear ? "is-selected" : ""}">${y}</button>`,
+                )
+                .join("");
+        }
+
+        if (birthInputMode === "picker") {
+            updateBirthPreview();
+        }
+    };
+
+    // ==================== 2. DẢI ĐỒNG BỘ HỒ SƠ & RENDER BẢNG ====================
     const renderAll = () => {
         if (!window.SaoHanEngine) return;
 
@@ -95,7 +179,6 @@
         const profileInfo = window.SaoHanEngine.getProfileMembers();
         const manualList = loadManualMembers();
 
-        // Cập nhật dải đồng bộ Hồ sơ
         const strip = document.getElementById("sh-sync-strip");
         const stripText = document.getElementById("sh-sync-text");
         const stripLink = document.getElementById("sh-sync-link");
@@ -117,11 +200,9 @@
             }
         }
 
-        // Gộp danh sách: Hồ sơ (Bản thân + Người thân) lên trước, sau đó đến Danh sách nhập tạm
         const combinedRaw = [...profileInfo.members, ...manualList];
         currentEvaluatedRows = combinedRaw.map((m) => window.SaoHanEngine.evaluatePerson(m, viewYear)).filter(Boolean);
 
-        // Tính 3 chỉ số KPI
         let goodCount = 0;
         let neutralCount = 0;
         let badCount = 0;
@@ -247,7 +328,7 @@
         `;
     };
 
-    // ==================== 2. MODAL CHI TIẾT CÚNG SAO & HÓA GIẢI ====================
+    // ==================== 3. MODAL CHI TIẾT CÚNG SAO & NỐI VĂN KHẤN ====================
     const openDetailModal = (row) => {
         const modal = document.getElementById("sh-detail-modal");
         const body = document.getElementById("sh-modal-body");
@@ -271,6 +352,14 @@
             const starTone = s.level === "good" ? "good" : s.level === "bad" ? "bad" : "";
             const hanTone = h.level === "bad" ? "bad" : "";
 
+            // Chuẩn hóa tên sao (VD: "La Hầu" -> "lahau") khớp tuyệt đối với vankhan-ui.js
+            const starSlug = String(s.name || s.id || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .replace(/[^a-z0-9]/g, "");
+
             body.innerHTML = `
                 <div class="sh-detail-box ${starTone ? `sh-detail-box--${starTone}` : ""}">
                     <h4>${sym(s.level === "bad" ? "warn" : "sparkle")}<span>Sao chiếu mệnh: ${escapeHtml(s.name)} (Hành ${escapeHtml(s.elementVn)} • ${escapeHtml(s.levelLabel)})</span></h4>
@@ -288,6 +377,15 @@
                         <div><small>Số đèn &amp; Màu bài vị</small><strong>${escapeHtml(s.ritual.lamps)} • ${escapeHtml(s.ritual.tabletColor)}</strong></div>
                     </div>
                     <p><strong>Danh hiệu bài vị:</strong> ${escapeHtml(s.ritual.title)}.</p>
+                    <div style="margin-top: 0.4rem;">
+                        <a
+                            href="./vankhan-detail.html?slug=cung-sao-giai-han&star=${encodeURIComponent(starSlug)}"
+                            class="sh-btn sh-btn--ghost sh-btn--sm"
+                        >
+                            <span>Mở bài Văn Khấn Sao ${escapeHtml(s.name)}</span>
+                            ${sym("arrow-right")}
+                        </a>
+                    </div>
                 </div>
 
                 <div class="sh-detail-box ${hanTone ? `sh-detail-box--${hanTone}` : ""}">
@@ -325,55 +423,24 @@
         }
     };
 
-    // ==================== 3. KHỞI TẠO CONTROLS & SỰ KIỆN ====================
+    // ==================== 4. KHỞI TẠO CONTROLS & SỰ KIỆN ====================
     const initControls = () => {
-        if (!window.BentoControls) return;
-
-        yearPickerCtrl = window.BentoControls.createYearPicker(document.getElementById("sh-year-ctrl"), {
-            id: "sh-year-bento",
-            year: viewYear,
-            minYear: 1900,
-            maxYear: 2100,
-            onChange: (nextYr) => {
-                viewYear = nextYr;
-                syncUrlYear();
-                renderAll();
-            },
-        });
-
-        birthDatePickerCtrl = window.BentoControls.createDatePicker(document.getElementById("sh-birth-picker-mount"), {
-            id: "sh-birth-date-bento",
-            date: new Date(1987, 0, 13),
-            onChange: (pickedDate) => {
-                const birthInput = document.getElementById("sh-input-birth");
-                if (!birthInput) return;
-                birthInput.value = `${pad(pickedDate.getDate())}/${pad(pickedDate.getMonth() + 1)}/${pickedDate.getFullYear()}`;
-                updateBirthPreview();
-            },
-        });
-    };
-
-    const updateBirthPreview = () => {
-        const input = document.getElementById("sh-input-birth");
-        const preview = document.getElementById("sh-birth-preview");
-        if (!input || !preview || !window.SaoHanEngine) return;
-
-        const val = input.value.trim();
-        if (!val) {
-            preview.className = "sh-birth-preview";
-            preview.textContent = "Hệ thống tự nhận diện sinh trước Tết để tính đúng tuổi mụ Âm lịch.";
-            return;
+        const yearHost = document.getElementById("sh-year-ctrl");
+        if (window.BentoControls && yearHost) {
+            yearPickerCtrl = window.BentoControls.createYearPicker(yearHost, {
+                id: "sh-year-bento",
+                year: viewYear,
+                minYear: 1900,
+                maxYear: 2100,
+                onChange: (nextYr) => {
+                    viewYear = nextYr;
+                    syncUrlYear();
+                    renderAll();
+                },
+            });
         }
 
-        const parsed = window.SaoHanEngine.parseBirthInput(val);
-        if (parsed) {
-            preview.className = "sh-birth-preview is-valid";
-            preview.textContent = `Nhận diện: ${parsed.displayBirth} — ${parsed.note}`;
-        } else {
-            preview.className = "sh-birth-preview is-error";
-            preview.textContent =
-                "Định dạng chưa đúng. Hãy nhập năm 4 chữ số (VD: 1986) hoặc ngày dd/mm/yyyy (VD: 20/01/1987).";
-        }
+        renderBirthPickerCells();
     };
 
     const bindEvents = () => {
@@ -400,7 +467,84 @@
             });
         });
 
+        document.querySelectorAll("[data-sh-birth-mode]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const nextMode = btn.dataset.shBirthMode;
+                if (nextMode === "picker" && birthInputMode === "quick") {
+                    const typed = document.getElementById("sh-input-birth")?.value.trim() || "";
+                    const parsed = window.SaoHanEngine?.parseBirthInput(typed);
+                    if (parsed?.mode === "solarDate") {
+                        pickDay = parsed.solarDay;
+                        pickMonth = parsed.solarMonth;
+                        pickYear = parsed.solarYear;
+                        pickYearStart = Math.floor(pickYear / 12) * 12;
+                    }
+                }
+
+                birthInputMode = nextMode;
+                document.querySelectorAll("[data-sh-birth-mode]").forEach((b) => {
+                    const act = b === btn;
+                    b.classList.toggle("is-active", act);
+                    b.setAttribute("aria-pressed", String(act));
+                });
+                const quickPanel = document.getElementById("sh-birth-quick-panel");
+                const pickerPanel = document.getElementById("sh-birth-picker-panel");
+                if (quickPanel) quickPanel.hidden = birthInputMode !== "quick";
+                if (pickerPanel) pickerPanel.hidden = birthInputMode !== "picker";
+                closeAllBirthPickers();
+                renderBirthPickerCells();
+                updateBirthPreview();
+            });
+        });
+
         document.getElementById("sh-input-birth")?.addEventListener("input", updateBirthPreview);
+
+        document.querySelectorAll("#sh-birth-picker-panel .sh-picker").forEach((dd) => {
+            dd.addEventListener("toggle", () => {
+                if (dd.open) closeAllBirthPickers(dd);
+            });
+        });
+
+        document.getElementById("sh-pick-day-list")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pick-day]");
+            if (!btn) return;
+            e.stopPropagation();
+            pickDay = Number(btn.dataset.pickDay);
+            document.getElementById("sh-pick-day")?.removeAttribute("open");
+            renderBirthPickerCells();
+        });
+
+        document.getElementById("sh-pick-month-list")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pick-month]");
+            if (!btn) return;
+            e.stopPropagation();
+            pickMonth = Number(btn.dataset.pickMonth);
+            document.getElementById("sh-pick-month")?.removeAttribute("open");
+            renderBirthPickerCells();
+        });
+
+        document.getElementById("sh-pick-year-list")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pick-year]");
+            if (!btn) return;
+            e.stopPropagation();
+            pickYear = Number(btn.dataset.pickYear);
+            document.getElementById("sh-pick-year")?.removeAttribute("open");
+            renderBirthPickerCells();
+        });
+
+        document.getElementById("sh-pick-year-prev")?.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            pickYearStart = Math.max(1900, pickYearStart - 12);
+            renderBirthPickerCells();
+        });
+
+        document.getElementById("sh-pick-year-next")?.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            pickYearStart = Math.min(2090, pickYearStart + 12);
+            renderBirthPickerCells();
+        });
 
         document.getElementById("sh-add-form")?.addEventListener("submit", (e) => {
             e.preventDefault();
@@ -409,7 +553,8 @@
             const saveProfileCb = document.getElementById("sh-save-to-profile");
 
             const name = nameInput?.value.trim() || "";
-            const parsed = window.SaoHanEngine.parseBirthInput(birthInput?.value || "");
+            const rawBirth = getActiveBirthRawValue();
+            const parsed = window.SaoHanEngine.parseBirthInput(rawBirth);
 
             if (name.length < 2) {
                 showFeedback("Vui lòng nhập họ và tên tối thiểu 2 ký tự.");
@@ -436,7 +581,7 @@
                 list.push({
                     id: `manual_${Date.now()}`,
                     name,
-                    birthInput: birthInput.value.trim(),
+                    birthInput: rawBirth,
                     gender: activeGender,
                     source: "manual",
                 });
@@ -445,7 +590,7 @@
             }
 
             nameInput.value = "";
-            birthInput.value = "";
+            if (birthInput) birthInput.value = "";
             updateBirthPreview();
             renderAll();
         });
@@ -494,6 +639,15 @@
         });
 
         document.addEventListener("click", (e) => {
+            const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+            const insideBirthPicker =
+                path.some((node) => node instanceof Element && node.matches("#sh-birth-picker-panel .sh-picker")) ||
+                Boolean(e.target?.closest?.("#sh-birth-picker-panel .sh-picker"));
+
+            if (!insideBirthPicker) {
+                closeAllBirthPickers();
+            }
+
             const detailBtn = e.target.closest("[data-sh-detail-idx]");
             if (detailBtn) {
                 const row = currentEvaluatedRows[Number(detailBtn.dataset.shDetailIdx)];
@@ -516,7 +670,10 @@
         });
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") closeDetailModal();
+            if (e.key === "Escape") {
+                closeAllBirthPickers();
+                closeDetailModal();
+            }
         });
 
         window.addEventListener("ui:close-overlays", (e) => {

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Primary SEO Meta -->
+    <title>Xem Hướng Nhà &amp; La Bàn Bát Trạch Minh Cảnh (Đông / Tây Tứ Mệnh) — Lịch Phong Thủy</title>
+    <meta name="description"
+        content="Tính Cung Phi Bát Trạch theo năm sinh Âm lịch & giới tính, xác định Đông/Tây Tứ Mệnh, tra la bàn 8 hướng Sinh Khí – Thiên Y – Diên Niên – Phục Vị và bố trí chuẩn Cửa chính, Bếp (Tọa Hung Hướng Cát), Bàn thờ, Giường ngủ." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lichphongthuy.vn/battrach.html" />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title" content="Xem Hướng Nhà &amp; La Bàn Bát Trạch Minh Cảnh | Lịch Phong Thủy" />
+    <meta property="og:description"
+        content="Đo hướng nhà trực tiếp theo độ số 24 Sơn hoặc cảm biến điện thoại, phối Bát Trạch cho 6 không gian và đối chiếu ngay với Huyền Không Phi Tinh Vận 9." />
+    <meta property="og:url" content="https://lichphongthuy.vn/battrach.html" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+
+    <!-- PWA & Mobile App Shell -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Favicon & Manifest -->
+    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Core Loader -->
+    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <script src="./assets/js/script.js"></script>
+</head>
+
+<body data-page="battrach">
+    <!-- Header dùng chung -->
+    <header id="header" class="header"></header>
+    <script>
+        load("#header", "./templates/header.html");
+    </script>
+
+    <!-- Sidebar 6 trụ cột -->
+    <div id="sidebar-root"></div>
+    <script>
+        load("#sidebar-root", "./templates/sidebar.html");
+    </script>
+
+    <main id="main-content" class="bt-page" itemscope itemtype="https://schema.org/WebApplication">
+        <meta itemprop="applicationCategory" content="LifestyleApplication" />
+        <meta itemprop="operatingSystem" content="Web" />
+
+        <div class="container">
+            <!-- ==================== 1. BENTO HERO & FORM CUNG PHI ==================== -->
+            <section class="bt-hero" aria-label="Tra cứu Cung Phi Bát Trạch">
+                <div class="bt-hero__bar">
+                    <div class="bt-hero__brand">
+                        <span class="bt-hero__badge">
+                            <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                                class="bt-hero__badge-ico" />
+                            <span>Bát Trạch Minh Cảnh • 24 Sơn Hướng</span>
+                        </span>
+                        <h1 class="bt-hero__title" itemprop="name">
+                            Xem Hướng Nhà &amp; <span>La Bàn Bát Trạch</span>
+                        </h1>
+                        <p class="bt-hero__sub" itemprop="description">
+                            Xác định chuẩn Cung Phi (Đông / Tây Tứ Mệnh), xoay la bàn đo hướng mặt tiền theo 24 Sơn
+                            và phối bố cục 6 không gian thực tế — liên kết trực tiếp sang Huyền Không Phi Tinh Vận 9.
+                        </p>
+                    </div>
+
+                    <div class="bt-kua-pill-card" aria-live="polite">
+                        <span class="bt-kua-pill-card__hanzi" id="bt-kua-hanzi" aria-hidden="true">坤</span>
+                        <div class="bt-kua-pill-card__info">
+                            <small id="bt-kua-group-pill">Tây Tứ Mệnh</small>
+                            <strong id="bt-kua-title">Cung Khôn (Thổ)</strong>
+                            <span id="bt-kua-sub">1986 Bính Dần • Nam mạng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form class="bt-form-strip" id="bt-host-form" novalidate>
+                    <div class="bt-field">
+                        <label for="bt-host-input" class="bt-field__label">
+                            Năm sinh Âm hoặc Ngày sinh Dương gia chủ
+                        </label>
+                        <input type="text" id="bt-host-input" class="bt-input" placeholder="VD: 1986 hoặc 13/01/1987"
+                            autocomplete="off" inputmode="numeric" />
+                    </div>
+
+                    <div class="bt-field">
+                        <span class="bt-field__label">Giới tính (Quyết định Cung Phi)</span>
+                        <div class="bt-seg" role="group" aria-label="Chọn giới tính gia chủ">
+                            <button type="button" class="bt-seg__btn is-active" data-bt-gender="male"
+                                aria-pressed="true">
+                                Nam mạng
+                            </button>
+                            <button type="button" class="bt-seg__btn" data-bt-gender="female" aria-pressed="false">
+                                Nữ mạng
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bt-form-strip__actions">
+                        <button type="submit" class="bt-btn bt-btn--primary">
+                            <span>Lập đồ hình Bát Trạch</span>
+                            <i class="bt-sym bt-sym--arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="bt-btn bt-btn--ghost" id="bt-use-profile-btn" hidden>
+                            Lấy từ Hồ sơ
+                        </button>
+                    </div>
+
+                    <p class="bt-host-preview" id="bt-host-preview" aria-live="polite">
+                        Tự động đổi chuẩn năm Âm lịch nếu gia chủ sinh trước Tết Nguyên Đán.
+                    </p>
+                </form>
+            </section>
+
+            <!-- ==================== 2. WORKSPACE BENTO 2 CỘT: LA BÀN SVG (6) + ĐÁNH GIÁ HƯỚNG NHÀ (6) ==================== -->
+            <section class="bt-workspace" aria-label="La bàn Bát Quái và đánh giá hướng nhà">
+                <!-- Trái: La bàn Bát Quái tương tác 8 cung -->
+                <article class="bt-card bt-compass-card">
+                    <header class="bt-card__head">
+                        <div>
+                            <h2 class="bt-card__title">Đồ Hình La Bàn Bát Quái</h2>
+                            <p class="bt-card__sub">
+                                Bấm trực tiếp vào từng cung phương vị hoặc kéo thanh độ số để kiểm tra hướng nhà.
+                            </p>
+                        </div>
+
+                        <button type="button" class="bt-btn bt-btn--ghost bt-btn--sm" id="bt-compass-btn"
+                            aria-pressed="false">
+                            <i class="bt-sym bt-sym--compass" aria-hidden="true"></i>
+                            <span>Đo bằng điện thoại</span>
+                        </button>
+                    </header>
+
+                    <div class="bt-wheel-wrap">
+                        <svg id="bt-wheel-svg" class="bt-wheel-svg" viewBox="0 0 360 360" role="img"
+                            aria-label="La bàn Bát Trạch 8 hướng"></svg>
+                    </div>
+
+                    <div class="bt-deg-controls">
+                        <div class="bt-deg-controls__top">
+                            <label for="bt-facing-deg" class="bt-field__label">
+                                Độ số mặt tiền nhà (0° – 359°)
+                            </label>
+                            <div class="bt-deg-input-wrap">
+                                <input type="number" id="bt-facing-deg" class="bt-deg-num" min="0" max="359"
+                                    value="180" />
+                                <span>°</span>
+                            </div>
+                        </div>
+                        <input type="range" id="bt-deg-slider" class="bt-deg-slider" min="0" max="359" value="180"
+                            aria-label="Kéo chọn độ số hướng nhà từ 0 đến 359 độ" />
+                        <p class="bt-compass-status" id="bt-compass-status" aria-live="polite">
+                            Mẹo: Đứng trong nhà nhìn thẳng ra ngoài cửa chính để lấy đúng độ số Hướng nhà.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Phải: Đánh giá hướng nhà hiện tại + Đối chiếu Phi Tinh & Gia đình -->
+                <article class="bt-card bt-verdict-card">
+                    <header class="bt-card__head">
+                        <div>
+                            <h2 class="bt-card__title">Luận Hướng Nhà Hiện Tại</h2>
+                            <p class="bt-card__sub" id="bt-facing-24son">Tọa Nhâm hướng Bính • 180°</p>
+                        </div>
+                        <span class="bt-verdict-pill" id="bt-facing-pill">Cát</span>
+                    </header>
+
+                    <div class="bt-facing-box" id="bt-facing-verdict" aria-live="polite"></div>
+
+                    <!-- Cặp bài trùng học thuật: Bát Trạch (Tĩnh) × Huyền Không Phi Tinh (Động Vận 9) -->
+                    <div class="bt-phitinh-bridge">
+                        <div class="bt-phitinh-bridge__text">
+                            <strong>Kết hợp Huyền Không Phi Tinh Vận 9</strong>
+                            <p>
+                                Bát Trạch xét độ hợp <em>tĩnh</em> theo mệnh gia chủ; bấm sang Trạch Bàn 24 Sơn để
+                                xem thêm sao Đương Lệnh Cửu Tử theo đúng độ số <strong id="bt-bridge-deg">180°</strong>.
+                            </p>
+                        </div>
+                        <a href="./phitinh.html?mode=house&deg=180" class="bt-btn bt-btn--primary" id="bt-phitinh-link">
+                            <span>Mở Trạch Bàn Phi Tinh</span>
+                            <i class="bt-sym bt-sym--arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <!-- Đối chiếu hướng nhà này với Người thân trong Hồ sơ -->
+                    <div class="bt-family-check">
+                        <h3 class="bt-sub-title">Đối Chiếu Hướng Này Với Cả Gia Đình</h3>
+                        <div class="bt-family-chips" id="bt-compare-family" aria-live="polite"></div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ==================== 3. BẢNG 8 PHƯƠNG VỊ (4 HƯỚNG CÁT + 4 HƯỚNG HUNG) ==================== -->
+            <section class="bt-card bt-section-gap" aria-labelledby="bt-dirs-heading">
+                <header class="bt-card__head">
+                    <div>
+                        <h2 class="bt-card__title" id="bt-dirs-heading">
+                            4 Hướng Cát &amp; 4 Hướng Hung Của Gia Chủ
+                        </h2>
+                        <p class="bt-card__sub">
+                            Bấm vào bất kỳ hướng nào để xoay nhanh la bàn về đúng phương vị đó.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="bt-dirs-grid" id="bt-dir-grid" aria-live="polite"></div>
+            </section>
+
+            <!-- ==================== 4. BỐ TRÍ CÔNG NĂNG 6 KHÔNG GIAN THỰC TẾ ==================== -->
+            <section class="bt-card" aria-labelledby="bt-rooms-heading">
+                <header class="bt-card__head">
+                    <div>
+                        <h2 class="bt-card__title" id="bt-rooms-heading">
+                            Phối Bố Cục 6 Không Gian Chuẩn Bát Trạch Minh Cảnh
+                        </h2>
+                        <p class="bt-card__sub">
+                            Áp dụng nguyên tắc <strong>Tọa Cát Hướng Cát</strong> cho khu sinh hoạt – thờ tự và
+                            <strong>Tọa Hung Hướng Cát / Trấn Sát</strong> cho Bếp và Nhà vệ sinh.
+                        </p>
+                    </div>
+                </header>
+
+                <div class="bt-rooms-grid" id="bt-rooms-grid" aria-live="polite"></div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer dùng chung -->
+    <footer id="footer" class="footer"></footer>
+    <script>
+        load("#footer", "./templates/footer.html");
+    </script>
+
+    <!-- Scripts đồng bộ toàn hệ thống -->
+    <script src="./assets/js/lunar-engine.js" defer></script>
+    <script src="./assets/js/reminder-engine.js" defer></script>
+    <script src="./assets/js/bento-picker.js" defer></script>
+    <script src="./assets/js/bento-select.js" defer></script>
+    <script src="./assets/js/battrach-engine.js" defer></script>
+    <script src="./assets/js/battrach-ui.js" defer></script>
+    <script src="./assets/js/header.js" defer></script>
+    <script src="./assets/js/converter-modal.js" defer></script>
+    <script src="./assets/js/sidebar.js" defer></script>
+    <script src="./assets/js/auth.js" defer></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+    <script src="./assets/js/tts-reader.js" defer></script>
+    <script src="./assets/js/footer.js" defer></script>
+</body>
+
+</html>

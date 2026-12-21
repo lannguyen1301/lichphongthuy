@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+        <!-- Primary SEO Meta -->
+        <title>Kho Văn Khấn Cổ Truyền Việt Nam (Mùng 1, Rằm, Tết, Khai Trương, Nhập Trạch, Cúng Sao) — Lịch Phong Thủy</title>
+        <meta
+            name="description"
+            content="Kho văn khấn cổ truyền chuẩn mực cho mọi dịp: Mùng 1 & Rằm, Thần Tài, Ông Công Ông Táo, Giao Thừa, Khai Trương, Nhập Trạch, Động Thổ, Cúng Sao Giải Hạn, Ngày Giỗ. Tự điền tên tín chủ, ngày Âm lịch hôm nay và hỗ trợ nghe đọc."
+        />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href="https://lichphongthuy.vn/vankhan.html" />
+
+        <!-- Open Graph / Social Media -->
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta property="og:site_name" content="Lịch Phong Thủy" />
+        <meta
+            property="og:title"
+            content="Kho Văn Khấn Cổ Truyền — Tự Điền Tên Tín Chủ &amp; Ngày Âm | Lịch Phong Thủy"
+        />
+        <meta
+            property="og:description"
+            content="Tra cứu nhanh bài văn khấn chuẩn lễ nghi, tự động điền sẵn họ tên gia chủ và ngày Âm lịch, có checklist sắm lễ và chế độ giữ sáng màn hình khi đọc."
+        />
+        <meta property="og:url" content="https://lichphongthuy.vn/vankhan.html" />
+        <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+
+        <!-- PWA & Mobile App Shell -->
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+        <!-- Favicon & Manifest -->
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+        <!-- Styles & Core Loader -->
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+    <body data-page="vankhan">
+        <!-- Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <!-- Sidebar 6 trụ cột -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <main id="main-content" class="vk-page" itemscope itemtype="https://schema.org/CollectionPage">
+            <div class="container">
+                <!-- ==================== 1. BENTO HERO & TÌM KIẾM NHANH ==================== -->
+                <section class="vk-hero" aria-label="Tìm kiếm và lọc kho văn khấn">
+                    <div class="vk-hero__bar">
+                        <div class="vk-hero__brand">
+                            <span class="vk-hero__badge">
+                                <img
+                                    src="./assets/icons/sparkle.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="vk-hero__badge-ico"
+                                />
+                                <span>Lễ Nghi Cổ Truyền • Tự Điền Tín Chủ</span>
+                            </span>
+                            <h1 class="vk-hero__title" itemprop="name">
+                                Kho <span>Văn Khấn Cổ Truyền</span> Việt Nam
+                            </h1>
+                            <p class="vk-hero__sub" itemprop="description">
+                                Đầy đủ bài khấn chuẩn mực quanh năm — tự động điền sẵn họ tên gia chủ, ngày Âm lịch hôm
+                                nay, kèm checklist sắm lễ và chế độ đọc giữ sáng màn hình.
+                            </p>
+                        </div>
+
+                        <div class="vk-search-box">
+                            <label for="vk-search-input" class="util-sr-only">Tìm kiếm bài văn khấn</label>
+                            <i class="vk-sym vk-sym--search" aria-hidden="true"></i>
+                            <input
+                                type="search"
+                                id="vk-search-input"
+                                class="vk-search-box__input"
+                                placeholder="Tìm nhanh: Mùng 1, Thần Tài, Nhập trạch, Cúng sao..."
+                                autocomplete="off"
+                            />
+                        </div>
+                    </div>
+
+                    <!-- Dải thông tin tự điền nhanh + bộ lọc danh mục -->
+                    <div class="vk-hero__foot">
+                        <div class="vk-cat-bar" id="vk-cat-bar" role="tablist" aria-label="Nhóm bài văn khấn"></div>
+                        <button
+                            type="button"
+                            class="vk-fav-filter"
+                            id="vk-fav-only-btn"
+                            aria-pressed="false"
+                        >
+                            <i class="vk-sym vk-sym--bookmark" aria-hidden="true"></i>
+                            <span>Đã lưu (<strong id="vk-fav-count">0</strong>)</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- ==================== 2. DẢI ĐỒNG BỘ TÍN CHỦ HÔM NAY ==================== -->
+                <section class="vk-autofill-strip" aria-label="Thông tin tín chủ tự động điền vào bài khấn">
+                    <div class="vk-autofill-strip__info">
+                        <span class="vk-autofill-strip__dot" aria-hidden="true"></span>
+                        <p id="vk-autofill-summary">Đang đồng bộ ngày Âm lịch hôm nay...</p>
+                    </div>
+                    <a href="./profile.html" class="vk-autofill-strip__link" id="vk-profile-sync-link">
+                        <span>Cập nhật Hồ sơ</span>
+                        <i class="vk-sym vk-sym--arrow-right" aria-hidden="true"></i>
+                    </a>
+                </section>
+
+                <!-- ==================== 3. LƯỚI BENTO DANH SÁCH BÀI VĂN KHẤN ==================== -->
+                <section class="vk-grid-section" aria-label="Danh sách bài văn khấn">
+                    <div class="vk-grid" id="vk-list-grid" aria-live="polite">
+                        <!-- Render động từ api/vankhan-data.json -->
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <!-- Scripts đồng bộ toàn hệ thống -->
+        <script src="./assets/js/lunar-engine.js" defer></script>
+        <script src="./assets/js/reminder-engine.js" defer></script>
+        <script src="./assets/js/bento-picker.js" defer></script>
+        <script src="./assets/js/bento-select.js" defer></script>
+        <script src="./assets/js/vankhan-ui.js" defer></script>
+        <script src="./assets/js/header.js" defer></script>
+        <script src="./assets/js/converter-modal.js" defer></script>
+        <script src="./assets/js/sidebar.js" defer></script>
+        <script src="./assets/js/auth.js" defer></script>
+        <script src="./assets/js/ad-rails.js" defer></script>
+        <script src="./assets/js/tts-reader.js" defer></script>
+        <script src="./assets/js/footer.js" defer></script>
+    </body>
+</html>

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+        <!-- Primary SEO Meta -->
+        <title>Lịch Dụng Sự &amp; Xem Ngày Tốt Hợp Tuổi (Khai Trương, Cưới Hỏi, Động Thổ, An Táng) — Lịch Phong Thủy</title>
+        <meta
+            name="description"
+            content="Lọc nhanh ngày tốt hợp tuổi gia chủ theo mục đích: Khai trương, Cưới hỏi, Động thổ, Nhập trạch, Xuất hành, Mua xe, Ký hợp đồng, An táng; tự loại ngày Tam Nương, Nguyệt Kỵ, Sát Chủ, Thọ Tử và tích hợp công cụ Tính Trùng Tang."
+        />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href="https://lichphongthuy.vn/dungsu.html" />
+
+        <!-- Open Graph / Social Media -->
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta property="og:site_name" content="Lịch Phong Thủy" />
+        <meta
+            property="og:title"
+            content="Lịch Dụng Sự &amp; Xem Ngày Tốt Hợp Tuổi — Trạch Nhật Chuẩn Âm Lịch | Lịch Phong Thủy"
+        />
+        <meta
+            property="og:description"
+            content="Quét nhanh 30–90 ngày tới tìm ngày Đại Cát theo từng việc, lọc sạch ngày đại kỵ và xung tuổi gia chủ, kèm bảng bấm đốt Trùng Tang."
+        />
+        <meta property="og:url" content="https://lichphongthuy.vn/dungsu.html" />
+        <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+
+        <!-- PWA & Mobile App Shell -->
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+        <!-- Favicon & Manifest -->
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+        <!-- Styles & Core Loader -->
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+    <body data-page="dungsu">
+        <!-- Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <!-- Sidebar 6 trụ cột -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <main id="main-content" class="ds-page" itemscope itemtype="https://schema.org/WebApplication">
+            <meta itemprop="applicationCategory" content="LifestyleApplication" />
+            <meta itemprop="operatingSystem" content="Web" />
+
+            <div class="container">
+                <!-- ==================== 1. BENTO HERO & CHUYỂN CHẾ ĐỘ (HỶ SỰ / TRÙNG TANG) ==================== -->
+                <section class="ds-hero" aria-label="Điều khiển Lịch Dụng Sự">
+                    <div class="ds-hero__bar">
+                        <div class="ds-hero__brand">
+                            <span class="ds-hero__badge">
+                                <img
+                                    src="./assets/icons/sparkle.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="ds-hero__badge-ico"
+                                />
+                                <span>Trạch Nhật • 12 Trực • Hoàng Đạo</span>
+                            </span>
+                            <h1 class="ds-hero__title" itemprop="name">
+                                Lịch Dụng Sự &amp; <span>Xem Ngày Tốt Hợp Tuổi</span>
+                            </h1>
+                            <p class="ds-hero__sub" itemprop="description">
+                                Quét nhanh khoảng thời gian sắp tới theo từng việc cụ thể, tự động loại trừ Tam Nương –
+                                Nguyệt Kỵ – Sát Chủ – Thọ Tử và đối chiếu trực tiếp với tuổi gia chủ.
+                            </p>
+                        </div>
+
+                        <div class="ds-mode-tabs" role="tablist" aria-label="Chọn chức năng Trạch Nhật">
+                            <button
+                                type="button"
+                                role="tab"
+                                class="ds-mode-tabs__btn is-active"
+                                data-ds-mode="picker"
+                                aria-selected="true"
+                            >
+                                Lọc Ngày Tốt
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                class="ds-mode-tabs__btn"
+                                data-ds-mode="trungtang"
+                                aria-selected="false"
+                            >
+                                Tính Trùng Tang
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== CHẾ ĐỘ 1: LỌC NGÀY TỐT THEO VIỆC ==================== -->
+                <div id="ds-mode-picker">
+                    <!-- Bộ lọc Bento -->
+                    <section class="ds-card ds-filter-card" aria-label="Bộ lọc tìm ngày tốt">
+                        <!-- Chọn 8 mục đích dụng sự dạng chip Bento -->
+                        <div class="ds-field">
+                            <span class="ds-field__label">1. Chọn mục đích công việc</span>
+                            <div class="ds-purpose-grid" id="ds-purpose-grid" role="group" aria-label="Danh sách 8 mục đích dụng sự"></div>
+                        </div>
+
+                        <!-- Hàng thông số: Ngày bắt đầu + Khoảng quét + Tuổi gia chủ -->
+                        <div class="ds-filter-row">
+                            <div class="ds-field">
+                                <span class="ds-field__label">2. Quét từ ngày</span>
+                                <div id="ds-start-date-ctrl"></div>
+                            </div>
+
+                            <div class="ds-field">
+                                <span class="ds-field__label">3. Khoảng thời gian</span>
+                                <div id="ds-range-ctrl"></div>
+                            </div>
+
+                            <div class="ds-field">
+                                <label for="ds-host-input" class="ds-field__label">
+                                    4. Tuổi gia chủ (lọc xung tuổi)
+                                </label>
+                                <input
+                                    type="text"
+                                    id="ds-host-input"
+                                    class="ds-input"
+                                    placeholder="VD: 1986 hoặc 13/01/1987 (bỏ trống nếu xem chung)"
+                                    autocomplete="off"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="ds-filter-foot">
+                            <div class="ds-filter-foot__left">
+                                <label class="ds-checkbox">
+                                    <input type="checkbox" id="ds-hide-bad" checked />
+                                    <span>Chỉ hiện ngày Tốt / Đại Cát (ẩn ngày đại kỵ &amp; xung tuổi)</span>
+                                </label>
+                                <p class="ds-host-hint" id="ds-host-hint" aria-live="polite">
+                                    Gợi ý: Nhập năm sinh Âm hoặc ngày Dương của gia chủ để tự lọc giờ &amp; ngày xung tuổi.
+                                </p>
+                            </div>
+
+                            <button type="button" class="ds-btn ds-btn--primary" id="ds-scan-btn">
+                                <i class="ds-sym ds-sym--search" aria-hidden="true"></i>
+                                <span>Lọc ngày tốt ngay</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Thanh KPI + Sắp xếp + Danh sách ngày đẹp -->
+                    <section class="ds-results-section" aria-labelledby="ds-results-heading">
+                        <header class="ds-results-head">
+                            <div>
+                                <h2 class="ds-card__title" id="ds-results-heading">
+                                    Kết Quả Chọn Ngày <span id="ds-results-purpose-name">Khai trương / Mở hàng</span>
+                                </h2>
+                                <p class="ds-card__sub" id="ds-results-note">Đang tính toán...</p>
+                            </div>
+
+                            <div class="ds-results-controls">
+                                <div class="ds-kpi-pills" aria-live="polite">
+                                    <span class="ds-kpi-pill ds-kpi-pill--great">
+                                        Đại Cát: <strong id="ds-stat-great">0</strong>
+                                    </span>
+                                    <span class="ds-kpi-pill ds-kpi-pill--good">
+                                        Cát lành: <strong id="ds-stat-good">0</strong>
+                                    </span>
+                                </div>
+
+                                <div class="ds-sort-seg" role="group" aria-label="Sắp xếp danh sách ngày">
+                                    <button
+                                        type="button"
+                                        class="ds-sort-seg__btn is-active"
+                                        data-ds-sort="date"
+                                        aria-pressed="true"
+                                    >
+                                        Theo ngày
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="ds-sort-seg__btn"
+                                        data-ds-sort="score"
+                                        aria-pressed="false"
+                                    >
+                                        Điểm cao nhất
+                                    </button>
+                                </div>
+                            </div>
+                        </header>
+
+                        <div class="ds-cards-grid" id="ds-results-grid" aria-live="polite"></div>
+                    </section>
+                </div>
+
+                <!-- ==================== CHẾ ĐỘ 2: TÍNH TRÙNG TANG (HIẾU SỰ) ==================== -->
+                <div id="ds-mode-trungtang" hidden>
+                    <section class="ds-tt-workspace" aria-label="Công cụ tính Trùng Tang">
+                        <!-- Trái: Form nhập thông tin người mất -->
+                        <article class="ds-card">
+                            <header class="ds-card__head">
+                                <div>
+                                    <h2 class="ds-card__title">Bấm Đốt Tính Trùng Tang</h2>
+                                    <p class="ds-card__sub">
+                                        Áp dụng phép cổ truyền: <strong>Nam khởi Dần đi thuận</strong>,
+                                        <strong>Nữ khởi Thân đi nghịch</strong> qua 4 mốc Tuổi mụ – Tháng – Ngày – Giờ mất
+                                        (Âm lịch).
+                                    </p>
+                                </div>
+                            </header>
+
+                            <form class="ds-tt-form" id="ds-tt-form" novalidate>
+                                <div class="ds-field">
+                                    <span class="ds-field__label">Giới tính người mất</span>
+                                    <div class="ds-gender-seg" role="group" aria-label="Chọn giới tính người mất">
+                                        <button
+                                            type="button"
+                                            class="ds-gender-seg__btn is-active"
+                                            data-tt-gender="male"
+                                            aria-pressed="true"
+                                        >
+                                            Nam (Khởi Dần, thuận)
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="ds-gender-seg__btn"
+                                            data-tt-gender="female"
+                                            aria-pressed="false"
+                                        >
+                                            Nữ (Khởi Thân, nghịch)
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="ds-tt-grid-2">
+                                    <div class="ds-field">
+                                        <label for="tt-age" class="ds-field__label">Tuổi mụ lúc mất</label>
+                                        <input
+                                            type="number"
+                                            id="tt-age"
+                                            class="ds-input"
+                                            min="1"
+                                            max="120"
+                                            value="75"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div class="ds-field">
+                                        <label for="tt-month" class="ds-field__label">Tháng mất (Âm lịch 1–12)</label>
+                                        <input
+                                            type="number"
+                                            id="tt-month"
+                                            class="ds-input"
+                                            min="1"
+                                            max="12"
+                                            value="11"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="ds-tt-grid-2">
+                                    <div class="ds-field">
+                                        <label for="tt-day" class="ds-field__label">Ngày mất (Âm lịch 1–30)</label>
+                                        <input
+                                            type="number"
+                                            id="tt-day"
+                                            class="ds-input"
+                                            min="1"
+                                            max="30"
+                                            value="15"
+                                            required
+                                        />
+                                    </div>
+
+                                    <div class="ds-field">
+                                        <span class="ds-field__label">Canh giờ mất</span>
+                                        <div id="tt-hour-ctrl"></div>
+                                    </div>
+                                </div>
+
+                                <div class="ds-tt-actions">
+                                    <button type="submit" class="ds-btn ds-btn--primary">
+                                        <i class="ds-sym ds-sym--sparkle" aria-hidden="true"></i>
+                                        <span>Tính 4 cung Trùng Tang</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </article>
+
+                        <!-- Phải: Kết quả 4 cung & giải thích điềm tĩnh -->
+                        <article class="ds-card ds-tt-result-card" aria-live="polite">
+                            <header class="ds-card__head">
+                                <div>
+                                    <h2 class="ds-card__title">Kết Quả Bấm Cung</h2>
+                                    <p class="ds-card__sub">
+                                        Tứ Mộ (Thìn–Tuất–Sửu–Mùi): <strong>Nhập Mộ</strong> • Tứ Sinh (Dần–Thân–Tỵ–Hợi):
+                                        <strong>Thiên Di</strong> • Tứ Chính (Tý–Ngọ–Mão–Dậu): <strong>Trùng Tang</strong>.
+                                    </p>
+                                </div>
+                            </header>
+
+                            <div class="ds-tt-verdict" id="tt-verdict-box"></div>
+                            <div class="ds-tt-steps" id="tt-steps-grid"></div>
+                        </article>
+                    </section>
+                </div>
+            </div>
+        </main>
+
+        <!-- ==================== MODAL CHI TIẾT 5 LỚP TRẠCH NHẬT CỦA 1 NGÀY ==================== -->
+        <div
+            class="ds-modal"
+            id="ds-detail-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ds-modal-title"
+            hidden
+        >
+            <div class="ds-modal__backdrop" data-ds-close-modal></div>
+            <div class="ds-modal__dialog">
+                <header class="ds-modal__head">
+                    <div>
+                        <span class="ds-modal__badge" id="ds-modal-badge">Chi tiết Trạch Nhật</span>
+                        <h3 class="ds-modal__title" id="ds-modal-title">Phân tích ngày tốt</h3>
+                    </div>
+                    <button
+                        type="button"
+                        class="ds-modal__close"
+                        data-ds-close-modal
+                        aria-label="Đóng hộp thoại chi tiết ngày"
+                    >
+                        <i class="ds-sym ds-sym--close" aria-hidden="true"></i>
+                    </button>
+                </header>
+
+                <div class="ds-modal__scroll" id="ds-modal-body"></div>
+
+                <footer class="ds-modal__foot">
+                    <a href="./day.html" class="ds-btn ds-btn--ghost" id="ds-modal-day-link">
+                        <span>Mở Lịch Ngày đầy đủ</span>
+                        <i class="ds-sym ds-sym--arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <button type="button" class="ds-btn ds-btn--primary" data-ds-close-modal>
+                        <span>Đóng</span>
+                    </button>
+                </footer>
+            </div>
+        </div>
+
+        <!-- Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <!-- Scripts đồng bộ toàn hệ thống -->
+        <script src="./assets/js/lunar-engine.js" defer></script>
+        <script src="./assets/js/reminder-engine.js" defer></script>
+        <script src="./assets/js/bento-picker.js" defer></script>
+        <script src="./assets/js/bento-select.js" defer></script>
+        <script src="./assets/js/dungsu-engine.js" defer></script>
+        <script src="./assets/js/dungsu-ui.js" defer></script>
+        <script src="./assets/js/header.js" defer></script>
+        <script src="./assets/js/converter-modal.js" defer></script>
+        <script src="./assets/js/sidebar.js" defer></script>
+        <script src="./assets/js/auth.js" defer></script>
+        <script src="./assets/js/ad-rails.js" defer></script>
+        <script src="./assets/js/tts-reader.js" defer></script>
+        <script src="./assets/js/footer.js" defer></script>
+    </body>
+</html>

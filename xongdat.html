@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Primary SEO Meta -->
+    <title>Xem Tuổi Xông Đất Năm 2027 (Đinh Mùi) Hợp Tuổi Gia Chủ — Lịch Phong Thủy</title>
+    <meta name="description"
+        content="Tra cứu Top 10 tuổi xông đất, xông nhà đầu năm 2027 (Đinh Mùi) hợp tuổi gia chủ theo Ngũ Hành Nạp Âm, Thiên Can, Địa Chi Tam Hợp – Lục Hợp; chấm điểm trực tiếp người thân trong gia đình và xem giờ đẹp sáng Mùng 1 Tết." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lichphongthuy.vn/xongdat.html" />
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title"
+        content="Xem Tuổi Xông Đất Năm 2027 (Đinh Mùi) — Chấm Điểm 6 Tiêu Chí | Lịch Phong Thủy" />
+    <meta property="og:description"
+        content="Gợi ý Top tuổi xông nhà Đại Cát năm 2027, tự chấm điểm người thân đã lưu trong Hồ sơ và xem giờ Hoàng Đạo mở cửa sáng Mùng 1 Tết." />
+    <meta property="og:url" content="https://lichphongthuy.vn/xongdat.html" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+
+    <!-- PWA & Mobile App Shell -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+    <!-- Favicon & Manifest -->
+    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+    <!-- Styles & Core Loader -->
+    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <script src="./assets/js/script.js"></script>
+</head>
+
+<body data-page="xongdat">
+    <!-- Header dùng chung -->
+    <header id="header" class="header"></header>
+    <script>
+        load("#header", "./templates/header.html");
+    </script>
+
+    <!-- Sidebar dùng chung 6 trụ cột -->
+    <div id="sidebar-root"></div>
+    <script>
+        load("#sidebar-root", "./templates/sidebar.html");
+    </script>
+
+    <main id="main-content" class="xd-page" itemscope itemtype="https://schema.org/WebApplication">
+        <meta itemprop="applicationCategory" content="LifestyleApplication" />
+        <meta itemprop="operatingSystem" content="Web" />
+
+        <div class="container">
+            <!-- ==================== 1. BENTO CONTROL BAR & LỊCH MÙNG 1 TẾT ==================== -->
+            <section class="xd-hero" aria-label="Điều khiển tra cứu tuổi xông đất">
+                <div class="xd-hero__bar">
+                    <div class="xd-hero__brand">
+                        <span class="xd-hero__badge">
+                            <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true"
+                                class="xd-hero__badge-ico" />
+                            <span>Xông Nhà Đầu Xuân • Khai Vận</span>
+                        </span>
+                        <h1 class="xd-hero__title" itemprop="name">
+                            Xem Tuổi Xông Đất <span id="xd-hero-year-label">Năm 2027 (Đinh Mùi)</span>
+                        </h1>
+                        <p class="xd-hero__sub" itemprop="description">
+                            Đối chiếu 6 tiêu chí học thuật (Ngũ Hành Nạp Âm, Thiên Can, Địa Chi với Gia chủ &amp; Năm
+                            mới), lọc sạch tuổi phạm Thái Tuế – Tam Tai và chấm trực tiếp người thân trong nhà.
+                        </p>
+                    </div>
+
+                    <div class="xd-hero__year-box">
+                        <span class="xd-field__label">Năm xông đất</span>
+                        <div class="bento-year-stepper">
+                            <button type="button" class="bento-year-stepper__btn" id="xd-year-prev"
+                                aria-label="Lùi 1 năm" title="Lùi 1 năm">
+                                <i class="xd-sym xd-sym--minus" aria-hidden="true"></i>
+                            </button>
+                            <div id="xd-year-ctrl"></div>
+                            <button type="button" class="bento-year-stepper__btn" id="xd-year-next"
+                                aria-label="Tăng 1 năm" title="Tăng 1 năm">
+                                <i class="xd-sym xd-sym--plus" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dải thông tin ngày Mùng 1 Tết & Giờ Hoàng Đạo mở cửa -->
+                <div class="xd-tet-strip" id="xd-tet-strip" aria-live="polite">
+                    <div class="xd-tet-pill">
+                        <small>Mùng 1 Tết</small>
+                        <strong id="xd-tet-solar">--/--/2027</strong>
+                    </div>
+                    <div class="xd-tet-pill">
+                        <small>Niên mệnh năm mới</small>
+                        <strong id="xd-tet-napam">--</strong>
+                    </div>
+                    <div class="xd-tet-pill xd-tet-pill--wide">
+                        <small>Giờ Hoàng Đạo xông nhà sáng Mùng 1</small>
+                        <strong id="xd-tet-hours">--</strong>
+                    </div>
+                    <div class="xd-tet-pill">
+                        <small>Hướng đón Hỷ / Tài Thần</small>
+                        <strong id="xd-tet-dirs">--</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== 2. WORKSPACE BENTO 2 CỘT: GIA CHỦ (5) + CHẤM NGƯỜI THÂN / NGƯỜI QUEN (7) ==================== -->
+            <section class="xd-workspace" aria-label="Thông tin gia chủ và chấm điểm người quen">
+                <!-- Trái (5 cột): Tuổi Gia Chủ -->
+                <article class="xd-card xd-host-card">
+                    <header class="xd-card__head">
+                        <div>
+                            <h2 class="xd-card__title">Tuổi Gia Chủ</h2>
+                            <p class="xd-card__sub" id="xd-host-sync-sub">
+                                Nhập năm Âm (vd: <strong>1986</strong>) hoặc ngày Dương (vd:
+                                <strong>13/01/1987</strong>).
+                            </p>
+                        </div>
+                        <button type="button" class="xd-chip-btn" id="xd-use-profile-btn" hidden
+                            title="Khôi phục đúng tuổi từ Hồ sơ cá nhân">
+                            Lấy từ Hồ sơ
+                        </button>
+                    </header>
+
+                    <form class="xd-host-form" id="xd-host-form" novalidate>
+                        <div class="xd-host-input-row">
+                            <label for="xd-host-input" class="util-sr-only">Năm sinh Âm hoặc Ngày sinh Dương của gia
+                                chủ</label>
+                            <input type="text" id="xd-host-input" class="xd-input" placeholder="1986 hoặc 13/01/1987"
+                                autocomplete="off" inputmode="numeric" />
+                            <button type="submit" class="xd-btn xd-btn--primary">
+                                <span>Xem tuổi hợp</span>
+                                <i class="xd-sym xd-sym--arrow-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <p class="xd-input-hint" id="xd-host-preview" aria-live="polite">
+                            Tự động quy đổi chuẩn Âm lịch cho người sinh trước Tết.
+                        </p>
+                    </form>
+
+                    <!-- Thẻ tóm tắt Bản mệnh Gia chủ -->
+                    <div class="xd-host-badge-card" id="xd-host-summary" aria-live="polite">
+                        <span class="xd-zodiac-avatar" aria-hidden="true">
+                            <img src="./assets/icons/zodiac/tiger.svg" alt="" id="xd-host-zodiac-img" />
+                        </span>
+                        <div class="xd-host-badge-card__info">
+                            <span class="xd-host-badge-card__eyebrow" id="xd-host-name-tag">Gia chủ</span>
+                            <strong id="xd-host-canchi">1986 — Bính Dần</strong>
+                            <small id="xd-host-napam">Mệnh Lư Trung Hỏa (Hành Hỏa)</small>
+                        </div>
+                    </div>
+
+                    <div class="xd-host-note">
+                        <i class="xd-sym xd-sym--info" aria-hidden="true"></i>
+                        <p>
+                            Nếu gia đình không muốn phiền người ngoài, gia chủ vẫn có thể
+                            <strong>tự xông đất</strong> bằng cách ra ngoài đón giao thừa rồi bước vào nhà lúc giờ
+                            Hoàng Đạo sáng Mùng 1.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Phải (7 cột): Chấm điểm Người thân trong Hồ sơ + Kiểm tra 1 người bất kỳ -->
+                <article class="xd-card xd-check-card">
+                    <header class="xd-card__head xd-card__head--tabs">
+                        <div>
+                            <h2 class="xd-card__title">Chấm Điểm Người Thực Tế</h2>
+                            <p class="xd-card__sub">
+                                So sánh trực tiếp người trong nhà hoặc kiểm tra nhanh tuổi bạn bè, hàng xóm.
+                            </p>
+                        </div>
+
+                        <div class="xd-seg" role="tablist" aria-label="Chế độ chấm điểm người quen">
+                            <button type="button" role="tab" class="xd-seg__btn is-active" data-xd-tab="family"
+                                aria-selected="true">
+                                Người thân
+                            </button>
+                            <button type="button" role="tab" class="xd-seg__btn" data-xd-tab="custom"
+                                aria-selected="false">
+                                Kiểm tra 1 người
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- Tab 1: Danh sách Người thân từ Hồ sơ + Tự xông đất -->
+                    <div class="xd-tab-panel" id="xd-panel-family">
+                        <div class="xd-family-list" id="xd-family-list" aria-live="polite"></div>
+                    </div>
+
+                    <!-- Tab 2: Kiểm tra nhanh 1 người bất kỳ -->
+                    <div class="xd-tab-panel" id="xd-panel-custom" hidden>
+                        <form class="xd-custom-form" id="xd-custom-form" novalidate>
+                            <div class="xd-custom-form__grid">
+                                <div class="xd-field">
+                                    <label for="xd-guest-name" class="xd-field__label">Tên khách (tùy chọn)</label>
+                                    <input type="text" id="xd-guest-name" class="xd-input"
+                                        placeholder="VD: Anh Minh hàng xóm" />
+                                </div>
+                                <div class="xd-field">
+                                    <label for="xd-guest-birth" class="xd-field__label">
+                                        Năm Âm hoặc Ngày sinh DL
+                                    </label>
+                                    <input type="text" id="xd-guest-birth" class="xd-input"
+                                        placeholder="1990 hoặc 15/08/1990" inputmode="numeric" required />
+                                </div>
+                            </div>
+                            <div class="xd-custom-form__actions">
+                                <span class="xd-input-hint" id="xd-guest-preview">
+                                    Nhập năm sinh của người dự định nhờ xông đất để xem độ hợp.
+                                </span>
+                                <button type="submit" class="xd-btn xd-btn--primary">
+                                    <i class="xd-sym xd-sym--sparkle" aria-hidden="true"></i>
+                                    <span>Chấm điểm ngay</span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="xd-custom-result" id="xd-custom-result" aria-live="polite" hidden></div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- ==================== 3. TOP 10 TUỔI XÔNG ĐẤT ĐẸP NHẤT (BENTO GRID 2 CỘT) ==================== -->
+            <section class="xd-top-section" aria-labelledby="xd-top-heading">
+                <header class="xd-top-section__head">
+                    <div>
+                        <h2 class="xd-card__title" id="xd-top-heading">
+                            Top Tuổi Xông Đất Đẹp Nhất <span id="xd-top-title-ctx">Cho Gia Chủ Bính Dần 1986</span>
+                        </h2>
+                        <p class="xd-card__sub" id="xd-top-sub">
+                            Bấm vào từng thẻ tuổi để xem bảng phân tích chi tiết 6 tiêu chí Thiên Can – Địa Chi – Ngũ
+                            Hành.
+                        </p>
+                    </div>
+
+                    <div class="xd-filters" role="group" aria-label="Bộ lọc tuổi xông đất">
+                        <button type="button" class="xd-filter-btn is-active" data-xd-filter="all" aria-pressed="true">
+                            Top 10 đẹp nhất
+                        </button>
+                        <button type="button" class="xd-filter-btn" data-xd-filter="great" aria-pressed="false">
+                            Chỉ lấy Đại Cát (≥ 80đ)
+                        </button>
+                        <button type="button" class="xd-filter-btn" data-xd-filter="young" aria-pressed="false">
+                            Nhóm 20–45 tuổi
+                        </button>
+                    </div>
+                </header>
+
+                <div class="xd-candidates-grid" id="xd-candidates-grid" aria-live="polite"></div>
+            </section>
+
+            <!-- ==================== 4. LƯU Ý NGHI LỄ XÔNG ĐẤT ĐẦU XUÂN (BENTO 4 THẺ) ==================== -->
+            <section class="xd-tips-card" aria-labelledby="xd-tips-heading">
+                <h2 class="xd-card__title" id="xd-tips-heading">4 Nguyên Tắc Vàng Khi Nhờ Người Xông Đất</h2>
+                <div class="xd-tips-grid">
+                    <article class="xd-tip-item">
+                        <strong>1. Ưu tiên vía lành &amp; tính tình xởi lởi</strong>
+                        <p>
+                            Chọn người khỏe mạnh, gia đạo êm ấm, làm ăn khấm khá và vui vẻ — yếu tố con người luôn
+                            quan trọng ngang bằng tuổi hợp.
+                        </p>
+                    </article>
+                    <article class="xd-tip-item">
+                        <strong>2. Tránh người đang có tang chế</strong>
+                        <p>
+                            Theo tục lệ cổ truyền, tránh nhờ người đang chịu tang hoặc vừa gặp chuyện buồn lớn trong
+                            năm vừa qua đến xông nhà sáng Mùng 1.
+                        </p>
+                    </article>
+                    <article class="xd-tip-item">
+                        <strong>3. Nán lại 5–10 phút trao lời chúc</strong>
+                        <p>
+                            Người xông đất nên ăn mặc tươi sáng, mang theo bao lì xì nhỏ mừng tuổi trẻ em/người già
+                            và trò chuyện vui vẻ khoảng 5–10 phút rồi ra về.
+                        </p>
+                    </article>
+                    <article class="xd-tip-item">
+                        <strong>4. Kết hợp xem Sao Hạn cả nhà</strong>
+                        <p>
+                            Sau khi chọn tuổi mở hàng đầu năm, gia chủ nên đối chiếu thêm
+                            <a href="./saohan.html">Bảng Sao Hạn Gia Đình</a> để chủ động kế hoạch cả năm.
+                        </p>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL PHÂN TÍCH 6 TIÊU CHÍ CHI TIẾT ==================== -->
+    <div class="xd-modal" id="xd-detail-modal" role="dialog" aria-modal="true" aria-labelledby="xd-modal-title" hidden>
+        <div class="xd-modal__backdrop" data-xd-close-modal></div>
+        <div class="xd-modal__dialog">
+            <header class="xd-modal__head">
+                <div>
+                    <span class="xd-modal__badge" id="xd-modal-badge">Phân tích 6 tiêu chí xông đất</span>
+                    <h3 class="xd-modal__title" id="xd-modal-title">Chi tiết độ hợp tuổi</h3>
+                </div>
+                <button type="button" class="xd-modal__close" data-xd-close-modal
+                    aria-label="Đóng hộp thoại chi tiết tuổi xông đất">
+                    <i class="xd-sym xd-sym--close" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <div class="xd-modal__scroll" id="xd-modal-body"></div>
+
+            <footer class="xd-modal__foot">
+                <button type="button" class="xd-btn xd-btn--primary" data-xd-close-modal>
+                    <span>Đã nắm rõ</span>
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Footer dùng chung -->
+    <footer id="footer" class="footer"></footer>
+    <script>
+        load("#footer", "./templates/footer.html");
+    </script>
+
+    <!-- Scripts đồng bộ đầy đủ với toàn hệ thống -->
+    <script src="./assets/js/lunar-engine.js" defer></script>
+    <script src="./assets/js/reminder-engine.js" defer></script>
+    <script src="./assets/js/bento-picker.js" defer></script>
+    <script src="./assets/js/bento-select.js" defer></script>
+    <script src="./assets/js/xongdat-engine.js" defer></script>
+    <script src="./assets/js/xongdat-ui.js" defer></script>
+    <script src="./assets/js/header.js" defer></script>
+    <script src="./assets/js/converter-modal.js" defer></script>
+    <script src="./assets/js/sidebar.js" defer></script>
+    <script src="./assets/js/auth.js" defer></script>
+    <script src="./assets/js/ad-rails.js" defer></script>
+    <script src="./assets/js/tts-reader.js" defer></script>
+    <script src="./assets/js/footer.js" defer></script>
+</body>
+
+</html>

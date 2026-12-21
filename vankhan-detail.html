@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+        <!-- Primary SEO Meta (JS tự cập nhật tiêu đề & mô tả theo từng slug) -->
+        <title>Chi Tiết Bài Văn Khấn Cổ Truyền — Lịch Phong Thủy</title>
+        <meta
+            name="description"
+            content="Đọc bài văn khấn cổ truyền đã tự động điền sẵn họ tên tín chủ, năm sinh Can Chi và ngày Âm lịch hôm nay, kèm checklist sắm lễ và chế độ giữ sáng màn hình."
+        />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href="https://lichphongthuy.vn/vankhan-detail.html" />
+
+        <!-- PWA & Mobile App Shell -->
+        <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+        <!-- Favicon & Manifest -->
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+
+        <!-- Styles & Core Loader -->
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
+    <body data-page="vankhan-detail">
+        <!-- Header dùng chung -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
+
+        <!-- Sidebar 6 trụ cột -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
+
+        <main id="main-content" class="vk-page" itemscope itemtype="https://schema.org/Article">
+            <div class="container">
+                <!-- Breadcrumb điều hướng quay lại Kho Văn Khấn -->
+                <nav class="vk-breadcrumb" aria-label="Đường dẫn trang">
+                    <a href="./vankhan.html" class="vk-breadcrumb__back">
+                        <i class="vk-sym vk-sym--arrow-left" aria-hidden="true"></i>
+                        <span>Kho Văn Khấn</span>
+                    </a>
+                    <span class="vk-breadcrumb__sep" aria-hidden="true">/</span>
+                    <span class="vk-breadcrumb__cat" id="vk-detail-cat">Lễ nghi</span>
+                </nav>
+
+                <!-- ==================== 1. KHỐI HEADER BÀI KHẤN & THANH HÀNH LỄ ==================== -->
+                <section class="vk-detail-hero">
+                    <div class="vk-detail-hero__top">
+                        <div>
+                            <span class="vk-hero__badge" id="vk-detail-occasion">Dịp lễ cổ truyền</span>
+                            <h1 class="vk-hero__title" id="vk-detail-title" itemprop="headline">
+                                Đang tải bài văn khấn...
+                            </h1>
+                            <p class="vk-hero__sub" id="vk-detail-desc" itemprop="description"></p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="vk-btn vk-btn--ghost"
+                            id="vk-detail-fav-btn"
+                            aria-pressed="false"
+                        >
+                            <i class="vk-sym vk-sym--bookmark" aria-hidden="true"></i>
+                            <span>Lưu bài này</span>
+                        </button>
+                    </div>
+
+                    <!-- Thanh công cụ Đọc Hành Lễ (Cỡ chữ • Giữ sáng • Nghe đọc • Copy • In A4) -->
+                    <div class="vk-toolbar" role="toolbar" aria-label="Công cụ đọc văn khấn">
+                        <div class="vk-toolbar__group">
+                            <button type="button" class="vk-tool-btn" id="vk-font-dec" aria-label="Giảm cỡ chữ">
+                                A−
+                            </button>
+                            <span class="vk-toolbar__scale" id="vk-font-scale-label">100%</span>
+                            <button type="button" class="vk-tool-btn" id="vk-font-inc" aria-label="Tăng cỡ chữ">
+                                A+
+                            </button>
+                        </div>
+
+                        <div class="vk-toolbar__group">
+                            <button type="button" class="vk-tool-btn" id="vk-wakelock-btn" aria-pressed="false">
+                                <i class="vk-sym vk-sym--sun" aria-hidden="true"></i>
+                                <span>Giữ sáng màn hình</span>
+                            </button>
+                            <button type="button" class="vk-tool-btn" id="vk-tts-btn" aria-pressed="false">
+                                <i class="vk-sym vk-sym--volume" aria-hidden="true"></i>
+                                <span>Nghe đọc</span>
+                            </button>
+                            <button type="button" class="vk-tool-btn" id="vk-copy-btn">
+                                <i class="vk-sym vk-sym--copy" aria-hidden="true"></i>
+                                <span>Sao chép</span>
+                            </button>
+                            <button type="button" class="vk-tool-btn" id="vk-print-btn">
+                                <i class="vk-sym vk-sym--print" aria-hidden="true"></i>
+                                <span>In A4</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="vk-feedback" id="vk-detail-feedback" role="status" aria-live="polite" hidden></p>
+                </section>
+
+                <!-- ==================== 2. KHỐI TỰ ĐIỀN THÔNG TIN TÍN CHỦ (LIVE) ==================== -->
+                <section class="vk-card vk-personalize-card" aria-label="Tự động điền thông tin tín chủ vào bài khấn">
+                    <div class="vk-personalize-card__head">
+                        <div>
+                            <h2 class="vk-card__title">Tự Điền Thông Tin Tín Chủ</h2>
+                            <p class="vk-card__sub">
+                                Chỉnh sửa trực tiếp bên dưới — toàn bộ nội dung bài khấn sẽ tự cập nhật tức thì và lưu
+                                cho lần lễ sau.
+                            </p>
+                        </div>
+                        <span class="vk-lunar-today-pill" id="vk-today-lunar-pill">Âm lịch hôm nay</span>
+                    </div>
+
+                    <div class="vk-personalize-grid">
+                        <div class="vk-field">
+                            <label for="vk-inp-name" class="vk-field__label">Họ tên tín chủ</label>
+                            <input
+                                type="text"
+                                id="vk-inp-name"
+                                class="vk-input"
+                                placeholder="VD: Nguyễn Văn An"
+                            />
+                        </div>
+                        <div class="vk-field">
+                            <label for="vk-inp-birth" class="vk-field__label">Tuổi (Can Chi / Năm Âm)</label>
+                            <input
+                                type="text"
+                                id="vk-inp-birth"
+                                class="vk-input"
+                                placeholder="VD: Bính Dần (1986)"
+                            />
+                        </div>
+                        <div class="vk-field">
+                            <label for="vk-inp-address" class="vk-field__label">Địa chỉ hành lễ</label>
+                            <input
+                                type="text"
+                                id="vk-inp-address"
+                                class="vk-input"
+                                placeholder="VD: Số nhà, đường, phường/xã, TP..."
+                            />
+                        </div>
+                        <!-- Chỉ hiện khi mở bài Cúng Sao Giải Hạn -->
+                        <div class="vk-field" id="vk-star-field" hidden>
+                            <span class="vk-field__label">Chọn Sao chiếu mệnh (Cửu Diệu)</span>
+                            <div id="vk-star-select-ctrl"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. BỐ CỤC 2 CỘT BENTO: BÀI KHẤN (8) + SẮM LỄ & LƯU Ý (4) ==================== -->
+                <section class="vk-detail-layout">
+                    <!-- Trái (8 cột): Bản văn khấn khổ đọc tĩnh tâm -->
+                    <article class="vk-card vk-prayer-sheet" itemprop="articleBody">
+                        <header class="vk-prayer-sheet__head">
+                            <span>Bản Văn Hành Lễ</span>
+                            <small>Các mục tô màu đã tự điền theo thông tin tín chủ ở trên</small>
+                        </header>
+                        <div class="vk-prayer-body" id="vk-prayer-body"></div>
+                    </article>
+
+                    <!-- Phải (4 cột): Checklist Sắm Lễ + Lưu ý + Liên kết công cụ -->
+                    <aside class="vk-detail-side" aria-label="Chuẩn bị lễ vật và lưu ý">
+                        <div class="vk-card">
+                            <h2 class="vk-card__title">Checklist Sắm Lễ</h2>
+                            <p class="vk-card__sub">Tick đánh dấu từng món khi chuẩn bị để khỏi quên.</p>
+                            <ul class="vk-checklist" id="vk-offerings-list"></ul>
+                        </div>
+
+                        <div class="vk-card">
+                            <h2 class="vk-card__title">Lưu Ý Khi Hành Lễ</h2>
+                            <ul class="vk-notes-list" id="vk-notes-list"></ul>
+                            <a href="./saohan.html" class="vk-btn vk-btn--primary" id="vk-related-tool-btn" hidden>
+                                <span>Mở công cụ liên quan</span>
+                                <i class="vk-sym vk-sym--arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+
+                        <div class="vk-card">
+                            <h2 class="vk-card__title">Bài Văn Khấn Liên Quan</h2>
+                            <div class="vk-related-list" id="vk-related-list"></div>
+                        </div>
+                    </aside>
+                </section>
+            </div>
+        </main>
+
+        <!-- Footer dùng chung -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
+
+        <!-- Scripts đồng bộ toàn hệ thống -->
+        <script src="./assets/js/lunar-engine.js" defer></script>
+        <script src="./assets/js/reminder-engine.js" defer></script>
+        <script src="./assets/js/bento-picker.js" defer></script>
+        <script src="./assets/js/bento-select.js" defer></script>
+        <script src="./assets/js/vankhan-ui.js" defer></script>
+        <script src="./assets/js/header.js" defer></script>
+        <script src="./assets/js/converter-modal.js" defer></script>
+        <script src="./assets/js/sidebar.js" defer></script>
+        <script src="./assets/js/auth.js" defer></script>
+        <script src="./assets/js/ad-rails.js" defer></script>
+        <script src="./assets/js/tts-reader.js" defer></script>
+        <script src="./assets/js/footer.js" defer></script>
+    </body>
+</html>

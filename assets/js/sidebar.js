@@ -1,9 +1,96 @@
 // assets/js/sidebar.js
-// Chuyên trách Sidebar: Mobile Drawer, Đồng bộ đóng chéo overlay (ui:close-overlays),
-// Khóa cuộn an toàn, Tự định vị Sidebar & Ad Rails trên Desktop
+// Sidebar 6 trụ cột cố định + Thanh chuyển nhóm ngang (.pillar-nav) tự động cho toàn bộ trang độc lập:
+// - Nhóm Lịch: Ngày, Giờ, Tuần, Năm, Lễ Tết, Ngày Tốt (dungsu.html)
+// - Nhóm Mệnh lý: Bát Tự, Tử Vi
+// - Nhóm Phong thủy: Huyền Không Phi Tinh, Hướng Nhà & Bát Trạch (battrach.html)
+// - Nhóm Vận hạn & Lễ: Xem Sao Hạn, Tuổi Xông Đất (xongdat.html), Văn Khấn (vankhan.html)
 (() => {
     let isSidebarGlobalBound = false;
     let layoutRafId = null;
+
+    const NAV_GROUPS = [
+        {
+            id: "home",
+            label: "Trang chủ",
+            showBar: false,
+            pages: [{ file: "index.html", label: "Tổng quan", match: ["index.html", "detail.html", ""] }],
+        },
+        {
+            id: "calendar",
+            label: "Lịch",
+            showBar: true,
+            pages: [
+                { file: "day.html", label: "Lịch Ngày" },
+                { file: "clock.html", label: "12 Canh Giờ" },
+                { file: "week.html", label: "Lịch Tuần" },
+                { file: "year.html", label: "Lịch Năm" },
+                { file: "festival.html", label: "Lễ Tết" },
+                { file: "dungsu.html", label: "Ngày Tốt" },
+            ],
+        },
+        {
+            id: "menhly",
+            label: "Mệnh lý",
+            showBar: true,
+            pages: [
+                { file: "bazi.html", label: "Lá Số Bát Tự" },
+                { file: "tuvi.html", label: "Tử Vi Nam Phái" },
+                // { file: "xemtuoi.html", label: "Hợp Tuổi" },
+            ],
+        },
+        {
+            id: "phongthuy",
+            label: "Phong thủy",
+            showBar: true,
+            pages: [
+                {
+                    file: "phitinh.html",
+                    label: "Huyền Không Phi Tinh",
+                    match: ["phitinh.html", "phitinh-detail.html"],
+                },
+                { file: "battrach.html", label: "Hướng Nhà & Bát Trạch" },
+            ],
+        },
+        {
+            id: "vanhan",
+            label: "Vận hạn & Lễ",
+            showBar: true,
+            pages: [
+                { file: "saohan.html", label: "Xem Sao Hạn" },
+                { file: "xongdat.html", label: "Tuổi Xông Đất" },
+                { file: "vankhan.html", label: "Văn Khấn", match: ["vankhan.html", "vankhan-detail.html"] },
+            ],
+        },
+        {
+            id: "utilities",
+            label: "Tiện ích",
+            showBar: false,
+            pages: [
+                {
+                    file: "utilities.html",
+                    label: "Tiện ích",
+                    match: ["utilities.html", "iching-detail.html", "tarot-detail.html", "numerology-detail.html"],
+                },
+            ],
+        },
+    ];
+
+    const getCurrentFile = () => {
+        const raw = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+        return raw || "index.html";
+    };
+
+    const resolveCurrentGroup = (file) => {
+        for (const group of NAV_GROUPS) {
+            for (const page of group.pages) {
+                const matchList = (page.match || [page.file]).map((s) => s.toLowerCase());
+                if (matchList.includes(file)) {
+                    return { group, activePage: page };
+                }
+            }
+        }
+        return null;
+    };
 
     const applyFallbackLock = (locked) => {
         if (typeof window.syncUiOverlayLock === "function") {
@@ -11,7 +98,6 @@
             return;
         }
         document.documentElement.classList.toggle("is-mobile-overlay-open", locked);
-        document.body.classList.toggle("is-mobile-overlay-open", locked);
     };
 
     const toggleSidebar = (forceClose = false, { restoreFocus = false } = {}) => {
@@ -25,7 +111,6 @@
         if (nextState === isOpen) return;
 
         if (nextState) {
-            // Đóng lập tức Profile, Thông báo, Thời tiết, Tìm kiếm trước khi mở Menu
             window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "sidebar" } }));
         }
 
@@ -46,6 +131,7 @@
         const vw = window.innerWidth;
 
         if (vw < 768) {
+            root.classList.remove("has-sidebar-inset");
             root.style.removeProperty("--sidebar-left");
             root.style.removeProperty("--ad-left-pos");
             root.style.removeProperty("--ad-right-pos");
@@ -61,25 +147,30 @@
 
         if (!refContainer) return;
 
+        root.classList.remove("has-sidebar-inset");
         const rect = refContainer.getBoundingClientRect();
         const sidebarEl = document.getElementById("calendar-sidebar");
-        const sidebarWidth = sidebarEl ? Math.round(sidebarEl.getBoundingClientRect().width) || 64 : 64;
-        const gapToMain = 16;
+        const sidebarWidth = sidebarEl ? Math.round(sidebarEl.getBoundingClientRect().width) || 56 : 56;
+        const gapToMain = 14;
 
-        const sidebarLeft = Math.max(12, Math.round(rect.left - sidebarWidth - gapToMain));
+        const needsInset = rect.left < sidebarWidth + gapToMain + 12;
+        root.classList.toggle("has-sidebar-inset", needsInset);
+
+        const sidebarLeft = needsInset ? 12 : Math.round(rect.left - sidebarWidth - gapToMain);
         root.style.setProperty("--sidebar-left", `${sidebarLeft}px`);
 
         const adWidth = vw >= 1840 ? 164 : 148;
         const adGap = 16;
 
         const leftAdPos = sidebarLeft - adWidth - adGap;
-        const canFitLeftAd = leftAdPos >= 12;
+        const canFitLeftAd = !needsInset && leftAdPos >= 12;
         root.dataset.adLeftFit = String(canFitLeftAd);
         if (canFitLeftAd) {
             root.style.setProperty("--ad-left-pos", `${leftAdPos}px`);
         }
 
-        const rightAdPos = Math.round(rect.right + adGap);
+        const updatedRect = needsInset ? refContainer.getBoundingClientRect() : rect;
+        const rightAdPos = Math.round(updatedRect.right + adGap);
         const canFitRightAd = rightAdPos + adWidth <= vw - 12;
         root.dataset.adRightFit = String(canFitRightAd);
         if (canFitRightAd) {
@@ -96,24 +187,59 @@
     };
 
     const syncActiveSidebarLink = () => {
-        const rawPage = window.location.pathname.split("/").pop() || "index.html";
-        let targetNavPage = rawPage;
-        if (rawPage === "detail.html") {
-            targetNavPage = "index.html";
-        } else if (
-            rawPage === "iching-detail.html" ||
-            rawPage === "tarot-detail.html" ||
-            rawPage === "numerology-detail.html"
-        ) {
-            targetNavPage = "utilities.html";
-        }
+        const currentFile = getCurrentFile();
+        const resolved = resolveCurrentGroup(currentFile);
+        const activeGroupId = resolved?.group?.id || "";
 
-        document.querySelectorAll(".sidebar__link[data-nav-page]").forEach((link) => {
-            const isMatch = link.dataset.navPage === targetNavPage;
+        document.querySelectorAll(".sidebar__link").forEach((link) => {
+            const isMatch = activeGroupId
+                ? link.dataset.navGroup === activeGroupId
+                : link.dataset.navPage === currentFile;
             link.classList.toggle("sidebar__link--active", isMatch);
             if (isMatch) link.setAttribute("aria-current", "page");
             else link.removeAttribute("aria-current");
         });
+    };
+
+    const mountPillarSubnav = () => {
+        if (document.getElementById("pillar-subnav")) return;
+        const resolved = resolveCurrentGroup(getCurrentFile());
+        if (!resolved || !resolved.group.showBar || resolved.group.pages.length < 2) return;
+
+        const host = document.querySelector("main .container") || document.querySelector("main");
+        if (!host) return;
+
+        const nav = document.createElement("nav");
+        nav.id = "pillar-subnav";
+        nav.className = "pillar-nav";
+        nav.setAttribute("aria-label", `Điều hướng nhóm ${resolved.group.label}`);
+
+        const itemsHtml = resolved.group.pages
+            .map((p) => {
+                const isAct = p.file === resolved.activePage.file;
+                return `
+                    <li>
+                        <a
+                            href="./${p.file}"
+                            class="pillar-nav__link ${isAct ? "is-active" : ""}"
+                            ${isAct ? 'aria-current="page"' : ""}
+                        >${p.label}</a>
+                    </li>
+                `;
+            })
+            .join("");
+
+        nav.innerHTML = `
+            <span class="pillar-nav__group-label">${resolved.group.label}</span>
+            <ul class="pillar-nav__list">${itemsHtml}</ul>
+        `;
+
+        host.prepend(nav);
+
+        const activeEl = nav.querySelector(".pillar-nav__link.is-active");
+        if (activeEl && window.innerWidth < 768) {
+            activeEl.scrollIntoView({ behavior: "instant", inline: "center", block: "nearest" });
+        }
     };
 
     const syncSidebarMobileState = () => {
@@ -184,6 +310,7 @@
         if (backdrop) backdrop.onclick = () => toggleSidebar(true);
 
         syncActiveSidebarLink();
+        mountPillarSubnav();
         bindSidebarMobileTools();
         syncSidebarMobileState();
         scheduleLayoutSync();
@@ -192,7 +319,6 @@
     if (!isSidebarGlobalBound) {
         isSidebarGlobalBound = true;
 
-        // Tự động đóng Menu khi Profile / Thông báo / Thời tiết / Tìm kiếm được mở
         window.addEventListener("ui:close-overlays", (e) => {
             if (e.detail?.except !== "sidebar") {
                 toggleSidebar(true);

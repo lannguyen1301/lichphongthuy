@@ -1,5 +1,6 @@
 // assets/js/bento-select.js
 // Component dùng chung toàn site: Custom Select, Date Picker, Time Picker (kèm Con Giáp dưới số giờ) & Year Picker
+// Đã vá lỗi văng popover khi bấm nút lùi/tiến (← / →) hoặc chọn giờ làm render() lại DOM bên trong <details>
 (() => {
     const pad = (n) => String(n).padStart(2, "0");
 
@@ -24,7 +25,9 @@
     };
 
     document.addEventListener("click", (e) => {
-        const inside = e.target.closest("details.bento-ctrl");
+        const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+        const insideByPath = path.some((node) => node instanceof Element && node.matches("details.bento-ctrl"));
+        const inside = insideByPath || Boolean(e.target?.closest?.("details.bento-ctrl"));
         if (!inside) closeAllBentoControls();
     });
 
@@ -99,6 +102,7 @@
         details.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bento-val]");
             if (!btn) return;
+            e.stopPropagation();
             currentValue = btn.dataset.bentoVal;
             details.removeAttribute("open");
             render();
@@ -189,6 +193,7 @@
             const navBtn = e.target.closest("[data-nav-month]");
             if (navBtn) {
                 e.preventDefault();
+                e.stopPropagation();
                 viewMonth += Number(navBtn.dataset.navMonth);
                 if (viewMonth < 0) {
                     viewMonth = 11;
@@ -203,6 +208,7 @@
 
             const dayBtn = e.target.closest("[data-pick-day]");
             if (dayBtn) {
+                e.stopPropagation();
                 selDate = new Date(viewYear, viewMonth, Number(dayBtn.dataset.pickDay));
                 details.removeAttribute("open");
                 render();
@@ -211,6 +217,7 @@
             }
 
             if (e.target.closest("[data-pick-today]")) {
+                e.stopPropagation();
                 const now = new Date();
                 selDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
                 viewYear = selDate.getFullYear();
@@ -222,6 +229,7 @@
             }
 
             if (e.target.closest("[data-close-ctrl]")) {
+                e.stopPropagation();
                 details.removeAttribute("open");
             }
         });
@@ -320,6 +328,7 @@
         details.addEventListener("click", (e) => {
             const hBtn = e.target.closest("[data-pick-hour]");
             if (hBtn) {
+                e.stopPropagation();
                 selHour = Number(hBtn.dataset.pickHour);
                 render();
                 requestAnimationFrame(scrollSelectedIntoView);
@@ -329,6 +338,7 @@
 
             const mBtn = e.target.closest("[data-pick-min]");
             if (mBtn) {
+                e.stopPropagation();
                 selMinute = Number(mBtn.dataset.pickMin);
                 details.removeAttribute("open");
                 render();
@@ -337,6 +347,7 @@
             }
 
             if (e.target.closest("[data-pick-now-time]")) {
+                e.stopPropagation();
                 const now = new Date();
                 selHour = now.getHours();
                 selMinute = now.getMinutes();
@@ -416,6 +427,7 @@
             const navBtn = e.target.closest("[data-nav-yr]");
             if (navBtn) {
                 e.preventDefault();
+                e.stopPropagation();
                 rangeStart = Math.max(minYear, Math.min(maxYear - 11, rangeStart + Number(navBtn.dataset.navYr)));
                 render();
                 return;
@@ -423,6 +435,7 @@
 
             const yBtn = e.target.closest("[data-pick-year]");
             if (yBtn) {
+                e.stopPropagation();
                 selYear = Number(yBtn.dataset.pickYear);
                 details.removeAttribute("open");
                 render();
@@ -434,6 +447,7 @@
             const input = e.target.closest("[data-year-input]");
             if (!input || e.key !== "Enter") return;
             e.preventDefault();
+            e.stopPropagation();
             const val = Number(input.value);
             if (!Number.isNaN(val) && val >= minYear && val <= maxYear) {
                 selYear = val;
