@@ -1,0 +1,581 @@
+// scss/components/_bento-ui.scss
+// Bộ Shared UI Components chuẩn Bento (Đợt 1):
+// 1. Sliding Pill dùng chung (.bento-pills)
+// 2. Nút chọn Giới tính chuẩn (Nam / Nữ) (.bento-gender)
+// 3. Hộp thoại Chia sẻ MXH (.bento-share-modal)
+// 4. Bộ chọn Ngày / Năm / 12 Canh Giờ chuẩn bazi.html (.bento-date-group, .bento-canhgio)
+@use "../abstracts" as abs;
+
+// ==========================================================================
+// 1. SLIDING PILL DÙNG CHUNG (.bento-pills) — HỖ TRỢ MỌI CỤM FILTER / SEGMENTED
+// ==========================================================================
+.bento-pills {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    scrollbar-width: none;
+    isolation: isolate;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    &--full {
+        display: flex;
+        width: 100%;
+
+        .bento-pills__item {
+            flex: 1 1 0;
+        }
+    }
+
+    &--sm {
+        padding: 0.32rem;
+        border-radius: 1.2rem;
+
+        .bento-pills__item {
+            height: 3.2rem;
+            padding: 0 1.1rem;
+            font-size: 1.25rem;
+            border-radius: 0.9rem;
+        }
+
+        .bento-pills__indicator {
+            border-radius: 0.9rem;
+        }
+    }
+
+    &__indicator {
+        position: absolute;
+        top: 0.4rem;
+        left: 0;
+        height: calc(100% - 0.8rem);
+        width: var(--pill-w, 0px);
+        transform: translate3d(var(--pill-x, 0px), 0, 0);
+        border-radius: 1.05rem;
+        background-color: var(--primary-color);
+        box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--primary-color) 28%, transparent);
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, width;
+
+        &.is-visible {
+            opacity: 1;
+        }
+
+        &.is-animated {
+            transition:
+                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.2s ease;
+        }
+    }
+
+    &--sm &__indicator {
+        top: 0.32rem;
+        height: calc(100% - 0.64rem);
+    }
+
+    &__item {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        height: 3.6rem;
+        padding: 0 1.4rem;
+        border-radius: 1.05rem;
+        border: 0;
+        background-color: transparent;
+        font-size: 1.32rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: color 0.18s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--primary-color);
+        }
+
+        &.is-active,
+        &[aria-selected="true"],
+        &[aria-pressed="true"],
+        &[aria-checked="true"] {
+            color: #ffffff;
+            font-weight: 800;
+
+            &:hover,
+            &:focus-visible {
+                color: #ffffff;
+            }
+        }
+    }
+
+    // Fallback nếu chưa khởi tạo JS indicator
+    &:not(.has-pill-indicator) &__item.is-active,
+    &:not(.has-pill-indicator) &__item[aria-selected="true"],
+    &:not(.has-pill-indicator) &__item[aria-pressed="true"],
+    &:not(.has-pill-indicator) &__item[aria-checked="true"] {
+        background-color: var(--primary-color);
+        color: #ffffff;
+    }
+}
+
+// ==========================================================================
+// 2. NÚT CHỌN GIỚI TÍNH CHUẨN (NAM / NỮ) (.bento-gender)
+// ==========================================================================
+.bento-gender {
+    display: flex;
+    width: 100%;
+
+    &__btn {
+        flex: 1 1 0;
+        gap: 0.6rem;
+    }
+
+    &__symbol {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 2.2rem;
+        height: 2.2rem;
+        padding: 0.38rem;
+        border-radius: 50%;
+        background-color: color-mix(in srgb, currentColor 12%, transparent);
+        transition: background-color 0.2s ease;
+    }
+
+    &__icon {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: var(--icon-filter);
+        transition: filter 0.2s ease;
+    }
+
+    .segmented-control__icon {
+        display: inline-block;
+        width: 1.6rem;
+        height: 1.6rem;
+        flex-shrink: 0;
+        background-color: currentColor;
+        -webkit-mask: center / contain no-repeat;
+        mask: center / contain no-repeat;
+
+        &--male {
+            -webkit-mask-image: url("../icons/ui/gender-male.svg");
+            mask-image: url("../icons/ui/gender-male.svg");
+        }
+
+        &--female {
+            -webkit-mask-image: url("../icons/ui/gender-female.svg");
+            mask-image: url("../icons/ui/gender-female.svg");
+        }
+    }
+
+    &__btn.is-active &__symbol,
+    &__btn[aria-checked="true"] &__symbol,
+    &__btn[aria-pressed="true"] &__symbol,
+    &__btn[aria-selected="true"] &__symbol {
+        background-color: rgba(255, 255, 255, 0.22);
+
+        .bento-gender__icon {
+            filter: brightness(0) invert(1);
+        }
+    }
+}
+
+// ==========================================================================
+// 3. BỘ CHỌN NGÀY / NĂM / 12 CANH GIỜ CHUẨN BAZI (.bento-date-group & .bento-canhgio)
+// ==========================================================================
+.bento-date-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(sm) {
+        gap: 0.75rem;
+    }
+
+    &__field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__select {
+        width: 100%;
+        height: 4.4rem;
+        padding: 0 1.2rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.18s ease,
+            background-color 0.18s ease,
+            box-shadow 0.18s ease;
+
+        &:hover {
+            border-color: var(--primary-color);
+        }
+
+        &:focus-visible {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            box-shadow: 0 0 0 3px var(--primary-soft-bg, rgba(217, 119, 6, 0.16));
+        }
+    }
+}
+
+.bento-canhgio {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        padding: 0.9rem 0.6rem;
+        border-radius: 1.25rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.18s ease,
+            background-color 0.18s ease,
+            color 0.18s ease,
+            transform 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 0.5rem 1.4rem color-mix(in srgb, var(--primary-color) 28%, transparent);
+
+            .bento-canhgio__range {
+                color: rgba(255, 255, 255, 0.88);
+            }
+        }
+    }
+
+    &__name {
+        font-size: 1.35rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    &__range {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// ==========================================================================
+// 4. HỘP THOẠI CHIA SẺ MXH DÙNG CHUNG (.bento-share-modal)
+// ==========================================================================
+html.is-bento-share-open,
+body.is-bento-share-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+.bento-share-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: rgba(15, 23, 42, 0.62);
+        backdrop-filter: blur(5px);
+    }
+
+    &__dialog {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 1.6rem;
+        width: 100%;
+        max-width: 52rem;
+        padding: 2.4rem;
+        border-radius: 2.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.32);
+        animation: bentoModalPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+
+        @include abs.screen(sm) {
+            padding: 1.8rem;
+            border-radius: 1.8rem;
+        }
+    }
+
+    &__header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.2rem;
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem 1rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        color: var(--primary-color);
+        font-size: 1.18rem;
+        font-weight: 800;
+        margin-bottom: 0.6rem;
+    }
+
+    &__title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        line-height: 1.3;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        margin-top: 0.4rem;
+        font-size: 1.32rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+
+    &__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 50%;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            background-color 0.18s ease,
+            border-color 0.18s ease,
+            color 0.18s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+
+    &__channels {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.85rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > :last-child:nth-child(odd) {
+                grid-column: 1 / -1;
+            }
+        }
+    }
+
+    &__channel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 1.2rem 0.8rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+            border-color 0.18s ease,
+            color 0.18s ease,
+            transform 0.16s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+    }
+
+    &__channel-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 4rem;
+        height: 4rem;
+        padding: 0.75rem;
+        border-radius: 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        transition:
+            border-color 0.18s ease,
+            background-color 0.18s ease;
+
+        &--native {
+            background-color: var(--primary-soft-bg, var(--body-bg));
+            border-color: color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
+        }
+    }
+
+    &__channel-icon {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: var(--icon-filter);
+    }
+
+    &__link-row {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.5rem 0.5rem 0.5rem 1.2rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 0.8rem;
+        }
+    }
+
+    &__url-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        border: 0;
+        background: transparent;
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        outline: none;
+    }
+
+    &__copy-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 3.8rem;
+        padding: 0 1.6rem;
+        border-radius: 1.1rem;
+        border: 0;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 0.18s ease;
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-hover, var(--primary-color));
+        }
+
+        &.is-copied {
+            background-color: var(--color-success, #16a34a);
+        }
+    }
+
+    &__status {
+        margin: -0.6rem 0 0;
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--color-success, #16a34a);
+
+        &[hidden] {
+            display: none;
+        }
+    }
+}
+
+@keyframes bentoModalPop {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bento-pills__indicator.is-animated,
+    .bento-share-modal__dialog {
+        transition: none;
+        animation: none;
+    }
+}

@@ -12,15 +12,69 @@
     const BRANCHES = ["Thân", "Dậu", "Tuất", "Hợi", "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi"];
 
     const NINE_STARS = [
-        { id: "lahau", name: "La Hầu", title: "Thiên Cung Thần Thủ La Hầu Tinh Quân", lamps: "9 ngọn đèn / nến", direction: "Chính Bắc" },
-        { id: "kedo", name: "Kế Đô", title: "Thiên Vĩ Cung Phân Kế Đô Tinh Quân", lamps: "20 ngọn đèn / nến", direction: "Chính Tây" },
-        { id: "thaibach", name: "Thái Bạch", title: "Tây Phương Canh Tân Kim Đức Tinh Quân", lamps: "8 ngọn đèn / nến", direction: "Chính Tây" },
-        { id: "thotu", name: "Thổ Tú", title: "Trung Ương Mậu Kỷ Thổ Đức Tinh Quân", lamps: "5 ngọn đèn / nến", direction: "Chính Tây" },
-        { id: "vanhan", name: "Vân Hán", title: "Nam Phương Bính Đinh Hỏa Đức Tinh Quân", lamps: "15 ngọn đèn / nến", direction: "Chính Nam" },
-        { id: "thuydieu", name: "Thủy Diệu", title: "Bắc Phương Nhâm Quý Thủy Đức Tinh Quân", lamps: "7 ngọn đèn / nến", direction: "Chính Bắc" },
-        { id: "thaiduong", name: "Thái Dương", title: "Nhật Cung Thái Dương Thiên Tử Tinh Quân", lamps: "12 ngọn đèn / nến", direction: "Chính Đông" },
-        { id: "thaiam", name: "Thái Âm", title: "Nguyệt Cung Thái Âm Hoàng Hậu Tinh Quân", lamps: "7 ngọn đèn / nến", direction: "Chính Tây" },
-        { id: "mocduc", name: "Mộc Đức", title: "Đông Phương Giáp Ất Mộc Đức Tinh Quân", lamps: "20 ngọn đèn / nến", direction: "Chính Đông" },
+        {
+            id: "lahau",
+            name: "La Hầu",
+            title: "Thiên Cung Thần Thủ La Hầu Tinh Quân",
+            lamps: "9 ngọn đèn / nến",
+            direction: "Chính Bắc",
+        },
+        {
+            id: "kedo",
+            name: "Kế Đô",
+            title: "Thiên Vĩ Cung Phân Kế Đô Tinh Quân",
+            lamps: "20 ngọn đèn / nến",
+            direction: "Chính Tây",
+        },
+        {
+            id: "thaibach",
+            name: "Thái Bạch",
+            title: "Tây Phương Canh Tân Kim Đức Tinh Quân",
+            lamps: "8 ngọn đèn / nến",
+            direction: "Chính Tây",
+        },
+        {
+            id: "thotu",
+            name: "Thổ Tú",
+            title: "Trung Ương Mậu Kỷ Thổ Đức Tinh Quân",
+            lamps: "5 ngọn đèn / nến",
+            direction: "Chính Tây",
+        },
+        {
+            id: "vanhan",
+            name: "Vân Hán",
+            title: "Nam Phương Bính Đinh Hỏa Đức Tinh Quân",
+            lamps: "15 ngọn đèn / nến",
+            direction: "Chính Nam",
+        },
+        {
+            id: "thuydieu",
+            name: "Thủy Diệu",
+            title: "Bắc Phương Nhâm Quý Thủy Đức Tinh Quân",
+            lamps: "7 ngọn đèn / nến",
+            direction: "Chính Bắc",
+        },
+        {
+            id: "thaiduong",
+            name: "Thái Dương",
+            title: "Nhật Cung Thái Dương Thiên Tử Tinh Quân",
+            lamps: "12 ngọn đèn / nến",
+            direction: "Chính Đông",
+        },
+        {
+            id: "thaiam",
+            name: "Thái Âm",
+            title: "Nguyệt Cung Thái Âm Hoàng Hậu Tinh Quân",
+            lamps: "7 ngọn đèn / nến",
+            direction: "Chính Tây",
+        },
+        {
+            id: "mocduc",
+            name: "Mộc Đức",
+            title: "Đông Phương Giáp Ất Mộc Đức Tinh Quân",
+            lamps: "20 ngọn đèn / nến",
+            direction: "Chính Đông",
+        },
     ];
 
     let cachedData = null;
@@ -31,6 +85,7 @@
     let selectedStarId = "lahau";
     let fontScale = 1;
     let wakeLockSentinel = null;
+    let wakeLockWanted = false;
     let isSpeaking = false;
 
     const pad = (n) => String(n).padStart(2, "0");
@@ -64,7 +119,8 @@
                 birth: raw.birth || "",
                 address: raw.address || "",
                 favorites: Array.isArray(raw.favorites) ? raw.favorites : [],
-                checkedOfferings: raw.checkedOfferings && typeof raw.checkedOfferings === "object" ? raw.checkedOfferings : {},
+                checkedOfferings:
+                    raw.checkedOfferings && typeof raw.checkedOfferings === "object" ? raw.checkedOfferings : {},
                 fontScale: Number(raw.fontScale) || 1,
             };
         } catch (err) {
@@ -99,7 +155,7 @@
         }
 
         const yearCanChi = getCanChiYear(lYear);
-        const todayLunarText = `Mùng ${lDay} tháng ${lMonth} năm ${yearCanChi}`;
+        const todayLunarText = `${lDay <= 10 ? `Mùng ${lDay}` : `Ngày ${lDay}`} tháng ${lMonth} năm ${yearCanChi}`;
         const todayLunarFull = `${lDay <= 10 ? `Mùng ${lDay}` : `ngày ${lDay}`} tháng ${lMonth} năm ${yearCanChi} (${lYear})`;
 
         let profileName = "";
@@ -187,22 +243,37 @@
             profileLink.innerHTML = `<span>Đăng nhập để đồng bộ Hồ sơ</span>${sym("arrow-right")}`;
         }
 
-        // Category pills
+        // Category pills (khởi tạo 1 lần để Sliding Pill trượt mượt không giật cuộn)
         const catBar = document.getElementById("vk-cat-bar");
         if (catBar) {
-            catBar.innerHTML = (data.categories || [])
-                .map(
-                    (c) => `
-                        <button
-                            type="button"
-                            role="tab"
-                            class="vk-cat-btn ${c.id === activeCat ? "is-active" : ""}"
-                            data-vk-cat="${escapeHtml(c.id)}"
-                            aria-selected="${c.id === activeCat}"
-                        >${escapeHtml(c.label)}</button>
-                    `,
-                )
-                .join("");
+            if (!catBar.querySelector("[data-vk-cat]")) {
+                catBar.innerHTML = (data.categories || [])
+                    .map(
+                        (c) => `
+                            <button
+                                type="button"
+                                role="tab"
+                                class="vk-cat-btn bento-pills__item ${c.id === activeCat ? "is-active" : ""}"
+                                data-vk-cat="${escapeHtml(c.id)}"
+                                aria-selected="${c.id === activeCat}"
+                            >${escapeHtml(c.label)}</button>
+                        `,
+                    )
+                    .join("");
+                requestAnimationFrame(() => {
+                    window.BentoUI?.initSlidingPills(catBar.parentElement || document);
+                    window.BentoUI?.syncPill(catBar, null, { animate: false });
+                });
+            } else {
+                let activeBtn = null;
+                catBar.querySelectorAll("[data-vk-cat]").forEach((btn) => {
+                    const isAct = btn.dataset.vkCat === activeCat;
+                    btn.classList.toggle("is-active", isAct);
+                    btn.setAttribute("aria-selected", String(isAct));
+                    if (isAct) activeBtn = btn;
+                });
+                window.BentoUI?.syncPill(catBar, activeBtn, { animate: true });
+            }
         }
 
         const q = normalizeSearch(searchQuery);
@@ -289,9 +360,16 @@
                 toggleFavorite(favBtn.dataset.vkFav);
                 renderListPage(data);
             });
+
+            const syncListPage = () => renderListPage(data);
+            window.addEventListener("reminder-updated", syncListPage);
+            window.addEventListener("storage", (e) => {
+                if (e.key === USER_STORAGE_KEY || e.key === VK_PREFS_KEY) syncListPage();
+            });
         } catch (err) {
             const grid = document.getElementById("vk-list-grid");
-            if (grid) grid.innerHTML = `<div class="vk-empty">Không thể tải kho văn khấn lúc này. Vui lòng thử tải lại trang.</div>`;
+            if (grid)
+                grid.innerHTML = `<div class="vk-empty">Không thể tải kho văn khấn lúc này. Vui lòng thử tải lại trang.</div>`;
         }
     };
 
@@ -452,11 +530,16 @@
             const prefs = loadPrefs();
             fontScale = Math.min(1.4, Math.max(0.85, prefs.fontScale || 1));
 
-            // Cập nhật SEO động
-            document.title = `${currentItem.title} — Lịch Phong Thủy`;
-            document
-                .querySelector('meta[name="description"]')
-                ?.setAttribute("content", currentItem.shortDesc || "");
+            // Cập nhật SEO động đầy đủ (title, description, canonical, OG)
+            const detailTitle = `${currentItem.title} — Lịch Phong Thủy`;
+            const detailDesc = currentItem.shortDesc || "";
+            const detailCanonical = `https://lichphongthuy.vn/vankhan-detail.html?slug=${encodeURIComponent(currentItem.slug)}`;
+            document.title = detailTitle;
+            document.querySelector('meta[name="description"]')?.setAttribute("content", detailDesc);
+            document.querySelector('meta[property="og:title"]')?.setAttribute("content", detailTitle);
+            document.querySelector('meta[property="og:description"]')?.setAttribute("content", detailDesc);
+            document.querySelector('meta[property="og:url"]')?.setAttribute("content", detailCanonical);
+            document.querySelector('link[rel="canonical"]')?.setAttribute("href", detailCanonical);
 
             setText("vk-detail-cat", currentItem.categoryLabel);
             setText("vk-detail-occasion", currentItem.occasion);
@@ -488,6 +571,13 @@
                         })),
                         onChange: (val) => {
                             selectedStarId = val;
+                            try {
+                                const u = new URL(window.location.href);
+                                u.searchParams.set("star", selectedStarId);
+                                window.history.replaceState({}, "", `${u.pathname}${u.search}${u.hash}`);
+                            } catch (err) {
+                                // ignore on file://
+                            }
                             renderPrayerContent();
                         },
                     });
@@ -526,7 +616,11 @@
             if (relBox) {
                 const others = data.items
                     .filter((i) => i.slug !== currentItem.slug)
-                    .sort((a, b) => (b.category === currentItem.category ? 1 : 0) - (a.category === currentItem.category ? 1 : 0))
+                    .sort(
+                        (a, b) =>
+                            (b.category === currentItem.category ? 1 : 0) -
+                            (a.category === currentItem.category ? 1 : 0),
+                    )
                     .slice(0, 4);
                 relBox.innerHTML = others
                     .map(
@@ -587,32 +681,54 @@
                 renderPrayerContent();
             });
 
-            document.getElementById("vk-wakelock-btn")?.addEventListener("click", async (e) => {
-                const btn = e.currentTarget;
+            const wakeLockBtn = document.getElementById("vk-wakelock-btn");
+            const requestWakeLock = async ({ silent = false } = {}) => {
+                if (!("wakeLock" in navigator) || !wakeLockBtn) return false;
+                try {
+                    wakeLockSentinel = await navigator.wakeLock.request("screen");
+                    wakeLockBtn.classList.add("is-active");
+                    wakeLockBtn.setAttribute("aria-pressed", "true");
+                    if (!silent) showDetailFeedback("Đang giữ sáng màn hình để bạn đọc văn khấn liên tục.");
+                    wakeLockSentinel.addEventListener("release", () => {
+                        wakeLockSentinel = null;
+                        if (!wakeLockWanted) {
+                            wakeLockBtn.classList.remove("is-active");
+                            wakeLockBtn.setAttribute("aria-pressed", "false");
+                        }
+                    });
+                    return true;
+                } catch (err) {
+                    if (!silent) showDetailFeedback("Không thể bật chế độ giữ sáng màn hình lúc này.");
+                    return false;
+                }
+            };
+
+            wakeLockBtn?.addEventListener("click", async () => {
                 if (!("wakeLock" in navigator)) {
                     showDetailFeedback("Trình duyệt hiện tại không hỗ trợ giữ sáng màn hình tự động.");
                     return;
                 }
-                try {
-                    if (wakeLockSentinel) {
-                        await wakeLockSentinel.release();
-                        wakeLockSentinel = null;
-                        btn.classList.remove("is-active");
-                        btn.setAttribute("aria-pressed", "false");
-                        showDetailFeedback("Đã tắt chế độ giữ sáng màn hình.");
-                    } else {
-                        wakeLockSentinel = await navigator.wakeLock.request("screen");
-                        btn.classList.add("is-active");
-                        btn.setAttribute("aria-pressed", "true");
-                        showDetailFeedback("Đang giữ sáng màn hình để bạn đọc văn khấn liên tục.");
-                        wakeLockSentinel.addEventListener("release", () => {
-                            wakeLockSentinel = null;
-                            btn.classList.remove("is-active");
-                            btn.setAttribute("aria-pressed", "false");
-                        });
+                if (wakeLockWanted || wakeLockSentinel) {
+                    wakeLockWanted = false;
+                    try {
+                        await wakeLockSentinel?.release();
+                    } catch (err) {
+                        // ignore
                     }
-                } catch (err) {
-                    showDetailFeedback("Không thể bật chế độ giữ sáng màn hình lúc này.");
+                    wakeLockSentinel = null;
+                    wakeLockBtn.classList.remove("is-active");
+                    wakeLockBtn.setAttribute("aria-pressed", "false");
+                    showDetailFeedback("Đã tắt chế độ giữ sáng màn hình.");
+                } else {
+                    wakeLockWanted = true;
+                    const ok = await requestWakeLock({ silent: false });
+                    if (!ok) wakeLockWanted = false;
+                }
+            });
+
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden && wakeLockWanted && !wakeLockSentinel) {
+                    requestWakeLock({ silent: true });
                 }
             });
 
@@ -620,16 +736,52 @@
 
             document.getElementById("vk-copy-btn")?.addEventListener("click", async () => {
                 const plain = `${currentItem.title.toUpperCase()}\n\n${buildInterpolatedLines(currentItem, { html: false }).join("\n\n")}`;
-                try {
-                    await navigator.clipboard.writeText(plain);
-                    showDetailFeedback("Đã sao chép trọn bộ bài văn khấn (đã điền sẵn tên)!");
-                } catch (err) {
-                    showDetailFeedback("Trình duyệt chưa cấp quyền sao chép tự động.");
+                const copied =
+                    typeof window.BentoUI?.copyTextSafe === "function"
+                        ? await window.BentoUI.copyTextSafe(plain)
+                        : await navigator.clipboard
+                              .writeText(plain)
+                              .then(() => true)
+                              .catch(() => false);
+                showDetailFeedback(
+                    copied
+                        ? "Đã sao chép trọn bộ bài văn khấn (đã điền sẵn tên)!"
+                        : "Trình duyệt chưa cấp quyền sao chép tự động.",
+                );
+            });
+
+            document.getElementById("vk-share-btn")?.addEventListener("click", async () => {
+                const shareUrl = window.location.href;
+                if (typeof window.BentoUI?.openShareModal === "function") {
+                    window.BentoUI.openShareModal({
+                        badge: `Văn Khấn Cổ Truyền • ${currentItem.categoryLabel}`,
+                        title: currentItem.title,
+                        text: currentItem.shortDesc,
+                        url: shareUrl,
+                    });
+                    return;
                 }
+                const copied =
+                    typeof window.BentoUI?.copyTextSafe === "function"
+                        ? await window.BentoUI.copyTextSafe(shareUrl)
+                        : await navigator.clipboard
+                              .writeText(shareUrl)
+                              .then(() => true)
+                              .catch(() => false);
+                showDetailFeedback(
+                    copied ? "Đã sao chép đường dẫn bài văn khấn!" : "Hãy sao chép đường dẫn trên thanh địa chỉ.",
+                );
             });
 
             document.getElementById("vk-print-btn")?.addEventListener("click", printPrayerA4);
             window.addEventListener("beforeunload", stopSpeech);
+            window.addEventListener("storage", (e) => {
+                if (e.key === USER_STORAGE_KEY || e.key === VK_PREFS_KEY) {
+                    syncFavBtn();
+                    renderPrayerContent();
+                    renderOfferingsChecklist(currentItem);
+                }
+            });
         } catch (err) {
             setText("vk-detail-title", "Không tìm thấy bài văn khấn");
         }

@@ -25,7 +25,8 @@
 
 html.is-pt-modal-open,
 body.is-pt-modal-open {
-    overflow: hidden;
+    overflow: hidden !important;
+    overscroll-behavior: none;
 }
 
 // ==========================================================================
@@ -452,9 +453,15 @@ body.is-pt-modal-open {
 }
 
 .pt-toolbar {
+    position: relative;
+    z-index: 15;
     display: flex;
     flex-direction: column;
     gap: 1.4rem;
+
+    &:has(details[open]) {
+        z-index: 60;
+    }
     padding: 1.8rem 2.2rem;
     border-radius: 2.2rem;
     background-color: var(--body-bg);
@@ -554,6 +561,10 @@ body.is-pt-modal-open {
         border-color 0.2s ease,
         background-color 0.2s ease,
         box-shadow 0.2s ease;
+
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
 
     &:focus {
         outline: none;
@@ -1454,9 +1465,15 @@ body.is-pt-modal-open {
 }
 
 .pt-house-form {
+    position: relative;
+    z-index: 15;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+
+    &:has(details[open]) {
+        z-index: 60;
+    }
     gap: 1.5rem;
     padding: 2rem 2.2rem;
     border-radius: 2.2rem;
@@ -1612,22 +1629,29 @@ body.is-pt-modal-open {
         gap: 0.65rem;
     }
 
+    // Đồng nhất tỷ lệ lưới thẻ bài với utilities.html (gọn mắt, không phóng to quá khổ)
     &__grid {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        column-gap: 2rem;
-        row-gap: 2.6rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: 1.6rem;
+        row-gap: 2rem;
 
-        @include abs.screen(lg) {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        @include abs.screen(xl) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             column-gap: 1.6rem;
-            row-gap: 2.2rem;
+            row-gap: 2rem;
+        }
+
+        @include abs.screen(md) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 1.4rem;
+            row-gap: 1.8rem;
         }
 
         @include abs.screen(sm) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: 1.1rem;
-            row-gap: 1.6rem;
+            column-gap: 1rem;
+            row-gap: 1.4rem;
         }
     }
 }
@@ -2392,5 +2416,178 @@ body.is-pt-modal-open {
     .pt-btn--ghost:active {
         border-color: var(--primary-color);
         color: var(--primary-color);
+    }
+}
+
+// ==========================================================================
+// ĐỢT 4A: COMPONENT 12 CANH GIỜ BAZI, ANIMATION ICON, SLIDING PILL & LƯỚI THẺ
+// ==========================================================================
+@keyframes ptIconFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-2px) scale(1.06);
+    }
+}
+
+@keyframes ptIconSpinSlow {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.pt-toolbar__inputs--bazi {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.2rem;
+}
+
+.pt-bazi-pickers {
+    display: grid;
+    grid-template-columns: 0.9fr 0.95fr 0.95fr 1.55fr;
+    gap: 1.1rem;
+    align-items: end;
+    width: 100%;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+
+    .pt-field--picker {
+        min-width: 0;
+        flex: initial;
+    }
+}
+
+// Animation icon tinh tế cho Huyền Không Phi Tinh
+.pt-control__badge .pt-ico--luoshu {
+    animation: ptIconFloat 3.2s ease-in-out infinite;
+}
+
+.pt-mode-tabs__btn:hover .pt-ico--luopan,
+.pt-mode-tabs__btn.is-active .pt-ico--luopan {
+    animation: ptIconSpinSlow 14s linear infinite;
+}
+
+.pt-quick-card:hover .pt-quick-card__tag .pt-ico {
+    animation: ptIconFloat 1.6s ease-in-out infinite;
+}
+
+.pt-star-card {
+    padding: 1rem;
+    gap: 0.95rem;
+    border-radius: 1.85rem;
+
+    &__ico-box {
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 1rem;
+        transition:
+            transform 0.22s ease,
+            border-color 0.2s ease,
+            background-color 0.2s ease;
+
+        .pt-ico {
+            width: 2.1rem;
+            height: 2.1rem;
+            transition: transform 0.24s ease;
+        }
+    }
+
+    &__title {
+        font-size: 1.38rem;
+    }
+
+    &__sub {
+        font-size: 1.12rem;
+    }
+
+    &:hover .pt-star-card__ico-box,
+    &:focus-visible .pt-star-card__ico-box {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg);
+        transform: scale(1.06) rotate(-4deg);
+    }
+}
+
+// Sliding Pill mượt cho .pt-seg & .pt-catalog__filters
+.pt-seg.bento-pills {
+    display: flex;
+    align-items: center;
+    height: 4.4rem;
+    padding: 0.35rem;
+    border-radius: 1.3rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.35rem;
+        height: calc(100% - 0.7rem);
+        border-radius: 0.95rem;
+    }
+
+    &.has-pill-indicator {
+        .pt-seg__btn {
+            height: 100%;
+            background-color: transparent;
+            border: 0;
+            box-shadow: none;
+
+            &.is-active {
+                background-color: transparent;
+                color: #ffffff;
+            }
+        }
+    }
+}
+
+.pt-catalog__filters.bento-pills {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1.5px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.35rem;
+        height: calc(100% - 0.7rem);
+        border-radius: 99.9rem;
+    }
+
+    &.has-pill-indicator {
+        .pt-filter-chip {
+            height: 3.3rem;
+            padding: 0 1.3rem;
+            background-color: transparent;
+            border-color: transparent;
+            box-shadow: none;
+
+            &.is-active {
+                background-color: transparent;
+                border-color: transparent;
+                color: #ffffff;
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pt-control__badge .pt-ico--luoshu,
+    .pt-mode-tabs__btn .pt-ico--luopan,
+    .pt-quick-card__tag .pt-ico {
+        animation: none !important;
     }
 }

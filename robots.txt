@@ -4,11 +4,27 @@ Allow: /api/
 Allow: /assets/
 Allow: /templates/
 
-# Không index mã nguồn SCSS và các trang tài khoản cá nhân
-Disallow: /scss/
+# Không index các trang tài khoản cá nhân
 Disallow: /sign-in.html
 Disallow: /sign-up.html
 Disallow: /profile.html
+
+# Không index mã nguồn, công cụ dev, file kiểm thử và tài liệu nội bộ
+Disallow: /scss/
+Disallow: /scripts/
+Disallow: /tools/
+Disallow: /lichphongthuy-docs/
+Disallow: /.agents/
+Disallow: /.agentskills/
+Disallow: /.continue/
+Disallow: /.history/
+Disallow: /.git/
+Disallow: /audit-report.html
+Disallow: /audit-covers.html
+Disallow: /*.py$
+Disallow: /*.md$
+Disallow: /*.code-workspace$
+Disallow: /package.json
 
 # Khai báo Sitemap chính
 Sitemap: https://lichphongthuy.vn/sitemap.xml

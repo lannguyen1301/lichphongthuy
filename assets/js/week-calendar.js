@@ -571,6 +571,9 @@
     };
 
     const getSolarTermRangeInfo = (dd, mm, yy) => {
+        if (window.SolarTermsShared?.getTermRangeForDate) {
+            return window.SolarTermsShared.getTermRangeForDate(dd, mm, yy);
+        }
         const code = mm * 100 + dd;
         for (const t of SOLAR_TERMS_24) {
             const c1 = t.m1 * 100 + t.d1;
@@ -917,6 +920,7 @@
         }
 
         setText("week-range-short", `Thứ Hai, ${mon.solarShort} – Chủ Nhật, ${sun.solarShort}`);
+        document.title = `Lịch Tuần ${weekNum} (${mon.solarShort} – ${sun.solarShort}/${sun.dateObj.getFullYear()}) - Lịch Phong Thủy`;
     };
 
     const syncTaskDayChips = (iso) => {
@@ -1637,7 +1641,7 @@
                             aria-label="Xóa ghi chú"
                             title="Xóa ghi chú này"
                         >
-                            &#10005;
+                            <i class="ui-ico ui-ico--close" aria-hidden="true"></i>
                         </button>
                     </li>
                 `;
@@ -1798,6 +1802,7 @@
             }
         }
 
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "week-term-modal" } }));
         modal.hidden = false;
         document.documentElement.classList.add("is-week-modal-open");
         document.body.classList.add("is-week-modal-open");
@@ -1986,25 +1991,41 @@
             const modal = document.getElementById("week-term-modal");
             if (e.key === "Escape" && modal && !modal.hidden) closeWeekModal();
         });
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "week-term-modal") closeWeekModal();
+        });
 
-        // Lọc Legend cuối Tầng 1 (hover/focus)
+        // Lọc Legend cuối Tầng 1 (bấm để ghim trên cả Mobile/Desktop + rê chuột xem nhanh khi chưa ghim)
         const legendPills = app.querySelectorAll(".month-cal__legend-pill");
-        const setLegendHover = (key, activePill = null) => {
-            activeLegendFilter = key || "";
+        let pinnedLegendFilter = "";
+        const syncLegendState = (previewKey = "") => {
+            activeLegendFilter = previewKey || pinnedLegendFilter;
             legendPills.forEach((p) => {
-                const isMatch = p === activePill && Boolean(activeLegendFilter);
+                const isMatch = Boolean(activeLegendFilter) && p.dataset.filter === activeLegendFilter;
                 p.classList.toggle("is-active", isMatch);
-                p.setAttribute("aria-pressed", String(isMatch));
+                p.setAttribute("aria-pressed", String(Boolean(pinnedLegendFilter) && p.dataset.filter === pinnedLegendFilter));
             });
             applyCardHighlights();
         };
 
         legendPills.forEach((pill) => {
-            const key = pill.dataset.filter;
-            pill.addEventListener("mouseenter", () => setLegendHover(key, pill));
-            pill.addEventListener("mouseleave", () => setLegendHover(""));
-            pill.addEventListener("focus", () => setLegendHover(key, pill));
-            pill.addEventListener("blur", () => setLegendHover(""));
+            const key = pill.dataset.filter || "";
+            pill.addEventListener("click", () => {
+                pinnedLegendFilter = pinnedLegendFilter === key ? "" : key;
+                syncLegendState();
+            });
+            pill.addEventListener("mouseenter", () => {
+                if (!pinnedLegendFilter) syncLegendState(key);
+            });
+            pill.addEventListener("mouseleave", () => {
+                if (!pinnedLegendFilter) syncLegendState("");
+            });
+            pill.addEventListener("focus", () => {
+                if (!pinnedLegendFilter) syncLegendState(key);
+            });
+            pill.addEventListener("blur", () => {
+                if (!pinnedLegendFilter) syncLegendState("");
+            });
         });
 
         // Tầng 2: Bộ lọc Chọn Ngày Vàng theo công việc
@@ -2022,6 +2043,10 @@
         taskChipsWrap?.addEventListener("click", (e) => {
             const chip = e.target.closest(".week-tools__chip");
             if (!chip) return;
+            if (pinnedLegendFilter) {
+                pinnedLegendFilter = "";
+                syncLegendState("");
+            }
             activeTaskFilter = chip.dataset.taskFilter || "all";
             taskChipsWrap.querySelectorAll(".week-tools__chip").forEach((c) => {
                 const isMatch = c === chip;

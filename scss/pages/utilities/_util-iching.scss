@@ -886,3 +886,10 @@
         opacity: 1 !important;
     }
 }
+
+@media (hover: none) {
+    .util-ic-poster__zoom {
+        opacity: 0.92;
+        transform: translateY(0);
+    }
+}

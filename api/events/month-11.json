@@ -1,0 +1,594 @@
+[
+    {
+        "id": "dao-chinh-lat-do-tong-thong-ngo-dinh-diem-1963",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Đảo chính lật đổ Tổng thống Ngô Đình Diệm",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 2,
+            "month": 11,
+            "year": 1963,
+            "display": "02/11/1963"
+        },
+        "figure_ids": [],
+        "summary": "Cuộc đảo chính quân sự chấn động miền Nam Việt Nam, dẫn đến sự sụp đổ của nền Đệ nhất Cộng hòa và cái chết của anh em Tổng thống Ngô Đình Diệm. Sự kiện này là một cột mốc lịch sử khép lại một thể chế độc tài gia trị, đồng thời mở ra một thời kỳ biến động chính trị sâu sắc trên chiến trường miền Nam.",
+        "quote": "Sự sụp đổ của một chế độ không bắt nguồn từ súng đạn của đối phương, mà từ chính việc đánh mất lòng dân.",
+        "media": {
+            "cover": "calendar-covers/thang-11/dao-chinh-ngo-dinh-diem-02-11-1963",
+            "detail_folder": "events/dao-chinh-lat-do-tong-thong-ngo-dinh-diem-1963",
+            "gallery": [
+                "dao-chinh-ngo-dinh-diem-02-11-1963"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện Đảo chính mùng 2 tháng 11 năm 1963 tại Sài Gòn.",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A3o_ch%C3%ADnh_Vi%E1%BB%87t_Nam_C%E1%BB%99ng_h%C3%B2a_1963"
+            }
+        ]
+    },
+    {
+        "id": "ky-ket-hiep-uoc-huu-nghi-va-hop-tac-toan-dien-viet-nam-lien-1978",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ký kết Hiệp ước Hữu nghị và Hợp tác toàn diện Việt Nam – Liên Xô",
+        "tags": [
+            "history",
+            "diplomacy"
+        ],
+        "date": {
+            "day": 3,
+            "month": 11,
+            "year": 1978,
+            "display": "03/11/1978"
+        },
+        "figure_ids": [
+            "pham-van-dong",
+            "le-duan"
+        ],
+        "summary": "Sự kiện ngoại giao mang tầm vóc chiến lược tối quan trọng đối với an ninh và sự phát triển của Việt Nam sau ngày thống nhất. Ngày 03/11/1978, tại Điện Kremlin (Moskva), Tổng Bí thư Lê Duẩn và Thủ tướng Phạm Văn Đồng đã đặt bút ký Hiệp ước Hữu nghị và Hợp tác toàn diện với Liên Xô, tạo lá chắn quốc phòng vững chắc bảo vệ Tổ quốc và đặt nền móng cho hàng loạt công trình thế kỷ như Thủy điện Hòa Bình, cầu Thăng Long và liên doanh dầu khí Vietsovpetro.",
+        "quote": "Tình đoàn kết và sự hợp tác toàn diện Việt – Xô là điểm tựa chiến lược bảo vệ vững chắc độc lập, chủ quyền và công cuộc tái thiết đất nước sau chiến tranh.",
+        "media": {
+            "cover": "calendar-covers/thang-11/hiep-uoc-huu-nghi-viet-xo-03-11-1978-26-12-1991",
+            "detail_folder": "events/ky-ket-hiep-uoc-huu-nghi-va-hop-tac-toan-dien-viet-nam-lien-1978",
+            "gallery": [
+                "hiep-uoc-huu-nghi-viet-xo-03-11-1978-26-12-1991"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày ký kết Hiệp ước Hữu nghị và Hợp tác toàn diện Việt Nam – Liên Xô (03/11/1978).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Quan_h%E1%BB%87_Nga_%E2%80%93_Vi%E1%BB%87t_Nam"
+            }
+        ]
+    },
+    {
+        "id": "khai-mac-hoi-nghi-ban-chap-hanh-trung-uong-dang-lan-thu-6-1939",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khai mạc Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 6",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 6,
+            "month": 11,
+            "year": 1939,
+            "display": "06/11/1939"
+        },
+        "figure_ids": [
+            "nguyen-van-cu"
+        ],
+        "summary": "Dưới sự chủ trì của Tổng Bí thư Nguyễn Văn Cừ, Hội nghị Ban Chấp hành Trung ương Đảng lần thứ 6 chính thức khai mạc ngày 06/11/1939 tại Bà Điểm (Hóc Môn, Gia Định). Hội nghị đã quyết định bước chuyển hướng chiến lược lịch sử: Đặt nhiệm vụ giải phóng dân tộc lên hàng đầu, tạm gác khẩu hiệu cách mạng ruộng đất để tập hợp tối đa mọi lực lượng yêu nước vào Mặt trận Thống nhất Dân tộc Phản đế Đông Dương, mở đường trực tiếp cho cao trào Cách mạng Tháng Tám.",
+        "quote": "Bước sinh tử tồn vong của dân tộc đã đến. Đứng trên lập trường giải phóng dân tộc, lấy quyền lợi tối cao của dân tộc làm trên hết, tất cả mọi vấn đề của cách mạng đều phải nhằm vào mục đích ấy mà giải quyết.",
+        "media": {
+            "cover": "calendar-covers/thang-11/khai-mac-hoi-nghi-trung-uong-6-06-11-1939-08-11-1939",
+            "detail_folder": "events/khai-mac-hoi-nghi-ban-chap-hanh-trung-uong-dang-lan-thu-6-1939",
+            "gallery": [
+                "khai-mac-hoi-nghi-trung-uong-6-06-11-1939-08-11-1939"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày khai mạc Hội nghị Trung ương 6 tại Bà Điểm – Hóc Môn (06/11/1939).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Tư liệu Văn kiện Đảng Cộng sản Việt Nam",
+                "url": "https://nvsk.vnanet.vn/hoi-nghi-trung-uong-6-6-8-11-1939-1-34572.vna"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Nghị quyết Hội nghị Ban Chấp hành Trung ương Đảng tháng 11/1939",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chien-thang-dat-cuoc-tai-chien-khu-d-1965",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Đất Cuốc tại Chiến khu Đ",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 8,
+            "month": 11,
+            "year": 1965,
+            "display": "08/11/1965"
+        },
+        "figure_ids": [],
+        "summary": "Trận đọ sức quy mô lớn đầu tiên đánh bại Lữ đoàn dù 173 tinh nhuệ của quân viễn chinh Mỹ trên chiến trường Đông Nam Bộ. Ngày 08/11/1965, tại khu vực Đất Cuốc (Chiến khu Đ, Bình Dương), bộ đội chủ lực Sư đoàn 9 đã mưu trí áp dụng chiến thuật đánh gần, bám thắt lưng địch mà đánh, tiêu diệt gọn một tiểu đoàn dù Mỹ trong cuộc hành quân Hump và đập tan ưu thế hỏa lực không quân, pháo binh của đối phương.",
+        "quote": "Nắm thắt lưng địch mà đánh, dùng mưu trí và lòng quả cảm của chiến tranh nhân dân để vô hiệu hóa vũ khí tối tân của quân viễn chinh.",
+        "media": {
+            "cover": "calendar-covers/thang-11/chien-thang-dat-cuoc-chien-khu-d-08-11-1965",
+            "detail_folder": "events/chien-thang-dat-cuoc-tai-chien-khu-d-1965",
+            "gallery": [
+                "chien-thang-dat-cuoc-chien-khu-d-08-11-1965"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Chiến thắng Đất Cuốc tại Chiến khu Đ đánh bại Lữ đoàn dù 173 của Mỹ (08/11/1965).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_%C4%90"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hump"
+            }
+        ]
+    },
+    {
+        "id": "quoc-hoi-thong-qua-hien-phap-1946-ngay-phap-luat-viet-nam",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Quốc hội thông qua Hiến pháp 1946 (Ngày Pháp luật Việt Nam)",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 9,
+            "month": 11,
+            "year": 1946,
+            "display": "09/11/1946"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Tại Kỳ họp thứ hai, Quốc hội khóa I đã chính thức thông qua bản Hiến pháp đầu tiên của nước Việt Nam Dân chủ Cộng hòa. Dưới sự chỉ đạo của Chủ tịch Hồ Chí Minh, bản Hiến pháp đã mang tư tưởng cốt lõi về quyền tự do dân chủ và chủ quyền của nhân dân, trở thành nền tảng pháp lý vĩ đại cho nhà nước pháp quyền Việt Nam.",
+        "quote": "Tất cả quyền bính trong nước là của toàn thể nhân dân Việt Nam, không phân biệt nòi giống, gái trai, giàu nghèo, giai cấp, tôn giáo.",
+        "media": {
+            "cover": "calendar-covers/thang-11/hien-phap-1946-ngay-phap-luat-viet-nam-09-11-1946",
+            "detail_folder": "events/quoc-hoi-thong-qua-hien-phap-1946-ngay-phap-luat-viet-nam",
+            "gallery": [
+                "hien-phap-1946-ngay-phap-luat-viet-nam-09-11-1946"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Quốc hội thông qua Hiến pháp đầu tiên và Ngày Pháp luật Việt Nam (09/11).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Hiến pháp nước Việt Nam Dân chủ Cộng hòa năm 1946",
+                "url": "https://vi.wikipedia.org/wiki/Hi%E1%BA%BFn_ph%C3%A1p_Vi%E1%BB%87t_Nam_D%C3%A2n_ch%E1%BB%A7_C%E1%BB%99ng_h%C3%B2a_n%C4%83m_1946"
+            }
+        ]
+    },
+    {
+        "id": "truyen-thong-cong-nhan-mo-1936",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Truyền thống Công nhân Mỏ",
+        "tags": [
+            "history",
+            "society"
+        ],
+        "date": {
+            "day": 12,
+            "month": 11,
+            "year": 1936,
+            "display": "12/11/1936"
+        },
+        "figure_ids": [],
+        "summary": "Khởi nguồn từ cuộc tổng bãi công vang dội của hơn 3 vạn thợ mỏ Cẩm Phả, phong trào đấu tranh đã nhanh chóng lan rộng ra toàn khu mỏ Quảng Ninh, buộc giới chủ tư bản Pháp phải nhượng bộ. Khẩu hiệu 'Kỷ luật và Đồng tâm' trong ngày lịch sử này đã trở thành ngọn lửa truyền thống bất diệt của giai cấp công nhân vùng mỏ.",
+        "quote": "Kỷ luật và Đồng tâm, chúng ta sẽ thắng lợi!",
+        "media": {
+            "cover": "calendar-covers/thang-11/ngay-truyen-thong-cong-nhan-mo-12-11-1936",
+            "detail_folder": "events/truyen-thong-cong-nhan-mo-1936",
+            "gallery": [
+                "ngay-truyen-thong-cong-nhan-mo-12-11-1936"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Truyền thống Công nhân Mỏ Việt Nam (12/11/1936).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/T%E1%BA%ADp_%C4%91o%C3%A0n_C%C3%B4ng_nghi%E1%BB%87p_Than_-_Kho%C3%A1ng_s%E1%BA%A3n_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Khẩu hiệu đấu tranh của công nhân mỏ Cẩm Phả năm 1936",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chu-tich-ho-chi-minh-dang-bai-bao-tim-nguoi-tai-duc-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chủ tịch Hồ Chí Minh đăng bài báo 'Tìm người tài đức'",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 14,
+            "month": 11,
+            "year": 1945,
+            "display": "14/11/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Trên báo Cứu Quốc, Chủ tịch Hồ Chí Minh đã đăng bài viết 'Tìm người tài đức', thể hiện tầm nhìn kiệt xuất và tư tưởng trọng dụng nhân tài của chính quyền cách mạng non trẻ. Người khẳng định nhân tài là nguyên khí quốc gia, kêu gọi các địa phương mạnh dạn tiến cử những bậc hiền tài ra gánh vác việc nước, không phân biệt thành phần, giai cấp.",
+        "quote": "Nước nhà cần phải kiến thiết. Kiến thiết cần phải có nhân tài. Trong số 20 triệu đồng bào chắc không thiếu người có tài có đức.",
+        "media": {
+            "cover": "calendar-covers/thang-11/bac-ho-tim-nguoi-tai-duc-14-11-1945",
+            "detail_folder": "events/chu-tich-ho-chi-minh-dang-bai-bao-tim-nguoi-tai-duc-1945",
+            "gallery": [
+                "bac-ho-tim-nguoi-tai-duc-14-11-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Bác Hồ đăng bài báo lịch sử 'Tìm người tài đức' (14/11/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Bài báo 'Tìm người tài đức' trên Báo Cứu Quốc (1945)",
+                "url": "https://hcmcpv.org.vn/tin-tuc/hoc-tap-bac-ho-ve-tim-nguoi-tai-duc-1491864774"
+            }
+        ]
+    },
+    {
+        "id": "viet-nam-chinh-thuc-hoa-mang-internet-toan-cau-ngay-internet-1997",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Việt Nam chính thức hòa mạng Internet toàn cầu (Ngày Internet Việt Nam)",
+        "tags": [
+            "science"
+        ],
+        "date": {
+            "day": 19,
+            "month": 11,
+            "year": 1997,
+            "display": "19/11/1997"
+        },
+        "figure_ids": [],
+        "summary": "Bước ngoặt lịch sử mở ra kỷ nguyên kinh tế tri thức và chuyển đổi số của dân tộc Việt Nam. Ngày 19/11/1997, sau nhiều nỗ lực vượt qua rào cản kỹ thuật của các nhà khoa học và chuyên gia viễn thông trong nước, Việt Nam chính thức kết nối thành công vào mạng Internet toàn cầu, tạo cú hích vĩ đại làm thay đổi toàn diện diện mạo khoa học, giáo dục, kinh tế và truyền thông của đất nước.",
+        "quote": "Hòa mạng Internet toàn cầu là chiếc cầu nối trí tuệ đưa Việt Nam vươn ra biển lớn của nền văn minh nhân loại.",
+        "media": {
+            "cover": "calendar-covers/thang-11/viet-nam-hoa-mang-internet-toan-cau-19-11-1997",
+            "detail_folder": "events/viet-nam-chinh-thuc-hoa-mang-internet-toan-cau-ngay-internet-1997",
+            "gallery": [
+                "viet-nam-hoa-mang-internet-toan-cau-19-11-1997"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Việt Nam chính thức hòa mạng Internet toàn cầu (19/11/1997).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Internet_t%E1%BA%A1i_Vi%E1%BB%87t_Nam"
+            }
+        ]
+    },
+    {
+        "id": "ngay-nha-giao-viet-nam-1982",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Nhà giáo Việt Nam",
+        "tags": [
+            "culture",
+            "society"
+        ],
+        "date": {
+            "day": 20,
+            "month": 11,
+            "year": 1982,
+            "display": "20/11/1982"
+        },
+        "figure_ids": [],
+        "summary": "Ngày hội tôn vinh truyền thống tôn sư trọng đạo của dân tộc Việt Nam. Khởi nguồn từ Hiến chương các nhà giáo quốc tế, ngày 20/11 chính thức trở thành dịp thiêng liêng để toàn xã hội bày tỏ lòng tri ân sâu sắc tới những người lái đò thầm lặng đã hiến dâng cả cuộc đời cho sự nghiệp trồng người.",
+        "quote": "Một chữ cũng là thầy, nửa chữ cũng là thầy. Tôn sư trọng đạo là nét đẹp ngàn đời của văn hóa Việt Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-11/ngay-nha-giao-viet-nam-20-11-1982",
+            "detail_folder": "events/ngay-nha-giao-viet-nam-1982",
+            "gallery": [
+                "ngay-nha-giao-viet-nam-20-11-1982"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Nhà giáo Việt Nam (20/11).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Ng%C3%A0y_Nh%C3%A0_gi%C3%A1o_Vi%E1%BB%87t_Nam"
+            }
+        ]
+    },
+    {
+        "id": "lam-pha-san-cuoc-tap-kich-duong-khong-cua-my-vao-trai-tu-bin-1970",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Làm phá sản cuộc tập kích đường không của Mỹ vào trại tù binh Sơn Tây",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 21,
+            "month": 11,
+            "year": 1970,
+            "display": "21/11/1970"
+        },
+        "figure_ids": [],
+        "summary": "Thắng lợi xuất sắc của công tác tình báo, phản gián và cảnh giác chiến lược của Quân đội nhân dân Việt Nam. Rạng sáng ngày 21/11/1970, quân đội Mỹ huy động lực lượng đặc nhiệm tinh nhuệ mở Chiến dịch Bờ Biển Ngà (Operation Ivory Coast) đổ bộ bằng trực thăng xuống thị xã Sơn Tây nhằm giải cứu phi công Mỹ bị giam giữ. Tuy nhiên, ta đã chủ động bí mật di chuyển toàn bộ trại giam từ trước, biến cuộc tập kích được chuẩn bị công phu bậc nhất lịch sử quân sự Mỹ thành một thất bại chiến lược hoàn toàn.",
+        "quote": "Bằng tầm nhìn cảnh giác chiến lược và thế trận an ninh nhân dân vững chắc, ta đã khiến kế hoạch tập kích công phu nhất của đối phương rơi vào khoảng không.",
+        "media": {
+            "cover": "calendar-covers/thang-11/pha-san-vu-tap-kich-son-tay-21-11-1970",
+            "detail_folder": "events/lam-pha-san-cuoc-tap-kich-duong-khong-cua-my-vao-trai-tu-bin-1970",
+            "gallery": [
+                "pha-san-vu-tap-kich-son-tay-21-11-1970"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện làm phá sản cuộc tập kích đường không của Mỹ vào trại tù binh Sơn Tây (21/11/1970).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_B%E1%BB%9D_Bi%E1%BB%83n_Ng%C3%A0"
+            }
+        ]
+    },
+    {
+        "id": "bung-no-khoi-nghia-nam-ky-1940",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Bùng nổ Khởi nghĩa Nam Kỳ",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 23,
+            "month": 11,
+            "year": 1940,
+            "display": "23/11/1940"
+        },
+        "figure_ids": [],
+        "summary": "Tiếng bom rung chuyển miền Nam! Đêm 22 rạng sáng 23/11/1940, cuộc Khởi nghĩa Nam Kỳ đồng loạt bùng nổ tại nhiều tỉnh thành. Dù bị thực dân Pháp dìm trong biển máu, nhưng cuộc khởi nghĩa đã phất cao ngọn cờ đỏ sao vàng, để lại bản anh hùng ca bất diệt về tinh thần quật khởi, thà chết không chịu làm nô lệ của nhân dân Nam Bộ.",
+        "quote": "Cờ đỏ sao vàng đã mọc lên giữa màn đêm của áp bức thực dân, thắp sáng con đường đấu tranh giải phóng dân tộc.",
+        "media": {
+            "cover": "calendar-covers/thang-11/khoi-nghia-nam-ky-23-11-1940",
+            "detail_folder": "events/bung-no-khoi-nghia-nam-ky-1940",
+            "gallery": [
+                "khoi-nghia-nam-ky-23-11-1940"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày bùng nổ cuộc Khởi nghĩa Nam Kỳ lịch sử (23/11/1940).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vov.vn/chinh-tri/80-nam-nam-ky-khoi-nghia-moc-son-ve-vang-trong-lich-su-dan-toc-819220.vov"
+            }
+        ]
+    },
+    {
+        "id": "chi-thi-khang-chien-kien-quoc-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chỉ thị Kháng chiến kiến quốc",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 25,
+            "month": 11,
+            "year": 1945,
+            "display": "25/11/1945"
+        },
+        "figure_ids": [],
+        "summary": "Giữa lúc vận mệnh quốc gia ngàn cân treo sợi tóc, Ban Chấp hành Trung ương Đảng đã ra Chỉ thị 'Kháng chiến kiến quốc'. Đây là văn kiện mang tầm vóc chiến lược, vạch rõ hai nhiệm vụ song song là bảo vệ độc lập dân tộc và xây dựng chế độ mới, xác định kẻ thù chính là thực dân Pháp xâm lược.",
+        "quote": "Kẻ thù chính của ta lúc này là thực dân Pháp xâm lược, phải tập trung ngọn lửa đấu tranh vào chúng.",
+        "media": {
+            "cover": "calendar-covers/thang-11/chi-thi-khang-chien-kien-quoc-25-11-1945",
+            "detail_folder": "events/chi-thi-khang-chien-kien-quoc-1945",
+            "gallery": [
+                "chi-thi-khang-chien-kien-quoc-25-11-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Trung ương Đảng ra Chỉ thị Kháng chiến kiến quốc (25/11/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Báo Điện tử Đảng Cộng sản Việt Nam",
+                "url": "https://baohaiquanvietnam.vn/tin-tuc/chi-thi-khang-chien-kien-quoc-cua-dang-ngay-25111945"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Chỉ thị Kháng chiến kiến quốc ngày 25/11/1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "unesco-vinh-danh-dan-ca-vi-giam-nghe-tinh-la-di-san-van-hoa-2014",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "UNESCO vinh danh Dân ca Ví, Giặm Nghệ Tĩnh là Di sản văn hóa nhân loại",
+        "tags": [
+            "culture",
+            "art"
+        ],
+        "date": {
+            "day": 27,
+            "month": 11,
+            "year": 2014,
+            "display": "27/11/2014"
+        },
+        "figure_ids": [],
+        "summary": "Mốc son tự hào của nền văn hóa dân gian Việt Nam trên trường quốc tế. Ngày 27/11/2014, tại kỳ họp thứ 9 ở Paris (Pháp), UNESCO đã chính thức ghi danh Dân ca Ví, Giặm Nghệ Tĩnh vào Danh sách Di sản văn hóa phi vật thể đại diện của nhân loại. Điệu hát mộc mạc không nhạc đệm được chắt lọc từ giọt mồ hôi lao động của người dân hai bên bờ sông Lam đã trở thành biểu tượng cho tâm hồn kiên cường, trọng nghĩa tình của con người xứ Nghệ.",
+        "quote": "Điệu Ví, câu Giặm mộc mạc nơi đồng ruộng, bến sông đã nuôi dưỡng cốt cách kiên trung, hiếu học và nghĩa tình sâu nặng của tâm hồn Việt.",
+        "media": {
+            "cover": "calendar-covers/thang-11/unesco-vinh-danh-dan-ca-vi-giam-nghe-tinh-27-11-2014",
+            "detail_folder": "events/unesco-vinh-danh-dan-ca-vi-giam-nghe-tinh-la-di-san-van-hoa-2014",
+            "gallery": [
+                "unesco-vinh-danh-dan-ca-vi-giam-nghe-tinh-27-11-2014"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Dân ca Ví, Giặm Nghệ Tĩnh được UNESCO ghi danh là Di sản văn hóa phi vật thể của nhân loại (27/11/2014).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://dsvh.gov.vn/dan-ca-vi,-giam-nghe-tinh-1075"
+            }
+        ]
+    },
+    {
+        "id": "bac-ho-phat-dong-tet-trong-cay-1959",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Bác Hồ phát động Tết Trồng cây",
+        "tags": [
+            "history",
+            "society"
+        ],
+        "date": {
+            "day": 28,
+            "month": 11,
+            "year": 1959,
+            "display": "28/11/1959"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Ngày 28/11/1959, Chủ tịch Hồ Chí Minh viết bài 'Tết Trồng cây' đăng trên báo Nhân Dân, chính thức phát động phong trào phủ xanh đất trống đồi trọc trên toàn miền Bắc. Lời kêu gọi giản dị nhưng mang tầm nhìn vượt thời đại về bảo vệ sinh thái của Người đã trở thành một nét đẹp văn hóa truyền thống mỗi độ Xuân về của dân tộc Việt Nam.",
+        "quote": "Mùa xuân là Tết trồng cây, Làm cho đất nước càng ngày càng xuân.",
+        "media": {
+            "cover": "calendar-covers/thang-11/tet-trong-cay-28-11-1959",
+            "detail_folder": "events/bac-ho-phat-dong-tet-trong-cay-1959",
+            "gallery": [
+                "tet-trong-cay-28-11-1959"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Bác Hồ viết bài phát động Tết Trồng cây trên báo Nhân Dân (28/11/1959).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Báo Nhân Dân",
+                "url": "https://www.qdnd.vn/tu-lieu-ho-so/ngay-nay-nam-xua/ngay-28-11-1959-bac-ho-phat-dong-phong-trao-tet-trong-cay-712070"
+            },
+            {
+                "type": "quote",
+                "name": "Hai câu thơ nổi tiếng của Bác Hồ phát động phong trào Tết Trồng cây",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "bien-co-phe-truat-hoang-de-hiep-hoa-tai-kinh-thanh-hue-1883",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Biến cố phế truất Hoàng đế Hiệp Hòa tại Kinh thành Huế",
+        "tags": [
+            "history",
+            "royalty"
+        ],
+        "date": {
+            "day": 29,
+            "month": 11,
+            "year": 1883,
+            "display": "29/11/1883"
+        },
+        "figure_ids": [
+            "ton-that-thuyet"
+        ],
+        "summary": "Đỉnh điểm của cuộc khủng hoảng chính trị 'Tứ nguyệt tam vương' (bốn tháng ba vua) làm rúng động triều đình Huế cuối thế kỷ 19. Ngày 29/11/1883, trước việc Hoàng đế Hiệp Hòa (Nguyễn Phúc Hồng Dật) có xu hướng chấp nhận Hòa ước Quý Mùi (Harmand) và tìm cách loại bỏ phe chủ chiến, hai phụ chính đại thần Tôn Thất Thuyết và Nguyễn Văn Tường đã quyết đoánphát động cuộc chính biến trong cung đình, phế truất nhà vua để giữ vững quyền kháng chiến chống thực dân Pháp.",
+        "quote": "Giữa cơn sóng dữ ngoại xâm, mâu thuẫn chiến – hòa nơi cung cấm đã đẩy vương triều phong kiến cuối cùng vào bi kịch lịch sử chưa từng có.",
+        "media": {
+            "cover": "calendar-covers/thang-11/bien-co-phe-truat-vua-hiep-hoa-01-11-1847-29-11-1883",
+            "detail_folder": "events/bien-co-phe-truat-hoang-de-hiep-hoa-tai-kinh-thanh-hue-1883",
+            "gallery": [
+                "bien-co-phe-truat-vua-hiep-hoa-01-11-1847-29-11-1883"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm biến cố lịch sử phế truất Hoàng đế Hiệp Hòa tại Kinh thành Huế (29/11/1883).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_H%C3%B2a"
+            }
+        ]
+    }
+]

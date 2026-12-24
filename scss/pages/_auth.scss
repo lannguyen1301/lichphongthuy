@@ -253,14 +253,73 @@
     border-radius: 1.4rem;
     font-size: 1.35rem;
     font-weight: 700;
-    background-color: rgba(239, 68, 68, 0.1);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: var(--color-danger);
+    line-height: 1.5;
+    background-color: var(--status-bad-bg, rgba(239, 68, 68, 0.1));
+    border: 1px solid var(--status-bad-border, rgba(239, 68, 68, 0.35));
+    color: var(--status-bad-text, var(--color-danger));
 
     &[data-type="success"] {
-        background-color: rgba(34, 197, 94, 0.1);
-        border-color: rgba(34, 197, 94, 0.35);
-        color: var(--color-success);
+        background-color: var(--status-good-bg, rgba(34, 197, 94, 0.1));
+        border-color: var(--status-good-border, rgba(34, 197, 94, 0.35));
+        color: var(--status-good-text, var(--color-success));
+    }
+}
+
+.auth-session-bar {
+    @extend %flexBetween;
+    flex-wrap: wrap;
+    gap: 1rem 1.4rem;
+    padding: 1.3rem 1.55rem;
+    border-radius: 1.6rem;
+    background-color: var(--status-good-bg, rgba(34, 197, 94, 0.1));
+    border: 1.5px solid var(--status-good-border, rgba(34, 197, 94, 0.35));
+
+    &__text {
+        flex: 1 1 20rem;
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.48;
+        color: var(--text-color);
+
+        strong {
+            font-weight: 800;
+            color: var(--status-good-text, var(--color-success));
+        }
+    }
+
+    &__actions {
+        @extend %flexWrapGap;
+        gap: 0.7rem;
+    }
+
+    &__btn {
+        @extend %inlineFlexCenter;
+        height: 3.6rem;
+        padding: 0 1.3rem;
+        border-radius: 1rem;
+        font-size: 1.24rem;
+        font-weight: 800;
+        cursor: pointer;
+
+        &--primary {
+            background-color: var(--primary-color);
+            color: #ffffff;
+
+            &:hover {
+                background-color: var(--primary-hover);
+            }
+        }
+
+        &--ghost {
+            background-color: var(--body-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+
+            &:hover {
+                border-color: var(--color-danger);
+                color: var(--color-danger);
+            }
+        }
     }
 }
 
@@ -310,6 +369,10 @@
         padding: 0 1.6rem;
         font-size: 1.45rem;
         font-weight: 600;
+
+        @include abs.screen(md) {
+            font-size: 1.6rem;
+        }
 
         &--password {
             padding-right: 4.8rem;
@@ -469,8 +532,8 @@
 
         &--facebook:hover,
         &--facebook:focus-visible {
-            border-color: #1877f2;
-            color: #1877f2;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
         }
 
         &--x:hover,
@@ -528,5 +591,31 @@
         font-size: 1.2rem;
         font-weight: 700;
         color: var(--text-muted);
+    }
+}
+
+.auth-form__eye-btn {
+    -webkit-tap-highlight-color: transparent;
+}
+
+.auth-form__submit,
+.auth-form__demo-btn,
+.auth-social__btn {
+    -webkit-tap-highlight-color: transparent;
+
+    &:disabled {
+        opacity: 0.68;
+        pointer-events: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-hero,
+    .auth-hero__back-link,
+    .auth-form__submit,
+    .auth-form__demo-btn,
+    .auth-social__btn,
+    .auth-strength__seg {
+        transition-duration: 0.01ms !important;
     }
 }

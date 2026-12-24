@@ -692,9 +692,9 @@
 
     &__hero {
         display: grid;
-        grid-template-columns: minmax(22rem, 28rem) minmax(0, 1fr);
-        align-items: center;
-        gap: 2.8rem;
+        grid-template-columns: minmax(22rem, 27.5rem) minmax(0, 1fr);
+        align-items: stretch;
+        gap: 2.4rem;
         padding: 2.4rem 2.6rem;
         border-radius: 2.4rem;
         background:
@@ -707,6 +707,12 @@
         border: 1.5px solid color-mix(in srgb, var(--primary-color) 35%, var(--border-color));
         box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
 
+        @include abs.screen(lg) {
+            grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr);
+            gap: 2rem;
+            padding: 2rem;
+        }
+
         @include abs.screen(md) {
             grid-template-columns: 1fr;
             gap: 2rem;
@@ -718,8 +724,158 @@
     &__hero-info {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
+        justify-content: space-between;
+        gap: 1.4rem;
         min-width: 0;
+        height: 100%;
+    }
+
+    &__hero-head {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    &__bento-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        flex: 1 1 auto;
+        align-content: stretch;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__bento-tile {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 0.45rem;
+        padding: 1.3rem 1.45rem;
+        border-radius: 1.6rem;
+        background-color: var(--bg-surface);
+        border: 1.5px solid var(--border-color);
+        text-align: left;
+        cursor: pointer;
+        transition:
+            border-color 0.2s ease,
+            background-color 0.2s ease,
+            transform 0.18s ease,
+            box-shadow 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            background-color: var(--body-bg);
+            transform: translateY(-2px);
+            box-shadow: 0 0.8rem 1.8rem var(--shadow-color);
+        }
+
+        &--good {
+            border-color: color-mix(in srgb, var(--color-success) 38%, var(--border-color));
+            background-color: color-mix(in srgb, var(--status-good-bg) 50%, var(--bg-surface));
+        }
+
+        &--accent {
+            border-color: color-mix(in srgb, var(--primary-color) 40%, var(--border-color));
+            background-color: color-mix(in srgb, var(--primary-soft-bg) 65%, var(--bg-surface));
+        }
+    }
+
+    &__bento-kicker {
+        font-size: 1.1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+
+    &__bento-val {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        font-size: 1.6rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--text-color);
+
+        small {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        em {
+            font-style: normal;
+            font-size: 1.32rem;
+            font-weight: 800;
+            color: var(--primary-color);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__bento-sub {
+        font-size: 1.2rem;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--text-muted);
+    }
+
+    &__tuhoa-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        padding: 0.95rem 1.25rem;
+        border-radius: 1.45rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+    }
+
+    &__tuhoa-label {
+        font-size: 1.16rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
+    &__tuhoa-list {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    &__tuhoa-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.34rem 0.9rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.18rem;
+        font-weight: 700;
+        color: var(--text-color);
+        cursor: pointer;
+        transition:
+            border-color 0.18s ease,
+            transform 0.16s ease;
+
+        strong {
+            font-weight: 800;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
     }
 
     &__eyebrow {

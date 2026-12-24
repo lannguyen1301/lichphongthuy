@@ -266,12 +266,26 @@
         const elemMeta = ELEMENT_META[card.element] || ELEMENT_META.fire;
         const lettersText = Array.isArray(card.letters) ? card.letters.join(" • ") : "";
 
-        document.title = `Số ${numStr}: ${card.title} (${card.archetype}) - Thần Số Học | Lịch Phong Thủy`;
+        const pageTitle = `Số ${numStr}: ${card.title} (${card.archetype}) - Thần Số Học | Lịch Phong Thủy`;
+        const pageDesc = `Luận giải Thần Số Học Số ${numStr} ${card.title} (${groupLabel} • ${card.archetype}): ${card.description}`;
+        document.title = pageTitle;
 
         const descMeta = document.querySelector('meta[name="description"]');
-        if (descMeta) {
-            descMeta.content = `Luận giải Thần Số Học Số ${numStr} ${card.title} (${groupLabel} • ${card.archetype}): ${card.description}`;
-        }
+        if (descMeta) descMeta.content = pageDesc;
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.content = pageTitle;
+        const ogDesc = document.querySelector('meta[property="og:description"]');
+        if (ogDesc) ogDesc.content = pageDesc;
+        const pageUrl = `https://lichphongthuy.vn/numerology-detail.html?slug=${encodeURIComponent(card.slug)}&num=${card.number}`;
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.href = pageUrl;
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.content = pageUrl;
+
+        setText("nmd-fb-roman", card.label || numStr);
+        setText("nmd-fb-num", numStr);
+        setText("nmd-fb-title", card.title);
+        setText("nmd-fb-arch", card.archetype);
 
         const idx = numerologyCards.findIndex((c) => c.id === card.id);
         const prevCard = numerologyCards[(idx - 1 + numerologyCards.length) % numerologyCards.length];
@@ -444,21 +458,27 @@
         const styleSwitchEl = document.getElementById("nmd-style-switch");
         if (styleSwitchEl && ENABLE_STYLE_SWITCH) {
             styleSwitchEl.hidden = false;
-            const syncStyleBtns = () => {
+            const syncStyleBtns = ({ animate = false } = {}) => {
+                let actBtn = null;
                 styleSwitchEl.querySelectorAll("[data-set-num-style]").forEach((btn) => {
                     const isMatch = btn.dataset.setNumStyle === activeStyle;
                     btn.classList.toggle("is-active", isMatch);
                     btn.setAttribute("aria-pressed", String(isMatch));
+                    if (isMatch) actBtn = btn;
                 });
+                window.BentoUI?.syncPill(styleSwitchEl, actBtn, { animate });
             };
-            syncStyleBtns();
+            requestAnimationFrame(() => {
+                window.BentoUI?.initSlidingPills(styleSwitchEl.parentElement || document);
+                syncStyleBtns({ animate: false });
+            });
 
             styleSwitchEl.addEventListener("click", (e) => {
                 const btn = e.target.closest("[data-set-num-style]");
                 if (!btn) return;
                 activeStyle = btn.dataset.setNumStyle || "style1";
                 localStorage.setItem(STYLE_STORAGE_KEY, activeStyle);
-                syncStyleBtns();
+                syncStyleBtns({ animate: true });
                 if (activeCard) renderActiveCard(activeCard);
             });
         }
@@ -502,7 +522,21 @@
             });
         });
 
-        bindShareButton("nmd-share-btn", "nmd-share-label");
+        const shareBtn = document.getElementById("nmd-share-btn");
+        if (shareBtn && typeof window.BentoUI?.openShareModal === "function") {
+            shareBtn.addEventListener("click", () => {
+                const c = activeCard;
+                const nStr = c ? pad(c.number) : "";
+                window.BentoUI.openShareModal({
+                    badge: c ? `Thần Số Học Pythagoras • Số #${nStr}` : "Thần Số Học Pythagoras",
+                    title: c ? `Số ${nStr} • ${c.title} (${c.archetype})` : document.title,
+                    text: c?.description || "",
+                    url: window.location.href,
+                });
+            });
+        } else {
+            bindShareButton("nmd-share-btn", "nmd-share-label");
+        }
     };
 
     document.addEventListener("DOMContentLoaded", initNumerologyDetailPage);

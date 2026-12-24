@@ -1198,8 +1198,20 @@
             })
             .join("");
 
+        const syncCardTooltipPlacement = (cardEl) => {
+            if (!cardEl) return;
+            const headerEl = document.getElementById("header");
+            const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 84;
+            const rect = cardEl.getBoundingClientRect();
+            const spaceAbove = rect.top - headerBottom;
+            // Nếu khoảng trống phía trên thẻ < 250px -> lật tooltip xuống dưới để không đè Header
+            cardEl.classList.toggle("is-tooltip-bottom", spaceAbove < 250);
+        };
+
         const cards = Array.from(grid.querySelectorAll(".clock-zodiac-card"));
         cards.forEach((card, idx) => {
+            card.addEventListener("mouseenter", () => syncCardTooltipPlacement(card));
+            card.addEventListener("focusin", () => syncCardTooltipPlacement(card));
             card.onclick = () => {
                 selectedBranchIndex = Number(card.dataset.branchIndex);
                 const chosen = dayInfo.hours12[selectedBranchIndex];
@@ -1703,23 +1715,54 @@
                 const heroCard = locDropdown.closest(".clock-hero");
                 const bd = isSheet ? ensureClockBackdrop() : document.getElementById("clock-sheet-backdrop");
 
+                // Ẩn toàn bộ tooltip ngay khi dropdown thành phố mở (tránh đè & chặn click)
+                app.classList.toggle("has-open-loc-dropdown", isOpen);
                 heroCard?.classList.toggle("has-open-clock-sheet", isSheet);
                 bd?.classList.toggle("is-active", isSheet);
                 document.documentElement.classList.toggle("is-clock-overlay-open", isSheet);
                 document.body.classList.toggle("is-clock-overlay-open", isSheet);
             };
 
+            // Tạm ẩn tooltip ngay khi chuột tiến vào vùng nút chọn thành phố
+            locDropdown.addEventListener("mouseenter", () => app.classList.add("is-loc-hovered"));
+            locDropdown.addEventListener("mouseleave", () => app.classList.remove("is-loc-hovered"));
+            locDropdown.addEventListener("focusin", () => app.classList.add("is-loc-hovered"));
+            locDropdown.addEventListener("focusout", (e) => {
+                if (!locDropdown.contains(e.relatedTarget)) {
+                    app.classList.remove("is-loc-hovered");
+                }
+            });
+
             locDropdown.ontoggle = () => {
                 summary?.setAttribute("aria-expanded", String(locDropdown.open));
                 syncClockCitySheet();
                 if (locDropdown.open) {
-                    window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "clock-loc" } }));
+                    window.dispatchEvent(
+                        new CustomEvent("ui:close-overlays", {
+                            detail: { except: "clock-loc", source: locDropdown },
+                        }),
+                    );
                     renderCityDropdownMenu(locSearch?.value || "");
                     if (!isMobileClock()) {
                         setTimeout(() => locSearch?.focus(), 40);
                     }
                 }
             };
+
+            // Đóng dropdown khi click ra ngoài hoặc bấm phím Esc trên Desktop
+            document.addEventListener("click", (e) => {
+                if (!locDropdown.open) return;
+                const clickPath = typeof e.composedPath === "function" ? e.composedPath() : [];
+                if (!locDropdown.contains(e.target) && !clickPath.includes(locDropdown)) {
+                    locDropdown.removeAttribute("open");
+                }
+            });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && locDropdown.open) {
+                    locDropdown.removeAttribute("open");
+                    summary?.focus();
+                }
+            });
 
             window.addEventListener("ui:close-overlays", (e) => {
                 if (e.detail?.except !== "clock-loc" && locDropdown.open) {

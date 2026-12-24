@@ -337,3 +337,10 @@
     object-fit: contain;
     background-color: #0b0b0c;
 }
+
+@media (hover: none) {
+    .iching-card:not(.is-fallback-art) .iching-card__zoom-pill {
+        opacity: 0.92;
+        transform: translateY(0);
+    }
+}

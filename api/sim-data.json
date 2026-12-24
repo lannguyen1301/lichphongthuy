@@ -1,0 +1,49 @@
+{
+    "version": "1.0",
+    "batCucStars": {
+        "thien_y": {
+            "name": "Thiên Y",
+            "nature": "good",
+            "element": "earth",
+            "pairs": ["13", "31", "68", "86", "49", "94", "27", "72"],
+            "levels": { "13": 4, "31": 4, "68": 3, "86": 3, "49": 2, "94": 2, "27": 1, "72": 1 },
+            "domain": "Tài lộc, chính duyên, sức khỏe",
+            "summary": "Thu hút tài chính bền vững, gặp quý nhân và thuận lợi tình duyên.",
+            "advice": "Rất hợp đứng ở vị trí cuối dãy số để giữ tiền và kết quả."
+        }
+    },
+    "combinationRules": [
+        {
+            "pattern": ["tuyet_menh", "thien_y"],
+            "code": "tm_ty",
+            "label": "Tuyệt Mệnh + Thiên Y (Đầu tư sinh lời)",
+            "tone": "good",
+            "scoreDelta": 6,
+            "desc": "Dám ra quyết định lớn, chấp nhận rủi ro có tính toán và thu về tài lộc rõ rệt."
+        },
+        {
+            "pattern": ["thien_y", "tuyet_menh"],
+            "code": "ty_tm",
+            "label": "Thiên Y + Tuyệt Mệnh (Kiếm dễ, tiêu nhanh)",
+            "tone": "warn",
+            "scoreDelta": -6,
+            "desc": "Có nguồn thu tốt nhưng dễ hao tán vì chi tiêu cảm tính hoặc đầu tư mạo hiểm."
+        }
+    ],
+    "linhDong80": {
+        "1": { "title": "Đại Triển Hồng Đồ", "tone": "good", "meaning": "Khởi đầu thuận lợi, công danh hanh thông." }
+    },
+    "carrierPrefixes": {
+        "096": "Viettel",
+        "097": "Viettel",
+        "098": "Viettel",
+        "086": "Viettel",
+        "032": "Viettel",
+        "090": "MobiFone",
+        "093": "MobiFone",
+        "089": "MobiFone",
+        "091": "VinaPhone",
+        "094": "VinaPhone",
+        "088": "VinaPhone"
+    }
+}

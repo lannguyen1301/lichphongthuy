@@ -370,12 +370,21 @@
         const elemMeta = ELEMENT_META[card.element] || ELEMENT_META.fire;
         const displayTitle = formatDisplayTitle(card);
 
-        document.title = `${displayTitle} (${card.en}) - Tarot Rider-Waite | Lịch Phong Thủy`;
+        const pageTitle = `${displayTitle} (${card.en}) - Tarot Rider-Waite | Lịch Phong Thủy`;
+        const pageDesc = `Giải nghĩa lá bài Tarot ${displayTitle} (${card.en}): ${card.upright.summary} ${card.upright.message}`;
+        document.title = pageTitle;
 
         const descMeta = document.querySelector('meta[name="description"]');
-        if (descMeta) {
-            descMeta.content = `Giải nghĩa lá bài Tarot ${displayTitle} (${card.en}): ${card.upright.summary} ${card.upright.message}`;
-        }
+        if (descMeta) descMeta.content = pageDesc;
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.content = pageTitle;
+        const ogDesc = document.querySelector('meta[property="og:description"]');
+        if (ogDesc) ogDesc.content = pageDesc;
+        const pageUrl = `https://lichphongthuy.vn/tarot-detail.html?slug=${encodeURIComponent(card.slug)}`;
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.href = pageUrl;
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.content = pageUrl;
 
         const idx = tarotCards.findIndex((c) => c.id === card.id);
         const prevCard = tarotCards[(idx - 1 + tarotCards.length) % tarotCards.length];
@@ -550,7 +559,23 @@
             });
         });
 
-        bindShareButton("trd-share-btn", "trd-share-label");
+        const shareBtn = document.getElementById("trd-share-btn");
+        if (shareBtn && typeof window.BentoUI?.openShareModal === "function") {
+            shareBtn.addEventListener("click", () => {
+                const c = activeCard;
+                const branch = c ? (isUpright ? c.upright : c.reversed) : null;
+                window.BentoUI.openShareModal({
+                    badge: c
+                        ? `Tarot Rider-Waite • Lá #${c.idStr} (${isUpright ? "Chiều Xuôi" : "Chiều Ngược"})`
+                        : "Tarot Rider-Waite",
+                    title: c ? `${formatDisplayTitle(c)} (${c.en})` : document.title,
+                    text: branch?.message || branch?.summary || "",
+                    url: window.location.href,
+                });
+            });
+        } else {
+            bindShareButton("trd-share-btn", "trd-share-label");
+        }
     };
 
     document.addEventListener("DOMContentLoaded", initTarotDetailPage);

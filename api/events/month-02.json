@@ -1,0 +1,358 @@
+[
+    {
+        "id": "thanh-lap-dang-cong-san-viet-nam-1930",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thành lập Đảng Cộng sản Việt Nam",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 3,
+            "month": 2,
+            "year": 1930,
+            "display": "03/02/1930"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Tại Cửu Long (Hương Cảng, Trung Quốc), dưới sự chủ trì của lãnh tụ Nguyễn Ái Quốc, Hội nghị hợp nhất các tổ chức cộng sản đã diễn ra thành công, chính thức thành lập Đảng Cộng sản Việt Nam. Đây là bước ngoặt lịch sử vĩ đại, chấm dứt thời kỳ khủng hoảng về đường lối, mở ra kỷ nguyên độc lập dân tộc gắn liền với chủ nghĩa xã hội ở Việt Nam.",
+        "quote": "Đảng Cộng sản Việt Nam đã được thành lập. Đó là Đảng của giai cấp vô sản. Đảng sẽ dìu dắt giai cấp vô sản lãnh đạo cách mạng An Nam đấu tranh nhằm giải phóng cho toàn thể anh chị em bị áp bức, bóc lột chúng ta.",
+        "media": {
+            "cover": "calendar-covers/thang-02/ngay-thanh-lap-dang-cong-san-viet-nam-03-02-1930",
+            "detail_folder": "events/thanh-lap-dang-cong-san-viet-nam-1930",
+            "gallery": [
+                "ngay-thanh-lap-dang-cong-san-viet-nam-03-02-1930"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày thành lập Đảng Cộng sản Việt Nam (03/02/1930).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Báo Điện tử Đảng Cộng sản Việt Nam",
+                "url": "https://tulieuvankien.dangcongsan.vn/ho-so-su-kien-nhan-chung/su-kien-va-nhan-chung/ngay-thanh-lap-dang-cong-san-viet-nam-3-2-1930-3342"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Lời kêu gọi nhân dịp thành lập Đảng của đồng chí Nguyễn Ái Quốc (1930)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thanh-lap-doi-du-kich-bac-son-1941",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thành lập Đội du kích Bắc Sơn",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 14,
+            "month": 2,
+            "year": 1941,
+            "display": "14/02/1941"
+        },
+        "figure_ids": [],
+        "summary": "Tại khu rừng Khuổi Nọi, Đội du kích Bắc Sơn chính thức được thành lập dưới sự lãnh đạo của Đảng. Cầm trên tay những vũ khí thô sơ, đội quân nhỏ bé nhưng kiên trung này chính là những viên gạch đầu tiên xây dựng nên Cứu quốc quân, tạo tiền đề vững chắc cho sự lớn mạnh của Quân đội nhân dân Việt Nam sau này.",
+        "quote": "Không phản Đảng. Tuyệt đối phục tùng mệnh lệnh cấp trên. Kiên quyết chiến đấu trả thù cho các đồng chí đã hy sinh.",
+        "media": {
+            "cover": "calendar-covers/thang-02/thanh-lap-doi-du-kich-bac-son-14-02-1941",
+            "detail_folder": "events/thanh-lap-doi-du-kich-bac-son-1941",
+            "gallery": [
+                "thanh-lap-doi-du-kich-bac-son-14-02-1941"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày thành lập Đội du kích Bắc Sơn - một trong những lực lượng vũ trang cách mạng đầu tiên (14/02/1941).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99i_du_k%C3%ADch_B%E1%BA%AFc_S%C6%A1n"
+            },
+            {
+                "type": "quote",
+                "name": "Trích nội dung 'Lời thề Khuổi Nọi' thiêng liêng trong ngày thành lập",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "dai-hoi-lan-thu-i-mat-tran-dan-toc-giai-phong-mien-nam-viet-1962",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Đại hội lần thứ I Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 16,
+            "month": 2,
+            "year": 1962,
+            "display": "16/02/1962"
+        },
+        "figure_ids": [],
+        "summary": "Tại chiến khu Tân Biên (Tây Ninh), Đại hội Mặt trận Dân tộc Giải phóng miền Nam Việt Nam lần thứ I chính thức khai mạc. Đại hội đã thông qua Tuyên ngôn, Chương trình hành động và bầu ra Ủy ban Trung ương do Luật sư Nguyễn Hữu Thọ làm Chủ tịch. Đây là mốc son đánh dấu bước phát triển nhảy vọt về tổ chức, củng cố ngọn cờ tập hợp toàn dân đấu tranh giải phóng miền Nam.",
+        "quote": "Đoàn kết toàn dân, kiên quyết đấu tranh chống đế quốc Mỹ xâm lược và tập đoàn thống trị tay sai, thành lập một chính quyền liên minh dân tộc dân chủ rộng rãi ở miền Nam...",
+        "media": {
+            "cover": "calendar-covers/thang-02/khai-mac-dai-hoi-giai-phong-nien-nam-lan-1-16-02-1962",
+            "detail_folder": "events/dai-hoi-lan-thu-i-mat-tran-dan-toc-giai-phong-mien-nam-viet-1962",
+            "gallery": [
+                "khai-mac-dai-hoi-giai-phong-nien-nam-lan-1-16-02-1962"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày khai mạc Đại hội lần thứ I Mặt trận Dân tộc Giải phóng miền Nam Việt Nam (16/02/1962).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/M%E1%BA%B7t_tr%E1%BA%ADn_D%C3%A2n_t%E1%BB%99c_Gi%E1%BA%A3i_ph%C3%B3ng_mi%E1%BB%81n_Nam_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Tuyên ngôn của Mặt trận Dân tộc Giải phóng miền Nam Việt Nam",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "trung-doan-thu-do-rut-khoi-ha-noi-an-toan-sau-60-ngay-dem-kh-1947",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Trung đoàn Thủ đô rút khỏi Hà Nội an toàn sau 60 ngày đêm khói lửa",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 17,
+            "month": 2,
+            "year": 1947,
+            "display": "17/02/1947"
+        },
+        "figure_ids": [
+            "vo-nguyen-giap"
+        ],
+        "summary": "Sau 60 ngày đêm chiến đấu ngoan cường giữa lòng Hà Nội với tinh thần 'Quyết tử để Tổ quốc quyết sinh', kìm chân quân Pháp thành công, Trung đoàn Thủ đô đã thực hiện cuộc lui quân thần kỳ trong đêm. Dưới sự chỉ đạo của Đại tướng Võ Nguyên Giáp, toàn bộ lực lượng đã bí mật vượt qua sông Hồng ngay dưới mũi súng địch, rút lên chiến khu an toàn để bảo toàn lực lượng kháng chiến lâu dài.",
+        "quote": "Quyết tử để Tổ quốc quyết sinh!",
+        "media": {
+            "cover": "calendar-covers/thang-02/quyet-tu-cho-to-quoc-quyet-sinh-17-02-1947",
+            "detail_folder": "events/trung-doan-thu-do-rut-khoi-ha-noi-an-toan-sau-60-ngay-dem-kh-1947",
+            "gallery": [
+                "quyet-tu-cho-to-quoc-quyet-sinh-17-02-1947"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Trung đoàn Thủ đô hoàn thành nhiệm vụ 60 ngày đêm bảo vệ Hà Nội và lui quân an toàn (17/02/1947).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_H%C3%A0_N%E1%BB%99i_1946"
+            },
+            {
+                "type": "quote",
+                "name": "Lời thề bất tử của các chiến sĩ Trung đoàn Thủ đô",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "phan-chau-trinh-viet-thu-gui-nguyen-ai-quoc-1922",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Phan Châu Trinh viết thư gửi Nguyễn Ái Quốc",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 18,
+            "month": 2,
+            "year": 1922,
+            "display": "18/02/1922"
+        },
+        "figure_ids": [
+            "ho-chi-minh",
+            "phan-chau-trinh"
+        ],
+        "summary": "Từ Marseille (Pháp), chí sĩ Phan Châu Trinh đã viết một bức thư lịch sử gửi cho Nguyễn Ái Quốc tại Paris. Bức thư không chỉ là lời tâm sự sâu sắc của một nhà ái quốc tiền bối tự nhận phương pháp đấu tranh cũ đã bế tắc, mà còn là sự chuyển giao ngọn cờ cứu nước khi ông đặt trọn vẹn niềm tin vào người thanh niên Nguyễn Ái Quốc.",
+        "quote": "Bởi vậy tôi thành tâm khuyên anh, mong mỏi anh thay đổi cái phương pháp cũ kỹ đi, để mà mưu đồ đại sự. Tôi cầu chúc anh thành công và hy vọng thấy mặt nhau ở quê hương xứ sở.",
+        "media": {
+            "cover": "calendar-covers/thang-02/phan-chu-trinh-guithu-cho-nguyen-ai-quoc-18-02-1922",
+            "detail_folder": "events/phan-chau-trinh-viet-thu-gui-nguyen-ai-quoc-1922",
+            "gallery": [
+                "phan-chu-trinh-guithu-cho-nguyen-ai-quoc-18-02-1922"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày chí sĩ Phan Châu Trinh viết bức thư lịch sử gửi Nguyễn Ái Quốc (18/02/1922).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Nghiên Cứu Lịch Sử (Toàn văn bức thư)",
+                "url": "https://nghiencuulichsu.com/2016/05/16/thu-gui-nguyen-ai-quoc-cua-phan-chau-trinh/"
+            },
+            {
+                "type": "news",
+                "name": "Báo Quân đội nhân dân (Cùng đặt niềm tin vào Nguyễn Ái Quốc)",
+                "url": "https://ct.qdnd.vn/ho-so-tu-lieu/cung-dat-niem-tin-vao-nguyen-ai-quoc-522707"
+            },
+            {
+                "type": "quote",
+                "name": "Trích nguyên văn phần cuối bức thư lịch sử (18/02/1922)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "tran-dai-don-chi-hoa-ky-hoa-1861",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Trận Đại đồn Chí Hòa (Kỳ Hòa)",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 24,
+            "month": 2,
+            "year": 1861,
+            "display": "24/02/1861"
+        },
+        "figure_ids": [
+            "nguyen-tri-phuong"
+        ],
+        "summary": "Trận đánh quy mô và khốc liệt bậc nhất trong lịch sử chống Pháp tại Nam Kỳ. Rạng sáng ngày 24/02/1861, liên quân Pháp - Tây Ban Nha nã pháo tấn công phòng tuyến Chí Hòa do Tướng Nguyễn Tri Phương trấn giữ. Dù vũ khí thô sơ, quân dân ta đã chiến đấu cực kỳ ngoan cường, bám trụ từng tấc đất trước hỏa lực vượt trội của kẻ thù. Trận chiến là một khúc tráng ca bi hùng về tinh thần xả thân cứu nước.",
+        "quote": "Công trình mấy vạn quân dân / Hơn ngày giữ được, vạn phần bi thương.",
+        "media": {
+            "cover": "calendar-covers/thang-02/tran-dai-don-chi-hoa-24-02-1861",
+            "detail_folder": "events/tran-dai-don-chi-hoa-ky-hoa-1861",
+            "gallery": [
+                "tran-dai-don-chi-hoa-24-02-1861"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày nổ ra Trận Đại đồn Chí Hòa - bản hùng ca bi tráng của quân dân Nam Kỳ (24/02/1861).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_%C4%90%E1%BA%A1i_%C4%91%E1%BB%93n_Ch%C3%AD_H%C3%B2a"
+            },
+            {
+                "type": "quote",
+                "name": "Cảm thán về sự thất thủ của công trình Đại đồn Chí Hòa",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-thay-thuoc-viet-nam-1955",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Thầy thuốc Việt Nam",
+        "tags": [
+            "medicine",
+            "society"
+        ],
+        "date": {
+            "day": 27,
+            "month": 2,
+            "year": 1955,
+            "display": "27/02/1955"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Ngày truyền thống của ngành y tế Việt Nam, được chính thức xác định theo bức thư lịch sử của Chủ tịch Hồ Chí Minh gửi Hội nghị cán bộ y tế. Đây là dịp tôn vinh những người làm công tác y khoa – những 'lương y như từ mẫu' đã tận tụy cống hiến trí tuệ, mồ hôi và cả sự hy sinh thầm lặng để chăm sóc, bảo vệ sức khỏe cho nhân dân.",
+        "quote": "Lương y phải như từ mẫu. Người thầy thuốc chẳng những có nhiệm vụ cứu chữa bệnh tật mà là người nâng đỡ tinh thần cho người bệnh.",
+        "media": {
+            "cover": "calendar-covers/thang-02/ngay-nha-thuoc-viet-nam-27-02-1955",
+            "detail_folder": "events/ngay-thay-thuoc-viet-nam-1955",
+            "gallery": [
+                "ngay-nha-thuoc-viet-nam-27-02-1955"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Thầy thuốc Việt Nam (27/02).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Báo Điện tử Chính phủ - Ý nghĩa Ngày Thầy thuốc Việt Nam 27/2",
+                "url": "https://baochinhphu.vn/y-nghia-ngay-thay-thuoc-viet-nam-27-2-102230226162357777.htm"
+            },
+            {
+                "type": "biography",
+                "name": "Thư Chủ tịch Hồ Chí Minh gửi Hội nghị cán bộ y tế (27/02/1955)",
+                "url": "https://dieuduong.donga.edu.vn/thong-tin-bai-viet/lich-su-ra-doi-va-y-nghia-ngay-thay-thuoc-viet-nam-2702-42890"
+            },
+            {
+                "type": "quote",
+                "name": "Trích lời dạy của Chủ tịch Hồ Chí Minh đối với người thầy thuốc",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "gap-mat-dai-bieu-tri-thuc-nha-khoa-hoc-van-nghe-si-2024",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ",
+        "tags": [
+            "politics"
+        ],
+        "date": {
+            "day": 29,
+            "month": 2,
+            "year": 2024,
+            "display": "29/02/2024"
+        },
+        "figure_ids": [],
+        "summary": "Sự kiện cựu Chủ tịch nước Võ Văn Thưởng dự hội nghị gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ nhân dịp xuân Giáp Thìn 2024. Đây là dịp để lãnh đạo Đảng và Nhà nước tôn vinh, ghi nhận đóng góp và khơi dậy khát vọng cống hiến của đội ngũ trí thức, văn nghệ sĩ đối với sự nghiệp xây dựng và bảo vệ Tổ quốc.",
+        "quote": "",
+        "media": {
+            "cover": "calendar-covers/thang-02/chu-tich-nuoc-vo-van-thuong-gap-dai-bieu-tri-thuc-xuan-giap-thin-29-02-2024",
+            "detail_folder": "events/gap-mat-dai-bieu-tri-thuc-nha-khoa-hoc-van-nghe-si-2024",
+            "gallery": [
+                "chu-tich-nuoc-vo-van-thuong-gap-dai-bieu-tri-thuc-xuan-giap-thin-29-02-2024"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày diễn ra Hội nghị gặp mặt đại biểu trí thức, nhà khoa học, văn nghệ sĩ nhân dịp xuân Giáp Thìn (29/02/2024).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "news",
+                "name": "Báo Hải Phòng - Sự kiện nổi bật ngày 29/2",
+                "url": "https://baohaiphong.vn/su-kien-noi-bat-ngay-29-2-374193.html"
+            },
+            {
+                "type": "quote",
+                "name": "Trích thơ kháng Pháp của Nguyễn Thượng Hiền",
+                "url": null
+            }
+        ]
+    }
+]

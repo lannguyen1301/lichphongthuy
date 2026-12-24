@@ -497,3 +497,63 @@
         color: var(--text-muted);
     }
 }
+
+// Chip Mũi tên Biểu đồ Ngày Sinh 3x3 (8 trục Pythagoras)
+.util-num-arrows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.util-num-arrow-pill {
+    @extend %inlineFlexCenter;
+    gap: 0.45rem;
+    padding: 0.35rem 0.95rem;
+    border-radius: 99.9rem;
+    font-size: 1.18rem;
+    font-weight: 700;
+    line-height: 1.35;
+    border: 1px solid var(--border-color);
+
+    &--strong {
+        background-color: var(--status-good-bg, rgba(16, 185, 129, 0.12));
+        border-color: var(--status-good-border, rgba(16, 185, 129, 0.38));
+        color: var(--status-good-text, #059669);
+    }
+
+    &--empty {
+        background-color: var(--status-warn-bg, rgba(245, 158, 11, 0.12));
+        border-color: var(--status-warn-border, rgba(245, 158, 11, 0.4));
+        color: var(--status-warn-text, #b45309);
+    }
+}
+
+.util-num-hero__card-poster {
+    cursor: zoom-in;
+
+    &:hover .util-ic-poster__zoom,
+    &:focus-visible .util-ic-poster__zoom {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    &.is-img-missing .util-ic-poster__zoom {
+        display: none;
+    }
+}
+
+@media (hover: none) {
+    .util-num-hero__card-poster:not(.is-img-missing) .util-ic-poster__zoom {
+        opacity: 0.92;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .util-num-hero,
+    .util-num-hero *,
+    .util-num-catalog-grid * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

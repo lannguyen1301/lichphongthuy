@@ -273,6 +273,7 @@ body.is-festival-modal-open {
             border: 1.5px solid var(--border-color);
             color: var(--text-color);
             text-align: left;
+            white-space: normal;
             cursor: pointer;
             transition:
                 background-color 0.2s ease,
@@ -532,5 +533,110 @@ body.is-festival-sheet-open {
     #festival-countdown-dropdown[open] > :not(summary),
     #festival-jump-grid.festival-seasons-bento .festival-seasons-bento__mobile-months {
         animation: none !important;
+    }
+}
+
+// ==========================================================================
+// ĐỢT 2: SLIDING PILL CHO DROPDOWN SỰ KIỆN (SẮP TỚI / ÂL / DL) & BỘ LỌC LỄ TẾT
+// ==========================================================================
+.festival-sliding-group.bento-pills {
+    position: relative;
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.38rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    &--full {
+        display: flex;
+        width: 100%;
+
+        > .bento-pills__item {
+            flex: 1 1 0;
+        }
+    }
+
+    > .bento-pills__item {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    &.has-pill-indicator {
+        > .bento-pills__item {
+            background-color: transparent !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+            transform: none !important;
+
+            &:hover,
+            &:focus-visible {
+                color: var(--primary-color);
+            }
+
+            &.is-active,
+            &[aria-selected="true"],
+            &[aria-pressed="true"] {
+                color: #ffffff !important;
+
+                &:hover,
+                &:focus-visible {
+                    color: #ffffff !important;
+                }
+
+                // Giữ số đếm bên trong nút active dễ đọc trên nền --primary-color
+                span[id^="count-filter-"],
+                small,
+                em {
+                    background-color: rgba(255, 255, 255, 0.22);
+                    border-color: rgba(255, 255, 255, 0.32);
+                    color: #ffffff;
+                }
+            }
+        }
+    }
+}
+
+// Fallback nếu container nằm dạng <ul><li><button>
+.festival-sliding-indicator {
+    position: absolute;
+    top: 0.35rem;
+    left: 0;
+    height: calc(100% - 0.7rem);
+    width: var(--pill-w, 0px);
+    transform: translate3d(var(--pill-x, 0px), 0, 0);
+    border-radius: 1rem;
+    background-color: var(--primary-color);
+    box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--primary-color) 28%, transparent);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, width;
+
+    &.is-visible {
+        opacity: 1;
+    }
+
+    &.is-animated {
+        transition:
+            transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.2s ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .festival-sliding-indicator.is-animated {
+        transition: none;
     }
 }

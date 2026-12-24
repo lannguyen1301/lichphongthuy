@@ -595,10 +595,15 @@
                 }
             }
 
-            // Fallback tự tính Cung Phi theo năm sinh Âm lịch & giới tính
-            const [by] = String(user.birthdate).split("-").map(Number);
+            // Fallback tự tính Cung Phi theo năm sinh Âm lịch (xử lý chuẩn người sinh trước Tết) & giới tính
+            const [by, bm, bd] = String(user.birthdate).split("-").map(Number);
             if (!by) return null;
-            let sum = String(by)
+            let lunarYear = by;
+            if (bm && bd && window.LunarEngine?.getFullDayInfo) {
+                const lInfo = window.LunarEngine.getFullDayInfo(bd, bm, by);
+                if (lInfo?.lunarYear) lunarYear = lInfo.lunarYear;
+            }
+            let sum = String(lunarYear)
                 .split("")
                 .reduce((acc, ch) => acc + Number(ch), 0);
             while (sum > 9) {

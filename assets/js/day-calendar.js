@@ -27,28 +27,10 @@
     const MIN_YEAR = 1900;
     const MAX_YEAR = 2100;
 
-    const SHARE_SVG_ICON = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-        </svg>
-    `;
-
-    const CHECK_SVG_ICON = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-    `;
-
     let viewingDate = new Date();
     let activeHourFilter = "all";
     let currentDayHoursData = [];
     let currentDayContext = null;
-    const monthApiCache = new Map();
-    let worldEventsCache = null;
     let historyRequestToken = 0;
     let activeDayVnEvents = [];
     let activeDayIntlEvents = [];
@@ -1172,7 +1154,7 @@
         }, 460);
     };
 
-    const setCoverImageWithFallback = (imgEl, coverMonth, imageSlug, altText) => {
+    const setCoverImageWithFallback = (imgEl, itemOrMonth, imageSlug, altText) => {
         if (!imgEl) return;
         const mediaBoxEl = document.getElementById("bloc-media-box") || imgEl.closest(".bloc-card__media");
         const reqToken = String(Date.now() + Math.random());
@@ -1203,7 +1185,10 @@
             }, 220);
         }
 
-        const candidates = window.HistoryEngine?.buildCoverCandidates(coverMonth, imageSlug) || [];
+        const candidates =
+            itemOrMonth && typeof itemOrMonth === "object"
+                ? window.HistoryEngine?.buildCoverCandidates(itemOrMonth) || []
+                : window.HistoryEngine?.buildCoverCandidates(itemOrMonth, imageSlug) || [];
         if (!candidates.length) {
             revealCoverSmoothly(imgEl, DEFAULT_COVER_IMG, altText, finishLoading);
             return;
@@ -1267,12 +1252,11 @@
 
         displayedHistoryItemKey = item.itemKey || "";
         const occasionText = item.hien_thi_nhan_dip || item.ten || `Sự kiện lịch sử ngày ${paddedDay}/${paddedMonth}`;
-        const coverMonth = item.coverMonth || item._sourceMonth || monthNum;
         const detailHref = window.HistoryEngine
             ? window.HistoryEngine.buildDetailUrl(item, monthNum, solarDay)
             : `./detail.html?day=${paddedDay}&month=${paddedMonth}`;
 
-        setCoverImageWithFallback(imgEl, coverMonth, item.image_slug || item.slug, occasionText);
+        setCoverImageWithFallback(imgEl, item, item.coverPath || item.image_slug || item.slug, occasionText);
         animateCaptionText(captionTextEl, occasionText);
 
         if (mediaLinkEl) mediaLinkEl.href = detailHref;
@@ -2046,15 +2030,35 @@
 
         if (shareBtn) {
             let shareResetTimer = null;
+            shareBtn.setAttribute("aria-haspopup", "dialog");
             shareBtn.onclick = async () => {
                 const y = viewingDate.getFullYear();
                 const m = pad(viewingDate.getMonth() + 1);
                 const d = pad(viewingDate.getDate());
                 const shareUrl = `${window.location.origin}${window.location.pathname}?date=${y}-${m}-${d}`;
-                const copied = await copyTextSafe(shareUrl);
+                const title = `Lịch Ngày ${d}/${m}/${y}`;
+                const lunarDay = document.getElementById("detail-lunar-day")?.textContent?.trim() || "";
+                const lunarMonth = document.getElementById("detail-lunar-month")?.textContent?.trim() || "";
+                const canChiDay = document.getElementById("detail-canchi-day")?.textContent?.trim() || "";
+                const dayStatus = document.getElementById("detail-day-status")?.textContent?.trim() || "";
+                const metaParts = [lunarDay && lunarMonth ? `ÂL ${lunarDay} ${lunarMonth}` : "", canChiDay, dayStatus]
+                    .filter(Boolean)
+                    .join(" • ");
 
+                if (typeof window.BentoUI?.openShareModal === "function") {
+                    window.BentoUI.openShareModal({
+                        badge: `Lịch Ngày • ${d}/${m}`,
+                        title,
+                        text: metaParts ? `${title} (${metaParts})` : title,
+                        url: shareUrl,
+                    });
+                    return;
+                }
+
+                // Fallback khi BentoUI chưa sẵn sàng: dùng .ui-ico thay cho SVG inline
+                const copied = await copyTextSafe(shareUrl);
                 shareBtn.classList.add("is-copied");
-                shareBtn.innerHTML = CHECK_SVG_ICON;
+                shareBtn.innerHTML = '<i class="ui-ico ui-ico--check" aria-hidden="true"></i>';
                 shareBtn.title = copied
                     ? `Đã sao chép link ngày ${d}/${m}/${y}!`
                     : "Không thể tự sao chép trên trình duyệt này";
@@ -2069,8 +2073,8 @@
                 clearTimeout(shareResetTimer);
                 shareResetTimer = setTimeout(() => {
                     shareBtn.classList.remove("is-copied");
-                    shareBtn.innerHTML = SHARE_SVG_ICON;
-                    shareBtn.title = "Sao chép liên kết ngày này";
+                    shareBtn.innerHTML = '<i class="ui-ico ui-ico--share" aria-hidden="true"></i>';
+                    shareBtn.title = "Chia sẻ ngày này";
                     if (shareToast) shareToast.hidden = true;
                 }, 2200);
             };

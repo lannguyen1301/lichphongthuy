@@ -1,0 +1,23 @@
+# Mã nguồn chưa biên dịch & công cụ phát triển
+scss/
+scripts/
+tools/
+lichphongthuy-docs/
+node_modules/
+
+# Thư mục cấu hình IDE / AI / Git
+.agents/
+.agentskills/
+.continue/
+.history/
+.git/
+.vscode/
+
+# File kiểm thử, tài liệu và cấu hình nội bộ
+audit-report.html
+audit-covers.html
+*.py
+*.md
+*.code-workspace
+package.json
+package-lock.json

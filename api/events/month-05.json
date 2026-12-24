@@ -1,0 +1,306 @@
+[
+    {
+        "id": "cuoc-khoi-nghia-chong-phap-cua-vua-duy-tan-1916",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Cuộc khởi nghĩa chống Pháp của Vua Duy Tân",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 3,
+            "month": 5,
+            "year": 1916,
+            "display": "03/05/1916"
+        },
+        "figure_ids": [
+            "duy-tan"
+        ],
+        "summary": "Cuộc mưu khởi yêu nước đầy khí phách của vị hoàng đế trẻ tuổi Duy Tân cùng hai chí sĩ Thái Phiên và Trần Cao Vân thuộc Việt Nam Quang phục Hội. Đêm ngày 03/05/1916, Vua Duy Tân đã bí mật cải trang rời khỏi Tử Cấm Thành Huế, ra bến Thương Bạc xuống thuyền hội quân để phát lệnh nổi dậy tại các tỉnh Trung Kỳ.",
+        "quote": "Muốn làm việc lớn cứu nước, nhà vua không thể cứ ngồi yên trong chốn thâm cung mà phải bước ra cùng đồng bào chịu mũi tên hòn đạn.",
+        "media": {
+            "cover": "calendar-covers/thang-05/khoi-nghia-vua-duy-tan-03-05-1916",
+            "detail_folder": "events/cuoc-khoi-nghia-chong-phap-cua-vua-duy-tan-1916",
+            "gallery": [
+                "khoi-nghia-vua-duy-tan-03-05-1916"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm đêm Vua Duy Tân rời Hoàng thành Huế phát lệnh khởi nghĩa chống Pháp (03/05/1916).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Duy_T%C3%A2n"
+            },
+            {
+                "type": "quote",
+                "name": "Khí phách yêu nước của Vua Duy Tân trong cuộc mưu khởi tháng 5/1916",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "hanh-quan-tu-pac-bo-ve-tan-trao-chuan-bi-tong-khoi-nghia-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Hành quân từ Pác Bó về Tân Trào chuẩn bị Tổng khởi nghĩa",
+        "tags": [
+            "history",
+            "revolutionary"
+        ],
+        "date": {
+            "day": 4,
+            "month": 5,
+            "year": 1945,
+            "display": "04/05/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Bước chuyển chiến lược mở đường cho thắng lợi của Cách mạng Tháng Tám năm 1945. Ngày 04/05/1945, Chủ tịch Hồ Chí Minh rời căn cứ Pác Bó (Cao Bằng) lên đường về Tân Trào (Sơn Dương, Tuyên Quang), quyết định chọn Tân Trào làm Thủ đô Khu giải phóng để trực tiếp chỉ đạo cao trào kháng Nhật cứu nước và Tổng khởi nghĩa giành chính quyền trên toàn quốc.",
+        "quote": "Lúc này thời cơ thuận lợi đã tới, dù hy sinh tới đâu, dù phải đốt cháy cả dãy Trường Sơn cũng phải kiên quyết giành cho được độc lập!",
+        "media": {
+            "cover": "calendar-covers/thang-05/hanh-quan-tu-pac-bo-ve-tan-trao-04-05-1945",
+            "detail_folder": "events/hanh-quan-tu-pac-bo-ve-tan-trao-chuan-bi-tong-khoi-nghia-1945",
+            "gallery": [
+                "hanh-quan-tu-pac-bo-ve-tan-trao-04-05-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh rời Pác Bó về Tân Trào chỉ đạo Tổng khởi nghĩa (04/05/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_T%C3%A2n_Tr%C3%A0o"
+            },
+            {
+                "type": "quote",
+                "name": "Lời căn dặn lịch sử của Chủ tịch Hồ Chí Minh tại Chiến khu Tân Trào (1945)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thanh-lap-ngan-hang-quoc-gia-viet-nam-1951",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thành lập Ngân hàng Quốc gia Việt Nam",
+        "tags": [
+            "history",
+            "economy"
+        ],
+        "date": {
+            "day": 6,
+            "month": 5,
+            "year": 1951,
+            "display": "06/05/1951"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Ngày truyền thống của ngành Ngân hàng Việt Nam. Ngày 06/05/1951, tại hang Bòng (chiến khu Việt Bắc, Tuyên Quang), Chủ tịch Hồ Chí Minh đã ký Sắc lệnh số 15/SL thiết lập Ngân hàng Quốc gia Việt Nam (nay là Ngân hàng Nhà nước Việt Nam) nhằm phát hành giấy bạc ngân hàng, quản lý kho bạc và xây dựng hệ thống tiền tệ độc lập, tự chủ phục vụ kháng chiến và kiến quốc.",
+        "quote": "Cán bộ ngân hàng phải luôn luôn trau dồi đạo đức cách mạng, cần, kiệm, liêm, chính, chí công vô tư, giữ gìn từng đồng vốn của Nhà nước và nhân dân.",
+        "media": {
+            "cover": "calendar-covers/thang-05/thanh-lap-ngan-hang-quoc-gia-viet-nam-06-05-1951",
+            "detail_folder": "events/thanh-lap-ngan-hang-quoc-gia-viet-nam-1951",
+            "gallery": [
+                "thanh-lap-ngan-hang-quoc-gia-viet-nam-06-05-1951"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày thành lập Ngân hàng Quốc gia Việt Nam (06/05/1951).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Ng%C3%A2n_h%C3%A0ng_Nh%C3%A0_n%C6%B0%E1%BB%9Bc_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Lời căn dặn của Chủ tịch Hồ Chí Minh đối với cán bộ ngành Ngân hàng",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "khai-mac-hoi-nghi-geneve-ve-dong-duong-1954",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khai mạc Hội nghị Genève về Đông Dương",
+        "tags": [
+            "history",
+            "diplomacy"
+        ],
+        "date": {
+            "day": 8,
+            "month": 5,
+            "year": 1954,
+            "display": "08/05/1954"
+        },
+        "figure_ids": [],
+        "summary": "Sự kiện ngoại giao lịch sử diễn ra chỉ một ngày sau khi lá cờ 'Quyết chiến Quyết thắng' tung bay trên nóc hầm tướng De Castries tại Điện Biên Phủ. Ngày 08/05/1954, tại Cung Quốc Liên (Thụy Sĩ), Hội nghị Genève chính thức bước vào phiên họp toàn thể đầu tiên bàn về việc chấm dứt chiến tranh, lập lại hòa bình và công nhận các quyền dân tộc cơ bản tại Đông Dương.",
+        "quote": "Tiếng sấm Điện Biên Phủ ngày 7 tháng 5 đã vang vọng trực tiếp vào phòng họp Genève ngày 8 tháng 5.",
+        "media": {
+            "cover": "calendar-covers/thang-05/khai-mac-hoi-nghi-geneve-dong-duong-08-05-1954",
+            "detail_folder": "events/khai-mac-hoi-nghi-geneve-ve-dong-duong-1954",
+            "gallery": [
+                "khai-mac-hoi-nghi-geneve-dong-duong-08-05-1954"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày khai mạc Hội nghị Genève về lập lại hòa bình ở Đông Dương (08/05/1954).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/H%E1%BB%99i_ngh%E1%BB%8B_Gen%C3%A8ve,_1954"
+            },
+            {
+                "type": "quote",
+                "name": "Đánh giá lịch sử về mối quan hệ giữa Chiến thắng Điện Biên Phủ và phiên khai mạc Hội nghị Genève",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chu-tich-ho-chi-minh-ra-tham-dao-tien-tieu-co-to-1961",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chủ tịch Hồ Chí Minh ra thăm đảo tiền tiêu Cô Tô",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 9,
+            "month": 5,
+            "year": 1961,
+            "display": "09/05/1961"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Sự kiện lịch sử thiêng liêng đối với chủ quyền vùng biển đảo Đông Bắc của Tổ quốc. Ngày 09/05/1961, Chủ tịch Hồ Chí Minh đã vượt sóng ra thăm hỏi, động viên quân và dân huyện đảo tiền tiêu Cô Tô (Quảng Ninh). Thể theo nguyện vọng tha thiết của đồng bào nơi đảo xa, Cô Tô đã trở thành nơi duy nhất trên đất nước Việt Nam được Bác Hồ đồng ý cho dựng tượng của Người khi còn sống.",
+        "quote": "Thủ đô Hà Nội tuy cách xa các đảo, nhưng Đảng và Chính phủ luôn luôn quan tâm đến đồng bào các đảo và mong đồng bào đoàn kết, cố gắng và tiến bộ.",
+        "media": {
+            "cover": "calendar-covers/thang-05/bac-ho-tham-dao-co-to-09-05-1961",
+            "detail_folder": "events/chu-tich-ho-chi-minh-ra-tham-dao-tien-tieu-co-to-1961",
+            "gallery": [
+                "bac-ho-tham-dao-co-to-09-05-1961"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh ra thăm quân và dân đảo tiền tiêu Cô Tô (09/05/1961).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%C3%B4_T%C3%B4"
+            },
+            {
+                "type": "quote",
+                "name": "Lời căn dặn của Chủ tịch Hồ Chí Minh với quân và dân đảo Cô Tô ngày 09/05/1961",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "giai-phong-hoan-toan-thanh-pho-hai-phong-1955",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Giải phóng hoàn toàn thành phố Hải Phòng",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 13,
+            "month": 5,
+            "year": 1955,
+            "display": "13/05/1955"
+        },
+        "figure_ids": [],
+        "summary": "Mốc son lịch sử khép lại 300 ngày đấu tranh kiên cường thi hành Hiệp định Genève tại khu tập kết cuối cùng của quân đội viễn chinh Pháp ở miền Bắc. Ngày 13/05/1955, những toán lính Pháp cuối cùng rút khỏi bến Nghiêng (Đồ Sơn), các đại đoàn bộ đội chủ lực của ta tiến vào tiếp quản thành phố Cảng trong rừng cờ hoa, đánh dấu miền Bắc hoàn toàn giải phóng.",
+        "quote": "Hải Phòng trung dũng, kiên cường, đi đầu trong kháng chiến và đi đầu trong khôi phục, kiến thiết đất nước.",
+        "media": {
+            "cover": "calendar-covers/thang-05/giai-phong-thanh-pho-hai-phong-13-05-1955",
+            "detail_folder": "events/giai-phong-hoan-toan-thanh-pho-hai-phong-1955",
+            "gallery": [
+                "giai-phong-thanh-pho-hai-phong-13-05-1955"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày giải phóng hoàn toàn thành phố Hải Phòng (13/05/1955).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/L%E1%BB%8Bch_s%E1%BB%AD_H%E1%BA%A3i_Ph%C3%B2ng"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử của sự kiện tiếp quản thành phố Hải Phòng ngày 13/05/1955",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "bac-ho-trao-co-trung-voi-nuoc-hieu-voi-dan-tai-le-khai-giang-1946",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Bác Hồ trao cờ 'Trung với nước, hiếu với dân' tại Lễ khai giảng Trường Võ bị Trần Quốc Tuấn",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 26,
+            "month": 5,
+            "year": 1946,
+            "display": "26/05/1946"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Sự kiện lịch sử trọng đại mở đầu truyền thống vẻ vang của Quân đội nhân dân Việt Nam. Ngày 26/05/1946, tại thị xã Sơn Tây, Chủ tịch Hồ Chí Minh đã trực tiếp đến dự Lễ khai giảng khóa 1 Trường Võ bị Trần Quốc Tuấn (nay là Trường Sĩ quan Lục quân 1) và trao tặng nhà trường lá cờ thêu 6 chữ vàng 'Trung với nước, hiếu với dân' – lời huấn thị đã trở thành bản chất và lẽ sống của Bộ đội Cụ Hồ.",
+        "quote": "Trung với nước, hiếu với dân, nhiệm vụ nào cũng hoàn thành, khó khăn nào cũng vượt qua, kẻ thù nào cũng đánh thắng.",
+        "media": {
+            "cover": "calendar-covers/thang-05/truong-vo-bi-tran-quoc-tuan-26-05-1946",
+            "detail_folder": "events/bac-ho-trao-co-trung-voi-nuoc-hieu-voi-dan-tai-le-khai-giang-1946",
+            "gallery": [
+                "truong-vo-bi-tran-quoc-tuan-26-05-1946"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Bác Hồ trao cờ 'Trung với nước, hiếu với dân' tại Lễ khai giảng Trường Võ bị Trần Quốc Tuấn (26/05/1946).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_S%C4%A9_quan_L%E1%BB%A5c_qu%C3%A2n_1"
+            },
+            {
+                "type": "quote",
+                "name": "Sáu chữ vàng Chủ tịch Hồ Chí Minh trao tặng Trường Võ bị Trần Quốc Tuấn ngày 26/05/1946",
+                "url": null
+            }
+        ]
+    }
+]

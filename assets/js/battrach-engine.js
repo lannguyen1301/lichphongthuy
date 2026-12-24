@@ -94,18 +94,18 @@
         },
     };
 
+    // trigramLines: [hào sơ (trong), hào nhị (giữa), hào thượng (ngoài)] — 1 = Dương (nét liền), 0 = Âm (nét đứt)
     const DIRECTIONS = [
-        { code: "N", name: "Chính Bắc", short: "Bắc", trigram: "Khảm", centerDeg: 0, range: "337.5° – 22.5°" },
-        { code: "NE", name: "Đông Bắc", short: "Đ.Bắc", trigram: "Cấn", centerDeg: 45, range: "22.5° – 67.5°" },
-        { code: "E", name: "Chính Đông", short: "Đông", trigram: "Chấn", centerDeg: 90, range: "67.5° – 112.5°" },
-        { code: "SE", name: "Đông Nam", short: "Đ.Nam", trigram: "Tốn", centerDeg: 135, range: "112.5° – 157.5°" },
-        { code: "S", name: "Chính Nam", short: "Nam", trigram: "Ly", centerDeg: 180, range: "157.5° – 202.5°" },
-        { code: "SW", name: "Tây Nam", short: "T.Nam", trigram: "Khôn", centerDeg: 225, range: "202.5° – 247.5°" },
-        { code: "W", name: "Chính Tây", short: "Tây", trigram: "Đoài", centerDeg: 270, range: "247.5° – 292.5°" },
-        { code: "NW", name: "Tây Bắc", short: "T.Bắc", trigram: "Càn", centerDeg: 315, range: "292.5° – 337.5°" },
+        { code: "N", name: "Chính Bắc", short: "Bắc", trigram: "Khảm", trigramHanzi: "坎", trigramLines: [0, 1, 0], centerDeg: 0, range: "337.5° – 22.5°" },
+        { code: "NE", name: "Đông Bắc", short: "Đ.Bắc", trigram: "Cấn", trigramHanzi: "艮", trigramLines: [0, 0, 1], centerDeg: 45, range: "22.5° – 67.5°" },
+        { code: "E", name: "Chính Đông", short: "Đông", trigram: "Chấn", trigramHanzi: "震", trigramLines: [1, 0, 0], centerDeg: 90, range: "67.5° – 112.5°" },
+        { code: "SE", name: "Đông Nam", short: "Đ.Nam", trigram: "Tốn", trigramHanzi: "巽", trigramLines: [0, 1, 1], centerDeg: 135, range: "112.5° – 157.5°" },
+        { code: "S", name: "Chính Nam", short: "Nam", trigram: "Ly", trigramHanzi: "離", trigramLines: [1, 0, 1], centerDeg: 180, range: "157.5° – 202.5°" },
+        { code: "SW", name: "Tây Nam", short: "T.Nam", trigram: "Khôn", trigramHanzi: "坤", trigramLines: [0, 0, 0], centerDeg: 225, range: "202.5° – 247.5°" },
+        { code: "W", name: "Chính Tây", short: "Tây", trigram: "Đoài", trigramHanzi: "兌", trigramLines: [1, 1, 0], centerDeg: 270, range: "247.5° – 292.5°" },
+        { code: "NW", name: "Tây Bắc", short: "T.Bắc", trigram: "Càn", trigramHanzi: "乾", trigramLines: [1, 1, 1], centerDeg: 315, range: "292.5° – 337.5°" },
     ];
 
-    // 24 Sơn Hướng chuẩn (bắt đầu từ Tý = 352.5°..7.5°, mỗi sơn 15°)
     const MOUNTAINS_24 = [
         { name: "Tý", dir: "N" },
         { name: "Quý", dir: "N" },
@@ -216,7 +216,6 @@
         },
     };
 
-    // Bảng phối 8 Du Niên chính xác tuyệt đối theo từng Quái Mệnh
     const BAT_TRACH_MATRIX = {
         1: {
             SE: "sinhkhi",
@@ -345,7 +344,9 @@
         } else {
             return null;
         }
-        if (y < 1920 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+        if (y < 1920 || y > 2100 || m < 1 || m > 12) return null;
+        const maxDayInMonth = new Date(y, m, 0).getDate();
+        if (d < 1 || d > maxDayInMonth) return null;
 
         let lunarYear = y;
         try {
@@ -369,8 +370,6 @@
         };
     };
 
-    // Công thức Cung Phi chuẩn mọi thế kỷ (1900..2199):
-    // s = ((lunarYear - 1) % 9) + 1 -> Nam: (11 - s) % 9 (5 -> Khôn 2) | Nữ: (s + 4) % 9 (5 -> Cấn 8)
     const getKuaInfo = (lunarYear, gender = "male") => {
         const y = Number(lunarYear);
         const s = ((((y - 1) % 9) + 9) % 9) + 1;
@@ -412,7 +411,6 @@
         };
     };
 
-    // Phân tích trọn bộ Bát Trạch cho 1 gia chủ + độ số mặt tiền nhà
     const analyzeBatTrach = (lunarYear, gender = "male", facingDeg = 180) => {
         const kua = getKuaInfo(lunarYear, gender);
         const matrix = BAT_TRACH_MATRIX[kua.kua];
@@ -424,6 +422,8 @@
             return {
                 ...dir,
                 ...star,
+                dirName: dir.name,
+                starName: star.name,
                 isCurrentFacing: dir.code === compass.facingDir.code,
             };
         });
@@ -438,23 +438,22 @@
             byKey[s.key] = s;
         });
 
-        // 6 không gian công năng thực tế chuẩn Bát Trạch Minh Cảnh
         const rooms = [
             {
                 id: "door",
                 title: "Cửa Chính (Môn)",
                 rule: "Nạp khí trực tiếp — Ưu tiên hướng Cát",
-                best: `${byKey.sinhkhi.name} (Sinh Khí) • ${byKey.diennien.name} (Diên Niên) • ${byKey.thieny.name} (Thiên Y)`,
+                best: `${byKey.sinhkhi.dirName} (Sinh Khí) • ${byKey.diennien.dirName} (Diên Niên) • ${byKey.thieny.dirName} (Thiên Y)`,
                 status: facingResult.isGood ? "good" : "bad",
                 note: facingResult.isGood
-                    ? `Hướng nhà hiện tại (${compass.facingDir.name} — ${facingResult.name}) hợp bản mệnh ${kua.groupLabel}, đón cát khí rất tốt.`
-                    : `Hướng nhà hiện tại (${compass.facingDir.name}) phạm ${facingResult.name}. ${facingResult.remedy}`,
+                    ? `Hướng nhà hiện tại (${compass.facingDir.name} — ${facingResult.starName}) hợp bản mệnh ${kua.groupLabel}, đón cát khí rất tốt.`
+                    : `Hướng nhà hiện tại (${compass.facingDir.name}) phạm ${facingResult.starName}. ${facingResult.remedy}`,
             },
             {
                 id: "kitchen",
                 title: "Bếp Nấu (Táo)",
                 rule: "Tọa Hung Hướng Cát (Đốt điềm xấu, đón khí lành)",
-                best: `Đặt bếp tại ${byKey.nguquy.name} / ${byKey.hoahai.name}, quay mặt bếp về ${byKey.thieny.name} (Thiên Y) hoặc ${byKey.sinhkhi.name} (Sinh Khí)`,
+                best: `Đặt bếp tại ${byKey.nguquy.dirName} / ${byKey.hoahai.dirName}, quay mặt bếp về ${byKey.thieny.dirName} (Thiên Y) hoặc ${byKey.sinhkhi.dirName} (Sinh Khí)`,
                 status: "good",
                 note: "Táo quân dùng Hỏa khí trấn áp cung Hung và quay miệng bếp (lưng người đứng nấu quay về hướng Cát) để đón vượng khí sức khỏe, tài lộc.",
             },
@@ -462,7 +461,7 @@
                 id: "altar",
                 title: "Bàn Thờ Gia Tiên",
                 rule: "Tọa Cát Hướng Cát — Trang nghiêm, tĩnh tại",
-                best: `${byKey.phucvi.name} (Phục Vị) • ${byKey.sinhkhi.name} (Sinh Khí) • ${byKey.diennien.name} (Diên Niên)`,
+                best: `${byKey.phucvi.dirName} (Phục Vị) • ${byKey.sinhkhi.dirName} (Sinh Khí) • ${byKey.diennien.dirName} (Diên Niên)`,
                 status: "good",
                 note: "Lưng bàn thờ tựa tường vững chắc, tránh dựa sát tường nhà vệ sinh hoặc đặt đối diện trực tiếp cửa phòng ngủ.",
             },
@@ -470,7 +469,7 @@
                 id: "bed",
                 title: "Phòng Ngủ & Giường Ngủ",
                 rule: "Dưỡng khí trường — Ưu tiên Thiên Y & Diên Niên",
-                best: `${byKey.thieny.name} (Thiên Y) • ${byKey.diennien.name} (Diên Niên) • ${byKey.phucvi.name} (Phục Vị)`,
+                best: `${byKey.thieny.dirName} (Thiên Y) • ${byKey.diennien.dirName} (Diên Niên) • ${byKey.phucvi.dirName} (Phục Vị)`,
                 status: "good",
                 note: "Đặt phòng ngủ tại phương vị Cát, đầu giường kê sát tường đặc, tránh xà ngang đè đỉnh đầu hoặc gương soi thẳng giường.",
             },
@@ -478,7 +477,7 @@
                 id: "desk",
                 title: "Bàn Làm Việc / Học Tập",
                 rule: "Kích hoạt công danh, minh mẫn",
-                best: `Quay mặt về ${byKey.sinhkhi.name} (Sinh Khí) hoặc ${byKey.phucvi.name} (Phục Vị)`,
+                best: `Quay mặt về ${byKey.sinhkhi.dirName} (Sinh Khí) hoặc ${byKey.phucvi.dirName} (Phục Vị)`,
                 status: "good",
                 note: "Sau lưng ghế có điểm tựa (tường hoặc tủ sách), trước mặt thoáng rộng để đón quý nhân và tăng khả năng tập trung.",
             },
@@ -486,7 +485,7 @@
                 id: "wc",
                 title: "Nhà Vệ Sinh / Nhà Kho",
                 rule: "Tọa Hung Trấn Sát (Lấy độc trị độc)",
-                best: `${byKey.tuyetmenh.name} (Tuyệt Mệnh) • ${byKey.nguquy.name} (Ngũ Quỷ) • ${byKey.lucsat.name} (Lục Sát)`,
+                best: `${byKey.tuyetmenh.dirName} (Tuyệt Mệnh) • ${byKey.nguquy.dirName} (Ngũ Quỷ) • ${byKey.lucsat.dirName} (Lục Sát)`,
                 status: "good",
                 note: "Tuyệt đối tránh đặt WC tại Trung cung (giữa nhà) và hạn chế đặt tại các cung Sinh Khí / Thiên Y để tránh làm tổn hao tài lộc.",
             },
@@ -549,6 +548,7 @@
 
     window.BatTrachEngine = {
         DIRECTIONS,
+        MOUNTAINS_24,
         normalizeDeg,
         parseBirthInput,
         getKuaInfo,

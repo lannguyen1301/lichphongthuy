@@ -669,11 +669,11 @@
     .month-cal__leap-tag {
         padding: 0.2rem 0.75rem;
         border-radius: 99.9rem;
-        background-color: rgba(139, 92, 246, 0.14);
-        border: 1px solid rgba(139, 92, 246, 0.35);
+        background-color: color-mix(in srgb, #8b5cf6 16%, transparent);
+        border: 1px solid color-mix(in srgb, #8b5cf6 38%, transparent);
         font-size: 1.08rem;
         font-weight: 800;
-        color: #7c3aed;
+        color: color-mix(in srgb, #8b5cf6 76%, var(--text-color));
     }
 
     .month-cal__weekdays,
@@ -773,6 +773,7 @@
         }
 
         &.is-flash-focus {
+            opacity: 1 !important;
             background-color: var(--primary-color);
             border-color: var(--primary-color);
             box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-color) 32%, transparent);
@@ -835,8 +836,14 @@
     @extend %bentoCard;
     @extend %flexColumn;
     position: relative;
+    z-index: 1;
     overflow: visible;
     gap: 1.6rem;
+
+    &:hover,
+    &:focus-within {
+        z-index: 25;
+    }
     height: 100%;
     min-height: 0;
     padding: 2.4rem;
@@ -922,6 +929,16 @@
         height: auto;
         min-height: 0;
         max-height: 44rem;
+    }
+
+    &__empty {
+        padding: 1.8rem 1.4rem;
+        border-radius: 1.4rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+        text-align: center;
+        font-size: 1.3rem;
+        color: var(--text-muted);
     }
 }
 
@@ -1352,6 +1369,92 @@
             min-width: 0;
             scroll-snap-align: start;
             animation: none !important; // Hiển thị tức thì khi tự nhảy tới Tháng 12
+        }
+    }
+}
+
+// ==========================================================================
+// 9. ĐỢT 2: SLIDING PILL CHO BỘ LỌC SPOTLIGHT & TAB NGÀY LỄ TRANG LỊCH NĂM
+// ==========================================================================
+.year-spotlight__filters.bento-pills {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.35rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.4rem;
+    border-radius: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    &.has-pill-indicator {
+        .year-spotlight__pill {
+            background-color: transparent;
+            border-color: transparent;
+            box-shadow: none;
+            transform: none;
+
+            &:hover,
+            &:focus-visible {
+                background-color: transparent;
+                border-color: transparent;
+                transform: none;
+            }
+
+            &.is-active {
+                background-color: transparent;
+                border-color: transparent;
+                color: #ffffff;
+                box-shadow: none;
+            }
+        }
+    }
+}
+
+.year-milestone-card__tabs.bento-pills {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.3rem;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.35rem;
+    border-radius: 1.3rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    &.has-pill-indicator {
+        .year-milestone-card__tab {
+            background-color: transparent;
+            border-color: transparent;
+            box-shadow: none;
+
+            &:hover,
+            &:focus-visible {
+                background-color: transparent;
+                border-color: transparent;
+            }
+
+            &.is-active {
+                background-color: transparent;
+                border-color: transparent;
+                color: #ffffff;
+            }
         }
     }
 }

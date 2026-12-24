@@ -3,10 +3,21 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Chi Tiết 78 Lá Bài Tarot (Rider-Waite) - Lịch Phong Thủy</title>
     <meta name="description"
         content="Giải nghĩa chi tiết 78 lá bài Tarot chuẩn Rider-Waite (Major & Minor Arcana): Chiều Xuôi (Upright), Chiều Ngược (Reversed), công việc, tài chính và thông điệp tổng quan." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://lichphongthuy.vn/tarot-detail.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content="Lịch Phong Thủy" />
+    <meta property="og:title" content="Chi Tiết 78 Lá Bài Tarot (Rider-Waite) — Lịch Phong Thủy" />
+    <meta property="og:description"
+        content="Giải nghĩa chi tiết 78 lá bài Tarot chuẩn Rider-Waite (Major & Minor Arcana): Chiều Xuôi, Chiều Ngược, công việc, tài chính và thông điệp tổng quan." />
+    <meta property="og:url" content="https://lichphongthuy.vn/tarot-detail.html" />
+    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
     <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
@@ -17,7 +28,7 @@
     <script src="./assets/js/script.js"></script>
 </head>
 
-<body>
+<body data-page="tarot-detail">
     <!-- 1. Header dùng chung -->
     <header id="header" class="header"></header>
     <script>
@@ -64,7 +75,8 @@
                     </a>
 
                     <button type="button" class="btn detail-page__share-btn" id="trd-share-btn"
-                        title="Sao chép liên kết lá bài Tarot này">
+                        aria-haspopup="dialog" title="Chia sẻ lá bài Tarot qua mạng xã hội hoặc sao chép liên kết">
+                        <i class="ui-ico ui-ico--share" aria-hidden="true"></i>
                         <span id="trd-share-label" aria-live="polite">Chia sẻ</span>
                     </button>
                 </div>
@@ -92,7 +104,7 @@
                             </figcaption>
                         </figure>
 
-                        <!-- Công tắc gạt Chiều Xuôi <i class="ui-ico ui-ico--swap" aria-hidden="true"></i> Chiều Ngược -->
+                        <!-- Công tắc gạt Chiều Xuôi ⇄ Chiều Ngược -->
                         <div class="div-orient-switch" role="group"
                             aria-label="Chuyển đổi góc nhìn Chiều Xuôi hoặc Chiều Ngược">
                             <button type="button" class="div-orient-switch__btn is-active" data-set-orient="upright"
@@ -364,8 +376,8 @@
     <script src="./assets/js/footer.js"></script>
     <script src="./assets/js/converter-modal.js"></script>
     <script src="./assets/js/app-utils.js"></script>
+    <script src="./assets/js/bento-ui.js"></script>
     <script src="./assets/js/tarot-detail.js"></script>
-    <!-- <script src="./assets/js/numerology-detail.js"></script> -->
 
     <script src="./assets/js/tts-reader.js" defer></script>
 </body>

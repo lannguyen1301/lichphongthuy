@@ -86,6 +86,8 @@
     let activeSideTab = "patterns";
     let activeModalStarText = "";
     let activePalaceModalText = "";
+    let lastFocusedBeforeModal = null;
+    const ARROW_RIGHT_ICO = '<i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i>';
     let hasSavedOrShared = false;
     let ringAnimFrame = 0;
     let pillarsObserver = null;
@@ -359,8 +361,10 @@
 
     // ==================== 4. TRẠNG THÁI & ĐIỀU HƯỚNG ====================
     const loadInitialState = () => {
+        let loadedFromSaved = false;
         try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+            if (saved && typeof saved === "object") loadedFromSaved = true;
             if (saved && typeof saved === "object") {
                 hasSavedOrShared = true;
                 Object.assign(formState, {
@@ -379,6 +383,32 @@
             }
         } catch {
             // ignore
+        }
+
+        if (!loadedFromSaved) {
+            try {
+                const profileUser = JSON.parse(localStorage.getItem("feng_shui_user_session") || "null");
+                if (profileUser && typeof profileUser === "object") {
+                    if (profileUser.name) formState.name = String(profileUser.name).slice(0, 60);
+                    if (profileUser.gender === "female" || profileUser.gender === "male") {
+                        formState.gender = profileUser.gender;
+                    }
+                    if (profileUser.birthdate && /^\d{4}-\d{1,2}-\d{1,2}$/.test(profileUser.birthdate)) {
+                        const [py, pm, pd] = profileUser.birthdate.split("-").map(Number);
+                        if (py >= 1900 && py <= 2100 && pm >= 1 && pm <= 12 && pd >= 1 && pd <= 31) {
+                            formState.calendarMode = "solar";
+                            formState.year = py;
+                            formState.month = pm;
+                            formState.day = pd;
+                        }
+                    }
+                    if (profileUser.birthHourKey && profileUser.birthHourKey !== "unknown" && window.TuViEngine) {
+                        formState.hourChiIdx = window.TuViEngine.normalizeHourIndex(profileUser.birthHourKey);
+                    }
+                }
+            } catch {
+                // ignore
+            }
         }
 
         const params = new URLSearchParams(window.location.search);
@@ -572,8 +602,15 @@
         if (activeHeroStarIdx >= currentHeroStars.length) activeHeroStarIdx = 0;
 
         const activeHeroStar = currentHeroStars[activeHeroStarIdx];
-        const thanPlain = getPlainMeta(chart.palaces[m.thanPos].key).plain;
-        const tvPlain = getPlainMeta(chart.palaces[m.activeTieuVanChi].key).plain;
+        const thanPalace = chart.palaces[m.thanPos];
+        const dvPalace = chart.palaces[m.activeDaiVanChi];
+        const tvPalace = chart.palaces[m.activeTieuVanChi];
+        const topPalace = [...chart.palaces].sort((a, b) => b.score - a.score)[0] || menhPalace;
+
+        const thanPlain = getPlainMeta(thanPalace.key).plain;
+        const dvPlain = getPlainMeta(dvPalace.key).plain;
+        const tvPlain = getPlainMeta(tvPalace.key).plain;
+        const topPlain = getPlainMeta(topPalace.key).plain;
 
         const switcherHtml =
             currentHeroStars.length > 1
@@ -597,10 +634,47 @@
                         st.brightnessLabel ? ` (${escapeHtml(st.brightnessLabel)})` : ""
                     }</span>`,
             ),
-            `<span class="tuvi-plain__star-chip">${escapeHtml(m.napAm)}</span>`,
-            `<span class="tuvi-plain__star-chip">Sau 30t: ${escapeHtml(thanPlain)}</span>`,
-            `<span class="tuvi-plain__star-chip">Năm ${m.viewYear}: ${escapeHtml(tvPlain)}</span>`,
+            `<span class="tuvi-plain__star-chip">${escapeHtml(m.yinYangGender)}</span>`,
+            `<span class="tuvi-plain__star-chip">${escapeHtml(m.cuc.name)}</span>`,
+            `<span class="tuvi-plain__star-chip">ÂL ${escapeHtml(m.lunar.formatted)}</span>`,
         ].join("");
+
+        const hoaPlainMap = window.TuViNarrator?.HOA_PLAIN || {};
+        const heroTuHoaHtml = chart.tuHoa
+            .map(
+                (item) => `
+                <button type="button" class="tuvi-plain__tuhoa-pill" data-tuvi-open-deep="${item.chiIdx}"
+                    title="Xem phân tích mảng ${escapeHtml(getPlainMeta(chart.palaces[item.chiIdx].key).plain)}">
+                    <strong class="${item.hoaId === "hoa_ky" ? "is-hoa" : "is-moc"}">${escapeHtml(hoaPlainMap[item.hoaId] || item.hoaName)}</strong>
+                    <span>${escapeHtml(getPlainMeta(chart.palaces[item.chiIdx].key).plain)}</span>
+                </button>`,
+            )
+            .join("");
+
+        const heroBentoTilesHtml = `
+            <div class="tuvi-plain__bento-grid" aria-label="4 điểm nhấn nhanh của lá số">
+                <button type="button" class="tuvi-plain__bento-tile" data-tuvi-open-deep="${m.menhPos}">
+                    <span class="tuvi-plain__bento-kicker">Bản Mệnh &amp; Hoàn Cảnh</span>
+                    <strong class="tuvi-plain__bento-val">${escapeHtml(m.napAm)}</strong>
+                    <span class="tuvi-plain__bento-sub">${escapeHtml(m.menhCucRelation.label)}</span>
+                </button>
+                <button type="button" class="tuvi-plain__bento-tile" data-tuvi-open-deep="${m.thanPos}">
+                    <span class="tuvi-plain__bento-kicker">Trọng Tâm Sau Tuổi 30</span>
+                    <strong class="tuvi-plain__bento-val">${escapeHtml(thanPlain)} <small>(${escapeHtml(m.thanCuPalace)})</small></strong>
+                    <span class="tuvi-plain__bento-sub">Chủ tinh: ${escapeHtml(m.menhChu)} • ${escapeHtml(m.thanChu)}</span>
+                </button>
+                <button type="button" class="tuvi-plain__bento-tile tuvi-plain__bento-tile--good" data-tuvi-open-deep="${topPalace.chiIdx}">
+                    <span class="tuvi-plain__bento-kicker">Mảng Vượng Nhất Lá Số</span>
+                    <strong class="tuvi-plain__bento-val">${escapeHtml(topPlain)} <em>${topPalace.score}/100</em></strong>
+                    <span class="tuvi-plain__bento-sub tuvi-inline-cta">${escapeHtml(topPalace.rating)} • Bấm đọc chi tiết ${ARROW_RIGHT_ICO}</span>
+                </button>
+                <button type="button" class="tuvi-plain__bento-tile tuvi-plain__bento-tile--accent" data-tuvi-open-deep="${m.activeTieuVanChi}">
+                    <span class="tuvi-plain__bento-kicker">Hạn ${m.viewYear} (${m.tuoiMu} Tuổi Mụ)</span>
+                    <strong class="tuvi-plain__bento-val">${escapeHtml(tvPlain)} <em>${tvPalace.score}/100</em></strong>
+                    <span class="tuvi-plain__bento-sub">Chặng 10 năm: ${escapeHtml(dvPlain)} (${dvPalace.daiVanStart}–${dvPalace.daiVanEnd}t)</span>
+                </button>
+            </div>
+        `;
 
         const pillarsHtml = currentPlainReading.pillars
             .map(
@@ -623,7 +697,7 @@
                         <span class="tuvi-pillars__fill ${pil.levelClass}" data-target-width="${pil.score}"></span>
                     </div>
                     <p class="tuvi-pillars__desc">${escapeHtml(pil.oneLiner)}</p>
-                    <span class="tuvi-pillars__cta">Xem phân tích sâu →</span>
+                    <span class="tuvi-pillars__cta tuvi-inline-cta"><span>Xem phân tích sâu</span> ${ARROW_RIGHT_ICO}</span>
                 </button>`,
             )
             .join("");
@@ -660,7 +734,7 @@
                                     <span>Soi trên bàn 12 cung</span>
                                 </button>
                                 <button type="button" class="tuvi-btn tuvi-btn--soft" data-tuvi-open-deep="${ch.chiIdx}">
-                                    <span>Phân tích chuyên sâu →</span>
+                                    <span>Phân tích chuyên sâu</span> ${ARROW_RIGHT_ICO}
                                 </button>
                             </div>
                         </footer>
@@ -682,20 +756,34 @@
                 </div>
 
                 <div class="tuvi-plain__hero-info">
-                    <span class="tuvi-plain__eyebrow">Tóm Tắt 30 Giây • Dễ Hiểu Không Thuật Ngữ</span>
-                    <h2 class="tuvi-plain__title">
-                        ${escapeHtml(m.name)} — Tuổi ${escapeHtml(m.yearCanChi)}
-                    </h2>
-                    <div class="tuvi-plain__star-chips">${heroChipsHtml}</div>
-                    <p class="tuvi-plain__lead">
-                        ${escapeHtml(m.menhCucRelation.summary)} Từ sau tuổi 30 cuộc sống đặt trọng tâm vào <strong>${escapeHtml(thanPlain)}</strong>; riêng năm <strong>${m.viewYear} (${m.tuoiMu} tuổi mụ)</strong> mọi chuyển động nổi bật xoay quanh mảng <strong>${escapeHtml(tvPlain)}</strong>.
-                    </p>
+                    <div class="tuvi-plain__hero-head">
+                        <span class="tuvi-plain__eyebrow">Tóm Tắt 30 Giây • Dễ Hiểu Không Thuật Ngữ</span>
+                        <h2 class="tuvi-plain__title">
+                            ${escapeHtml(m.name)} — Tuổi ${escapeHtml(m.yearCanChi)}
+                        </h2>
+                        <div class="tuvi-plain__star-chips">${heroChipsHtml}</div>
+                        <p class="tuvi-plain__lead">
+                            ${escapeHtml(m.menhCucRelation.summary)}
+                        </p>
+                    </div>
+
+                    ${heroBentoTilesHtml}
+
+                    <div class="tuvi-plain__tuhoa-bar" aria-label="4 dấu ấn Tứ Hóa trong lá số">
+                        <span class="tuvi-plain__tuhoa-label">Tứ Hóa:</span>
+                        <div class="tuvi-plain__tuhoa-list">${heroTuHoaHtml}</div>
+                    </div>
+
                     <div class="tuvi-plain__hero-actions">
                         <button type="button" class="tuvi-btn tuvi-btn--primary" id="tuvi-btn-speak-plain">
                             <span>Nghe trọn 5 phần</span>
                         </button>
-                        <button type="button" class="tuvi-btn tuvi-btn--ghost" data-tuvi-view="board">
+                        <button type="button" class="tuvi-btn tuvi-btn--soft" data-tuvi-view="board">
                             <span>Mở Bàn 12 Cung</span>
+                        </button>
+                        <button type="button" class="tuvi-btn tuvi-btn--ghost" data-tuvi-open-share aria-haspopup="dialog">
+                            <i class="ui-ico ui-ico--share" aria-hidden="true"></i>
+                            <span>Chia sẻ lá số</span>
                         </button>
                     </div>
                 </div>
@@ -801,8 +889,8 @@
             <p class="tuvi-center__focus-desc">${escapeHtml(oneLiner)}</p>
             <div class="tuvi-center__focus-foot">
                 <span class="tuvi-center__focus-meta">ĐV: ${p.daiVanStart}–${p.daiVanEnd} tuổi • ${escapeHtml(p.canChi)}</span>
-                <button type="button" class="tuvi-center__focus-btn" data-tuvi-open-deep="${p.chiIdx}">
-                    Xem phân tích sâu →
+                <button type="button" class="tuvi-center__focus-btn tuvi-inline-cta" data-tuvi-open-deep="${p.chiIdx}">
+                    <span>Xem phân tích sâu</span> ${ARROW_RIGHT_ICO}
                 </button>
             </div>
         `;
@@ -909,7 +997,7 @@
             pillsEl.innerHTML = orderedPalaces
                 .map((p) => {
                     const pm = getPlainMeta(p.key);
-                    return `<button type="button" class="tuvi-palace-pills__btn" data-tuvi-jump-chi="${p.chiIdx}">${escapeHtml(pm.plain)}${p.isThan ? " ★" : ""}</button>`;
+                    return `<button type="button" class="tuvi-palace-pills__btn" data-tuvi-jump-chi="${p.chiIdx}"><span>${escapeHtml(pm.plain)}</span>${p.isThan ? '<span class="tuvi-palace-pills__than">Thân</span>' : ""}</button>`;
                 })
                 .join("");
         }
@@ -969,7 +1057,7 @@
                 <strong class="tuvi-kpi__value">${escapeHtml(getPlainMeta(topPalace.key).plain)} (${topPalace.score}/100)</strong>
                 <div class="tuvi-kpi__pills-wrap">
                     <button type="button" class="tuvi-kpi__mini-btn" data-tuvi-jump-chi="${topPalace.chiIdx}">Soi cung ${escapeHtml(topPalace.name)}</button>
-                    <button type="button" class="tuvi-kpi__mini-btn" data-tuvi-open-deep="${topPalace.chiIdx}">Đọc phân tích sâu →</button>
+                    <button type="button" class="tuvi-kpi__mini-btn tuvi-inline-cta" data-tuvi-open-deep="${topPalace.chiIdx}"><span>Đọc phân tích sâu</span> ${ARROW_RIGHT_ICO}</button>
                 </div>
                 <p class="tuvi-kpi__sub">Lĩnh vực bạn dễ tạo lợi thế tự nhiên và đạt kết quả rõ rệt nhất.</p>
             </article>
@@ -1094,7 +1182,7 @@
                     <button type="button" class="tuvi-detail__rel-chip" data-tuvi-jump-chi="${t2.chiIdx}">Bổ trợ: ${escapeHtml(getPlainMeta(t2.key).plain)}</button>
                 </div>
                 <button type="button" class="tuvi-btn tuvi-btn--soft" data-tuvi-open-deep="${p.chiIdx}">
-                    <span>Phân tích chuyên sâu ${escapeHtml(pm.plain)} →</span>
+                    <span>Phân tích chuyên sâu ${escapeHtml(pm.plain)}</span> ${ARROW_RIGHT_ICO}
                 </button>
             </div>
             <div class="tuvi-detail__tabs" role="tablist" aria-label="Lọc danh sách sao trong cung">
@@ -1192,23 +1280,45 @@
     };
 
     // ==================== 9. QUẢN LÝ 3 MODAL ====================
+    const unlockTuViScroll = () => {
+        document.documentElement.classList.remove("is-tuvi-modal-open");
+        document.body.classList.remove("is-tuvi-modal-open");
+        document.body.style.overflow = "";
+    };
     const openModalById = (id) => {
         hideStarTooltip();
         const modal = document.getElementById(id);
         if (!modal) return;
+        if (!lastFocusedBeforeModal) lastFocusedBeforeModal = document.activeElement;
+        document.querySelectorAll(".tuvi-modal").forEach((m) => {
+            if (m.id !== id) m.hidden = true;
+        });
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: id } }));
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-tuvi-modal-open");
+        document.body.classList.add("is-tuvi-modal-open");
         modal.querySelector(".tuvi-modal__close")?.focus();
     };
-    const closeModalById = (id) => {
+    const closeModalById = (id, { restoreFocus = true } = {}) => {
         const modal = document.getElementById(id);
         if (!modal || modal.hidden) return;
         modal.hidden = true;
-        if (!document.querySelector(".tuvi-modal:not([hidden])")) document.body.style.overflow = "";
+        if (!document.querySelector(".tuvi-modal:not([hidden])")) {
+            unlockTuViScroll();
+            if (restoreFocus && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+                lastFocusedBeforeModal.focus();
+                lastFocusedBeforeModal = null;
+            }
+        }
     };
-    const closeAllModals = () => {
+    const closeAllModals = ({ restoreFocus = true } = {}) => {
+        const hadOpen = Boolean(document.querySelector(".tuvi-modal:not([hidden])"));
         document.querySelectorAll(".tuvi-modal").forEach((m) => (m.hidden = true));
-        document.body.style.overflow = "";
+        unlockTuViScroll();
+        if (hadOpen && restoreFocus && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+            lastFocusedBeforeModal.focus();
+            lastFocusedBeforeModal = null;
+        }
     };
 
     const openStarModal = (starId, palaceChi) => {
@@ -1451,7 +1561,7 @@
             if (!btn) return;
             e.stopPropagation();
             formState.hourChiIdx = Number(btn.dataset.tuviHour);
-            hourPicker.removeAttribute("open");
+            window.BentoPicker?.closeAll ? window.BentoPicker.closeAll() : hourPicker.removeAttribute("open");
             renderHourPickerOptions();
             rebuildChart();
         });
@@ -1520,8 +1630,7 @@
             window.TTSReader.speak(text, `Lá số Tử Vi ${currentChart.meta.name}`);
         });
 
-        document.getElementById("tuvi-btn-share")?.addEventListener("click", async (e) => {
-            const btn = e.currentTarget;
+        const openTuViShareDialog = async (triggerBtn = null) => {
             const url = new URL(window.location.href);
             url.searchParams.set("name", formState.name);
             url.searchParams.set(
@@ -1535,18 +1644,46 @@
             if (formState.calendarMode === "lunar" && formState.isLeap) url.searchParams.set("leap", "1");
             else url.searchParams.delete("leap");
 
-            window.history.replaceState(null, "", url.toString());
+            const shareUrl = url.toString();
             try {
-                await navigator.clipboard.writeText(url.toString());
-                const span = btn.querySelector("span");
-                if (span) {
-                    const prev = span.textContent;
-                    span.textContent = "Đã chép link ✓";
-                    setTimeout(() => (span.textContent = prev), 2000);
-                }
+                window.history.replaceState(null, "", shareUrl);
             } catch {
-                // fallback
+                // Bỏ qua khi mở qua file://
             }
+
+            const m = currentChart?.meta;
+            const mainStarsLabel = currentHeroStars.map((s) => s.name).join(" – ");
+            const payload = {
+                badge: m ? `Tử Vi Nam Phái • ${m.yinYangGender} • Hạn ${m.viewYear}` : "Tử Vi Nam Phái (110 Sao)",
+                title: m ? `Lá số Tử Vi ${m.name} — Tuổi ${m.yearCanChi}` : "Lá số Tử Vi Nam Phái",
+                text: m
+                    ? `${m.napAm} • ${m.cuc.name}${mainStarsLabel ? ` • Chủ Mệnh: ${mainStarsLabel}` : ""}`
+                    : "An lá số Tử Vi Nam Phái 110 sao và luận giải 6 trụ cột cuộc đời tại Lịch Phong Thủy.",
+                url: shareUrl,
+            };
+
+            if (typeof window.BentoUI?.openShareModal === "function") {
+                window.BentoUI.openShareModal(payload);
+                return;
+            }
+
+            const copied =
+                typeof window.BentoUI?.copyTextSafe === "function"
+                    ? await window.BentoUI.copyTextSafe(shareUrl)
+                    : await navigator.clipboard
+                          .writeText(shareUrl)
+                          .then(() => true)
+                          .catch(() => false);
+            const span = triggerBtn?.querySelector("span");
+            if (span && copied) {
+                const prev = span.textContent;
+                span.textContent = "Đã sao chép link!";
+                setTimeout(() => (span.textContent = prev), 2000);
+            }
+        };
+
+        document.getElementById("tuvi-btn-share")?.addEventListener("click", (e) => {
+            openTuViShareDialog(e.currentTarget);
         });
 
         if (window.matchMedia?.("(hover: hover)")?.matches) {
@@ -1589,6 +1726,11 @@
             const sideTabBtn = e.target.closest("[data-tuvi-side-tab]");
             if (sideTabBtn) {
                 switchSideTab(sideTabBtn.dataset.tuviSideTab);
+                return;
+            }
+            const shareTrigger = e.target.closest("[data-tuvi-open-share]");
+            if (shareTrigger) {
+                openTuViShareDialog(shareTrigger);
                 return;
             }
             if (e.target.closest("#tuvi-btn-speak-plain") && currentPlainReading && window.TTSReader) {
@@ -1652,6 +1794,12 @@
         });
         document.addEventListener("keydown", (e) => {
             if (e.key === "Escape") closeAllModals();
+        });
+        window.addEventListener("ui:close-overlays", (e) => {
+            const except = e.detail?.except || "";
+            if (!["tuvi-star-modal", "tuvi-guide-modal", "tuvi-palace-modal"].includes(except)) {
+                closeAllModals({ restoreFocus: false });
+            }
         });
         window.addEventListener("converter-jump-to-date", (e) => {
             const d = e?.detail;

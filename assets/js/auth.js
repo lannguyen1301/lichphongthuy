@@ -111,6 +111,54 @@
         if (el) el.textContent = value;
     };
 
+    const escapeHtml = (str) =>
+        String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+
+    // Nếu người dùng đã đăng nhập mà truy cập lại sign-in / sign-up -> hiển thị dải vào nhanh Hồ sơ hoặc đổi tài khoản
+    const syncActiveSessionBar = () => {
+        const page = document.body.dataset.page || "";
+        if (page !== "signin" && page !== "signup") return;
+
+        const existingBar = document.getElementById("auth-session-bar");
+        const user = getCurrentUser();
+        if (!user) {
+            existingBar?.remove();
+            return;
+        }
+
+        const anchor = document.getElementById("auth-guidance-note") || document.querySelector(".auth-card__head");
+        if (!anchor) return;
+
+        const bar = existingBar || document.createElement("div");
+        bar.id = "auth-session-bar";
+        bar.className = "auth-session-bar";
+        bar.setAttribute("role", "status");
+        bar.innerHTML = `
+            <p class="auth-session-bar__text">
+                Bạn đang đăng nhập với tài khoản <strong>${escapeHtml(user.name || user.email)}</strong> (${escapeHtml(user.email || "")}).
+            </p>
+            <div class="auth-session-bar__actions">
+                <a href="./profile.html" class="auth-session-bar__btn auth-session-bar__btn--primary">Vào Hồ sơ</a>
+                <button type="button" class="auth-session-bar__btn auth-session-bar__btn--ghost" id="auth-session-logout-btn">Đăng xuất</button>
+            </div>
+        `;
+        if (!existingBar) {
+            anchor.insertAdjacentElement("afterend", bar);
+        }
+
+        document.getElementById("auth-session-logout-btn")?.addEventListener("click", () => {
+            localStorage.removeItem(USER_STORAGE_KEY);
+            syncHeaderAuthUI();
+            syncActiveSessionBar();
+            window.dispatchEvent(new Event("reminder-updated"));
+        });
+    };
+
     // Điểm chạm 1: Gắn lưu ý bảo mật đăng nhập bên thứ 3 & độ chính xác Bản mệnh trên sign-in / sign-up
     const mountAuthGuidanceNote = () => {
         const page = document.body.dataset.page || "";
@@ -282,6 +330,13 @@
                 input.type = showText ? "text" : "password";
                 btn.setAttribute("aria-pressed", String(showText));
                 btn.setAttribute("aria-label", showText ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+
+                const iconImg = btn.querySelector("img.auth-form__eye-icon");
+                if (iconImg) {
+                    iconImg.src = showText
+                        ? iconImg.dataset.iconShow || "./assets/icons/ui/eye.svg"
+                        : iconImg.dataset.iconHide || "./assets/icons/ui/eye-off.svg";
+                }
             });
         });
     };
@@ -351,6 +406,7 @@
 
     const initAuthForms = () => {
         mountAuthGuidanceNote();
+        syncActiveSessionBar();
         bindPasswordToggles();
         bindSocialAuthButtons();
 
@@ -431,8 +487,10 @@
                 const emailVal = emailInput.value.trim();
                 const pwVal = pwInput.value.trim();
 
+                let firstInvalid = null;
                 if (!EMAIL_REGEX.test(emailVal)) {
                     setFieldError(emailInput, "signin-email-error", "Vui lòng nhập địa chỉ email hợp lệ.");
+                    firstInvalid = firstInvalid || emailInput;
                     isValid = false;
                 } else {
                     setFieldError(emailInput, "signin-email-error", "");
@@ -440,12 +498,16 @@
 
                 if (pwVal.length < 6) {
                     setFieldError(pwInput, "signin-password-error", "Mật khẩu phải có ít nhất 6 ký tự.");
+                    firstInvalid = firstInvalid || pwInput;
                     isValid = false;
                 } else {
                     setFieldError(pwInput, "signin-password-error", "");
                 }
 
-                if (!isValid) return;
+                if (!isValid) {
+                    firstInvalid?.focus();
+                    return;
+                }
 
                 const registered = getRegisteredUsers();
                 const found = registered.find(
@@ -457,6 +519,7 @@
 
                 if (found && found.password && found.password !== pwVal) {
                     setFieldError(pwInput, "signin-password-error", "Mật khẩu chưa chính xác.");
+                    pwInput.focus();
                     return;
                 }
 
@@ -479,7 +542,12 @@
                           password: pwVal,
                       };
 
+                const rememberCb = document.getElementById("signin-remember");
+                nextUser.rememberSession = rememberCb ? Boolean(rememberCb.checked) : true;
                 saveCurrentUser(nextUser, { syncDb: true });
+
+                const submitBtn = signinForm.querySelector('button[type="submit"]');
+                if (submitBtn) submitBtn.disabled = true;
 
                 showBannerAlert("signin-alert", "Đăng nhập thành công! Đang mở Không gian Bản mệnh...", "success");
                 setTimeout(() => {
@@ -501,18 +569,39 @@
                 const termsInput = document.getElementById("signup-terms");
 
                 let isValid = true;
+                let firstInvalid = null;
+                const emailTrim = emailInput.value.trim();
+
                 if (nameInput.value.trim().length < 2) {
                     setFieldError(nameInput, "signup-name-error", "Vui lòng nhập họ và tên (tối thiểu 2 ký tự).");
+                    firstInvalid = firstInvalid || nameInput;
                     isValid = false;
                 } else {
                     setFieldError(nameInput, "signup-name-error", "");
                 }
 
-                if (!EMAIL_REGEX.test(emailInput.value.trim())) {
+                if (!EMAIL_REGEX.test(emailTrim)) {
                     setFieldError(emailInput, "signup-email-error", "Email không đúng định dạng.");
+                    firstInvalid = firstInvalid || emailInput;
                     isValid = false;
                 } else {
-                    setFieldError(emailInput, "signup-email-error", "");
+                    const exists = getRegisteredUsers().some(
+                        (u) =>
+                            String(u?.email || "")
+                                .trim()
+                                .toLowerCase() === emailTrim.toLowerCase(),
+                    );
+                    if (exists) {
+                        setFieldError(
+                            emailInput,
+                            "signup-email-error",
+                            "Email này đã được đăng ký — vui lòng đăng nhập hoặc chọn email khác.",
+                        );
+                        firstInvalid = firstInvalid || emailInput;
+                        isValid = false;
+                    } else {
+                        setFieldError(emailInput, "signup-email-error", "");
+                    }
                 }
 
                 if (!STRONG_PW_REGEX.test(pwInput.value.trim())) {
@@ -521,6 +610,7 @@
                         "signup-password-error",
                         "Mật khẩu tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
                     );
+                    firstInvalid = firstInvalid || pwInput;
                     isValid = false;
                 } else {
                     setFieldError(pwInput, "signup-password-error", "");
@@ -528,6 +618,7 @@
 
                 if (!confirmInput.value || confirmInput.value !== pwInput.value) {
                     setFieldError(confirmInput, "signup-confirm-error", "Mật khẩu nhập lại chưa khớp.");
+                    firstInvalid = firstInvalid || confirmInput;
                     isValid = false;
                 } else {
                     setFieldError(confirmInput, "signup-confirm-error", "");
@@ -535,12 +626,16 @@
 
                 if (!termsInput.checked) {
                     setFieldError(termsInput, "signup-terms-error", "Bạn cần đồng ý điều khoản sử dụng.");
+                    firstInvalid = firstInvalid || termsInput;
                     isValid = false;
                 } else {
                     setFieldError(termsInput, "signup-terms-error", "");
                 }
 
-                if (!isValid) return;
+                if (!isValid) {
+                    firstInvalid?.focus();
+                    return;
+                }
 
                 const currentTheme = document.documentElement.getAttribute("data-theme") || DEFAULT_DEMO_USER.element;
                 const newUser = {
@@ -557,6 +652,8 @@
                 };
 
                 saveCurrentUser(newUser, { syncDb: true });
+                const submitBtn = signupForm.querySelector('button[type="submit"]');
+                if (submitBtn) submitBtn.disabled = true;
 
                 showBannerAlert(
                     "signup-alert",
@@ -577,4 +674,10 @@
 
     document.addEventListener("DOMContentLoaded", bootAuthModule);
     window.addEventListener("template-loaded", syncHeaderAuthUI);
+    window.addEventListener("storage", (e) => {
+        if (e.key === USER_STORAGE_KEY) {
+            syncHeaderAuthUI();
+            syncActiveSessionBar();
+        }
+    });
 })();

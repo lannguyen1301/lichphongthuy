@@ -1,0 +1,383 @@
+[
+    {
+        "id": "ky-hop-thu-nhat-quoc-hoi-khoa-i-1946",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Kỳ họp thứ nhất Quốc hội khóa I",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 2,
+            "month": 3,
+            "year": 1946,
+            "display": "02/03/1946"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Tại Nhà hát Lớn Hà Nội, Quốc hội khóa I nước Việt Nam Dân chủ Cộng hòa tiến hành Kỳ họp thứ nhất lịch sử trong bối cảnh vận mệnh dân tộc ngàn cân treo sợi tóc. Kỳ họp đã nhất trí bầu Chủ tịch Hồ Chí Minh đứng đầu Chính phủ liên hiệp kháng chiến, đặt nền móng pháp lý và khối đại đoàn kết vững chắc cho chính quyền cách mạng non trẻ.",
+        "quote": "Chính phủ này là Chính phủ toàn quốc, có đủ nhân tài Bắc, Trung, Nam tham gia. Công việc của Chính phủ là phải kháng chiến và kiến quốc.",
+        "media": {
+            "cover": "calendar-covers/thang-03/ky-hop-thu-nhat-quoc-hoi-khoa-i-02-03-1946",
+            "detail_folder": "events/ky-hop-thu-nhat-quoc-hoi-khoa-i-1946",
+            "gallery": [
+                "ky-hop-thu-nhat-quoc-hoi-khoa-i-02-03-1946"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày khai mạc Kỳ họp thứ nhất Quốc hội khóa I nước Việt Nam Dân chủ Cộng hòa (02/03/1946).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Qu%E1%BB%91c_h%E1%BB%99i_Vi%E1%BB%87t_Nam_kh%C3%B3a_I"
+            },
+            {
+                "type": "quote",
+                "name": "Trích lời tuyên bố của Chủ tịch Hồ Chí Minh trước Quốc hội ngày 02/03/1946",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thanh-lap-luc-luong-bo-doi-bien-phong-viet-nam-1959",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thành lập lực lượng Bộ đội Biên phòng Việt Nam",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 3,
+            "month": 3,
+            "year": 1959,
+            "display": "03/03/1959"
+        },
+        "figure_ids": [],
+        "summary": "Ngày truyền thống của lực lượng Bộ đội Biên phòng Việt Nam. Ngày 03/03/1959, Thủ tướng Chính phủ ban hành Nghị định số 100/TTg thống nhất các đơn vị bộ đội quốc phòng làm công tác bảo vệ biên giới, công an biên phòng và cảnh sát vũ trang thành Công an nhân dân vũ trang (nay là Bộ đội Biên phòng), làm lá chắn thép bảo vệ chủ quyền biên cương và hải đảo Tổ quốc.",
+        "quote": "Đoàn kết, cảnh giác; liêm chính, kiệm cần; hoàn thành nhiệm vụ; khắc phục khó khăn; dũng cảm trước địch; vì nước quên thân; trung thành với Đảng; tận tụy với dân.",
+        "media": {
+            "cover": "calendar-covers/thang-03/thanh-lap-bo-doi-bien-phong-03-03-1959",
+            "detail_folder": "events/thanh-lap-luc-luong-bo-doi-bien-phong-viet-nam-1959",
+            "gallery": [
+                "thanh-lap-bo-doi-bien-phong-03-03-1959"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày truyền thống Bộ đội Biên phòng Việt Nam và Ngày Biên phòng toàn dân (03/03/1959).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/B%E1%BB%99_%C4%91%E1%BB%99i_Bi%C3%AAn_ph%C3%B2ng_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Lời huấn thị của Chủ tịch Hồ Chí Minh tại Lễ thành lập Công an nhân dân vũ trang (Tháng 3/1959)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "tran-buon-ma-thuot-mo-man-chien-dich-tay-nguyen-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Trận Buôn Ma Thuột – Mở màn Chiến dịch Tây Nguyên",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 10,
+            "month": 3,
+            "year": 1975,
+            "display": "10/03/1975"
+        },
+        "figure_ids": [],
+        "summary": "Trận đột phá chiến lược mở màn cho Chiến dịch Tây Nguyên và cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975. Rạng sáng ngày 10/03/1975, Quân Giải phóng bất ngờ nổ súng tiến công thị xã Buôn Ma Thuột sau chiến dịch nghi binh thiên tài, làm sụp đổ hoàn toàn hệ thống phòng ngự của địch ở Tây Nguyên và mở ra thời cơ giải phóng miền Nam.",
+        "quote": "Đánh Buôn Ma Thuột là đòn điểm huyệt chiến lược, làm rung chuyển toàn bộ thế trận phòng ngự của địch ở miền Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-03/chien-thang-buon-me-tuot-10-03-1975",
+            "detail_folder": "events/tran-buon-ma-thuot-mo-man-chien-dich-tay-nguyen-1975",
+            "gallery": [
+                "chien-thang-buon-me-tuot-10-03-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày mở màn Trận Buôn Ma Thuột lịch sử (10/03/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Bu%C3%B4n_Ma_Thu%E1%BB%99t"
+            },
+            {
+                "type": "quote",
+                "name": "Đánh giá tầm vóc chiến lược của Trận then chốt Buôn Ma Thuột (Lịch sử Quân sự Việt Nam)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "khoi-nghia-ba-to-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khởi nghĩa Ba Tơ",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 11,
+            "month": 3,
+            "year": 1945,
+            "display": "11/03/1945"
+        },
+        "figure_ids": [],
+        "summary": "Cuộc khởi nghĩa vũ trang nổ ra tại châu lỵ Ba Tơ (Quảng Ngãi) ngay sau khi Nhật đảo chính Pháp. Những chiến sĩ cộng sản từ căng an trí Ba Tơ đã lãnh đạo quần chúng đánh chiếm đồn giặc, giành chính quyền cách mạng và thành lập Đội du kích Ba Tơ – tiền thân của lực lượng vũ trang Liên khu 5 anh hùng.",
+        "quote": "Hy sinh vì Tổ quốc!",
+        "media": {
+            "cover": "calendar-covers/thang-03/khoi-nghia-ba-to-11-03-1945",
+            "detail_folder": "events/khoi-nghia-ba-to-1945",
+            "gallery": [
+                "khoi-nghia-ba-to-11-03-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày bùng nổ cuộc Khởi nghĩa Ba Tơ lịch sử (11/03/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Ba_T%C6%A1"
+            },
+            {
+                "type": "quote",
+                "name": "Lời thề của 28 chiến sĩ Đội du kích Ba Tơ tại bãi soi sông Liên",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "tuong-niem-vu-tham-sat-son-my-my-lai-1968",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Tưởng niệm Vụ thảm sát Sơn Mỹ (Mỹ Lai)",
+        "tags": [
+            "history"
+        ],
+        "date": {
+            "day": 16,
+            "month": 3,
+            "year": 1968,
+            "display": "16/03/1968"
+        },
+        "figure_ids": [],
+        "summary": "Bi kịch đẫm máu trong lịch sử chiến tranh Việt Nam khi quân đội viễn chinh Mỹ càn quét vào xã Sơn Mỹ (Quảng Ngãi), sát hại 504 thường dân không vũ khí, phần lớn là phụ nữ, người già và trẻ em. Khi sự thật được phơi bày ra ánh sáng, thảm kịch Sơn Mỹ đã làm rúng động lương tri nhân loại và thổi bùng làn sóng phản chiến trên toàn thế giới.",
+        "quote": "Tiếng chuông Sơn Mỹ ngân vang không phải để khơi dậy hận thù, mà để nhắc nhở nhân loại về giá trị thiêng liêng của hòa bình.",
+        "media": {
+            "cover": "calendar-covers/thang-03/tham-sat-my-lai-16-03-1968",
+            "detail_folder": "events/tuong-niem-vu-tham-sat-son-my-my-lai-1968",
+            "gallery": [
+                "tham-sat-my-lai-16-03-1968"
+            ],
+            "videos": []
+        },
+        "caption": "Tưởng niệm 504 thường dân vô tội trong vụ thảm sát Sơn Mỹ - Mỹ Lai (16/03/1968).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Th%E1%BA%A3m_s%C3%A1t_M%E1%BB%B9_Lai"
+            },
+            {
+                "type": "quote",
+                "name": "Thông điệp tưởng niệm hòa bình tại Khu chứng tích Sơn Mỹ (Quảng Ngãi)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-toan-quoc-chong-my-19-03-1950",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Toàn quốc chống Mỹ (19/03/1950)",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 19,
+            "month": 3,
+            "year": 1950,
+            "display": "19/03/1950"
+        },
+        "figure_ids": [],
+        "summary": "Cuộc biểu dương lực lượng yêu nước chấn động Sài Gòn – Chợ Lớn. Ngày 19/03/1950, dưới sự dẫn đầu của Luật sư Nguyễn Hữu Thọ, hơn nửa triệu đồng bào và học sinh, sinh viên Sài Gòn đã xuống đường tuần hành phản đối hai tàu khu trục Mỹ cập cảng can thiệp vào chiến tranh Đông Dương, buộc tàu chiến Mỹ phải rút lui ngay trong đêm.",
+        "quote": "Không một sức mạnh vũ lực hay họng súng ngoại bang nào có thể khuất phục được ý chí độc lập của nhân dân Sài Gòn – Chợ Lớn.",
+        "media": {
+            "cover": "calendar-covers/thang-03/ngay-toan-quoc-chong-my-19-03-1950",
+            "detail_folder": "events/ngay-toan-quoc-chong-my-19-03-1950",
+            "gallery": [
+                "ngay-toan-quoc-chong-my-19-03-1950"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện lịch sử Ngày Toàn quốc chống Mỹ tại Sài Gòn (19/03/1950).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt - Tiểu sử Luật sư Nguyễn Hữu Thọ và sự kiện 19/03/1950",
+                "url": "https://vi.wikipedia.org/wiki/Nguy%E1%BB%85n_H%E1%BB%AFu_Th%E1%BB%8D"
+            },
+            {
+                "type": "quote",
+                "name": "Khí thế đấu tranh của đồng bào Sài Gòn – Chợ Lớn ngày 19/03/1950",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "giai-phong-co-do-hue-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Giải phóng cố đô Huế",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 26,
+            "month": 3,
+            "year": 1975,
+            "display": "26/03/1975"
+        },
+        "figure_ids": [],
+        "summary": "Mốc son chói lọi trong Chiến dịch Huế – Đà Nẵng mùa Xuân năm 1975. Sau những đòn tiến công hợp vây thần tốc làm tan rã hoàn toàn lực lượng phòng thủ của đối phương, ngày 26/03/1975, lá cờ cách mạng đã tung bay kiêu hãnh trên đỉnh kỳ đài Phu Văn Lâu, đánh dấu tỉnh Thừa Thiên – Huế hoàn toàn được giải phóng.",
+        "quote": "Thần tốc, táo bạo, bất ngờ, chắc thắng!",
+        "media": {
+            "cover": "calendar-covers/thang-03/giai-phong-co-do-hue-26-03-1975",
+            "detail_folder": "events/giai-phong-co-do-hue-1975",
+            "gallery": [
+                "giai-phong-co-do-hue-26-03-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày giải phóng hoàn toàn cố đô Huế (26/03/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hu%E1%BA%BF_%E2%80%93_%C4%90%C3%A0_N%E1%BA%B5ng"
+            },
+            {
+                "type": "quote",
+                "name": "Phương châm tác chiến trong cuộc Tổng tiến công và nổi dậy mùa Xuân 1975",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-the-thao-viet-nam-1946",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Thể thao Việt Nam",
+        "tags": [
+            "culture",
+            "society"
+        ],
+        "date": {
+            "day": 27,
+            "month": 3,
+            "year": 1946,
+            "display": "27/03/1946"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Ngày truyền thống của ngành Thể dục thể thao Việt Nam. Vào ngày 27/03/1946, Chủ tịch Hồ Chí Minh đã ký Sắc lệnh số 38 thành lập Nha Thanh niên và Thể dục, đồng thời viết bài 'Sức khỏe và thể dục' đăng trên báo Cứu Quốc, phát động phong trào toàn dân rèn luyện thân thể để kiến thiết và bảo vệ Tổ quốc.",
+        "quote": "Mỗi một người dân yếu ớt, tức là cả nước yếu ớt, mỗi một người dân mạnh khỏe, tức là cả nước mạnh khỏe. Dân cường thì quốc thịnh.",
+        "media": {
+            "cover": "calendar-covers/thang-03/ngay-the-thao-viet-nam-27-03-1946",
+            "detail_folder": "events/ngay-the-thao-viet-nam-1946",
+            "gallery": [
+                "ngay-the-thao-viet-nam-27-03-1946"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Thể thao Việt Nam và Lời kêu gọi toàn dân tập thể dục của Bác Hồ (27/03/1946).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%E1%BB%A5c_Th%E1%BB%83_d%E1%BB%A5c_th%E1%BB%83_thao_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Trích 'Lời kêu gọi toàn dân tập thể dục' của Chủ tịch Hồ Chí Minh (27/03/1946)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "giai-phong-thanh-pho-da-nang-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Giải phóng thành phố Đà Nẵng",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 29,
+            "month": 3,
+            "year": 1975,
+            "display": "29/03/1975"
+        },
+        "figure_ids": [],
+        "summary": "Đỉnh cao thắng lợi của Chiến dịch Huế – Đà Nẵng trong mùa Xuân năm 1975. Chỉ trong vòng 32 giờ tiến công thần tốc hợp vây từ nhiều hướng, ngày 29/03/1975, quân và dân ta đã làm chủ hoàn toàn thành phố Đà Nẵng, đập tan căn cứ quân sự liên hợp lớn nhất của địch ở miền Trung, tạo thế áp đảo trực tiếp tiến về giải phóng Sài Gòn.",
+        "quote": "Kịp thời nhất, nhanh chóng nhất, táo bạo nhất, bất ngờ nhất, chắc thắng!",
+        "media": {
+            "cover": "calendar-covers/thang-03/giai-phong-thanh-pho-da-nang29-03-1975",
+            "detail_folder": "events/giai-phong-thanh-pho-da-nang-1975",
+            "gallery": [
+                "giai-phong-thanh-pho-da-nang29-03-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày giải phóng hoàn toàn thành phố Đà Nẵng (29/03/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Hu%E1%BA%BF_%E2%80%93_%C4%90%C3%A0_N%E1%BA%B5ng"
+            },
+            {
+                "type": "quote",
+                "name": "Mệnh lệnh tiến công giải phóng Đà Nẵng của Bộ Tư lệnh Chiến dịch (Tháng 3/1975)",
+                "url": null
+            }
+        ]
+    }
+]

@@ -81,6 +81,7 @@
     let currentHeroCard = null;
     let activeGroupFilter = "all";
     let calYear = new Date().getFullYear();
+    let calYearStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, Math.floor((calYear - MIN_YEAR) / 12) * 12 + MIN_YEAR));
     let calMonth = new Date().getMonth() + 1;
     let calDay = new Date().getDate();
 
@@ -295,6 +296,10 @@
         }
 
         setText("num-lifepath-number", numStr);
+        setText("num-hero-fb-roman", card.label || numStr);
+        setText("num-hero-fb-num", numStr);
+        setText("num-hero-fb-title", card.title || "");
+        setText("num-hero-fb-arch", card.archetype || "");
         setText(
             "num-lifepath-formula",
             `Ngày sinh: ${pad(d)}/${pad(m)}/${y} (Tổng: ${rawSum} → Số Chủ Đạo ${lifePath})`,
@@ -446,6 +451,45 @@
         renderNumerologyCatalog();
     };
 
+    const renderCalYearGrid = (searchQuery = "") => {
+        const yList = document.getElementById("num-cal-year-list");
+        if (!yList) return;
+
+        const trimmed = String(searchQuery || "").trim();
+        calYearStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, calYearStart));
+        const rangeEnd = Math.min(MAX_YEAR, calYearStart + 11);
+
+        const rangeEl = document.getElementById("num-cal-year-range");
+        const navEl = rangeEl?.closest(".bento-picker__nav");
+        if (navEl) navEl.hidden = Boolean(trimmed);
+        setText("num-cal-year-range", `${calYearStart} – ${rangeEnd}`);
+
+        const prevBtn = document.getElementById("num-cal-year-prev");
+        const nextBtn = document.getElementById("num-cal-year-next");
+        if (prevBtn) prevBtn.disabled = calYearStart <= MIN_YEAR;
+        if (nextBtn) nextBtn.disabled = calYearStart >= MAX_YEAR - 11;
+
+        if (typeof window.BentoPicker?.renderYearsHtml === "function") {
+            yList.innerHTML = window.BentoPicker.renderYearsHtml({
+                selectedYear: calYear,
+                startYear: calYearStart,
+                minYear: MIN_YEAR,
+                maxYear: MAX_YEAR,
+                query: trimmed,
+                getSubLabel: Hub.getYearCanChi,
+                dataAttr: "data-num-cal-year",
+            });
+            return;
+        }
+
+        let html = "";
+        for (let y = calYearStart; y <= rangeEnd; y++) {
+            const isSel = y === calYear;
+            html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-num-cal-year="${y}">${y}</button></li>`;
+        }
+        yList.innerHTML = html;
+    };
+
     // Render 2 dropdown .bento-picker Tháng & Năm cho Lịch Năng Lượng
     const renderCalMonthYearPickers = () => {
         setText("num-cal-month-text", `Tháng ${pad(calMonth)}`);
@@ -469,24 +513,7 @@
             }
         }
 
-        const yList = document.getElementById("num-cal-year-list");
-        if (yList) {
-            if (typeof window.BentoPicker?.renderYearsHtml === "function") {
-                yList.innerHTML = window.BentoPicker.renderYearsHtml({
-                    selectedYear: calYear,
-                    minYear: MIN_YEAR,
-                    maxYear: MAX_YEAR,
-                    dataAttr: "data-num-cal-year",
-                });
-            } else {
-                let html = "";
-                for (let y = MIN_YEAR; y <= MAX_YEAR; y++) {
-                    const isSel = y === calYear;
-                    html += `<li><button type="button" role="option" aria-selected="${isSel}" class="bento-picker__option ${isSel ? "is-selected" : ""}" data-num-cal-year="${y}">${y}</button></li>`;
-                }
-                yList.innerHTML = html;
-            }
-        }
+        renderCalYearGrid(document.getElementById("num-cal-year-search")?.value || "");
 
         const subPanel = document.querySelector('[data-subpanel="num-calendar"]');
         if (subPanel) window.BentoPicker?.bind(subPanel);
@@ -595,7 +622,7 @@
 
         numBirthPicker = createBentoDatePicker(
             "num-birth-pickers",
-            { day: 13, month: 1, year: 1987 },
+            Hub.getDefaultBirthDate?.() || { day: 13, month: 1, year: 1987 },
             renderNumerologyPersonal,
         );
 
@@ -644,21 +671,23 @@
         // Sự kiện .bento-picker Tháng / Năm trên Lịch Năng Lượng
         const monthDd = document.getElementById("num-cal-month-dd");
         const yearDd = document.getElementById("num-cal-year-dd");
+        const yearSearchInput = document.getElementById("num-cal-year-search");
 
         monthDd?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-num-cal-month]");
             if (!btn) return;
             e.stopPropagation();
             calMonth = Number(btn.dataset.numCalMonth);
-            monthDd.removeAttribute("open");
-            monthDd.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            window.BentoPicker?.closeAll ? window.BentoPicker.closeAll() : monthDd.removeAttribute("open");
             renderNumerologyMonthCalendar(1);
             monthDd.querySelector("summary")?.focus();
         });
 
         yearDd?.addEventListener("toggle", () => {
             if (!yearDd.open) return;
-            yearDd.querySelector(".bento-picker__option.is-selected")?.scrollIntoView({ block: "center" });
+            if (yearSearchInput) yearSearchInput.value = "";
+            calYearStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, Math.floor((calYear - MIN_YEAR) / 12) * 12 + MIN_YEAR));
+            renderCalYearGrid("");
         });
 
         yearDd?.addEventListener("click", (e) => {
@@ -666,15 +695,40 @@
             if (!btn) return;
             e.stopPropagation();
             calYear = Number(btn.dataset.numCalYear);
-            yearDd.removeAttribute("open");
-            yearDd.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            calYearStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, Math.floor((calYear - MIN_YEAR) / 12) * 12 + MIN_YEAR));
+            if (yearSearchInput) yearSearchInput.value = "";
+            window.BentoPicker?.closeAll ? window.BentoPicker.closeAll() : yearDd.removeAttribute("open");
             renderNumerologyMonthCalendar(1);
             yearDd.querySelector("summary")?.focus();
+        });
+
+        yearSearchInput?.addEventListener("input", () => {
+            renderCalYearGrid(yearSearchInput.value);
+        });
+
+        yearSearchInput?.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = document.querySelector("#num-cal-year-list [data-num-cal-year]");
+            if (firstMatch) firstMatch.click();
+        });
+
+        document.getElementById("num-cal-year-prev")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            calYearStart = Math.max(MIN_YEAR, calYearStart - 12);
+            renderCalYearGrid("");
+        });
+
+        document.getElementById("num-cal-year-next")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            calYearStart = Math.min(MAX_YEAR - 11, calYearStart + 12);
+            renderCalYearGrid("");
         });
 
         document.getElementById("num-cal-today-month")?.addEventListener("click", () => {
             const t = new Date();
             calYear = t.getFullYear();
+            calYearStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, Math.floor((calYear - MIN_YEAR) / 12) * 12 + MIN_YEAR));
             calMonth = t.getMonth() + 1;
             renderNumerologyMonthCalendar(t.getDate());
         });

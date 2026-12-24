@@ -50,7 +50,7 @@
         { name: "Bình Địa Mộc", el: "wood" },
         { name: "Bích Thượng Thổ", el: "earth" },
         { name: "Kim Bạch Kim", el: "metal" },
-        { name: "Phúc Đăng Hỏa", el: "fire" },
+        { name: "Phú Đăng Hỏa", el: "fire" },
         { name: "Thiên Hà Thủy", el: "water" },
         { name: "Đại Trạch Thổ", el: "earth" },
         { name: "Thoa Xuyến Kim", el: "metal" },
@@ -192,8 +192,8 @@
     ];
 
     const FALLBACK_ZODIAC_FILES = [
-        "rat",
-        "ox",
+        "mouse",
+        "buffalo",
         "tiger",
         "cat",
         "dragon",
@@ -306,7 +306,9 @@
             return null;
         }
 
-        if (y < 1920 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+        if (y < 1920 || y > 2100 || m < 1 || m > 12) return null;
+        const maxDayInMonth = new Date(y, m, 0).getDate();
+        if (d < 1 || d > maxDayInMonth) return null;
 
         const lunar = convertSolarToLunarYear(d, m, y);
         const beforeTet = lunar.lunarYear < y;

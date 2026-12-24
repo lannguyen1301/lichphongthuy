@@ -1,226 +1,289 @@
 <!DOCTYPE html>
 <html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta
+            name="description"
+            content="Đăng nhập tài khoản Lịch Phong Thủy để đồng bộ bản mệnh Ngũ Hành, hồ sơ người thân, lịch ăn chay và tra cứu Bát Tự nhanh."
+        />
+        <title>Đăng Nhập - Lịch Phong Thủy</title>
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description"
-        content="Đăng nhập tài khoản Lịch Phong Thủy để đồng bộ bản mệnh Ngũ Hành, hồ sơ người thân, lịch ăn chay và tra cứu Bát Tự nhanh." />
-    <title>Đăng Nhập - Lịch Phong Thủy</title>
+        <!-- Favicon & Manifest -->
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
 
-    <!-- Favicon & Manifest -->
-    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <!-- Styles & Scripts -->
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
 
-    <!-- Styles & Scripts -->
-    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-    <link rel="stylesheet" href="./assets/css/main.css" />
-    <script src="./assets/js/script.js"></script>
-</head>
+    <body class="auth-body" data-page="signin" itemscope itemtype="https://schema.org/WebPage">
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
 
-<body class="auth-body" data-page="signin" itemscope itemtype="https://schema.org/WebPage">
-    <header id="header" class="header"></header>
-    <script>
-        load("#header", "./templates/header.html");
-    </script>
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
 
-    <div id="sidebar-root"></div>
-    <script>
-        load("#sidebar-root", "./templates/sidebar.html");
-    </script>
-
-    <main id="main" class="main auth-page">
-        <div class="container">
-            <div class="auth-bento" data-auth-view="signin">
-                <!-- CỘT TRÁI: SHOWCASE NGŨ HÀNH -->
-                <aside class="auth-hero" aria-label="Quyền lợi thành viên Lịch Phong Thủy">
-                    <div class="auth-hero__top">
-                        <span class="auth-hero__badge">
-                            <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
-                            <span>Không Gian Cá Nhân Hóa Ngũ Hành</span>
-                        </span>
-
-                        <h1 class="auth-hero__title" itemprop="name">Chào Mừng Trở Lại<br />Lịch Phong Thủy</h1>
-                        <p class="auth-hero__desc">
-                            Đăng nhập để tự động áp dụng bản mệnh Ngũ Hành, quản lý danh sách ngày sinh người thân
-                            và mở nhanh Lá số Bát Tự trên mọi trang.
-                        </p>
-                    </div>
-
-                    <ul class="auth-hero__perks">
-                        <li class="auth-hero__perk">
-                            <span class="auth-hero__perk-icon" aria-hidden="true">
-                                <i class="util-ico util-ico--sm util-ico--sparkle"></i>
+        <main id="main" class="main auth-page">
+            <div class="container">
+                <div class="auth-bento" data-auth-view="signin">
+                    <!-- CỘT TRÁI: SHOWCASE NGŨ HÀNH -->
+                    <aside class="auth-hero" aria-label="Quyền lợi thành viên Lịch Phong Thủy">
+                        <div class="auth-hero__top">
+                            <span class="auth-hero__badge">
+                                <img src="./assets/icons/sparkle.svg" alt="" aria-hidden="true" class="icon" />
+                                <span>Không Gian Cá Nhân Hóa Ngũ Hành</span>
                             </span>
-                            <div>
-                                <strong>Đồng bộ giao diện 5 Bản Mệnh</strong>
-                                <p>Tự động kích hoạt màu sắc tương sinh Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
-                            </div>
-                        </li>
-                        <li class="auth-hero__perk">
-                            <span class="auth-hero__perk-icon" aria-hidden="true">
-                                <i class="util-ico util-ico--sm util-ico--sparkle"></i>
-                            </span>
-                            <div>
-                                <strong>Lưu danh sách ngày sinh người thân</strong>
-                                <p>Tự động quy đổi Âm lịch, Nạp âm và mở nhanh Tứ Trụ chỉ với 1 lần chạm.</p>
-                            </div>
-                        </li>
-                        <li class="auth-hero__perk">
-                            <span class="auth-hero__perk-icon" aria-hidden="true">
-                                <i class="util-ico util-ico--sm util-ico--sparkle"></i>
-                            </span>
-                            <div>
-                                <strong>Trọn bộ 10 Tiện ích Cổ học</strong>
-                                <p>Kinh Dịch 64 quẻ, Tarot 78 lá, Thần số học và Nhịp sinh học cá nhân.</p>
-                            </div>
-                        </li>
-                    </ul>
 
-                    <footer class="auth-hero__foot">
-                        <a href="./index.html" class="auth-hero__back-link" title="Quay về trang chủ xem Lịch Tháng">
-                            <i class="util-ico util-ico--sm util-ico--arrow-left" aria-hidden="true"></i>
-                            <span>Quay về trang Lịch chính</span>
-                        </a>
-
-                        <img src="./assets/icons/zodiac/dragon.svg" alt="" aria-hidden="true"
-                            class="auth-hero__watermark" />
-                    </footer>
-                </aside>
-
-                <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG NHẬP -->
-                <section class="auth-card" aria-labelledby="signin-heading">
-                    <header class="auth-card__head">
-                        <span class="auth-card__eyebrow">Tài khoản thành viên</span>
-                        <h2 class="auth-card__title" id="signin-heading">Đăng nhập hệ thống</h2>
-                        <p class="auth-card__sub">
-                            Chưa có tài khoản?
-                            <a href="./sign-up.html" class="auth-card__switch-link">Đăng ký miễn phí ngay</a>
-                        </p>
-                    </header>
-
-                    <div class="auth-alert" id="signin-alert" role="alert" aria-live="assertive" tabindex="-1" hidden>
-                    </div>
-
-                    <form class="auth-form" id="form-signin" data-auth-form="signin" novalidate>
-                        <div class="auth-form__group">
-                            <label for="signin-email" class="auth-form__label">Địa chỉ Email</label>
-                            <div class="auth-form__input-wrap">
-                                <input type="email" id="signin-email" name="email" class="auth-form__input"
-                                    placeholder="nhap@email.vn" inputmode="email" autocomplete="email" required
-                                    aria-invalid="false" aria-describedby="signin-email-error" />
-                            </div>
-                            <p class="auth-form__error" id="signin-email-error" role="alert" hidden></p>
+                            <h1 class="auth-hero__title" itemprop="name">Chào Mừng Trở Lại<br />Lịch Phong Thủy</h1>
+                            <p class="auth-hero__desc">
+                                Đăng nhập để tự động áp dụng bản mệnh Ngũ Hành, quản lý danh sách ngày sinh người thân
+                                và mở nhanh Lá số Bát Tự trên mọi trang.
+                            </p>
                         </div>
 
-                        <div class="auth-form__group">
-                            <div class="auth-form__label-row">
-                                <label for="signin-password" class="auth-form__label">Mật khẩu</label>
-                                <button type="button" class="auth-form__forgot" data-auth-action="forgot-hint"
-                                    title="Nhận hướng dẫn đặt lại mật khẩu">
-                                    Quên mật khẩu?
-                                </button>
+                        <ul class="auth-hero__perks">
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">
+                                    <i class="util-ico util-ico--sm util-ico--sparkle"></i>
+                                </span>
+                                <div>
+                                    <strong>Đồng bộ giao diện 5 Bản Mệnh</strong>
+                                    <p>Tự động kích hoạt màu sắc tương sinh Kim, Mộc, Thủy, Hỏa hoặc Thổ.</p>
+                                </div>
+                            </li>
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">
+                                    <i class="util-ico util-ico--sm util-ico--sparkle"></i>
+                                </span>
+                                <div>
+                                    <strong>Lưu danh sách ngày sinh người thân</strong>
+                                    <p>Tự động quy đổi Âm lịch, Nạp âm và mở nhanh Tứ Trụ chỉ với 1 lần chạm.</p>
+                                </div>
+                            </li>
+                            <li class="auth-hero__perk">
+                                <span class="auth-hero__perk-icon" aria-hidden="true">
+                                    <i class="util-ico util-ico--sm util-ico--sparkle"></i>
+                                </span>
+                                <div>
+                                    <strong>Trọn bộ 10 Tiện ích Cổ học</strong>
+                                    <p>Kinh Dịch 64 quẻ, Tarot 78 lá, Thần số học và Nhịp sinh học cá nhân.</p>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <footer class="auth-hero__foot">
+                            <a
+                                href="./index.html"
+                                class="auth-hero__back-link"
+                                title="Quay về trang chủ xem Lịch Tháng"
+                            >
+                                <i class="util-ico util-ico--sm util-ico--arrow-left" aria-hidden="true"></i>
+                                <span>Quay về trang Lịch chính</span>
+                            </a>
+
+                            <img
+                                src="./assets/icons/zodiac/dragon.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="auth-hero__watermark"
+                            />
+                        </footer>
+                    </aside>
+
+                    <!-- CỘT PHẢI: BIỂU MẪU ĐĂNG NHẬP -->
+                    <section class="auth-card" aria-labelledby="signin-heading">
+                        <header class="auth-card__head">
+                            <span class="auth-card__eyebrow">Tài khoản thành viên</span>
+                            <h2 class="auth-card__title" id="signin-heading">Đăng nhập hệ thống</h2>
+                            <p class="auth-card__sub">
+                                Chưa có tài khoản?
+                                <a href="./sign-up.html" class="auth-card__switch-link">Đăng ký miễn phí ngay</a>
+                            </p>
+                        </header>
+
+                        <div
+                            class="auth-alert"
+                            id="signin-alert"
+                            role="alert"
+                            aria-live="assertive"
+                            tabindex="-1"
+                            hidden
+                        ></div>
+
+                        <form class="auth-form" id="form-signin" data-auth-form="signin" novalidate>
+                            <div class="auth-form__group">
+                                <label for="signin-email" class="auth-form__label">Địa chỉ Email</label>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="email"
+                                        id="signin-email"
+                                        name="email"
+                                        class="auth-form__input"
+                                        placeholder="nhap@email.vn"
+                                        inputmode="email"
+                                        autocomplete="email"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signin-email-error"
+                                    />
+                                </div>
+                                <p class="auth-form__error" id="signin-email-error" role="alert" hidden></p>
                             </div>
-                            <div class="auth-form__input-wrap">
-                                <input type="password" id="signin-password" name="password"
-                                    class="auth-form__input auth-form__input--password"
-                                    placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" required
-                                    aria-invalid="false" aria-describedby="signin-password-error" />
-                                <button type="button" class="auth-form__eye-btn" data-toggle-password="signin-password"
-                                    aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="signin-password"
-                                    title="Bật hoặc tắt hiển thị mật khẩu">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                        aria-hidden="true">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                        <circle cx="12" cy="12" r="3"></circle>
-                                    </svg>
-                                </button>
+
+                            <div class="auth-form__group">
+                                <div class="auth-form__label-row">
+                                    <label for="signin-password" class="auth-form__label">Mật khẩu</label>
+                                    <button
+                                        type="button"
+                                        class="auth-form__forgot"
+                                        data-auth-action="forgot-hint"
+                                        title="Nhận hướng dẫn đặt lại mật khẩu"
+                                    >
+                                        Quên mật khẩu?
+                                    </button>
+                                </div>
+                                <div class="auth-form__input-wrap">
+                                    <input
+                                        type="password"
+                                        id="signin-password"
+                                        name="password"
+                                        class="auth-form__input auth-form__input--password"
+                                        placeholder="Nhập mật khẩu của bạn"
+                                        autocomplete="current-password"
+                                        required
+                                        aria-invalid="false"
+                                        aria-describedby="signin-password-error"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="auth-form__eye-btn"
+                                        data-toggle-password="signin-password"
+                                        aria-label="Hiện mật khẩu"
+                                        aria-pressed="false"
+                                        aria-controls="signin-password"
+                                        title="Bật hoặc tắt hiển thị mật khẩu"
+                                    >
+                                        <img
+                                            src="./assets/icons/ui/eye-off.svg"
+                                            data-icon-hide="./assets/icons/ui/eye-off.svg"
+                                            data-icon-show="./assets/icons/ui/eye.svg"
+                                            alt=""
+                                            aria-hidden="true"
+                                            width="20"
+                                            height="20"
+                                            class="auth-form__eye-icon icon"
+                                        />
+                                    </button>
+                                </div>
+                                <p class="auth-form__error" id="signin-password-error" role="alert" hidden></p>
                             </div>
-                            <p class="auth-form__error" id="signin-password-error" role="alert" hidden></p>
-                        </div>
 
-                        <div class="auth-form__options">
-                            <label class="auth-form__check">
-                                <input type="checkbox" id="signin-remember" name="remember" checked />
-                                <span>Ghi nhớ phiên đăng nhập trên thiết bị này</span>
-                            </label>
-                        </div>
+                            <div class="auth-form__options">
+                                <label class="auth-form__check">
+                                    <input type="checkbox" id="signin-remember" name="remember" checked />
+                                    <span>Ghi nhớ phiên đăng nhập trên thiết bị này</span>
+                                </label>
+                            </div>
 
-                        <button type="submit" class="btn auth-form__submit">
-                            <span>Đăng nhập ngay</span>
-                            <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
-                        </button>
-
-                        <!-- Đăng nhập nhanh bằng Mạng xã hội -->
-                        <div class="auth-divider" aria-hidden="true">
-                            <span>Hoặc tiếp tục với</span>
-                        </div>
-
-                        <div class="auth-social" role="group" aria-label="Đăng nhập nhanh bằng tài khoản liên kết">
-                            <button type="button" class="btn auth-social__btn auth-social__btn--google"
-                                data-auth-provider="google">
-                                <svg class="auth-social__icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path fill="#4285F4"
-                                        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89z" />
-                                    <path fill="#34A853"
-                                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.02c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.11A12 12 0 0 0 12 24z" />
-                                    <path fill="#FBBC05"
-                                        d="M5.28 14.26A7.18 7.18 0 0 1 4.9 12c0-.79.14-1.56.38-2.26V6.63H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.37l3.99-3.11z" />
-                                    <path fill="#EA4335"
-                                        d="M12 4.77c1.76 0 3.34.61 4.59 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.63l3.99 3.11c.95-2.85 3.6-4.97 6.72-4.97z" />
-                                </svg>
-                                <span>Tiếp tục với Google</span>
+                            <button type="submit" class="btn auth-form__submit">
+                                <span>Đăng nhập ngay</span>
+                                <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
                             </button>
 
-                            <div class="auth-social__row">
-                                <button type="button" class="btn auth-social__btn auth-social__btn--facebook"
-                                    data-auth-provider="facebook">
-                                    <svg class="auth-social__icon" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path fill="#1877F2"
-                                            d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.62 23.1 24 18.1 24 12.07z" />
-                                    </svg>
-                                    <span>Facebook</span>
-                                </button>
-
-                                <button type="button" class="btn auth-social__btn auth-social__btn--x"
-                                    data-auth-provider="x">
-                                    <svg class="auth-social__icon" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path fill="currentColor"
-                                            d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                                    </svg>
-                                    <span>X (Twitter)</span>
-                                </button>
+                            <!-- Đăng nhập nhanh bằng Mạng xã hội -->
+                            <div class="auth-divider" aria-hidden="true">
+                                <span>Hoặc tiếp tục với</span>
                             </div>
-                        </div>
 
-                        <button type="button" class="btn auth-form__demo-btn" data-auth-action="demo-login"
-                            title="Đăng nhập nhanh bằng tài khoản mẫu (Mật khẩu: Demo@1234)">
-                            <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
-                            <span>Dùng thử nhanh tài khoản Demo</span>
-                        </button>
-                    </form>
-                </section>
+                            <div class="auth-social" role="group" aria-label="Đăng nhập nhanh bằng tài khoản liên kết">
+                                <button
+                                    type="button"
+                                    class="btn auth-social__btn auth-social__btn--google"
+                                    data-auth-provider="google"
+                                >
+                                    <img
+                                        src="./assets/icons/social/google.svg"
+                                        alt=""
+                                        aria-hidden="true"
+                                        width="20"
+                                        height="20"
+                                        class="auth-social__icon"
+                                    />
+                                    <span>Tiếp tục với Google</span>
+                                </button>
+
+                                <div class="auth-social__row">
+                                    <button
+                                        type="button"
+                                        class="btn auth-social__btn auth-social__btn--facebook"
+                                        data-auth-provider="facebook"
+                                    >
+                                        <img
+                                            src="./assets/icons/social/facebook.svg"
+                                            alt=""
+                                            aria-hidden="true"
+                                            width="20"
+                                            height="20"
+                                            class="auth-social__icon icon"
+                                        />
+                                        <span>Facebook</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="btn auth-social__btn auth-social__btn--x"
+                                        data-auth-provider="x"
+                                    >
+                                        <img
+                                            src="./assets/icons/social/twitter.svg"
+                                            alt=""
+                                            aria-hidden="true"
+                                            width="20"
+                                            height="20"
+                                            class="auth-social__icon icon"
+                                        />
+                                        <span>X (Twitter)</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="btn auth-form__demo-btn"
+                                data-auth-action="demo-login"
+                                title="Đăng nhập nhanh bằng tài khoản mẫu (Mật khẩu: Demo@1234)"
+                            >
+                                <i class="util-ico util-ico--sm util-ico--sparkle" aria-hidden="true"></i>
+                                <span>Dùng thử nhanh tài khoản Demo</span>
+                            </button>
+                        </form>
+                    </section>
+                </div>
             </div>
-        </div>
-    </main>
+        </main>
 
-    <footer id="footer" class="footer"></footer>
-    <script>
-        load("#footer", "./templates/footer.html");
-    </script>
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
 
-    <script src="./assets/js/lunar-engine.js"></script>
-    <script src="./assets/js/reminder-engine.js"></script>
-    <script src="./assets/js/header.js"></script>
-    <script src="./assets/js/auth.js"></script>
-    <script src="./assets/js/sidebar.js"></script>
-    <script src="./assets/js/footer.js"></script>
-    <script src="./assets/js/converter-modal.js"></script>
-</body>
-
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/auth.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+    </body>
 </html>

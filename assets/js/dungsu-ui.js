@@ -46,7 +46,18 @@
 
     const sym = (name) => `<i class="ds-sym ds-sym--${name}" aria-hidden="true"></i>`;
 
-    // ==================== 1. RENDER 8 CHIP MỤC ĐÍCH & KẾT QUẢ LỌC NGÀY ====================
+    const PURPOSE_ICON_MAP = {
+        khaitruong: "p-store",
+        cuoihoi: "p-rings",
+        dongtho: "p-build",
+        nhaptrach: "p-home",
+        xuathanh: "p-compass",
+        muaxe: "p-car",
+        kyket: "p-contract",
+        antang: "p-lotus",
+    };
+
+    // ==================== 1. RENDER 8 CHIP MỤC ĐÍCH (CÓ ICON) & KẾT QUẢ LỌC NGÀY ====================
     const renderPurposeChips = () => {
         const grid = document.getElementById("ds-purpose-grid");
         if (!grid || !window.DungSuEngine) return;
@@ -54,6 +65,7 @@
         grid.innerHTML = Object.values(window.DungSuEngine.PURPOSES)
             .map((p) => {
                 const isAct = p.id === activePurpose;
+                const icoName = PURPOSE_ICON_MAP[p.id] || "sparkle";
                 return `
                     <button
                         type="button"
@@ -61,8 +73,13 @@
                         data-ds-purpose="${escapeHtml(p.id)}"
                         aria-pressed="${isAct}"
                     >
-                        <small>${escapeHtml(p.group)}</small>
-                        <strong>${escapeHtml(p.name)}</strong>
+                        <span class="ds-purpose-btn__ico-box" aria-hidden="true">
+                            ${sym(icoName)}
+                        </span>
+                        <span class="ds-purpose-btn__text">
+                            <small>${escapeHtml(p.group)}</small>
+                            <strong>${escapeHtml(p.name)}</strong>
+                        </span>
                     </button>
                 `;
             })
@@ -98,10 +115,7 @@
         currentResults = filtered;
 
         const hostSuffix = hostMeta ? ` • Đã lọc xung tuổi ${hostMeta.canChi} (${hostMeta.year})` : "";
-        setText(
-            "ds-results-note",
-            `Đã quét ${rangeDays} ngày liên tiếp (${purposeObj.note})${hostSuffix}`,
-        );
+        setText("ds-results-note", `Đã quét ${rangeDays} ngày liên tiếp (${purposeObj.note})${hostSuffix}`);
 
         const grid = document.getElementById("ds-results-grid");
         if (!grid) return;
@@ -117,9 +131,7 @@
 
         grid.innerHTML = filtered
             .map((r, idx) => {
-                const hdBadge = r.isHoangDao
-                    ? `<span class="is-good">Hoàng Đạo</span>`
-                    : `<span>Hắc Đạo</span>`;
+                const hdBadge = r.isHoangDao ? `<span class="is-good">Hoàng Đạo</span>` : `<span>Hắc Đạo</span>`;
                 const trucGood = purposeObj.goodTruc.includes(r.trucName);
                 const trucBad = purposeObj.badTruc.includes(r.trucName);
                 const trucBadge = `<span class="${trucGood ? "is-good" : trucBad ? "is-bad" : ""}">Trực ${escapeHtml(r.trucName)}</span>`;
@@ -215,6 +227,7 @@
         window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "ds-detail-modal" } }));
         modal.hidden = false;
         document.documentElement.classList.add("is-ds-modal-open");
+        document.body.classList.add("is-ds-modal-open");
         modal.querySelector(".ds-modal__close")?.focus();
     };
 
@@ -223,6 +236,7 @@
         if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.documentElement.classList.remove("is-ds-modal-open");
+        document.body.classList.remove("is-ds-modal-open");
         if (restoreFocus && lastFocused && typeof lastFocused.focus === "function") {
             lastFocused.focus();
             lastFocused = null;
@@ -258,13 +272,12 @@
         if (stepsGrid) {
             stepsGrid.innerHTML = res.steps
                 .map((s) => {
-                    const badgeCls =
-                        s.tone === "good" ? "great" : s.tone === "bad" ? "bad" : "good";
+                    const badgeCls = s.tone === "good" ? "great" : s.tone === "bad" ? "bad" : "good";
                     return `
                         <article class="ds-tt-step-card">
                             <div class="ds-tt-step-card__head">
-                                <small>${escapeHtml(s.label)}</small>
-                                <span class="ds-score-badge ds-score-badge--${badgeCls}">${escapeHtml(s.label === "" ? "" : s.key === "nhap_mo" ? "Nhập Mộ" : s.key === "thien_di" ? "Thiên Di" : "Trùng Tang")}</span>
+                                <small>${escapeHtml(s.stepLabel || s.label)}</small>
+                                <span class="ds-score-badge ds-score-badge--${badgeCls}">${escapeHtml(s.palaceLabel || (s.key === "nhap_mo" ? "Nhập Mộ" : s.key === "thien_di" ? "Thiên Di" : "Trùng Tang"))}</span>
                             </div>
                             <strong>Cung ${escapeHtml(s.branch)}</strong>
                             <p>${escapeHtml(s.input)} — ${escapeHtml(s.desc)}</p>
@@ -349,7 +362,17 @@
                 const pTt = document.getElementById("ds-mode-trungtang");
                 if (pPicker) pPicker.hidden = activeMode !== "picker";
                 if (pTt) pTt.hidden = activeMode !== "trungtang";
-                if (activeMode === "trungtang") runTrungTangAndRender();
+                window.BentoUI?.syncPill(document.getElementById("ds-mode-tabs"), btn, { animate: true });
+                if (activeMode === "trungtang") {
+                    runTrungTangAndRender();
+                    requestAnimationFrame(() => {
+                        window.BentoUI?.syncPill(document.getElementById("ds-tt-gender-seg"), null, { animate: false });
+                    });
+                } else {
+                    requestAnimationFrame(() => {
+                        window.BentoUI?.syncPill(document.getElementById("ds-sort-seg"), null, { animate: false });
+                    });
+                }
             });
         });
 
@@ -362,25 +385,40 @@
             runScanAndRender();
         });
 
-        // Nhập tuổi gia chủ
+        // Nhập tuổi gia chủ (tự quét lại khi nhập hợp lệ, xóa trống hoặc bấm Enter)
         const hostInput = document.getElementById("ds-host-input");
         const hostHint = document.getElementById("ds-host-hint");
-        hostInput?.addEventListener("input", () => {
+        const applyHostInputValue = ({ rescan = false } = {}) => {
+            if (!hostInput) return;
             const val = hostInput.value.trim();
             if (!val) {
                 hostMeta = null;
-                hostHint.className = "ds-host-hint";
-                hostHint.textContent = "Đang xem ngày tốt chung (không lọc theo tuổi cá nhân).";
+                if (hostHint) {
+                    hostHint.className = "ds-host-hint";
+                    hostHint.textContent = "Đang xem ngày tốt chung (không lọc theo tuổi cá nhân).";
+                }
+                if (rescan) runScanAndRender();
                 return;
             }
             const parsed = window.DungSuEngine.parseHostBirth(val);
             if (parsed) {
                 hostMeta = parsed.meta;
-                hostHint.className = "ds-host-hint is-valid";
-                hostHint.textContent = `Nhận diện: ${parsed.note}`;
-            } else {
+                if (hostHint) {
+                    hostHint.className = "ds-host-hint is-valid";
+                    hostHint.textContent = `Nhận diện: ${parsed.note}`;
+                }
+                if (rescan) runScanAndRender();
+            } else if (hostHint) {
                 hostHint.className = "ds-host-hint is-error";
                 hostHint.textContent = "Nhập năm Âm 4 chữ số (VD: 1986) hoặc ngày Dương dd/mm/yyyy.";
+            }
+        };
+
+        hostInput?.addEventListener("input", () => applyHostInputValue({ rescan: true }));
+        hostInput?.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                applyHostInputValue({ rescan: true });
             }
         });
 
@@ -389,7 +427,10 @@
             runScanAndRender();
         });
 
-        document.getElementById("ds-scan-btn")?.addEventListener("click", runScanAndRender);
+        document.getElementById("ds-scan-btn")?.addEventListener("click", () => {
+            applyHostInputValue({ rescan: false });
+            runScanAndRender();
+        });
 
         document.querySelectorAll("[data-ds-sort]").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -399,6 +440,7 @@
                     b.classList.toggle("is-active", act);
                     b.setAttribute("aria-pressed", String(act));
                 });
+                window.BentoUI?.syncPill(document.getElementById("ds-sort-seg"), btn, { animate: true });
                 runScanAndRender();
             });
         });
@@ -412,13 +454,35 @@
                     b.classList.toggle("is-active", act);
                     b.setAttribute("aria-pressed", String(act));
                 });
+                window.BentoUI?.syncPill(document.getElementById("ds-tt-gender-seg"), btn, { animate: true });
                 runTrungTangAndRender();
             });
+        });
+
+        ["tt-age", "tt-month", "tt-day"].forEach((id) => {
+            document.getElementById(id)?.addEventListener("input", runTrungTangAndRender);
         });
 
         document.getElementById("ds-tt-form")?.addEventListener("submit", (e) => {
             e.preventDefault();
             runTrungTangAndRender();
+        });
+
+        // Đồng bộ Bộ Đổi Ngày & thay đổi Profile đăng nhập
+        window.addEventListener("converter-jump-to-date", (e) => {
+            if (!e.detail?.year) return;
+            startDate = new Date(e.detail.year, e.detail.month - 1, e.detail.day);
+            startPickerCtrl?.setDate?.(startDate);
+            runScanAndRender();
+        });
+
+        const handleProfileSync = () => {
+            initHostFromProfile();
+            runScanAndRender();
+        };
+        window.addEventListener("reminder-updated", handleProfileSync);
+        window.addEventListener("storage", (e) => {
+            if (e.key === "feng_shui_user_session") handleProfileSync();
         });
 
         // Mở & đóng Modal chi tiết
@@ -457,6 +521,14 @@
         bindEvents();
         runScanAndRender();
         runTrungTangAndRender();
+        window.BentoUI?.initSlidingPills(document.getElementById("main-content") || document);
+        requestAnimationFrame(() => {
+            window.BentoUI?.syncPill(document.getElementById("ds-mode-tabs"), null, { animate: false });
+            window.BentoUI?.syncPill(document.getElementById("ds-sort-seg"), null, { animate: false });
+            if (activeMode === "trungtang") {
+                window.BentoUI?.syncPill(document.getElementById("ds-tt-gender-seg"), null, { animate: false });
+            }
+        });
     };
 
     document.addEventListener("DOMContentLoaded", boot);

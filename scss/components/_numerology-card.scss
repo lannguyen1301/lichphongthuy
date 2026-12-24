@@ -386,3 +386,86 @@
         animation: none;
     }
 }
+
+.div-numerology-poster__fallback {
+    display: none;
+}
+
+.div-numerology-poster.is-img-missing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    background: linear-gradient(155deg, var(--primary-soft-bg, var(--bg-surface)) 0%, var(--bg-surface) 100%);
+
+    .div-numerology-poster__fallback {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .div-numerology-poster__fallback-roman {
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        color: var(--text-muted);
+    }
+
+    .div-numerology-poster__fallback-num {
+        font-size: 5rem;
+        font-weight: 800;
+        line-height: 1;
+        color: var(--primary-color);
+    }
+
+    .div-numerology-poster__fallback-title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    .div-numerology-poster__fallback small {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .div-numerology-poster__zoom {
+        display: none;
+    }
+}
+
+.numerology-style-switch.bento-pills {
+    display: flex;
+    align-items: center;
+    padding: 0.45rem;
+    border-radius: 1.6rem;
+
+    .bento-pills__indicator {
+        top: 0.45rem;
+        height: calc(100% - 0.9rem);
+        border-radius: 1.2rem;
+    }
+
+    &.has-pill-indicator .numerology-style-switch__btn {
+        background-color: transparent;
+        box-shadow: none;
+
+        &.is-active,
+        &[aria-pressed="true"] {
+            background-color: transparent;
+            color: #ffffff;
+        }
+    }
+}
+
+@media (hover: none) {
+    .div-numerology-poster__zoom {
+        opacity: 0.92;
+        transform: translateY(0);
+    }
+}

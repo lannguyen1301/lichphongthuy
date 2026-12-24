@@ -22,7 +22,7 @@
 
     // 0=Tý, 1=Sửu, 2=Dần, 3=Mão, 4=Thìn, 5=Tỵ, 6=Ngọ, 7=Mùi, 8=Thân, 9=Dậu, 10=Tuất, 11=Hợi
     const ZODIAC_FILES = [
-        "rat.svg",
+        "mouse.svg",
         "buffalo.svg",
         "tiger.svg",
         "cat.svg",

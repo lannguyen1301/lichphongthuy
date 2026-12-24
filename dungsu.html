@@ -5,7 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
         <!-- Primary SEO Meta -->
-        <title>Lịch Dụng Sự &amp; Xem Ngày Tốt Hợp Tuổi (Khai Trương, Cưới Hỏi, Động Thổ, An Táng) — Lịch Phong Thủy</title>
+        <title>
+            Lịch Dụng Sự &amp; Xem Ngày Tốt Hợp Tuổi (Khai Trương, Cưới Hỏi, Động Thổ, An Táng) — Lịch Phong Thủy
+        </title>
         <meta
             name="description"
             content="Lọc nhanh ngày tốt hợp tuổi gia chủ theo mục đích: Khai trương, Cưới hỏi, Động thổ, Nhập trạch, Xuất hành, Mua xe, Ký hợp đồng, An táng; tự loại ngày Tam Nương, Nguyệt Kỵ, Sát Chủ, Thọ Tử và tích hợp công cụ Tính Trùng Tang."
@@ -85,11 +87,17 @@
                             </p>
                         </div>
 
-                        <div class="ds-mode-tabs" role="tablist" aria-label="Chọn chức năng Trạch Nhật">
+                        <div
+                            class="ds-mode-tabs bento-pills"
+                            id="ds-mode-tabs"
+                            data-sliding-pill
+                            role="tablist"
+                            aria-label="Chọn chức năng Trạch Nhật"
+                        >
                             <button
                                 type="button"
                                 role="tab"
-                                class="ds-mode-tabs__btn is-active"
+                                class="ds-mode-tabs__btn bento-pills__item is-active"
                                 data-ds-mode="picker"
                                 aria-selected="true"
                             >
@@ -98,7 +106,7 @@
                             <button
                                 type="button"
                                 role="tab"
-                                class="ds-mode-tabs__btn"
+                                class="ds-mode-tabs__btn bento-pills__item"
                                 data-ds-mode="trungtang"
                                 aria-selected="false"
                             >
@@ -115,7 +123,12 @@
                         <!-- Chọn 8 mục đích dụng sự dạng chip Bento -->
                         <div class="ds-field">
                             <span class="ds-field__label">1. Chọn mục đích công việc</span>
-                            <div class="ds-purpose-grid" id="ds-purpose-grid" role="group" aria-label="Danh sách 8 mục đích dụng sự"></div>
+                            <div
+                                class="ds-purpose-grid"
+                                id="ds-purpose-grid"
+                                role="group"
+                                aria-label="Danh sách 8 mục đích dụng sự"
+                            ></div>
                         </div>
 
                         <!-- Hàng thông số: Ngày bắt đầu + Khoảng quét + Tuổi gia chủ -->
@@ -151,7 +164,8 @@
                                     <span>Chỉ hiện ngày Tốt / Đại Cát (ẩn ngày đại kỵ &amp; xung tuổi)</span>
                                 </label>
                                 <p class="ds-host-hint" id="ds-host-hint" aria-live="polite">
-                                    Gợi ý: Nhập năm sinh Âm hoặc ngày Dương của gia chủ để tự lọc giờ &amp; ngày xung tuổi.
+                                    Gợi ý: Nhập năm sinh Âm hoặc ngày Dương của gia chủ để tự lọc giờ &amp; ngày xung
+                                    tuổi.
                                 </p>
                             </div>
 
@@ -182,10 +196,16 @@
                                     </span>
                                 </div>
 
-                                <div class="ds-sort-seg" role="group" aria-label="Sắp xếp danh sách ngày">
+                                <div
+                                    class="ds-sort-seg bento-pills bento-pills--sm"
+                                    id="ds-sort-seg"
+                                    data-sliding-pill
+                                    role="group"
+                                    aria-label="Sắp xếp danh sách ngày"
+                                >
                                     <button
                                         type="button"
-                                        class="ds-sort-seg__btn is-active"
+                                        class="ds-sort-seg__btn bento-pills__item is-active"
                                         data-ds-sort="date"
                                         aria-pressed="true"
                                     >
@@ -193,7 +213,7 @@
                                     </button>
                                     <button
                                         type="button"
-                                        class="ds-sort-seg__btn"
+                                        class="ds-sort-seg__btn bento-pills__item"
                                         data-ds-sort="score"
                                         aria-pressed="false"
                                     >
@@ -217,8 +237,8 @@
                                     <h2 class="ds-card__title">Bấm Đốt Tính Trùng Tang</h2>
                                     <p class="ds-card__sub">
                                         Áp dụng phép cổ truyền: <strong>Nam khởi Dần đi thuận</strong>,
-                                        <strong>Nữ khởi Thân đi nghịch</strong> qua 4 mốc Tuổi mụ – Tháng – Ngày – Giờ mất
-                                        (Âm lịch).
+                                        <strong>Nữ khởi Thân đi nghịch</strong> qua 4 mốc Tuổi mụ – Tháng – Ngày – Giờ
+                                        mất (Âm lịch).
                                     </p>
                                 </div>
                             </header>
@@ -226,22 +246,30 @@
                             <form class="ds-tt-form" id="ds-tt-form" novalidate>
                                 <div class="ds-field">
                                     <span class="ds-field__label">Giới tính người mất</span>
-                                    <div class="ds-gender-seg" role="group" aria-label="Chọn giới tính người mất">
+                                    <div
+                                        class="ds-gender-seg bento-pills bento-pills--full bento-gender"
+                                        id="ds-tt-gender-seg"
+                                        data-sliding-pill
+                                        role="group"
+                                        aria-label="Chọn giới tính người mất"
+                                    >
                                         <button
                                             type="button"
-                                            class="ds-gender-seg__btn is-active"
+                                            class="ds-gender-seg__btn bento-pills__item bento-gender__btn is-active"
                                             data-tt-gender="male"
                                             aria-pressed="true"
                                         >
-                                            Nam (Khởi Dần, thuận)
+                                            <span class="bento-gender__symbol" aria-hidden="true"><img src="./assets/icons/ui/gender-male.svg" alt="" class="bento-gender__icon" /></span>
+                                            <span>Nam (Khởi Dần, thuận)</span>
                                         </button>
                                         <button
                                             type="button"
-                                            class="ds-gender-seg__btn"
+                                            class="ds-gender-seg__btn bento-pills__item bento-gender__btn"
                                             data-tt-gender="female"
                                             aria-pressed="false"
                                         >
-                                            Nữ (Khởi Thân, nghịch)
+                                            <span class="bento-gender__symbol" aria-hidden="true"><img src="./assets/icons/ui/gender-female.svg" alt="" class="bento-gender__icon" /></span>
+                                            <span>Nữ (Khởi Thân, nghịch)</span>
                                         </button>
                                     </div>
                                 </div>
@@ -310,7 +338,8 @@
                                     <h2 class="ds-card__title">Kết Quả Bấm Cung</h2>
                                     <p class="ds-card__sub">
                                         Tứ Mộ (Thìn–Tuất–Sửu–Mùi): <strong>Nhập Mộ</strong> • Tứ Sinh (Dần–Thân–Tỵ–Hợi):
-                                        <strong>Thiên Di</strong> • Tứ Chính (Tý–Ngọ–Mão–Dậu): <strong>Trùng Tang</strong>.
+                                        <strong>Thiên Di</strong> • Tứ Chính (Tý–Ngọ–Mão–Dậu):
+                                        <strong>Trùng Tang</strong>.
                                     </p>
                                 </div>
                             </header>
@@ -375,6 +404,7 @@
         <script src="./assets/js/bento-picker.js" defer></script>
         <script src="./assets/js/bento-select.js" defer></script>
         <script src="./assets/js/dungsu-engine.js" defer></script>
+        <script src="./assets/js/bento-ui.js" defer></script>
         <script src="./assets/js/dungsu-ui.js" defer></script>
         <script src="./assets/js/header.js" defer></script>
         <script src="./assets/js/converter-modal.js" defer></script>

@@ -1,0 +1,208 @@
+[
+    {
+        "id": "su-kien-buc-anh-lich-su-em-be-napalm-1972",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Sự kiện bức ảnh lịch sử \"Em bé Napalm\"",
+        "tags": [
+            "history"
+        ],
+        "date": {
+            "day": 8,
+            "month": 6,
+            "year": 1972,
+            "display": "08/06/1972"
+        },
+        "figure_ids": [],
+        "summary": "Một trong những khoảnh khắc gây chấn động nhất trong lịch sử nhiếp ảnh thế giới và chiến tranh Việt Nam. Ngày 08/06/1972, tại Trảng Bàng (Tây Ninh), phóng viên Nick Út đã ghi lại hình ảnh cô bé Phan Thị Kim Phúc đang hoảng loạn chạy thoát thân khỏi trận bom napalm của quân đội Sài Gòn. Bức ảnh mang sức mạnh hơn vạn lời nói, lập tức thổi bùng lên làn sóng phản chiến dữ dội trên toàn cầu, thức tỉnh lương tri nhân loại.",
+        "quote": "Bức ảnh phơi bày sự khốc liệt tận cùng của chiến tranh phi nghĩa, góp phần làm thay đổi cục diện dư luận thế giới về cuộc chiến tại Việt Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-06/buc-anh-em-be-napalm-08-06-1972",
+            "detail_folder": "events/su-kien-buc-anh-lich-su-em-be-napalm-1972",
+            "gallery": [
+                "buc-anh-em-be-napalm-08-06-1972"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện bức ảnh lịch sử \"Em bé Napalm\" ra đời (08/06/1972).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Em_b%C3%A9_Napalm"
+            },
+            {
+                "type": "quote",
+                "name": "Đánh giá của giới truyền thông quốc tế về sức mạnh của bức ảnh",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-xu-tu-cac-chi-si-khoi-nghia-yen-bai-nguyen-thai-hoc-pho-1930",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày xử tử các chí sĩ Khởi nghĩa Yên Bái (Nguyễn Thái Học, Phó Đức Chính...)",
+        "tags": [
+            "history",
+            "revolutionary"
+        ],
+        "date": {
+            "day": 17,
+            "month": 6,
+            "year": 1930,
+            "display": "17/06/1930"
+        },
+        "figure_ids": [
+            "nguyen-thai-hoc"
+        ],
+        "summary": "Bản anh hùng ca bi tráng bậc nhất của phong trào yêu nước đầu thế kỷ 20. Rạng sáng ngày 17/06/1930, tại pháp trường Yên Bái, lãnh tụ Nguyễn Thái Học, chí sĩ Phó Đức Chính cùng 11 đồng chí trong Việt Nam Quốc dân Đảng đã hiên ngang bước lên đoạn đầu đài, hô vang khẩu hiệu 'Việt Nam muôn năm!', minh chứng sáng ngời cho khí phách 'không thành công cũng thành nhân'.",
+        "quote": "Không thành công cũng thành nhân! Chết vì Tổ quốc là cái chết vinh quang nhất.",
+        "media": {
+            "cover": "calendar-covers/thang-06/ngay-xu-tu-chi-si-yen-bai-17-06-1930",
+            "detail_folder": "events/ngay-xu-tu-cac-chi-si-khoi-nghia-yen-bai-nguyen-thai-hoc-pho-1930",
+            "gallery": [
+                "ngay-xu-tu-chi-si-yen-bai-17-06-1930"
+            ],
+            "videos": []
+        },
+        "caption": "Tưởng niệm ngày hy sinh anh dũng của các liệt sĩ Khởi nghĩa Yên Bái (17/06/1930).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Y%C3%AAn_B%C3%A1i"
+            },
+            {
+                "type": "quote",
+                "name": "Khí tiết bất khuất của nhà lãnh đạo Nguyễn Thái Học trước pháp trường thực dân Pháp",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chien-thang-dak-po-1954",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Đắk Pơ",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 24,
+            "month": 6,
+            "year": 1954,
+            "display": "24/06/1954"
+        },
+        "figure_ids": [],
+        "summary": "Trận phục kích vận động xuất sắc bậc nhất của bộ đội chủ lực Liên khu 5 vào giai đoạn cuối cuộc kháng chiến chống Pháp. Ngày 24/06/1954, trên Quốc lộ 19 đoạn qua đèo Đắk Pơ (Gia Lai), Trung đoàn 96 cùng các lực lượng vũ trang Tây Nguyên đã tiêu diệt hoàn toàn Binh đoàn cơ động số 100 (GM 100) tinh nhuệ của Pháp, thu giữ hàng trăm xe cơ giới và pháo hạng nặng.",
+        "quote": "Đánh vận động phục kích thần tốc, khóa đầu khóa đuôi, chia cắt tiêu diệt gọn binh đoàn cơ động tinh nhuệ của địch ngay giữa ban ngày.",
+        "media": {
+            "cover": "calendar-covers/thang-06/chien-thang-dak-po-24-06-1954",
+            "detail_folder": "events/chien-thang-dak-po-1954",
+            "gallery": [
+                "chien-thang-dak-po-24-06-1954"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Chiến thắng Đắk Pơ lịch sử trên chiến trường Tây Nguyên (24/06/1954).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_%C4%90%E1%BA%AFk_P%C6%A1"
+            },
+            {
+                "type": "quote",
+                "name": "Nghệ thuật tác chiến vận động phục kích của Trung đoàn 96 Liên khu 5 trong trận Đắk Pơ",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "biet-dong-sai-gon-tan-cong-nha-hang-noi-my-canh-1965",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Biệt động Sài Gòn tấn công Nhà hàng nổi Mỹ Cảnh",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 25,
+            "month": 6,
+            "year": 1965,
+            "display": "25/06/1965"
+        },
+        "figure_ids": [],
+        "summary": "Một trong những chiến công vang dội và táo bạo nhất của lực lượng Biệt động Sài Gòn ngay giữa sào huyệt đối phương. Đêm ngày 25/06/1965, các chiến sĩ biệt động đã gài mìn tấn công Nhà hàng nổi Mỹ Cảnh trên sông Sài Gòn – tụ điểm ăn chơi được bảo vệ nghiêm ngặt của giới sĩ quan Mỹ, giáng một đòn sấm sét vào ý chí xâm lược của quân đội viễn chinh.",
+        "quote": "Xuất quỷ nhập thần, đánh trúng đầu não địch ngay giữa lòng thành phố, đó là khí phách của lực lượng Biệt động Sài Gòn.",
+        "media": {
+            "cover": "calendar-covers/thang-06/biet-dong-sai-gon-my-canh-25-06-1965",
+            "detail_folder": "events/biet-dong-sai-gon-tan-cong-nha-hang-noi-my-canh-1965",
+            "gallery": [
+                "biet-dong-sai-gon-my-canh-25-06-1965"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm chiến công tấn công Nhà hàng nổi Mỹ Cảnh của Biệt động Sài Gòn (25/06/1965).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt & Lịch sử Biệt động Sài Gòn",
+                "url": "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A0ng_M%E1%BB%B9_C%E1%BA%A3nh"
+            }
+        ]
+    },
+    {
+        "id": "ngay-gia-dinh-viet-nam-2001",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Gia đình Việt Nam",
+        "tags": [
+            "culture",
+            "society"
+        ],
+        "date": {
+            "day": 28,
+            "month": 6,
+            "year": 2001,
+            "display": "28/06/2001"
+        },
+        "figure_ids": [],
+        "summary": "Ngày lễ lớn tôn vinh những giá trị văn hóa truyền thống cốt lõi của mái ấm gia đình Việt Nam. Ngày 04/05/2001, Thủ tướng Chính phủ đã ban hành Quyết định số 72/2001/QĐ-TTg chính thức chọn ngày 28 tháng 6 hằng năm là Ngày Gia đình Việt Nam, nhằm đề cao trách nhiệm gìn giữ nếp nhà hiếu nghĩa, thủy chung, hòa thuận để xây dựng xã hội phồn vinh.",
+        "quote": "Nhiều gia đình cộng lại mới thành xã hội, xã hội tốt thì gia đình càng tốt, gia đình tốt thì xã hội mới tốt. Hạt nhân của xã hội là gia đình.",
+        "media": {
+            "cover": "calendar-covers/thang-06/ngay-gia-dinh-viet-nam-28-06-2001",
+            "detail_folder": "events/ngay-gia-dinh-viet-nam-2001",
+            "gallery": [
+                "ngay-gia-dinh-viet-nam-28-06-2001"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Gia đình Việt Nam (28/06).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Ng%C3%A0y_Gia_%C4%91%C3%ACnh_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Lời huấn thị của Chủ tịch Hồ Chí Minh về vai trò nền tảng của gia đình đối với xã hội",
+                "url": null
+            }
+        ]
+    }
+]

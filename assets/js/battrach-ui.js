@@ -1,12 +1,13 @@
 // assets/js/battrach-ui.js
 // Điều khiển trang Xem Hướng Nhà & La Bàn Bát Trạch (battrach.html):
-// - Vẽ La Bàn Bát Quái SVG 8 cung tương tác (bấm chọn cung, kéo độ số 0°–359° hoặc đo cảm biến điện thoại)
+// - Vẽ La Bàn Bát Quái SVG 8 cung tương tác (bấm chọn cung, bàn phím, kéo độ số 0°–359° hoặc đo cảm biến điện thoại)
 // - Tự đồng bộ tuổi & giới tính từ Hồ sơ, đối chiếu hướng nhà với toàn bộ người thân
 // - Nối thẳng sang Huyền Không Phi Tinh (phitinh.html?mode=house&deg=...) theo đúng độ số đang xem
 (() => {
     let hostLunarYear = 1986;
     let hostGender = "male";
     let facingDeg = 180;
+    let activeDirFilter = "all"; // "all" | "good" | "bad"
     let liveCompassOn = false;
     let compassHandler = null;
 
@@ -42,59 +43,164 @@
         ].join(" ");
     };
 
+    const renderTrigramLinesSvg = (cx, cy, angleDeg, lines, color) => {
+        const safeLines = Array.isArray(lines) && lines.length === 3 ? lines : [1, 1, 1];
+        const radii = [90, 97.5, 105]; // hào sơ (trong) -> hào nhị -> hào thượng (ngoài)
+        const halfW = 12;
+        const gapHalf = 2.6;
+
+        const strokes = safeLines
+            .map((isYang, idx) => {
+                const y = cy - radii[idx];
+                if (isYang) {
+                    return `<line x1="${cx - halfW}" y1="${y}" x2="${cx + halfW}" y2="${y}" stroke="${color}" stroke-width="2.6" stroke-linecap="round" />`;
+                }
+                return `
+                    <line x1="${cx - halfW}" y1="${y}" x2="${cx - gapHalf}" y2="${y}" stroke="${color}" stroke-width="2.6" stroke-linecap="round" />
+                    <line x1="${cx + gapHalf}" y1="${y}" x2="${cx + halfW}" y2="${y}" stroke="${color}" stroke-width="2.6" stroke-linecap="round" />
+                `;
+            })
+            .join("");
+
+        return `<g transform="rotate(${angleDeg} ${cx} ${cy})" class="bt-trigram-bars" aria-hidden="true">${strokes}</g>`;
+    };
+
     const renderCompassSvg = (analysis) => {
         const svg = document.getElementById("bt-wheel-svg");
         if (!svg) return;
 
-        const cx = 180;
-        const cy = 180;
-        const rInner = 64;
-        const rOuter = 160;
+        const cx = 220;
+        const cy = 220;
+        const rHub = 80;
+        const rTrigramOut = 114;
+        const rStarOut = 164;
+        const rDirOut = 190;
+        const rTickIn = 192;
+        const rTickOut = 198;
+        const rDegLabel = 209;
 
+        // 1. Vành vạch chia 72 nấc (mỗi 5° — nấc đậm mỗi 15° ứng 24 Sơn & ranh giới 8 hướng)
+        let ticksSvg = "";
+        for (let deg = 0; deg < 360; deg += 5) {
+            const isMajor45 = deg % 45 === 0;
+            const isMountain15 = deg % 15 === 0;
+            const innerR = isMajor45 ? rTickIn - 2 : isMountain15 ? rTickIn : rTickIn + 2;
+            const p1 = polarToCartesian(cx, cy, innerR, deg);
+            const p2 = polarToCartesian(cx, cy, rTickOut, deg);
+            const cls = isMajor45 ? "bt-tick bt-tick--major" : isMountain15 ? "bt-tick bt-tick--mid" : "bt-tick";
+            ticksSvg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" class="${cls}" />`;
+        }
+
+        // Nhãn 8 mốc độ số chính vòng ngoài
+        const degLabelsSvg = [0, 45, 90, 135, 180, 225, 270, 315]
+            .map((deg) => {
+                const pos = polarToCartesian(cx, cy, rDegLabel, deg);
+                const isCard = deg % 90 === 0;
+                return `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="bt-deg-mark ${isCard ? "bt-deg-mark--card" : ""}">${deg}°</text>`;
+            })
+            .join("");
+
+        // 2. 8 cung Bát Quái tách 3 tầng rõ ràng: Hướng (ngoài) | Du Niên + Tên Quẻ (giữa) | 3 Hào Bát Quái (trong)
         const sectorsSvg = analysis.sectors
             .map((s) => {
                 const startDeg = s.centerDeg - 22.5;
                 const endDeg = s.centerDeg + 22.5;
-                const d = describeSectorPath(cx, cy, rInner, rOuter, startDeg, endDeg);
 
-                const fill = s.isCurrentFacing
+                const dirArcD = describeSectorPath(cx, cy, rStarOut, rDirOut, startDeg, endDeg);
+                const starArcD = describeSectorPath(cx, cy, rTrigramOut, rStarOut, startDeg, endDeg);
+                const trigramArcD = describeSectorPath(cx, cy, rHub, rTrigramOut, startDeg, endDeg);
+
+                const dirFill = s.isCurrentFacing
                     ? s.isGood
-                        ? "color-mix(in srgb, var(--color-success) 26%, var(--body-bg))"
-                        : "color-mix(in srgb, var(--color-danger) 24%, var(--body-bg))"
+                        ? "var(--color-success)"
+                        : "var(--color-danger)"
                     : s.isGood
-                      ? "color-mix(in srgb, var(--color-success) 11%, var(--bg-surface))"
-                      : "color-mix(in srgb, var(--color-danger) 9%, var(--bg-surface))";
+                      ? "color-mix(in srgb, var(--color-success) 16%, var(--bg-surface))"
+                      : "color-mix(in srgb, var(--color-danger) 13%, var(--bg-surface))";
 
-                const stroke = s.isCurrentFacing ? "var(--primary-color)" : "var(--border-color)";
-                const strokeW = s.isCurrentFacing ? 2.5 : 1.2;
+                const starFill = s.isCurrentFacing
+                    ? s.isGood
+                        ? "color-mix(in srgb, var(--color-success) 22%, var(--body-bg))"
+                        : "color-mix(in srgb, var(--color-danger) 20%, var(--body-bg))"
+                    : s.isGood
+                      ? "color-mix(in srgb, var(--color-success) 7%, var(--body-bg))"
+                      : "color-mix(in srgb, var(--color-danger) 6%, var(--body-bg))";
 
-                const dirPos = polarToCartesian(cx, cy, 134, s.centerDeg);
-                const starPos = polarToCartesian(cx, cy, 102, s.centerDeg);
+                const trigramFill = s.isCurrentFacing
+                    ? "var(--primary-soft-bg, var(--bg-surface))"
+                    : "var(--bg-surface)";
+
+                const borderStroke = s.isCurrentFacing ? "var(--primary-color)" : "var(--border-color)";
+                const borderW = s.isCurrentFacing ? 1.8 : 1;
+
+                // Xoay chữ tiếp tuyến theo cung tròn, luôn xuôi mắt (không bao giờ lộn ngược ở nửa dưới)
+                const isBottomHalf = s.centerDeg > 90 && s.centerDeg < 270;
+                const textRot = isBottomHalf ? s.centerDeg + 180 : s.centerDeg;
+
+                const dirPos = polarToCartesian(cx, cy, 177, s.centerDeg);
+                const starPos = polarToCartesian(cx, cy, 145, s.centerDeg);
+                const triNamePos = polarToCartesian(cx, cy, 125, s.centerDeg);
+
+                const dirTextColor = s.isCurrentFacing ? "#ffffff" : "var(--text-color)";
                 const starColor = s.isGood ? "var(--color-success)" : "var(--color-danger)";
+                const trigramBarColor = s.isCurrentFacing ? "var(--primary-color)" : starColor;
 
                 return `
-                    <g class="bt-sector" data-bt-pick-deg="${s.centerDeg}" role="button" tabindex="0" aria-label="Chọn hướng ${escapeHtml(s.name)} (${escapeHtml(s.name)})">
-                        <path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
-                        <text x="${dirPos.x.toFixed(1)}" y="${dirPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="bt-sector-label">${escapeHtml(s.short)}</text>
-                        <text x="${starPos.x.toFixed(1)}" y="${starPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" class="bt-sector-star" fill="${starColor}">${escapeHtml(s.name)}</text>
+                    <g class="bt-sector ${s.isCurrentFacing ? "is-active" : ""}" data-bt-pick-deg="${s.centerDeg}" role="button" tabindex="0" aria-label="Chọn hướng ${escapeHtml(s.dirName)} — ${escapeHtml(s.starName)} (${escapeHtml(s.trigram)})">
+                        <path d="${dirArcD}" fill="${dirFill}" stroke="${borderStroke}" stroke-width="${borderW}" />
+                        <path d="${starArcD}" fill="${starFill}" stroke="${borderStroke}" stroke-width="${borderW}" />
+                        <path d="${trigramArcD}" fill="${trigramFill}" stroke="${borderStroke}" stroke-width="${borderW}" />
+
+                        <text x="${dirPos.x.toFixed(1)}" y="${dirPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" transform="rotate(${textRot} ${dirPos.x.toFixed(1)} ${dirPos.y.toFixed(1)})" class="bt-sector-label" fill="${dirTextColor}">${escapeHtml(s.short)}</text>
+                        <text x="${starPos.x.toFixed(1)}" y="${starPos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" transform="rotate(${textRot} ${starPos.x.toFixed(1)} ${starPos.y.toFixed(1)})" class="bt-sector-star" fill="${starColor}">${escapeHtml(s.starName)}</text>
+                        <text x="${triNamePos.x.toFixed(1)}" y="${triNamePos.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" transform="rotate(${textRot} ${triNamePos.x.toFixed(1)} ${triNamePos.y.toFixed(1)})" class="bt-sector-trigram">${escapeHtml(s.trigram)}</text>
+
+                        ${renderTrigramLinesSvg(cx, cy, s.centerDeg, s.trigramLines, trigramBarColor)}
                     </g>
                 `;
             })
             .join("");
 
-        // Kim chỉ hướng nhà (quay theo facingDeg)
-        const needleTip = polarToCartesian(cx, cy, 152, analysis.compass.deg);
-        const needleTail = polarToCartesian(cx, cy, 52, (analysis.compass.deg + 180) % 360);
+        // 3. Kim định hướng (1 tia ngắm mảnh mờ phía trên, mũi tên chỉ hướng ở vành ngoài + tâm hub — KHÔNG che chữ)
+        const deg = analysis.compass.deg;
+        const sightStart = polarToCartesian(cx, cy, 52, deg);
+        const sightEnd = polarToCartesian(cx, cy, rDirOut, deg);
+        const rimArrowTip = polarToCartesian(cx, cy, rDirOut - 3, deg);
+        const rimArrowL = polarToCartesian(cx, cy, rDirOut + 9, deg - 2.6);
+        const rimArrowR = polarToCartesian(cx, cy, rDirOut + 9, deg + 2.6);
+
+        const hubTip = polarToCartesian(cx, cy, rHub - 4, deg);
+        const hubL = polarToCartesian(cx, cy, 51, deg - 9);
+        const hubR = polarToCartesian(cx, cy, 51, deg + 9);
+
+        const tailTip = polarToCartesian(cx, cy, rHub - 10, (deg + 180) % 360);
+        const tailL = polarToCartesian(cx, cy, 51, (deg + 180 - 7) % 360);
+        const tailR = polarToCartesian(cx, cy, 51, (deg + 180 + 7) % 360);
+
+        const centerBadgeColor = analysis.facingResult.isGood ? "var(--color-success)" : "var(--color-danger)";
 
         svg.innerHTML = `
-            <circle cx="${cx}" cy="${cy}" r="168" fill="none" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="4 4" />
+            <circle cx="${cx}" cy="${cy}" r="${rTickOut}" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="1.2" />
+            <g class="bt-ticks" aria-hidden="true">${ticksSvg}</g>
+            <g class="bt-deg-marks" aria-hidden="true">${degLabelsSvg}</g>
+
             ${sectorsSvg}
-            <circle cx="${cx}" cy="${cy}" r="${rInner}" fill="var(--body-bg)" stroke="var(--border-color)" stroke-width="1.5" />
-            <line x1="${needleTail.x.toFixed(1)}" y1="${needleTail.y.toFixed(1)}" x2="${needleTip.x.toFixed(1)}" y2="${needleTip.y.toFixed(1)}" stroke="var(--primary-color)" stroke-width="3" stroke-linecap="round" />
-            <circle cx="${needleTip.x.toFixed(1)}" cy="${needleTip.y.toFixed(1)}" r="5.5" fill="var(--primary-color)" />
-            <circle cx="${cx}" cy="${cy}" r="28" fill="var(--bg-surface)" stroke="var(--primary-color)" stroke-width="2" />
-            <text x="${cx}" y="${cy - 5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--primary-color)">${analysis.compass.deg}°</text>
-            <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text-muted)">${escapeHtml(analysis.compass.facingDir.short)}</text>
+
+            <!-- Tia ngắm định hướng bán trong suốt & mũi tên vành ngoài (không đè chữ) -->
+            <line x1="${sightStart.x.toFixed(1)}" y1="${sightStart.y.toFixed(1)}" x2="${sightEnd.x.toFixed(1)}" y2="${sightEnd.y.toFixed(1)}" class="bt-sight-line" />
+            <polygon points="${rimArrowTip.x.toFixed(1)},${rimArrowTip.y.toFixed(1)} ${rimArrowL.x.toFixed(1)},${rimArrowL.y.toFixed(1)} ${rimArrowR.x.toFixed(1)},${rimArrowR.y.toFixed(1)}" class="bt-rim-pointer" />
+
+            <!-- Vòng tâm & Kim la bàn -->
+            <circle cx="${cx}" cy="${cy}" r="${rHub}" fill="var(--body-bg)" stroke="var(--border-color)" stroke-width="1.5" />
+            <polygon points="${tailTip.x.toFixed(1)},${tailTip.y.toFixed(1)} ${tailL.x.toFixed(1)},${tailL.y.toFixed(1)} ${tailR.x.toFixed(1)},${tailR.y.toFixed(1)}" class="bt-needle-tail" />
+            <polygon points="${hubTip.x.toFixed(1)},${hubTip.y.toFixed(1)} ${hubL.x.toFixed(1)},${hubL.y.toFixed(1)} ${hubR.x.toFixed(1)},${hubR.y.toFixed(1)}" class="bt-needle-head" />
+
+            <!-- Huy hiệu trung tâm hiển thị Độ số + Hướng + Sơn + Trạng thái -->
+            <circle cx="${cx}" cy="${cy}" r="50" fill="var(--body-bg)" stroke="var(--primary-color)" stroke-width="2" />
+            <circle cx="${cx}" cy="${cy}" r="45" fill="var(--bg-surface)" stroke="var(--border-color)" stroke-width="0.8" />
+            <text x="${cx}" y="${cy - 14}" text-anchor="middle" dominant-baseline="central" class="bt-hub-deg">${deg}°</text>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" dominant-baseline="central" class="bt-hub-dir">${escapeHtml(analysis.compass.facingDir.short)} • ${escapeHtml(analysis.compass.facingMtn)}</text>
+            <text x="${cx}" y="${cy + 20}" text-anchor="middle" dominant-baseline="central" class="bt-hub-star" fill="${centerBadgeColor}">${escapeHtml(analysis.facingResult.starName)}</text>
         `;
     };
 
@@ -113,12 +219,14 @@
         setText("bt-kua-title", `Cung ${kua.name} (${kua.elementVn})`);
         setText("bt-kua-sub", `${kua.lunarYear} ${kua.canChi} • ${kua.genderLabel}`);
 
-        // Đồng bộ nút giới tính
+        let activeGenderBtn = null;
         document.querySelectorAll("[data-bt-gender]").forEach((b) => {
             const act = b.dataset.btGender === hostGender;
             b.classList.toggle("is-active", act);
             b.setAttribute("aria-pressed", String(act));
+            if (act) activeGenderBtn = b;
         });
+        window.BentoUI?.syncPill(document.getElementById("bt-gender-seg"), activeGenderBtn, { animate: true });
 
         // 2. La bàn SVG & thanh độ số
         renderCompassSvg(analysis);
@@ -135,16 +243,16 @@
         const pill = document.getElementById("bt-facing-pill");
         if (pill) {
             pill.className = `bt-verdict-pill ${facingResult.isGood ? "is-good" : "is-bad"}`;
-            pill.textContent = `${facingResult.name} (${facingResult.isGood ? "Hướng Cát" : "Hướng Hung"})`;
+            pill.textContent = `${facingResult.starName} (${facingResult.isGood ? "Hướng Cát" : "Hướng Hung"})`;
         }
 
         const verdictBox = document.getElementById("bt-facing-verdict");
         if (verdictBox) {
             verdictBox.className = `bt-facing-box ${facingResult.isGood ? "is-good" : "is-bad"}`;
             verdictBox.innerHTML = `
-                <h3>Hướng ${escapeHtml(compass.facingDir.name)} — Gặp cung ${escapeHtml(facingResult.name)} (${escapeHtml(facingResult.star)})</h3>
+                <h3>Hướng ${escapeHtml(compass.facingDir.name)} — Gặp cung ${escapeHtml(facingResult.starName)} (${escapeHtml(facingResult.star)})</h3>
                 <p><strong>Trọng tâm:</strong> ${escapeHtml(facingResult.short)}. ${escapeHtml(facingResult.desc)}</p>
-                <p><strong>Tọa sơn phía sau:</strong> Tọa ${escapeHtml(compass.sittingMtn)} (${escapeHtml(compass.sittingDir.name)} — cung ${escapeHtml(sittingResult.name)}).</p>
+                <p><strong>Tọa sơn phía sau:</strong> Tọa ${escapeHtml(compass.sittingMtn)} (${escapeHtml(compass.sittingDir.name)} — cung ${escapeHtml(sittingResult.starName)}).</p>
                 <p><strong>Gợi ý ứng dụng / Hóa giải:</strong> ${escapeHtml(facingResult.remedy)}</p>
             `;
         }
@@ -165,7 +273,7 @@
                         return `
                             <span class="bt-fam-chip ${f.isGood ? "is-good" : "is-bad"}">
                                 <span>${escapeHtml(fm.name)} (${escapeHtml(res.kua.name)})</span>
-                                <em>${escapeHtml(f.name)}</em>
+                                <em>${escapeHtml(f.starName)}</em>
                             </span>
                         `;
                     })
@@ -173,35 +281,25 @@
             }
         }
 
-        // 5. Lưới 8 hướng (4 Cát + 4 Hung)
+        // 5. Lưới 8 hướng (lọc theo Tất cả / 4 Hướng Cát / 4 Hướng Hung)
         const dirGrid = document.getElementById("bt-dir-grid");
         if (dirGrid) {
-            const ordered = [...goodSectors, ...badSectors];
+            const ordered =
+                activeDirFilter === "good"
+                    ? goodSectors
+                    : activeDirFilter === "bad"
+                      ? badSectors
+                      : [...goodSectors, ...badSectors];
             dirGrid.innerHTML = ordered
                 .map(
                     (s) => `
                         <button type="button" class="bt-dir-card ${s.isCurrentFacing ? "is-active" : ""}" data-bt-pick-deg="${s.centerDeg}">
                             <div class="bt-dir-card__top">
-                                <strong>${escapeHtml(s.name)}</strong>
-                                <span class="bt-dir-card__tag ${s.isGood ? "is-good" : "is-bad"}">${escapeHtml(s.name === "" ? "" : s.isGood ? "Cát" : "Hung")}</span>
+                                <strong>${escapeHtml(s.dirName)} (${s.centerDeg}°)</strong>
+                                <span class="bt-dir-card__tag ${s.isGood ? "is-good" : "is-bad"}">${escapeHtml(s.starName)}</span>
                             </div>
-                            <span class="bt-dir-card__star">${escapeHtml(s.star.split(" ")[0])} • ${escapeHtml(s.short)}</span>
-                            <p>Quẻ ${escapeHtml(s.trigram)} (${escapeHtml(s.range)}) — <strong>${escapeHtml(s.isGood ? "Tốt" : "Nên tránh")}:</strong> ${escapeHtml(s.name === s.name ? s.desc.slice(0, 92) : "")}...</p>
-                        </button>
-                    `,
-                )
-                .join("");
-            // Hiển thị rõ tên Du Niên trên từng thẻ hướng
-            dirGrid.innerHTML = ordered
-                .map(
-                    (s) => `
-                        <button type="button" class="bt-dir-card ${s.isCurrentFacing ? "is-active" : ""}" data-bt-pick-deg="${s.centerDeg}">
-                            <div class="bt-dir-card__top">
-                                <strong>${escapeHtml(s.name)} (${s.centerDeg}°)</strong>
-                                <span class="bt-dir-card__tag ${s.isGood ? "is-good" : "is-bad"}">${escapeHtml(s.isGood ? "Cát" : "Hung")}</span>
-                            </div>
-                            <span class="bt-dir-card__star">${escapeHtml(s.star)} — ${escapeHtml(s.short)}</span>
-                            <p>${escapeHtml(s.desc)}</p>
+                            <span class="bt-dir-card__star">${escapeHtml(s.star)} • ${escapeHtml(s.short)}</span>
+                            <p>Quẻ ${escapeHtml(s.trigram)} (${escapeHtml(s.range)}) — ${escapeHtml(s.desc)}</p>
                         </button>
                     `,
                 )
@@ -226,7 +324,6 @@
         }
     };
 
-    // Cảm biến La Bàn trực tiếp trên điện thoại
     const stopLiveCompass = () => {
         if (compassHandler) {
             window.removeEventListener("deviceorientationabsolute", compassHandler, true);
@@ -272,7 +369,13 @@
         }
 
         let gotReading = false;
+        let hasAbsoluteReading = false;
         compassHandler = (e) => {
+            if (e.type === "deviceorientationabsolute" || e.absolute === true) {
+                hasAbsoluteReading = true;
+            } else if (hasAbsoluteReading && typeof e.webkitCompassHeading !== "number") {
+                return;
+            }
             let heading = null;
             if (typeof e.webkitCompassHeading === "number") {
                 heading = e.webkitCompassHeading;
@@ -281,8 +384,10 @@
             }
             if (heading === null || Number.isNaN(heading)) return;
             gotReading = true;
-            const rounded = Math.round(heading) % 360;
-            if (Math.abs(rounded - facingDeg) >= 2) {
+            const rounded = ((Math.round(heading) % 360) + 360) % 360;
+            const rawDiff = Math.abs(rounded - facingDeg);
+            const angularDiff = Math.min(rawDiff, 360 - rawDiff);
+            if (angularDiff >= 2) {
                 facingDeg = rounded;
                 renderAll();
             }
@@ -347,8 +452,10 @@
             }
             const parsed = window.BatTrachEngine.parseBirthInput(val);
             if (parsed) {
+                hostLunarYear = parsed.lunarYear;
                 preview.className = "bt-host-preview is-valid";
                 preview.textContent = `Nhận diện: ${parsed.note}`;
+                renderAll();
             } else {
                 preview.className = "bt-host-preview is-error";
                 preview.textContent = "Nhập năm Âm 4 chữ số (VD: 1986) hoặc ngày Dương dd/mm/yyyy.";
@@ -380,6 +487,19 @@
             });
         });
 
+        document.querySelectorAll("[data-bt-dir-filter]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeDirFilter = btn.dataset.btDirFilter || "all";
+                document.querySelectorAll("[data-bt-dir-filter]").forEach((b) => {
+                    const act = b === btn;
+                    b.classList.toggle("is-active", act);
+                    b.setAttribute("aria-pressed", String(act));
+                });
+                window.BentoUI?.syncPill(document.getElementById("bt-dir-filter"), btn, { animate: true });
+                renderAll();
+            });
+        });
+
         document.getElementById("bt-deg-slider")?.addEventListener("input", (e) => {
             if (liveCompassOn) stopLiveCompass();
             facingDeg = Number(e.target.value);
@@ -397,18 +517,33 @@
 
         document.getElementById("bt-compass-btn")?.addEventListener("click", toggleLiveCompass);
 
-        document.addEventListener("click", (e) => {
-            const pick = e.target.closest("[data-bt-pick-deg]");
+        const selectDegFromEl = (el) => {
+            const pick = el?.closest?.("[data-bt-pick-deg]");
             if (!pick) return;
             if (liveCompassOn) stopLiveCompass();
             facingDeg = Number(pick.dataset.btPickDeg);
             renderAll();
+        };
+
+        document.addEventListener("click", (e) => selectDegFromEl(e.target));
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const pick = e.target?.closest?.("g[data-bt-pick-deg]");
+            if (!pick) return;
+            e.preventDefault();
+            selectDegFromEl(pick);
         });
 
         window.addEventListener("beforeunload", stopLiveCompass);
-        window.addEventListener("reminder-updated", () => {
+        const syncProfileChanges = () => {
             initFromProfileAndUrl();
             renderAll();
+        };
+        window.addEventListener("reminder-updated", syncProfileChanges);
+        window.addEventListener("storage", (e) => {
+            if (e.key === "feng_shui_user_session" || e.key === "feng_shui_family_members") {
+                syncProfileChanges();
+            }
         });
     };
 
@@ -417,6 +552,11 @@
         initFromProfileAndUrl();
         bindEvents();
         renderAll();
+        requestAnimationFrame(() => {
+            window.BentoUI?.initSlidingPills(document);
+            window.BentoUI?.syncPill(document.getElementById("bt-gender-seg"), null, { animate: false });
+            window.BentoUI?.syncPill(document.getElementById("bt-dir-filter"), null, { animate: false });
+        });
     };
 
     document.addEventListener("DOMContentLoaded", boot);

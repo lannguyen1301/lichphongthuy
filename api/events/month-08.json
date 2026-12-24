@@ -1,0 +1,552 @@
+[
+    {
+        "id": "su-kien-vinh-bac-bo-1964",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Sự kiện Vịnh Bắc Bộ",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 4,
+            "month": 8,
+            "year": 1964,
+            "display": "04/08/1964"
+        },
+        "figure_ids": [],
+        "summary": "Sự kiện quân sự đánh dấu bước ngoặt leo thang chiến tranh nguy hiểm nhất của đế quốc Mỹ tại Việt Nam. Ngày 04/08/1964, lấy cớ bị các tàu phóng lôi của miền Bắc tấn công lần thứ hai trên vùng biển quốc tế (một kịch bản sau này được chứng minh là ngụy tạo), chính phủ Washington đã thông qua 'Nghị quyết Vịnh Bắc Bộ', chính thức dùng không quân ném bom phá hoại miền Bắc Việt Nam.",
+        "quote": "Bất chấp những kịch bản ngụy tạo để lấy cớ mở rộng chiến tranh, đạn bom của kẻ thù đã không thể bẻ gãy ý chí sắt đá bảo vệ Tổ quốc của quân dân miền Bắc.",
+        "media": {
+            "cover": "calendar-covers/thang-08/su-kien-vinh-bac-bo-04-08-1964",
+            "detail_folder": "events/su-kien-vinh-bac-bo-1964",
+            "gallery": [
+                "su-kien-vinh-bac-bo-04-08-1964"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Sự kiện Vịnh Bắc Bộ - mốc leo thang chiến tranh phá hoại miền Bắc (04/08/1964).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_V%E1%BB%8Bnh_B%E1%BA%AFc_B%E1%BB%99"
+            },
+            {
+                "type": "quote",
+                "name": "Bản chất ngụy tạo của Sự kiện Vịnh Bắc Bộ",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "my-nem-bom-nguyen-tu-xuong-hiroshima-tao-thoi-co-tong-khoi-n-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Mỹ ném bom nguyên tử xuống Hiroshima tạo thời cơ Tổng khởi nghĩa",
+        "tags": [
+            "history"
+        ],
+        "date": {
+            "day": 6,
+            "month": 8,
+            "year": 1945,
+            "display": "06/08/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Sự kiện chấn động lịch sử thế giới tác động trực tiếp tạo ra 'thời cơ vàng' cho dân tộc Việt Nam. Ngày 06/08/1945, quả bom nguyên tử đầu tiên mang tên Little Boy bị ném xuống Hiroshima. Sự kiện này cùng với việc Liên Xô tham chiến đã giáng đòn chí mạng buộc phát xít Nhật đầu hàng vô điều kiện. Chớp lấy thời cơ ngàn năm có một khi kẻ thù hoang mang tột độ, Đảng ta và Bác Hồ đã quyết đoán phát lệnh Tổng khởi nghĩa Cách mạng Tháng Tám.",
+        "quote": "Thời cơ thuận lợi đã tới, dù hy sinh tới đâu, dù phải đốt cháy cả dãy Trường Sơn cũng phải kiên quyết giành cho được độc lập!",
+        "media": {
+            "cover": "calendar-covers/thang-08/my-nem-bom-nguyen-tu-hiroshima-tao-thoi-co-vang-06-08-1945",
+            "detail_folder": "events/my-nem-bom-nguyen-tu-xuong-hiroshima-tao-thoi-co-tong-khoi-n-1945",
+            "gallery": [
+                "my-nem-bom-nguyen-tu-hiroshima-tao-thoi-co-vang-06-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện ném bom Hiroshima, bước ngoặt thúc đẩy sự đầu hàng của Nhật và tạo thời cơ Cách mạng Tháng Tám (06/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/V%E1%BB%A5_n%C3%A9m_bom_nguy%C3%AAn_t%E1%BB%AD_xu%E1%BB%91ng_Hiroshima_v%C3%A0_Nagasaki"
+            },
+            {
+                "type": "quote",
+                "name": "Nhận định về 'thời cơ vàng' vô giá của Cách mạng Tháng Tám năm 1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "don-vi-bo-binh-chien-dau-cuoi-cung-cua-my-rut-khoi-viet-nam-1972",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Đơn vị bộ binh chiến đấu cuối cùng của Mỹ rút khỏi Việt Nam",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 11,
+            "month": 8,
+            "year": 1972,
+            "display": "11/08/1972"
+        },
+        "figure_ids": [],
+        "summary": "Cột mốc lịch sử đánh dấu sự phá sản hoàn toàn của chiến lược đưa lục quân Mỹ trực tiếp tham chiến tại Việt Nam. Ngày 11/08/1972, tại Đà Nẵng, Tiểu đoàn 3, Trung đoàn 21 Bộ binh (3rd Battalion, 21st Infantry) – đơn vị tác chiến mặt đất cuối cùng của quân đội Mỹ – đã chính thức làm lễ cuốn cờ rút quân về nước, khép lại một chương đẫm máu can thiệp quân sự trực tiếp của Lầu Năm Góc.",
+        "quote": "Cuộc rút lui của những lính bộ binh chiến đấu cuối cùng là minh chứng không thể chối cãi cho ý chí quật cường của quân và dân Việt Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-08/bo-binh-my-cuoi-cung-rut-khoi-viet-nam-11-08-1972",
+            "detail_folder": "events/don-vi-bo-binh-chien-dau-cuoi-cung-cua-my-rut-khoi-viet-nam-1972",
+            "gallery": [
+                "bo-binh-my-cuoi-cung-rut-khoi-viet-nam-11-08-1972"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày đơn vị bộ binh chiến đấu cuối cùng của Mỹ rút khỏi miền Nam Việt Nam (11/08/1972).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Lịch sử Quân sự Hoa Kỳ (U.S. Army Center of Military History)",
+                "url": "https://en.wikipedia.org/wiki/21st_Infantry_Regiment_(United_States)"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử của việc kết thúc can thiệp lục quân Mỹ tại Việt Nam",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "nhat-hoang-hirohito-tuyen-bo-dau-hang-dong-minh-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Nhật hoàng Hirohito tuyên bố đầu hàng Đồng minh",
+        "tags": [
+            "history"
+        ],
+        "date": {
+            "day": 15,
+            "month": 8,
+            "year": 1945,
+            "display": "15/08/1945"
+        },
+        "figure_ids": [],
+        "summary": "Sự kiện chấn động làm sụp đổ hoàn toàn phe Trục. Trưa ngày 15/08/1945, Nhật hoàng Hirohito lần đầu tiên đọc trên đài phát thanh bản tuyên bố chấp nhận đầu hàng vô điều kiện lực lượng Đồng Minh. Đối với Việt Nam, sự kiện này làm quân đội Nhật Bản tại Đông Dương hoang mang tột độ, trực tiếp tạo ra 'thời cơ vàng' ngàn năm có một để Đảng ta phát động Tổng khởi nghĩa.",
+        "quote": "Kẻ thù đã ngã gục. Cơ hội có một cho quân dân Việt Nam vùng dậy giành lấy quyền độc lập của nước nhà!",
+        "media": {
+            "cover": "calendar-covers/thang-08/nhat-hoang-hirohito-dau-hang-dong-minh-15-08-1945",
+            "detail_folder": "events/nhat-hoang-hirohito-tuyen-bo-dau-hang-dong-minh-1945",
+            "gallery": [
+                "nhat-hoang-hirohito-dau-hang-dong-minh-15-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện Nhật hoàng tuyên bố đầu hàng, tạo thời cơ trực tiếp cho Cách mạng Tháng Tám (15/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Nh%BA%ADt_B%BA%A3n_%C4%91%E1%BA%A7u_h%C3%A0ng"
+            },
+            {
+                "type": "quote",
+                "name": "Nhận định chiến lược về thời cơ ngàn năm có một của dân tộc",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chien-thang-van-tuong-1965",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Vạn Tường",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 18,
+            "month": 8,
+            "year": 1965,
+            "display": "18/08/1965"
+        },
+        "figure_ids": [],
+        "summary": "Trận đọ sức quy mô lớn đầu tiên đánh bại hoàn toàn cuộc hành quân tìm diệt của quân viễn chinh Mỹ trên chiến trường miền Nam. Ngày 18/08/1965, tại thôn Vạn Tường (Bình Sơn, Quảng Ngãi), Trung đoàn 1 chủ lực Quân khu 5 cùng quân dân địa phương đã mưu trí dựa vào hệ thống giao thông hào bám thắt lưng địch mà đánh, bẻ gãy cuộc hành quân Starlite của hơn 9.000 lính Thủy quân lục chiến Mỹ với xe tăng, tàu chiến và máy bay yểm trợ, mở đầu cao trào 'Tìm Mỹ mà đánh, lùng ngụy mà diệt'.",
+        "quote": "Vạn Tường là một Ấp Bắc đối với quân viễn chinh Mỹ, chứng minh quân và dân miền Nam hoàn toàn có khả năng đánh thắng giặc Mỹ xâm lược trong chiến tranh cục bộ.",
+        "media": {
+            "cover": "calendar-covers/thang-08/chien-thang-van-tuong-18-08-1965",
+            "detail_folder": "events/chien-thang-van-tuong-1965",
+            "gallery": [
+                "chien-thang-van-tuong-18-08-1965"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Chiến thắng Vạn Tường lịch sử tại Quảng Ngãi (18/08/1965).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_V%E1%BA%A1n_T%C6%B0%E1%BB%9Dng"
+            },
+            {
+                "type": "quote",
+                "name": "Đánh giá tầm vóc lịch sử của Chiến thắng Vạn Tường (18/08/1965)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "tong-khoi-nghia-cach-mang-thang-tam-thanh-cong-tai-ha-noi-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Tổng khởi nghĩa Cách mạng Tháng Tám thành công tại Hà Nội",
+        "tags": [
+            "history",
+            "revolutionary"
+        ],
+        "date": {
+            "day": 19,
+            "month": 8,
+            "year": 1945,
+            "display": "19/08/1945"
+        },
+        "figure_ids": [],
+        "summary": "Mốc son chói lọi bậc nhất trong lịch sử dân tộc Việt Nam thế kỷ 20. Sáng ngày 19/08/1945, hàng chục vạn quần chúng nhân dân Thủ đô Hà Nội dưới sự lãnh đạo của Mặt trận Việt Minh đã rầm rộ tập hợp tại Quảng trường Nhà hát Lớn rồi tỏa đi chiếm Phủ Khâm sai, Trại Bảo an binh và các cơ quan đầu não của chính quyền bù nhìn. Thắng lợi quyết định tại Hà Nội ngày 19/08 đã tạo sức lan tỏa sấm sét, đưa cuộc Tổng khởi nghĩa giành chính quyền trên toàn quốc đến thắng lợi hoàn toàn.",
+        "quote": "Phá tan xiềng xích nô lệ hơn tám mươi năm của thực dân và hàng ngàn năm phong kiến, mở ra kỷ nguyên độc lập, tự do cho dân tộc Việt Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-08/cach-mang-thang-tam-thanh-cong-19-08-1945",
+            "detail_folder": "events/tong-khoi-nghia-cach-mang-thang-tam-thanh-cong-tai-ha-noi-1945",
+            "gallery": [
+                "cach-mang-thang-tam-thanh-cong-19-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Cách mạng Tháng Tám thành công (19/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%C3%A1ch_m%E1%BA%A1ng_Th%C3%A1ng_T%C3%A1m"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử vĩ đại của Tổng khởi nghĩa Cách mạng Tháng Tám năm 1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "khoi-nghia-gianh-chinh-quyen-tai-nghe-an-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khởi nghĩa giành chính quyền tại Nghệ An",
+        "tags": [
+            "history",
+            "revolutionary"
+        ],
+        "date": {
+            "day": 21,
+            "month": 8,
+            "year": 1945,
+            "display": "21/08/1945"
+        },
+        "figure_ids": [],
+        "summary": "Một trong những cuộc vùng dậy lớn và khí thế bậc nhất tại dải đất miền Trung trong Cách mạng Tháng Tám. Chiều ngày 21/08/1945, hàng vạn quần chúng nhân dân Nghệ An với cờ đỏ sao vàng đã rầm rộ kéo về sân vận động thị xã Vinh dự mít tinh, sau đó tỏa đi chiếm dinh tỉnh trưởng và các cơ quan đầu não. Thắng lợi tại mảnh đất Xô Viết anh hùng đã giáng đòn chí mạng vào chế độ phong kiến thực dân tại Trung Kỳ.",
+        "quote": "Bão táp cách mạng từ quê hương Xô Viết đã gầm vang, quét sạch chính quyền tay sai, giành lại quyền làm chủ cho nhân dân.",
+        "media": {
+            "cover": "calendar-covers/thang-08/khoi-nghia-gianh-chinh-quyen-nghe-an-21-08-1945",
+            "detail_folder": "events/khoi-nghia-gianh-chinh-quyen-tai-nghe-an-1945",
+            "gallery": [
+                "khoi-nghia-gianh-chinh-quyen-nghe-an-21-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày khởi nghĩa giành chính quyền thắng lợi tại Nghệ An (21/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%C3%A1ch_m%E1%BA%A1ng_Th%C3%A1ng_T%C3%A1m"
+            },
+            {
+                "type": "quote",
+                "name": "Khí thế quật khởi của nhân dân Xô Viết Nghệ Tĩnh mùa Thu năm 1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chu-tich-ho-chi-minh-roi-tan-trao-ve-ha-noi-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chủ tịch Hồ Chí Minh rời Tân Trào về Hà Nội",
+        "tags": [
+            "history",
+            "revolutionary"
+        ],
+        "date": {
+            "day": 22,
+            "month": 8,
+            "year": 1945,
+            "display": "22/08/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Chuyến hành trình vĩ đại định đoạt việc khai sinh ra nhà nước cách mạng non trẻ. Ngay sau khi Tổng khởi nghĩa giành thắng lợi tại Thủ đô, ngày 22/08/1945, Chủ tịch Hồ Chí Minh đã rời khu căn cứ Tân Trào (Tuyên Quang) bí mật xuôi về Hà Nội. Cuộc hành trình này trực tiếp đưa Người về ngôi nhà số 48 Hàng Ngang để tiến hành soạn thảo bản Tuyên ngôn Độc lập bất hủ.",
+        "quote": "Thời cơ ngàn năm có một đã đến, phải thần tốc tiến về Thủ đô, nắm bắt thời cơ để khai sinh ra nền độc lập thực sự cho dân tộc.",
+        "media": {
+            "cover": "calendar-covers/thang-08/bac-ho-roi-tan-trao-ve-ha-noi-22-08-1945",
+            "detail_folder": "events/chu-tich-ho-chi-minh-roi-tan-trao-ve-ha-noi-1945",
+            "gallery": [
+                "bac-ho-roi-tan-trao-ve-ha-noi-22-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh rời Tân Trào về Thủ đô Hà Nội chuẩn bị Lễ Quốc khánh (22/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%C3%A1ch_m%E1%BA%A1ng_Th%C3%A1ng_T%C3%A1m"
+            },
+            {
+                "type": "quote",
+                "name": "Quyết tâm của Chủ tịch Hồ Chí Minh trong thời khắc chớp thời cơ Tổng khởi nghĩa",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "dac-cong-rung-sac-danh-chim-tau-quan-su-baton-rouge-victoria-1966",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Đặc công Rừng Sác đánh chìm tàu quân sự Baton Rouge Victoria",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 23,
+            "month": 8,
+            "year": 1966,
+            "display": "23/08/1966"
+        },
+        "figure_ids": [],
+        "summary": "Chiến công xuất quỷ nhập thần chấn động Lầu Năm Góc của Đoàn 10 Đặc công Rừng Sác. Sáng ngày 23/08/1966, trên dòng sông Lòng Tàu (huyện Cần Giờ), các chiến sĩ đặc công nước đã mưu trí gài thủy lôi, đánh chìm con tàu vận tải quân sự khổng lồ Baton Rouge Victoria, nhấn chìm hàng chục xe tăng và hàng ngàn tấn vũ khí của Mỹ đang tiếp viện cho miền Nam.",
+        "quote": "Bằng ý chí thép và lòng quả cảm, những người lính đặc công nước đã biến lòng sông Lòng Tàu thành mồ chôn vũ khí của đế quốc Mỹ.",
+        "media": {
+            "cover": "calendar-covers/thang-08/dac-cong-rung-sac-danh-chim-tau-victoria-23-08-1966",
+            "detail_folder": "events/dac-cong-rung-sac-danh-chim-tau-quan-su-baton-rouge-victoria-1966",
+            "gallery": [
+                "dac-cong-rung-sac-danh-chim-tau-victoria-23-08-1966"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm chiến công đánh chìm tàu Baton Rouge Victoria của Đặc công Rừng Sác (23/08/1966).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%C4%83n_c%E1%BB%A9_R%E1%BB%ABng_S%C3%A1c"
+            },
+            {
+                "type": "quote",
+                "name": "Khí phách của lực lượng Đặc công nước Đoàn 10 Rừng Sác",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "khoi-nghia-gianh-chinh-quyen-tai-dak-lak-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khởi nghĩa giành chính quyền tại Đắk Lắk",
+        "tags": [
+            "history",
+            "revolutionary"
+        ],
+        "date": {
+            "day": 24,
+            "month": 8,
+            "year": 1945,
+            "display": "24/08/1945"
+        },
+        "figure_ids": [],
+        "summary": "Bản hùng ca rực rỡ của khối đại đoàn kết các dân tộc Tây Nguyên trong Cách mạng Tháng Tám. Sáng ngày 24/08/1945, dưới sự lãnh đạo của Việt Minh, hàng vạn quần chúng từ các đồn điền, buôn làng Đắk Lắk đã mang theo giáo mác, rầm rộ tiến vào trung tâm thị xã Buôn Ma Thuột. Lực lượng khởi nghĩa nhanh chóng tước vũ khí địch, làm chủ bộ máy chính quyền, đánh dấu sự sụp đổ của chế độ tay sai trên miền cao nguyên đất đỏ.",
+        "quote": "Cờ đỏ sao vàng kiêu hãnh tung bay trên cao nguyên đại ngàn, khẳng định khát vọng độc lập tự do chung của các dân tộc anh em.",
+        "media": {
+            "cover": "calendar-covers/thang-08/khoi-nghia-gianh-lai-chinh-quyen-tai-dak-lak-24-08-1945",
+            "detail_folder": "events/khoi-nghia-gianh-chinh-quyen-tai-dak-lak-1945",
+            "gallery": [
+                "khoi-nghia-gianh-lai-chinh-quyen-tai-dak-lak-24-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày khởi nghĩa giành chính quyền thắng lợi tại Đắk Lắk (24/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/C%C3%A1ch_m%E1%BA%A1ng_Th%C3%A1ng_T%C3%A1m"
+            },
+            {
+                "type": "quote",
+                "name": "Sức mạnh đại đoàn kết dân tộc trong cuộc Tổng khởi nghĩa tại Tây Nguyên năm 1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "cuoc-hop-thuong-vu-trung-uong-dang-tai-48-hang-ngang-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Cuộc họp Thường vụ Trung ương Đảng tại 48 Hàng Ngang",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 26,
+            "month": 8,
+            "year": 1945,
+            "display": "26/08/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Sự kiện then chốt định hình sự ra đời của nước Việt Nam Dân chủ Cộng hòa. Sáng ngày 26/08/1945, tại ngôi nhà số 48 Hàng Ngang (Hà Nội), Chủ tịch Hồ Chí Minh đã chủ trì cuộc họp đầu tiên của Thường vụ Trung ương Đảng sau khi về Thủ đô. Cuộc họp đã thống nhất các chủ trương cấp bách: Soạn thảo Tuyên ngôn Độc lập, ra mắt Chính phủ lâm thời và ấn định ngày tổ chức Lễ Quốc khánh 2/9.",
+        "quote": "Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do, độc lập ấy.",
+        "media": {
+            "cover": "calendar-covers/thang-08/chu-tich-ho-chi-minh-hop-thuong-vu-tai-48-hang-ngang-26-08-1945",
+            "detail_folder": "events/cuoc-hop-thuong-vu-trung-uong-dang-tai-48-hang-ngang-1945",
+            "gallery": [
+                "chu-tich-ho-chi-minh-hop-thuong-vu-tai-48-hang-ngang-26-08-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm cuộc họp lịch sử tại 48 Hàng Ngang bàn việc soạn thảo Tuyên ngôn Độc lập (26/08/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tuy%C3%AAn_ng%C3%B4n_%C4%91%E1%BB%99c_l%E1%BA%ADp_n%C6%B0%E1%BB%9Bc_Vi%E1%BB%87t_Nam_D%C3%A2n_ch%E1%BB%A7_C%E1%BB%99ng_h%C3%B2a"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Tuyên ngôn Độc lập do Chủ tịch Hồ Chí Minh soạn thảo sau Hội nghị",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "khoi-nghia-thai-nguyen-doi-can-va-luong-ngoc-quyen-1917",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khởi nghĩa Thái Nguyên (Đội Cấn và Lương Ngọc Quyến)",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 30,
+            "month": 8,
+            "year": 1917,
+            "display": "30/08/1917"
+        },
+        "figure_ids": [],
+        "summary": "Cuộc khởi nghĩa vũ trang lớn và chấn động bậc nhất ở Bắc Kỳ trong thời kỳ Chiến tranh thế giới thứ nhất. Đêm ngày 30/08/1917, dưới sự lãnh đạo của Đội Cấn (Trịnh Văn Cấn) và chí sĩ Lương Ngọc Quyến (con trai cụ Lương Văn Can), binh lính người Việt trong trại lính Khố xanh Thái Nguyên đã đồng loạt nổi dậy giết giặc Pháp, phá nhà lao giải thoát tù chính trị, chiếm công sở và kéo cờ Ngũ tinh cùng quốc hiệu Đại Hùng Đế Quốc suốt 6 ngày đêm anh dũng.",
+        "quote": "Cờ Ngũ tinh tung bay trên đất Thái Nguyên, tuyên cáo cùng thiên hạ chí khí quật cường không chịu làm nô lệ của người Nam!",
+        "media": {
+            "cover": "calendar-covers/thang-08/khoi-nghia-thai-nguyen-30-08-1917",
+            "detail_folder": "events/khoi-nghia-thai-nguyen-doi-can-va-luong-ngoc-quyen-1917",
+            "gallery": [
+                "khoi-nghia-thai-nguyen-30-08-1917"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày bùng nổ cuộc Khởi nghĩa Thái Nguyên của Đội Cấn và Lương Ngọc Quyến (30/08/1917).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Th%C3%A1i_Nguy%C3%AAn"
+            },
+            {
+                "type": "quote",
+                "name": "Tuyên ngôn khởi nghĩa của nghĩa quân Thái Nguyên đêm 30/08/1917",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "lien-quan-phap-tay-ban-nha-tap-ket-tai-vinh-da-nang-1858",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Liên quân Pháp - Tây Ban Nha tập kết tại vịnh Đà Nẵng",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 31,
+            "month": 8,
+            "year": 1858,
+            "display": "31/08/1858"
+        },
+        "figure_ids": [],
+        "summary": "Cột mốc đen tối báo hiệu đêm trước của cuộc chiến tranh xâm lược đẫm máu. Chiều ngày 31/08/1858, hạm đội liên quân Pháp - Tây Ban Nha với 14 tàu chiến uy hiếp vịnh Đà Nẵng. Đại diện quân Pháp ngang ngược gửi tối hậu thư ép triều đình Huế phải giao nộp các pháo đài phòng thủ. Sự cự tuyệt đanh thép của quân dân ta đã dẫn đến loạt súng đại bác nổ ra vào sáng hôm sau, chính thức mở đầu hơn 80 năm kháng chiến trường kỳ của dân tộc.",
+        "quote": "Thế nước dẫu nguy nan, nhưng súng đạn của ngoại bang không thể đe dọa được lòng dạ sắt son quyết giữ đất bảo vệ quê hương của người Đại Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-08/lien-quan-phap-tay-ban-nha-tap-ket-da-nang-31-08-1858",
+            "detail_folder": "events/lien-quan-phap-tay-ban-nha-tap-ket-tai-vinh-da-nang-1858",
+            "gallery": [
+                "lien-quan-phap-tay-ban-nha-tap-ket-da-nang-31-08-1858"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm sự kiện Liên quân Pháp - Tây Ban Nha tập kết tại Đà Nẵng, báo hiệu cuộc chiến tranh vệ quốc vĩ đại (31/08/1858).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Li%C3%AAn_qu%C3%A2n_Ph%C3%A1p_%E2%80%93_T%C3%A2y_Ban_Nha_t%E1%BA%A5n_c%C3%B4ng_%C4%90%C3%A0_N%E1%BA%B5ng"
+            },
+            {
+                "type": "quote",
+                "name": "Khí phách cự tuyệt tối hậu thư của quân dân Đà Nẵng",
+                "url": null
+            }
+        ]
+    }
+]

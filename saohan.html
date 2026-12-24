@@ -17,16 +17,14 @@
         <meta property="og:type" content="website" />
         <meta property="og:locale" content="vi_VN" />
         <meta property="og:site_name" content="Lịch Phong Thủy" />
-        <meta
-            property="og:title"
-            content="Xem Sao Hạn Gia Đình — Cửu Diệu, Bát Hạn &amp; Hóa Giải | Lịch Phong Thủy"
-        />
+        <meta property="og:title" content="Xem Sao Hạn Gia Đình — Cửu Diệu, Bát Hạn &amp; Hóa Giải | Lịch Phong Thủy" />
         <meta
             property="og:description"
             content="Lập bảng sao hạn cho cả gia đình, tự quy đổi ngày sinh trước Tết sang năm Âm, đồng bộ tự động từ Hồ sơ cá nhân và hỗ trợ xuất PDF, Word."
         />
         <meta property="og:url" content="https://lichphongthuy.vn/saohan.html" />
         <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
 
         <!-- PWA & Mobile App Shell -->
         <meta name="mobile-web-app-capable" content="yes" />
@@ -45,6 +43,7 @@
         <link rel="stylesheet" href="./assets/css/main.css" />
         <script src="./assets/js/script.js"></script>
     </head>
+
     <body data-page="saohan">
         <!-- Header dùng chung -->
         <header id="header" class="header"></header>
@@ -154,22 +153,30 @@
 
                                 <div class="sh-field">
                                     <span class="sh-field__label">Giới tính</span>
-                                    <div class="sh-gender-seg" role="group" aria-label="Chọn giới tính">
+                                    <div
+                                        class="sh-gender-seg bento-pills bento-pills--full bento-gender"
+                                        id="sh-gender-seg"
+                                        data-sliding-pill
+                                        role="group"
+                                        aria-label="Chọn giới tính"
+                                    >
                                         <button
                                             type="button"
-                                            class="sh-gender-seg__btn is-active"
+                                            class="sh-gender-seg__btn bento-pills__item bento-gender__btn is-active"
                                             data-sh-gender="male"
                                             aria-pressed="true"
                                         >
-                                            Nam mạng
+                                            <span class="bento-gender__symbol" aria-hidden="true"><img src="./assets/icons/ui/gender-male.svg" alt="" class="bento-gender__icon" /></span>
+                                            <span>Nam mạng</span>
                                         </button>
                                         <button
                                             type="button"
-                                            class="sh-gender-seg__btn"
+                                            class="sh-gender-seg__btn bento-pills__item bento-gender__btn"
                                             data-sh-gender="female"
                                             aria-pressed="false"
                                         >
-                                            Nữ mạng
+                                            <span class="bento-gender__symbol" aria-hidden="true"><img src="./assets/icons/ui/gender-female.svg" alt="" class="bento-gender__icon" /></span>
+                                            <span>Nữ mạng</span>
                                         </button>
                                     </div>
                                 </div>
@@ -181,10 +188,16 @@
                                         <label for="sh-input-birth" class="sh-field__label">
                                             Năm sinh Âm hoặc Ngày sinh Dương
                                         </label>
-                                        <div class="sh-birth-mode" role="group" aria-label="Cách nhập ngày năm sinh">
+                                        <div
+                                            class="sh-birth-mode bento-pills bento-pills--sm"
+                                            id="sh-birth-mode-seg"
+                                            data-sliding-pill
+                                            role="group"
+                                            aria-label="Cách nhập ngày năm sinh"
+                                        >
                                             <button
                                                 type="button"
-                                                class="sh-birth-mode__btn is-active"
+                                                class="sh-birth-mode__btn bento-pills__item is-active"
                                                 data-sh-birth-mode="quick"
                                                 aria-pressed="true"
                                             >
@@ -192,7 +205,7 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="sh-birth-mode__btn"
+                                                class="sh-birth-mode__btn bento-pills__item"
                                                 data-sh-birth-mode="picker"
                                                 aria-pressed="false"
                                             >
@@ -209,72 +222,12 @@
                                             class="sh-input"
                                             placeholder="VD: 1986 (năm Âm) hoặc 20/01/1987 (ngày Dương)"
                                             autocomplete="off"
-                                            inputmode="numeric"
+                                            inputmode="text"
                                         />
                                     </div>
 
-                                    <!-- Chế độ 2: 3 ô Bento Ngày • Tháng • Năm (chọn nhanh trong 2 chạm) -->
-                                    <div class="sh-picker-grid" id="sh-birth-picker-panel" hidden>
-                                        <details class="sh-picker" id="sh-pick-day">
-                                            <summary class="sh-picker__summary">
-                                                <span id="sh-pick-day-text">Ngày 13</span>
-                                                <i class="sh-sym sh-sym--chev-down" aria-hidden="true"></i>
-                                            </summary>
-                                            <div class="sh-picker__popover">
-                                                <div class="sh-picker__head">Chọn ngày sinh (Dương lịch)</div>
-                                                <div
-                                                    class="sh-picker__cells sh-picker__cells--days"
-                                                    id="sh-pick-day-list"
-                                                ></div>
-                                            </div>
-                                        </details>
-
-                                        <details class="sh-picker" id="sh-pick-month">
-                                            <summary class="sh-picker__summary">
-                                                <span id="sh-pick-month-text">Tháng 01</span>
-                                                <i class="sh-sym sh-sym--chev-down" aria-hidden="true"></i>
-                                            </summary>
-                                            <div class="sh-picker__popover">
-                                                <div class="sh-picker__head">Chọn tháng sinh (1 – 12)</div>
-                                                <div
-                                                    class="sh-picker__cells sh-picker__cells--months"
-                                                    id="sh-pick-month-list"
-                                                ></div>
-                                            </div>
-                                        </details>
-
-                                        <details class="sh-picker" id="sh-pick-year">
-                                            <summary class="sh-picker__summary">
-                                                <span id="sh-pick-year-text">Năm 1987</span>
-                                                <i class="sh-sym sh-sym--chev-down" aria-hidden="true"></i>
-                                            </summary>
-                                            <div class="sh-picker__popover">
-                                                <div class="sh-picker__year-nav">
-                                                    <button
-                                                        type="button"
-                                                        class="sh-picker__step"
-                                                        id="sh-pick-year-prev"
-                                                        aria-label="Lùi 12 năm"
-                                                    >
-                                                        <i class="sh-sym sh-sym--minus" aria-hidden="true"></i>
-                                                    </button>
-                                                    <strong id="sh-pick-year-range">1980 – 1991</strong>
-                                                    <button
-                                                        type="button"
-                                                        class="sh-picker__step"
-                                                        id="sh-pick-year-next"
-                                                        aria-label="Tăng 12 năm"
-                                                    >
-                                                        <i class="sh-sym sh-sym--plus" aria-hidden="true"></i>
-                                                    </button>
-                                                </div>
-                                                <div
-                                                    class="sh-picker__cells sh-picker__cells--years"
-                                                    id="sh-pick-year-list"
-                                                ></div>
-                                            </div>
-                                        </details>
-                                    </div>
+                                    <!-- Chế độ 2: 3 ô Bento Ngày • Tháng • Năm chuẩn BentoPicker (đồng bộ bazi.html) -->
+                                    <div class="sh-picker-grid" id="sh-birth-picker-panel" hidden></div>
 
                                     <p class="sh-birth-preview" id="sh-birth-preview" aria-live="polite">
                                         Hệ thống tự nhận diện sinh trước Tết để tính đúng tuổi mụ Âm lịch.
@@ -421,6 +374,7 @@
         <script src="./assets/js/reminder-engine.js" defer></script>
         <script src="./assets/js/bento-picker.js" defer></script>
         <script src="./assets/js/bento-select.js" defer></script>
+        <script src="./assets/js/bento-ui.js" defer></script>
         <script src="./assets/js/saohan-engine.js" defer></script>
         <script src="./assets/js/saohan-ui.js" defer></script>
         <script src="./assets/js/header.js" defer></script>

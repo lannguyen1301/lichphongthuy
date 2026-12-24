@@ -1,8 +1,34 @@
 // scss/layout/_sidebar.scss
+// Đợt 1: Chống nháy 0ms khi refresh/chuyển trang + MPA View Transition + Sliding Pill cho .pillar-nav
 @use "../abstracts" as abs;
 
-#sidebar-root {
+// Hỗ trợ chuyển trang mượt không chớp trắng trên Chrome/Edge mới (giữ nguyên sidebar & pillar-nav cố định)
+@view-transition {
+    navigation: auto;
+}
+
+#sidebar-root,
+#sidebar {
     display: contents;
+}
+
+// Chặn mọi hiệu ứng trượt/nháy trong 1–2 frame đầu khi trang đang khởi tạo
+html:not(.is-sidebar-ready) {
+    .sidebar,
+    .sidebar__link,
+    .sidebar__ico,
+    .pillar-nav,
+    .pillar-nav__link,
+    .pillar-nav__indicator,
+    .header,
+    main {
+        transition: none !important;
+    }
+}
+
+html.is-sidebar-booting .sidebar {
+    opacity: 0;
+    pointer-events: none;
 }
 
 // Chừa lề trái an toàn trên Desktop / màn hình chia đôi khi thiếu khoảng trống cho Sidebar
@@ -26,7 +52,16 @@
     border: 1px solid var(--border-color);
     border-radius: 1.8rem;
     box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
-    @extend %transSidebarDrawer;
+    will-change: transform;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.14s ease;
+
+    @media (min-width: 768px) {
+        view-transition-name: lpt-sidebar;
+    }
 
     &__list {
         @extend %flexColumn;
@@ -50,14 +85,52 @@
         }
     }
 
-    &__img {
+    &__ico {
+        display: inline-block;
         width: 2rem;
         height: 2rem;
-        opacity: 0.72;
+        flex-shrink: 0;
+        background-color: currentColor;
+        opacity: 0.8;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
         transition:
-            opacity 0.2s ease,
-            transform 0.2s ease,
-            filter 0.2s ease;
+            opacity 0.18s ease,
+            transform 0.18s ease;
+
+        &--home {
+            -webkit-mask-image: url("../icons/calendarCheck.svg");
+            mask-image: url("../icons/calendarCheck.svg");
+        }
+
+        &--calendar {
+            -webkit-mask-image: url("../icons/calendarRange.svg");
+            mask-image: url("../icons/calendarRange.svg");
+        }
+
+        &--menhly {
+            -webkit-mask-image: url("../icons/ying-yang-2.svg");
+            mask-image: url("../icons/ying-yang-2.svg");
+        }
+
+        &--phongthuy {
+            -webkit-mask-image: url("../icons/phitinh/luoshu-grid.svg");
+            mask-image: url("../icons/phitinh/luoshu-grid.svg");
+        }
+
+        &--vanhan {
+            -webkit-mask-image: url("../icons/sparkle.svg");
+            mask-image: url("../icons/sparkle.svg");
+        }
+
+        &--utilities {
+            -webkit-mask-image: url("../icons/utilities.svg");
+            mask-image: url("../icons/utilities.svg");
+        }
     }
 
     &__link {
@@ -67,18 +140,25 @@
         height: 4.2rem;
         border-radius: 1.2rem;
         color: var(--text-muted);
-        @extend %transTheme;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+            background-color 0.18s ease,
+            color 0.18s ease,
+            transform 0.16s ease;
 
         &:hover,
         &:focus-visible {
             background-color: var(--primary-soft-bg, var(--bg-surface));
             color: var(--primary-color);
 
-            .sidebar__img {
+            .sidebar__ico {
                 opacity: 1;
-                filter: var(--zodiac-filter);
                 transform: scale(1.06);
             }
+        }
+
+        &:active {
+            transform: scale(0.95);
         }
 
         &--active {
@@ -86,9 +166,8 @@
             color: #ffffff;
             box-shadow: 0 0.6rem 1.4rem color-mix(in srgb, var(--primary-color) 32%, transparent);
 
-            .sidebar__img {
+            .sidebar__ico {
                 opacity: 1;
-                filter: brightness(0) invert(1);
             }
 
             &:hover,
@@ -96,9 +175,8 @@
                 background-color: var(--primary-hover, var(--primary-color));
                 color: #ffffff;
 
-                .sidebar__img {
+                .sidebar__ico {
                     opacity: 1;
-                    filter: brightness(0) invert(1);
                     transform: none;
                 }
             }
@@ -141,12 +219,12 @@
         transform: translate(0, -50%);
     }
 
-    // Ẩn hoàn toàn khu tiện ích mobile trên Desktop
     &__mobile-tools {
         display: none;
     }
 
     @include abs.screen(md) {
+        view-transition-name: none;
         top: calc(#{abs.$header-top-offset} + #{abs.$header-height-mobile} + 1.5rem);
         left: 1.6rem;
         bottom: calc(1.6rem + env(safe-area-inset-bottom, 0px));
@@ -156,9 +234,12 @@
         border-radius: 2rem;
         z-index: 55;
         overflow-y: auto;
-
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.2s ease,
+            border-color 0.2s ease;
 
         &.is-open {
             transform: translateX(0);
@@ -321,7 +402,6 @@
     z-index: 45;
     opacity: 0;
     visibility: hidden;
-
     touch-action: none;
 
     @include abs.screen(md) {
@@ -334,7 +414,9 @@
     }
 }
 
-// Thanh chuyển nhóm ngang Bento (tự gắn trên đỉnh <main> cho nhóm có >= 2 trang)
+// ==========================================================================
+// THANH CHUYỂN NHÓM NGANG (.pillar-nav) — SLIDING PILL MƯỢT + KHÔNG GIẬT
+// ==========================================================================
 .pillar-nav {
     display: flex;
     align-items: center;
@@ -350,6 +432,7 @@
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
+    view-transition-name: lpt-pillar-nav;
 
     &::-webkit-scrollbar {
         display: none;
@@ -370,6 +453,7 @@
         color: var(--text-muted);
         white-space: nowrap;
         border-right: 1px dashed var(--border-color);
+        flex-shrink: 0;
 
         @include abs.screen(sm) {
             display: none;
@@ -377,13 +461,57 @@
     }
 
     &__list {
+        position: relative;
         display: flex;
         align-items: center;
         gap: 0.45rem;
         flex-shrink: 0;
+        isolation: isolate;
+
+        // Khi đã có thanh trượt .pillar-nav__indicator thì tách nền active ra khỏi link
+        &.has-pill-indicator {
+            .pillar-nav__link.is-active {
+                background-color: transparent;
+                box-shadow: none;
+
+                &:hover,
+                &:focus-visible {
+                    background-color: transparent;
+                }
+            }
+        }
+    }
+
+    &__indicator {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: var(--pill-w, 0px);
+        transform: translate3d(var(--pill-x, 0px), 0, 0);
+        border-radius: 1.15rem;
+        background-color: var(--primary-color);
+        box-shadow: 0 0.4rem 1.2rem color-mix(in srgb, var(--primary-color) 28%, transparent);
+        z-index: 0;
+        pointer-events: none;
+        opacity: 0;
+        will-change: transform, width;
+
+        &.is-visible {
+            opacity: 1;
+        }
+
+        &.is-animated {
+            transition:
+                transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.2s ease;
+        }
     }
 
     &__link {
+        position: relative;
+        z-index: 1;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -396,8 +524,8 @@
         white-space: nowrap;
         -webkit-tap-highlight-color: transparent;
         transition:
-            background-color 0.2s ease,
-            color 0.2s ease;
+            background-color 0.18s ease,
+            color 0.18s ease;
 
         &:hover,
         &:focus-visible {
@@ -409,6 +537,18 @@
             background-color: var(--primary-color);
             color: #ffffff;
             font-weight: 800;
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--primary-hover, var(--primary-color));
+                color: #ffffff;
+            }
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pillar-nav__indicator.is-animated {
+        transition: none;
     }
 }

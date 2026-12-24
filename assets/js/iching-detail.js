@@ -306,12 +306,23 @@
 
         const fallbackSvg = getFallbackSvgUrl(hex);
 
-        document.title = `Quẻ ${hex.numberStr}: ${hex.fullName} - Lịch Phong Thủy`;
+        const pageTitle = `Quẻ ${hex.numberStr}: ${hex.fullName} - Lịch Phong Thủy`;
+        const pageDesc = hex.advice
+            ? `Luận giải Quẻ ${hex.numberStr} ${hex.fullName} (${hex.statusLabel} • ${hex.elementLabel}): ${hex.advice}`
+            : `Luận giải chi tiết Quẻ ${hex.numberStr} ${hex.fullName} (${hex.statusLabel} • ${hex.elementLabel}).`;
+        document.title = pageTitle;
 
         const descMeta = document.querySelector('meta[name="description"]');
-        if (descMeta && hex.advice) {
-            descMeta.content = `Luận giải Quẻ ${hex.numberStr} ${hex.fullName} (${hex.statusLabel} • ${hex.elementLabel}): ${hex.advice}`;
-        }
+        if (descMeta) descMeta.content = pageDesc;
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        if (ogTitle) ogTitle.content = pageTitle;
+        const ogDesc = document.querySelector('meta[property="og:description"]');
+        if (ogDesc) ogDesc.content = pageDesc;
+        const pageUrl = `https://lichphongthuy.vn/iching-detail.html?slug=${encodeURIComponent(hex.cardSlug)}&num=${hex.id}`;
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.href = pageUrl;
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.content = pageUrl;
 
         const idx = mergedHexagrams.findIndex((h) => h.id === hex.id);
         const prevHex = mergedHexagrams[(idx - 1 + mergedHexagrams.length) % mergedHexagrams.length];
@@ -531,7 +542,20 @@
             });
         });
 
-        bindShareButton("icd-share-btn", "icd-share-label");
+        const shareBtn = document.getElementById("icd-share-btn");
+        if (shareBtn && typeof window.BentoUI?.openShareModal === "function") {
+            shareBtn.addEventListener("click", () => {
+                const h = activeHex;
+                window.BentoUI.openShareModal({
+                    badge: h ? `Kinh Dịch 64 Quẻ • Quẻ #${h.numberStr} (${h.statusLabel})` : "Kinh Dịch 64 Quẻ",
+                    title: h ? `Quẻ ${h.numberStr}: ${h.fullName}` : document.title,
+                    text: h?.advice || h?.judgment || "",
+                    url: window.location.href,
+                });
+            });
+        } else {
+            bindShareButton("icd-share-btn", "icd-share-label");
+        }
     };
 
     document.addEventListener("DOMContentLoaded", initIchingDetailPage);

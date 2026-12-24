@@ -31,6 +31,73 @@
     }
 }
 
+// ==========================================================================
+// FIX ĐỢT 2: CHẶN HOVER TOOLTIP ĐÈ HEADER & CHẶN CLICK CHỌN THÀNH PHỐ
+// ==========================================================================
+.clock-page {
+    // Tooltip chỉ hiển thị thông tin, tuyệt đối không chặn click chuột và luôn nằm dưới Header
+    .bento-tooltip,
+    .clock-advice-tooltip {
+        pointer-events: none !important;
+        z-index: 35 !important;
+    }
+
+    // Pill trạng thái giờ ở Hero nằm sát nút chọn thành phố & Header -> luôn bung tooltip xuống dưới
+    #clock-branch-pill {
+        .bento-tooltip,
+        .clock-advice-tooltip {
+            top: calc(100% + 1rem) !important;
+            bottom: auto !important;
+            transform: translate(-50%, 0.4rem);
+        }
+
+        &:hover,
+        &:focus-visible {
+            .bento-tooltip,
+            .clock-advice-tooltip {
+                transform: translate(-50%, 0);
+            }
+        }
+    }
+
+    // Thẻ canh giờ nào đang ở gần mép trên (sắp chạm Header) -> tự động lật tooltip xuống dưới
+    .clock-zodiac-card.is-tooltip-bottom {
+        .bento-tooltip,
+        .clock-advice-tooltip {
+            top: calc(100% + 1rem) !important;
+            bottom: auto !important;
+        }
+    }
+
+    // Khi đang mở dropdown chọn thành phố hoặc rê chuột lên nút chọn thành phố -> ẩn sạch mọi tooltip
+    #clock-bento-app.has-open-loc-dropdown,
+    #clock-bento-app.is-loc-hovered,
+    #clock-bento-app:has(#clock-loc-dropdown[open]),
+    #clock-bento-app:has(#clock-loc-dropdown:hover) {
+        .bento-tooltip,
+        .clock-advice-tooltip {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+    }
+
+    // Đảm bảo dropdown chọn 24 thành phố luôn nổi trên các thẻ Hero nhưng không đè Header
+    #clock-loc-dropdown {
+        position: relative;
+        z-index: 38;
+
+        &[open] {
+            z-index: 48;
+
+            > #clock-loc-popover {
+                z-index: 49;
+            }
+        }
+    }
+}
+
+
 @include abs.screen(md) {
     // 1. Ẩn hẳn 6 canh giờ không khớp bộ lọc Hoàng/Hắc Đạo trên mobile (đồng bộ day.html)
     .clock-zodiac-card.is-dimmed {

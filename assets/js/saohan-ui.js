@@ -20,9 +20,9 @@
     let pickDay = 13;
     let pickMonth = 1;
     let pickYear = 1987;
-    let pickYearStart = 1980;
 
     let yearPickerCtrl = null;
+    let birthDatePickerCtrl = null;
     let currentEvaluatedRows = [];
     let lastFocused = null;
 
@@ -87,11 +87,9 @@
         }
     };
 
-    // ==================== 1. BỘ CHỌN 3 CỘT NGÀY • THÁNG • NĂM SINH ====================
-    const closeAllBirthPickers = (exceptEl = null) => {
-        document.querySelectorAll("#sh-birth-picker-panel .sh-picker[open]").forEach((dd) => {
-            if (dd !== exceptEl) dd.removeAttribute("open");
-        });
+    // ==================== 1. BỘ CHỌN 3 CỘT NGÀY • THÁNG • NĂM SINH (CHUẨN BENTOPICKER) ====================
+    const closeAllBirthPickers = () => {
+        window.BentoPicker?.closeAll?.();
     };
 
     const getActiveBirthRawValue = () => {
@@ -123,50 +121,6 @@
         }
     };
 
-    const renderBirthPickerCells = () => {
-        const maxDays = new Date(pickYear, pickMonth, 0).getDate();
-        if (pickDay > maxDays) pickDay = maxDays;
-
-        setText("sh-pick-day-text", `Ngày ${pad(pickDay)}`);
-        setText("sh-pick-month-text", `Tháng ${pad(pickMonth)}`);
-        setText("sh-pick-year-text", `Năm ${pickYear}`);
-        setText("sh-pick-year-range", `${pickYearStart} – ${pickYearStart + 11}`);
-
-        const dayList = document.getElementById("sh-pick-day-list");
-        if (dayList) {
-            dayList.innerHTML = Array.from({ length: maxDays }, (_, i) => i + 1)
-                .map(
-                    (d) =>
-                        `<button type="button" data-pick-day="${d}" class="${d === pickDay ? "is-selected" : ""}">${pad(d)}</button>`,
-                )
-                .join("");
-        }
-
-        const monthList = document.getElementById("sh-pick-month-list");
-        if (monthList) {
-            monthList.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
-                .map(
-                    (m) =>
-                        `<button type="button" data-pick-month="${m}" class="${m === pickMonth ? "is-selected" : ""}">T${pad(m)}</button>`,
-                )
-                .join("");
-        }
-
-        const yearList = document.getElementById("sh-pick-year-list");
-        if (yearList) {
-            yearList.innerHTML = Array.from({ length: 12 }, (_, i) => pickYearStart + i)
-                .map(
-                    (y) =>
-                        `<button type="button" data-pick-year="${y}" class="${y === pickYear ? "is-selected" : ""}">${y}</button>`,
-                )
-                .join("");
-        }
-
-        if (birthInputMode === "picker") {
-            updateBirthPreview();
-        }
-    };
-
     // ==================== 2. DẢI ĐỒNG BỘ HỒ SƠ & RENDER BẢNG ====================
     const renderAll = () => {
         if (!window.SaoHanEngine) return;
@@ -174,6 +128,7 @@
         const canChi = window.SaoHanEngine.getCanChiYear(viewYear);
         setText("sh-hero-year-label", `Năm ${viewYear} (${canChi})`);
         setText("sh-summary-year", `${viewYear} (${canChi})`);
+        document.title = `Xem Sao Hạn Gia Đình Năm ${viewYear} (${canChi}) — Lịch Phong Thủy`;
         yearPickerCtrl?.setYear(viewYear);
 
         const profileInfo = window.SaoHanEngine.getProfileMembers();
@@ -409,6 +364,7 @@
         window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "sh-detail-modal" } }));
         modal.hidden = false;
         document.documentElement.classList.add("is-sh-modal-open");
+        document.body.classList.add("is-sh-modal-open");
         modal.querySelector(".sh-modal__close")?.focus();
     };
 
@@ -417,6 +373,7 @@
         if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.documentElement.classList.remove("is-sh-modal-open");
+        document.body.classList.remove("is-sh-modal-open");
         if (restoreFocus && lastFocused && typeof lastFocused.focus === "function") {
             lastFocused.focus();
             lastFocused = null;
@@ -440,7 +397,25 @@
             });
         }
 
-        renderBirthPickerCells();
+        if (window.BentoPicker?.createDatePicker) {
+            birthDatePickerCtrl = window.BentoPicker.createDatePicker(
+                "sh-birth-picker-panel",
+                { day: pickDay, month: pickMonth, year: pickYear, mode: "solar" },
+                (st) => {
+                    pickDay = st.day;
+                    pickMonth = st.month;
+                    pickYear = st.year;
+                    if (birthInputMode === "picker") {
+                        updateBirthPreview();
+                    }
+                },
+                {
+                    minYear: 1900,
+                    maxYear: 2100,
+                    alignYearRight: true,
+                },
+            );
+        }
     };
 
     const bindEvents = () => {
@@ -464,6 +439,7 @@
                     b.classList.toggle("is-active", act);
                     b.setAttribute("aria-pressed", String(act));
                 });
+                window.BentoUI?.syncPill(document.getElementById("sh-gender-seg"), btn, { animate: true });
             });
         });
 
@@ -477,7 +453,7 @@
                         pickDay = parsed.solarDay;
                         pickMonth = parsed.solarMonth;
                         pickYear = parsed.solarYear;
-                        pickYearStart = Math.floor(pickYear / 12) * 12;
+                        birthDatePickerCtrl?.setState?.({ day: pickDay, month: pickMonth, year: pickYear });
                     }
                 }
 
@@ -487,64 +463,17 @@
                     b.classList.toggle("is-active", act);
                     b.setAttribute("aria-pressed", String(act));
                 });
+                window.BentoUI?.syncPill(document.getElementById("sh-birth-mode-seg"), btn, { animate: true });
                 const quickPanel = document.getElementById("sh-birth-quick-panel");
                 const pickerPanel = document.getElementById("sh-birth-picker-panel");
                 if (quickPanel) quickPanel.hidden = birthInputMode !== "quick";
                 if (pickerPanel) pickerPanel.hidden = birthInputMode !== "picker";
                 closeAllBirthPickers();
-                renderBirthPickerCells();
                 updateBirthPreview();
             });
         });
 
         document.getElementById("sh-input-birth")?.addEventListener("input", updateBirthPreview);
-
-        document.querySelectorAll("#sh-birth-picker-panel .sh-picker").forEach((dd) => {
-            dd.addEventListener("toggle", () => {
-                if (dd.open) closeAllBirthPickers(dd);
-            });
-        });
-
-        document.getElementById("sh-pick-day-list")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-pick-day]");
-            if (!btn) return;
-            e.stopPropagation();
-            pickDay = Number(btn.dataset.pickDay);
-            document.getElementById("sh-pick-day")?.removeAttribute("open");
-            renderBirthPickerCells();
-        });
-
-        document.getElementById("sh-pick-month-list")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-pick-month]");
-            if (!btn) return;
-            e.stopPropagation();
-            pickMonth = Number(btn.dataset.pickMonth);
-            document.getElementById("sh-pick-month")?.removeAttribute("open");
-            renderBirthPickerCells();
-        });
-
-        document.getElementById("sh-pick-year-list")?.addEventListener("click", (e) => {
-            const btn = e.target.closest("[data-pick-year]");
-            if (!btn) return;
-            e.stopPropagation();
-            pickYear = Number(btn.dataset.pickYear);
-            document.getElementById("sh-pick-year")?.removeAttribute("open");
-            renderBirthPickerCells();
-        });
-
-        document.getElementById("sh-pick-year-prev")?.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            pickYearStart = Math.max(1900, pickYearStart - 12);
-            renderBirthPickerCells();
-        });
-
-        document.getElementById("sh-pick-year-next")?.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            pickYearStart = Math.min(2090, pickYearStart + 12);
-            renderBirthPickerCells();
-        });
 
         document.getElementById("sh-add-form")?.addEventListener("submit", (e) => {
             e.preventDefault();
@@ -619,12 +548,18 @@
                 return;
             }
             const text = window.SaoHanEngine.buildPlainTextTable(currentEvaluatedRows, viewYear);
-            try {
-                await navigator.clipboard.writeText(text);
-                showFeedback("Đã sao chép trọn bộ bảng Sao Hạn vào bộ nhớ tạm!");
-            } catch (err) {
-                showFeedback("Trình duyệt không cho phép sao chép tự động — bạn có thể dùng nút Xuất Word.");
-            }
+            const copied =
+                typeof window.BentoUI?.copyTextSafe === "function"
+                    ? await window.BentoUI.copyTextSafe(text)
+                    : await navigator.clipboard
+                          .writeText(text)
+                          .then(() => true)
+                          .catch(() => false);
+            showFeedback(
+                copied
+                    ? "Đã sao chép trọn bộ bảng Sao Hạn vào bộ nhớ tạm!"
+                    : "Trình duyệt không cho phép sao chép tự động — bạn có thể dùng nút Xuất Word.",
+            );
         });
 
         document.getElementById("sh-clear-manual")?.addEventListener("click", () => {
@@ -639,15 +574,6 @@
         });
 
         document.addEventListener("click", (e) => {
-            const path = typeof e.composedPath === "function" ? e.composedPath() : [];
-            const insideBirthPicker =
-                path.some((node) => node instanceof Element && node.matches("#sh-birth-picker-panel .sh-picker")) ||
-                Boolean(e.target?.closest?.("#sh-birth-picker-panel .sh-picker"));
-
-            if (!insideBirthPicker) {
-                closeAllBirthPickers();
-            }
-
             const detailBtn = e.target.closest("[data-sh-detail-idx]");
             if (detailBtn) {
                 const row = currentEvaluatedRows[Number(detailBtn.dataset.shDetailIdx)];
@@ -681,6 +607,9 @@
         });
 
         window.addEventListener("reminder-updated", renderAll);
+        window.addEventListener("storage", (e) => {
+            if (e.key === "feng_shui_user_session" || e.key === MANUAL_LIST_KEY) renderAll();
+        });
     };
 
     const boot = () => {
@@ -689,6 +618,11 @@
         initControls();
         bindEvents();
         renderAll();
+        requestAnimationFrame(() => {
+            window.BentoUI?.initSlidingPills(document);
+            window.BentoUI?.syncPill(document.getElementById("sh-gender-seg"), null, { animate: false });
+            window.BentoUI?.syncPill(document.getElementById("sh-birth-mode-seg"), null, { animate: false });
+        });
     };
 
     document.addEventListener("DOMContentLoaded", boot);

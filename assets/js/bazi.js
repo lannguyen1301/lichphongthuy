@@ -629,6 +629,35 @@
         },
     ];
 
+    const renderBaziYearGrid = (searchQuery = "") => {
+        const yearListEl = document.getElementById("bazi-year-list");
+        if (!yearListEl || !window.BentoPicker) return;
+
+        const trimmed = String(searchQuery || "").trim();
+        yearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, yearGridStart));
+        const rangeEnd = Math.min(MAX_YEAR, yearGridStart + 11);
+
+        const rangeLabelEl = document.getElementById("bazi-year-range-label");
+        const navEl = rangeLabelEl?.closest(".bento-picker__nav");
+        if (navEl) navEl.hidden = Boolean(trimmed);
+        setText("bazi-year-range-label", `${yearGridStart} – ${rangeEnd}`);
+
+        const prevBtn = document.getElementById("bazi-year-prev-range");
+        const nextBtn = document.getElementById("bazi-year-next-range");
+        if (prevBtn) prevBtn.disabled = yearGridStart <= MIN_YEAR;
+        if (nextBtn) nextBtn.disabled = yearGridStart >= MAX_YEAR - 11;
+
+        yearListEl.innerHTML = window.BentoPicker.renderYearsHtml({
+            selectedYear,
+            startYear: yearGridStart,
+            minYear: MIN_YEAR,
+            maxYear: MAX_YEAR,
+            query: trimmed,
+            getSubLabel: getYearCanChi,
+            dataAttr: "data-bazi-year",
+        });
+    };
+
     // 1. Render 5 Custom Bento Pickers dùng window.BentoPicker
     const renderCustomBaziPickers = () => {
         const dayListEl = document.getElementById("bazi-day-list");
@@ -659,7 +688,6 @@
         setText("bazi-region-text", regionObj.label);
 
         yearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, yearGridStart));
-        setText("bazi-year-range-label", `${yearGridStart} – ${yearGridStart + 11}`);
 
         syncSegmented("bazi-cal-mode-switch", isLunar ? 1 : 0);
         syncSegmented("bazi-gender-switch", selectedGender === "female" ? 1 : 0);
@@ -681,15 +709,7 @@
             });
         }
 
-        if (yearListEl && window.BentoPicker) {
-            yearListEl.innerHTML = window.BentoPicker.renderYearsHtml({
-                selectedYear,
-                startYear: yearGridStart,
-                maxYear: MAX_YEAR,
-                getSubLabel: getYearCanChi,
-                dataAttr: "data-bazi-year",
-            });
-        }
+        renderBaziYearGrid(document.getElementById("bazi-year-search")?.value || "");
 
         if (hourListEl) {
             const unknownHtml = `
@@ -845,8 +865,8 @@
 
         // Chuẩn hóa Trụ Năm theo mốc Lập Xuân (đồng bộ với reminder-engine.js)
         const baziYear = sMonth < 2 || (sMonth === 2 && sDay < 4) ? sYear - 1 : sYear;
-        const yearStemIdx = (baziYear + 6) % 10;
-        const yearBranchIdx = (baziYear + 8) % 12;
+        const yearStemIdx = (((baziYear + 6) % 10) + 10) % 10;
+        const yearBranchIdx = (((baziYear + 8) % 12) + 12) % 12;
         const monthStemIdx = ((yearStemIdx % 5) * 2 + dayInfo.lunarMonth + 1) % 10;
         const monthBranchIdx = dayInfo.monthChiIdx;
         const dayStemIdx = (dayInfo.jd + 9) % 10;
@@ -1469,12 +1489,14 @@
         }
     };
 
-    const closeBaziModal = () => {
+    const closeBaziModal = ({ restoreFocus = true } = {}) => {
         const modal = document.getElementById("bazi-term-modal");
         if (!modal || modal.hidden) return;
         modal.hidden = true;
+        document.documentElement.classList.remove("is-bazi-modal-open");
+        document.body.classList.remove("is-bazi-modal-open");
         document.body.style.overflow = "";
-        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        if (restoreFocus && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
             lastFocusedBeforeModal.focus();
             lastFocusedBeforeModal = null;
         }
@@ -1613,8 +1635,10 @@
             }
         }
 
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "bazi-term-modal" } }));
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-bazi-modal-open");
+        document.body.classList.add("is-bazi-modal-open");
         document.getElementById("bazi-term-modal-close")?.focus();
     };
 
@@ -1708,11 +1732,22 @@
             renderBaziPage();
         });
 
-        document.getElementById("bazi-year-dropdown")?.addEventListener("click", (e) => {
+        const yearDropdownEl = document.getElementById("bazi-year-dropdown");
+
+        yearDropdownEl?.addEventListener("toggle", () => {
+            if (yearDropdownEl.open) {
+                if (yearSearchInput) yearSearchInput.value = "";
+                yearGridStart = Math.floor((selectedYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+                renderBaziYearGrid("");
+            }
+        });
+
+        yearDropdownEl?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-bazi-year]");
             if (!btn) return;
             e.stopPropagation();
             selectedYear = Number(btn.dataset.baziYear);
+            yearGridStart = Math.floor((selectedYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
             if (yearSearchInput) yearSearchInput.value = "";
             window.BentoPicker?.closeAll();
             renderCustomBaziPickers();
@@ -1720,38 +1755,38 @@
         });
 
         yearSearchInput?.addEventListener("input", () => {
-            const typed = Number(yearSearchInput.value.trim());
-            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
-                yearGridStart = Math.floor((typed - 1900) / 12) * 12 + 1900;
-                renderCustomBaziPickers();
-            }
+            renderBaziYearGrid(yearSearchInput.value);
         });
 
         yearSearchInput?.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                const typed = Number(yearSearchInput.value.trim());
-                if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
-                    selectedYear = typed;
-                    yearGridStart = Math.floor((typed - 1900) / 12) * 12 + 1900;
-                    yearSearchInput.value = "";
-                    window.BentoPicker?.closeAll();
-                    renderCustomBaziPickers();
-                    renderBaziPage();
-                }
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = document.querySelector("#bazi-year-list [data-bazi-year]");
+            if (firstMatch) {
+                firstMatch.click();
+                return;
+            }
+            const typed = Number(yearSearchInput.value.trim());
+            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
+                selectedYear = typed;
+                yearGridStart = Math.floor((typed - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+                yearSearchInput.value = "";
+                window.BentoPicker?.closeAll();
+                renderCustomBaziPickers();
+                renderBaziPage();
             }
         });
 
         document.getElementById("bazi-year-prev-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
             yearGridStart = Math.max(MIN_YEAR, yearGridStart - 12);
-            renderCustomBaziPickers();
+            renderBaziYearGrid("");
         });
 
         document.getElementById("bazi-year-next-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
             yearGridStart = Math.min(MAX_YEAR - 11, yearGridStart + 12);
-            renderCustomBaziPickers();
+            renderBaziYearGrid("");
         });
 
         document.getElementById("bazi-hour-dropdown")?.addEventListener("click", (e) => {
@@ -1803,7 +1838,7 @@
                     renderCustomBaziPickers();
                     renderBaziPage();
                     profileBtn.classList.add("is-filled");
-                    setText("bazi-profile-label", "✓ Đã điền từ Hồ sơ");
+                    setText("bazi-profile-label", "Đã điền từ Hồ sơ");
                 } else {
                     setText("bazi-profile-label", "Chưa có ngày sinh Hồ sơ");
                 }
@@ -1833,18 +1868,49 @@
 
         const shareBtn = document.getElementById("bazi-share-btn");
         const shareLabel = document.getElementById("bazi-share-label");
-        if (shareBtn && shareLabel) {
+        if (shareBtn) {
             let shareTimer = null;
+            shareBtn.setAttribute("aria-haspopup", "dialog");
             shareBtn.onclick = async () => {
                 const solar = resolveEffectiveSolarDate();
                 const isoDate = `${solar.sYear}-${pad(solar.sMonth)}-${pad(solar.sDay)}`;
                 const shareUrl = `${window.location.origin}${window.location.pathname}?date=${isoDate}&hour=${selectedHourKey}&gender=${selectedGender}&lon=${selectedLongitude}`;
-                const ok = await copyTextSafe(shareUrl);
-                shareLabel.textContent = ok ? "✓ Đã sao chép link!" : "Sao chép trên thanh URL";
-                clearTimeout(shareTimer);
-                shareTimer = setTimeout(() => {
-                    shareLabel.textContent = "Chia sẻ lá số";
-                }, 2200);
+
+                try {
+                    window.history.replaceState(null, "", shareUrl);
+                } catch {
+                    // Bỏ qua khi mở qua file://
+                }
+
+                const chart = currentBaziChart;
+                const dmTitle = chart?.dayMasterProfile?.title || "Lá số Bát Tự";
+                const yongName = chart ? ELEMENT_INFO_MAP[chart.yongShinKey]?.name || "" : "";
+                const xiName = chart ? ELEMENT_INFO_MAP[chart.xiShinKey]?.name || "" : "";
+                const sharePayload = {
+                    badge: `Bát Tự Tử Bình • ${pad(solar.sDay)}/${pad(solar.sMonth)}/${solar.sYear}`,
+                    title: `Lá số Bát Tự — Nhật Chủ ${dmTitle}`,
+                    text: chart
+                        ? `${chart.strengthState}${yongName ? ` • Dụng Thần: ${yongName}` : ""}${xiName ? ` • Hỷ Thần: ${xiName}` : ""}`
+                        : "Phân tích Tứ Trụ, Ngũ Hành, Dụng Thần và 8 Đại Vận tại Lịch Phong Thủy.",
+                    url: shareUrl,
+                };
+
+                if (typeof window.BentoUI?.openShareModal === "function") {
+                    window.BentoUI.openShareModal(sharePayload);
+                    return;
+                }
+
+                const ok =
+                    typeof window.BentoUI?.copyTextSafe === "function"
+                        ? await window.BentoUI.copyTextSafe(shareUrl)
+                        : await copyTextSafe(shareUrl);
+                if (shareLabel) {
+                    shareLabel.textContent = ok ? "Đã sao chép link!" : "Sao chép trên thanh URL";
+                    clearTimeout(shareTimer);
+                    shareTimer = setTimeout(() => {
+                        shareLabel.textContent = "Chia sẻ lá số";
+                    }, 2200);
+                }
             };
         }
 
@@ -1869,6 +1935,10 @@
         document.addEventListener("keydown", (e) => {
             const modal = document.getElementById("bazi-term-modal");
             if (e.key === "Escape" && modal && !modal.hidden) closeBaziModal();
+        });
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "bazi-term-modal") closeBaziModal({ restoreFocus: false });
         });
 
         window.addEventListener("converter-jump-to-date", (e) => {

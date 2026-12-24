@@ -1,79 +1,81 @@
 <!DOCTYPE html>
 <html lang="vi">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <title>Đồng Hồ Phong Thủy &amp; 12 Canh Giờ Âm Lịch</title>
+        <meta
+            name="description"
+            content="Xem giờ thời gian thực, 12 canh giờ Hoàng Đạo - Hắc Đạo, Tứ Trụ tức thời và giờ chuẩn tại 24 thành phố lớn toàn cầu."
+        />
+        <link rel="canonical" href="https://lichphongthuy.vn/clock.html" />
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Đồng Hồ Phong Thủy &amp; 12 Canh Giờ Âm Lịch</title>
-    <meta name="description"
-        content="Xem giờ thời gian thực, 12 canh giờ Hoàng Đạo - Hắc Đạo, Tứ Trụ tức thời và giờ chuẩn tại 24 thành phố lớn toàn cầu." />
-    <link rel="canonical" href="https://lichphongthuy.vn/clock.html" />
+        <!-- Open Graph / Social Media -->
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="vi_VN" />
+        <meta property="og:site_name" content="Lịch Phong Thủy" />
+        <meta property="og:title" content="Đồng Hồ Phong Thủy 12 Canh Giờ &amp; Giờ Quốc Tế | Lịch Phong Thủy" />
+        <meta
+            property="og:description"
+            content="Xem giờ thời gian thực, 12 canh giờ Hoàng Đạo - Hắc Đạo, Tứ Trụ tức thời và giờ chuẩn tại 24 thành phố lớn toàn cầu."
+        />
+        <meta property="og:url" content="https://lichphongthuy.vn/clock.html" />
+        <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
+        <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Open Graph / Social Media -->
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="vi_VN" />
-    <meta property="og:site_name" content="Lịch Phong Thủy" />
-    <meta property="og:title" content="Đồng Hồ Phong Thủy 12 Canh Giờ &amp; Giờ Quốc Tế | Lịch Phong Thủy" />
-    <meta property="og:description"
-        content="Xem giờ thời gian thực, 12 canh giờ Hoàng Đạo - Hắc Đạo, Tứ Trụ tức thời và giờ chuẩn tại 24 thành phố lớn toàn cầu." />
-    <meta property="og:url" content="https://lichphongthuy.vn/clock.html" />
-    <meta property="og:image" content="https://lichphongthuy.vn/assets/images/og-cover.jpg" />
-    <meta name="twitter:card" content="summary_large_image" />
+        <!-- Favicon & Manifest -->
+        <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
+        <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
+        <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
+        <link rel="manifest" href="./assets/favicon/site.webmanifest" />
 
-    <!-- Favicon & Manifest -->
-    <link rel="icon" type="image/png" href="./assets/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="./assets/favicon/favicon.svg" />
-    <link rel="shortcut icon" href="./assets/favicon/favicon.ico" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="./assets/favicon/site.webmanifest" />
+        <!-- Styles & Scripts -->
+        <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
+        <link rel="stylesheet" href="./assets/css/main.css" />
+        <script src="./assets/js/script.js"></script>
+    </head>
 
-    <!-- Styles & Scripts -->
-    <link rel="stylesheet" href="./assets/fonts/stylesheet.css" />
-    <link rel="stylesheet" href="./assets/css/main.css" />
-    <script src="./assets/js/script.js"></script>
-</head>
+    <body data-page="clock">
+        <!-- 1. Header chung của hệ thống -->
+        <header id="header" class="header"></header>
+        <script>
+            load("#header", "./templates/header.html");
+        </script>
 
+        <!-- 2. Sidebar điều hướng -->
+        <div id="sidebar-root"></div>
+        <script>
+            load("#sidebar-root", "./templates/sidebar.html");
+        </script>
 
-<body>
-    <!-- 1. Header chung của hệ thống -->
-    <header id="header" class="header"></header>
-    <script>
-        load("#header", "./templates/header.html");
-    </script>
+        <!-- 3. Main: Trang Giờ Bento Grid -->
+        <main id="main" class="main clock-page">
+            <div class="container">
+                <div id="clock-calendar-root" aria-busy="true"></div>
+                <script>
+                    load("#clock-calendar-root", "./templates/clock-calendar.html");
+                </script>
+            </div>
+        </main>
 
-    <!-- 2. Sidebar điều hướng -->
-    <div id="sidebar-root"></div>
-    <script>
-        load("#sidebar-root", "./templates/sidebar.html");
-    </script>
+        <!-- 4. Footer chung của hệ thống -->
+        <footer id="footer" class="footer"></footer>
+        <script>
+            load("#footer", "./templates/footer.html");
+        </script>
 
-    <!-- 3. Main: Trang Giờ Bento Grid -->
-    <main id="main" class="main clock-page">
-        <div class="container">
-            <div id="clock-calendar-root" aria-busy="true"></div>
-            <script>
-                load("#clock-calendar-root", "./templates/clock-calendar.html");
-            </script>
-        </div>
-    </main>
+        <!-- <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.min.js"></script> -->
+        <script src="./assets/js/lunar-engine.js"></script>
+        <script src="./assets/js/reminder-engine.js"></script>
+        <script src="./assets/js/header.js"></script>
+        <script src="./assets/js/auth.js"></script>
+        <script src="./assets/js/sidebar.js"></script>
+        <script src="./assets/js/footer.js"></script>
+        <script src="./assets/js/converter-modal.js"></script>
+        <script src="./assets/js/bento-ui.js"></script>
+        <script src="./assets/js/clock.js"></script>
 
-    <!-- 4. Footer chung của hệ thống -->
-    <footer id="footer" class="footer"></footer>
-    <script>
-        load("#footer", "./templates/footer.html");
-    </script>
-
-    <!-- <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.min.js"></script> -->
-    <script src="./assets/js/lunar-engine.js"></script>
-    <script src="./assets/js/reminder-engine.js"></script>
-    <script src="./assets/js/header.js"></script>
-    <script src="./assets/js/auth.js"></script>
-    <script src="./assets/js/sidebar.js"></script>
-    <script src="./assets/js/footer.js"></script>
-    <script src="./assets/js/converter-modal.js"></script>
-    <script src="./assets/js/clock.js"></script>
-
-    <script src="./assets/js/tts-reader.js" defer></script>
-</body>
-
+        <script src="./assets/js/tts-reader.js" defer></script>
+    </body>
 </html>

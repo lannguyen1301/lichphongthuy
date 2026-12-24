@@ -28,23 +28,64 @@
         { value: "1", label: "Vận 1 (1864 – 1883)", sub: "Thủy Vận" },
     ];
 
+    const MIN_YEAR = 1900;
+    const MAX_YEAR = 2100;
+
+    const SOLAR_MONTH_META = [
+        "Đông • Sửu",
+        "Xuân • Dần",
+        "Xuân • Mão",
+        "Xuân • Thìn",
+        "Hạ • Tỵ",
+        "Hạ • Ngọ",
+        "Hạ • Mùi",
+        "Thu • Thân",
+        "Thu • Dậu",
+        "Thu • Tuất",
+        "Đông • Hợi",
+        "Đông • Tý",
+    ];
+
+    const CANH_GIO_12 = [
+        { idx: 0, key: "ty", name: "Tý", range: "23:00 – 01:00", hour: 0 },
+        { idx: 1, key: "suu", name: "Sửu", range: "01:00 – 03:00", hour: 2 },
+        { idx: 2, key: "dan", name: "Dần", range: "03:00 – 05:00", hour: 4 },
+        { idx: 3, key: "mao", name: "Mão", range: "05:00 – 07:00", hour: 6 },
+        { idx: 4, key: "thin", name: "Thìn", range: "07:00 – 09:00", hour: 8 },
+        { idx: 5, key: "ty_snake", name: "Tỵ", range: "09:00 – 11:00", hour: 10 },
+        { idx: 6, key: "ngo", name: "Ngọ", range: "11:00 – 13:00", hour: 12 },
+        { idx: 7, key: "mui", name: "Mùi", range: "13:00 – 15:00", hour: 14 },
+        { idx: 8, key: "than", name: "Thân", range: "15:00 – 17:00", hour: 16 },
+        { idx: 9, key: "dau", name: "Dậu", range: "17:00 – 19:00", hour: 18 },
+        { idx: 10, key: "tuat", name: "Tuất", range: "19:00 – 21:00", hour: 20 },
+        { idx: 11, key: "hoi", name: "Hợi", range: "21:00 – 23:00", hour: 22 },
+    ];
+
+    const getBranchIdxFromHour24 = (h) => Math.floor((((Number(h) || 0) + 1) % 24) / 2);
+
+    const getYearCanChi = (y) => {
+        if (!window.LunarEngine) return "";
+        return `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
+    };
+
     let ptData = null;
     let activeMode = "time";
     let activeStarFilter = "all";
     let activeModalStarNum = 9;
     let lastFocusedBeforeModal = null;
+    let timeYearGridStart = Math.floor((new Date().getFullYear() - MIN_YEAR) / 12) * 12 + MIN_YEAR;
 
-    // Instances của BentoControls dùng chung
-    let datePickerCtrl = null;
-    let timePickerCtrl = null;
+    // Instances của BentoControls cho Tab 2 (Trạch Bàn Nhà Ở)
     let periodSelectCtrl = null;
     let mountainSelectCtrl = null;
     let houseYearCtrl = null;
 
+    const initNow = new Date();
     const timeState = {
-        date: new Date(),
-        hour: new Date().getHours(),
-        minute: new Date().getMinutes(),
+        date: initNow,
+        hour: initNow.getHours(),
+        minute: initNow.getMinutes(),
+        branchIdx: getBranchIdxFromHour24(initNow.getHours()),
         layers: { year: true, month: true, day: true, hour: true },
         lastChart: null,
     };
@@ -144,14 +185,22 @@
                 }
             }
 
+            const branchParam = params.get("branch");
+            const matchedBranch = branchParam ? CANH_GIO_12.find((b) => b.key === branchParam) : null;
             const timeStr = params.get("time");
-            if (timeStr && /^\d{1,2}:\d{2}$/.test(timeStr)) {
+            if (matchedBranch) {
+                timeState.branchIdx = matchedBranch.idx;
+                timeState.hour = matchedBranch.hour;
+                timeState.minute = 0;
+            } else if (timeStr && /^\d{1,2}:\d{2}$/.test(timeStr)) {
                 const [h, min] = timeStr.split(":").map(Number);
                 if (h >= 0 && h <= 23 && min >= 0 && min <= 59) {
                     timeState.hour = h;
                     timeState.minute = min;
+                    timeState.branchIdx = getBranchIdxFromHour24(h);
                 }
             }
+            timeYearGridStart = Math.floor((timeState.date.getFullYear() - MIN_YEAR) / 12) * 12 + MIN_YEAR;
 
             const pParam = Number(params.get("period"));
             if (pParam >= 1 && pParam <= 9) houseState.period = pParam;
@@ -199,37 +248,220 @@
 
         requestAnimationFrame(updateModeGlider);
 
-        if (activeMode === "time") renderTimeView();
-        else renderHouseView();
+        if (activeMode === "time") {
+            renderTimeView();
+        } else {
+            renderHouseView();
+            requestAnimationFrame(() => {
+                window.BentoUI?.syncPill(document.getElementById("pt-house-sub-seg"), null, { animate: false });
+            });
+        }
 
         if (shouldSyncUrl) syncUrlParams();
     };
 
-    // ==================== 2. KHỞI TẠO BENTO CONTROLS DÙNG CHUNG ====================
+    // ==================== 2. BỘ CHỌN NGÀY & 12 CANH GIỜ CHUẨN BAZI.HTML + BENTO CONTROLS ====================
+    const renderTimeYearGrid = (searchQuery = "") => {
+        const yearListEl = document.getElementById("pt-year-list");
+        if (!yearListEl || !window.BentoPicker) return;
+
+        const curY = timeState.date.getFullYear();
+        const trimmed = String(searchQuery || "").trim();
+        timeYearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, timeYearGridStart));
+        const rangeEnd = Math.min(MAX_YEAR, timeYearGridStart + 11);
+
+        const rangeLabelEl = document.getElementById("pt-year-range-label");
+        const navEl = rangeLabelEl?.closest(".bento-picker__nav");
+        if (navEl) navEl.hidden = Boolean(trimmed);
+        setText("pt-year-range-label", `${timeYearGridStart} – ${rangeEnd}`);
+
+        const prevBtn = document.getElementById("pt-year-prev-range");
+        const nextBtn = document.getElementById("pt-year-next-range");
+        if (prevBtn) prevBtn.disabled = timeYearGridStart <= MIN_YEAR;
+        if (nextBtn) nextBtn.disabled = timeYearGridStart >= MAX_YEAR - 11;
+
+        yearListEl.innerHTML = window.BentoPicker.renderYearsHtml({
+            selectedYear: curY,
+            startYear: timeYearGridStart,
+            minYear: MIN_YEAR,
+            maxYear: MAX_YEAR,
+            query: trimmed,
+            getSubLabel: getYearCanChi,
+            dataAttr: "data-pt-year",
+        });
+    };
+
+    const renderTimeBaziPickers = () => {
+        const d = timeState.date;
+        const curY = d.getFullYear();
+        const curM = d.getMonth() + 1;
+        const curD = d.getDate();
+        const maxDays = new Date(curY, curM, 0).getDate();
+        if (curD > maxDays) {
+            timeState.date = new Date(curY, curM - 1, maxDays);
+        }
+
+        const safeD = timeState.date.getDate();
+        const branchObj = CANH_GIO_12[timeState.branchIdx] || CANH_GIO_12[0];
+
+        setText("pt-day-text", `Ngày ${pad(safeD)}`);
+        setText("pt-month-text", `Tháng ${curM}`);
+        setText("pt-year-text", `Năm ${curY}`);
+        setText("pt-hour-text", `Giờ ${branchObj.name} (${branchObj.range})`);
+
+        timeYearGridStart = Math.max(MIN_YEAR, Math.min(MAX_YEAR - 11, timeYearGridStart));
+
+        const dayListEl = document.getElementById("pt-day-list");
+        const monthListEl = document.getElementById("pt-month-list");
+        const yearListEl = document.getElementById("pt-year-list");
+        const hourListEl = document.getElementById("pt-hour-list");
+
+        if (dayListEl && window.BentoPicker) {
+            dayListEl.innerHTML = window.BentoPicker.renderDaysHtml({
+                selectedDay: safeD,
+                maxDays,
+                totalSlots: 31,
+                dataAttr: "data-pt-day",
+            });
+        }
+
+        if (monthListEl && window.BentoPicker) {
+            monthListEl.innerHTML = window.BentoPicker.renderMonthsHtml({
+                selectedMonth: curM,
+                metaList: SOLAR_MONTH_META,
+                dataAttr: "data-pt-month",
+            });
+        }
+
+        renderTimeYearGrid(document.getElementById("pt-year-search")?.value || "");
+
+        if (hourListEl) {
+            hourListEl.innerHTML = CANH_GIO_12.map((b) => {
+                const isSel = b.idx === timeState.branchIdx;
+                return `
+                    <li>
+                        <button
+                            type="button"
+                            role="option"
+                            aria-selected="${isSel}"
+                            data-pt-branch="${b.idx}"
+                            class="bento-picker__option bento-picker__option--row ${isSel ? "is-selected" : ""}"
+                        >
+                            <span>Giờ ${b.name}</span>
+                            <small>${b.range}</small>
+                        </button>
+                    </li>
+                `;
+            }).join("");
+        }
+    };
+
+    const bindTimeBaziPickers = () => {
+        window.BentoPicker?.bind();
+        const yearSearchInput = document.getElementById("pt-year-search");
+
+        const setSafeDate = (y, m, d) => {
+            const safeY = Math.min(MAX_YEAR, Math.max(MIN_YEAR, y));
+            const safeM = Math.min(12, Math.max(1, m));
+            const maxD = new Date(safeY, safeM, 0).getDate();
+            timeState.date = new Date(safeY, safeM - 1, Math.min(d, maxD));
+            timeYearGridStart = Math.floor((safeY - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+            renderTimeBaziPickers();
+            renderTimeView();
+            syncUrlParams();
+        };
+
+        document.getElementById("pt-day-dropdown")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pt-day]");
+            if (!btn || btn.disabled) return;
+            e.stopPropagation();
+            const d = timeState.date;
+            window.BentoPicker?.closeAll();
+            setSafeDate(d.getFullYear(), d.getMonth() + 1, Number(btn.dataset.ptDay));
+        });
+
+        document.getElementById("pt-month-dropdown")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pt-month]");
+            if (!btn) return;
+            e.stopPropagation();
+            const d = timeState.date;
+            window.BentoPicker?.closeAll();
+            setSafeDate(d.getFullYear(), Number(btn.dataset.ptMonth), d.getDate());
+        });
+
+        const ptYearDropdown = document.getElementById("pt-year-dropdown");
+
+        ptYearDropdown?.addEventListener("toggle", () => {
+            if (ptYearDropdown.open) {
+                if (yearSearchInput) yearSearchInput.value = "";
+                timeYearGridStart = Math.floor((timeState.date.getFullYear() - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+                renderTimeYearGrid("");
+            }
+        });
+
+        ptYearDropdown?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pt-year]");
+            if (!btn) return;
+            e.stopPropagation();
+            const d = timeState.date;
+            if (yearSearchInput) yearSearchInput.value = "";
+            window.BentoPicker?.closeAll();
+            setSafeDate(Number(btn.dataset.ptYear), d.getMonth() + 1, d.getDate());
+        });
+
+        yearSearchInput?.addEventListener("input", () => {
+            renderTimeYearGrid(yearSearchInput.value);
+        });
+
+        yearSearchInput?.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = document.querySelector("#pt-year-list [data-pt-year]");
+            if (firstMatch) {
+                firstMatch.click();
+                return;
+            }
+            const typed = Number(yearSearchInput.value.trim());
+            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
+                const d = timeState.date;
+                yearSearchInput.value = "";
+                window.BentoPicker?.closeAll();
+                setSafeDate(typed, d.getMonth() + 1, d.getDate());
+            }
+        });
+
+        document.getElementById("pt-year-prev-range")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            timeYearGridStart = Math.max(MIN_YEAR, timeYearGridStart - 12);
+            renderTimeYearGrid("");
+        });
+
+        document.getElementById("pt-year-next-range")?.addEventListener("click", (e) => {
+            e.stopPropagation();
+            timeYearGridStart = Math.min(MAX_YEAR - 11, timeYearGridStart + 12);
+            renderTimeYearGrid("");
+        });
+
+        document.getElementById("pt-hour-dropdown")?.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-pt-branch]");
+            if (!btn) return;
+            e.stopPropagation();
+            const idx = Number(btn.dataset.ptBranch);
+            const chosen = CANH_GIO_12[idx] || CANH_GIO_12[0];
+            timeState.branchIdx = chosen.idx;
+            timeState.hour = chosen.hour;
+            timeState.minute = 0;
+            window.BentoPicker?.closeAll();
+            renderTimeBaziPickers();
+            renderTimeView();
+            syncUrlParams();
+        });
+    };
+
     const initBentoControls = () => {
+        renderTimeBaziPickers();
+        bindTimeBaziPickers();
         if (!window.BentoControls) return;
-
-        datePickerCtrl = window.BentoControls.createDatePicker(document.getElementById("pt-time-date-ctrl"), {
-            id: "pt-time-date-bento",
-            date: timeState.date,
-            onChange: (nextDate) => {
-                timeState.date = nextDate;
-                renderTimeView();
-                syncUrlParams();
-            },
-        });
-
-        timePickerCtrl = window.BentoControls.createTimePicker(document.getElementById("pt-time-clock-ctrl"), {
-            id: "pt-time-clock-bento",
-            hour: timeState.hour,
-            minute: timeState.minute,
-            onChange: (h, m) => {
-                timeState.hour = h;
-                timeState.minute = m;
-                renderTimeView();
-                syncUrlParams();
-            },
-        });
 
         periodSelectCtrl = window.BentoControls.createSelect(document.getElementById("pt-house-period-ctrl"), {
             id: "pt-house-period-bento",
@@ -1000,7 +1232,8 @@
                 timeState.date.getMonth(),
                 timeState.date.getDate() - 1,
             );
-            datePickerCtrl?.setDate(timeState.date);
+            timeYearGridStart = Math.floor((timeState.date.getFullYear() - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+            renderTimeBaziPickers();
             renderTimeView();
             syncUrlParams();
         });
@@ -1011,7 +1244,8 @@
                 timeState.date.getMonth(),
                 timeState.date.getDate() + 1,
             );
-            datePickerCtrl?.setDate(timeState.date);
+            timeYearGridStart = Math.floor((timeState.date.getFullYear() - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+            renderTimeBaziPickers();
             renderTimeView();
             syncUrlParams();
         });
@@ -1021,8 +1255,9 @@
             timeState.date = now;
             timeState.hour = now.getHours();
             timeState.minute = now.getMinutes();
-            datePickerCtrl?.setDate(timeState.date);
-            timePickerCtrl?.setTime(timeState.hour, timeState.minute);
+            timeState.branchIdx = getBranchIdxFromHour24(now.getHours());
+            timeYearGridStart = Math.floor((now.getFullYear() - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+            renderTimeBaziPickers();
             renderTimeView();
             syncUrlParams();
         });
@@ -1064,6 +1299,7 @@
                     b.classList.toggle("is-active", isAct);
                     b.setAttribute("aria-pressed", String(isAct));
                 });
+                window.BentoUI?.syncPill(document.getElementById("pt-house-sub-seg"), btn, { animate: true });
                 renderHouseView();
             });
         });
@@ -1088,6 +1324,7 @@
                     b.classList.toggle("is-active", isAct);
                     b.setAttribute("aria-pressed", String(isAct));
                 });
+                window.BentoUI?.syncPill(document.getElementById("pt-catalog-filters"), btn, { animate: true });
                 renderStarCatalog();
             });
         });
@@ -1158,6 +1395,23 @@
         window.addEventListener("storage", (e) => {
             if (e.key === USER_STORAGE_KEY) handleProfileUpdate();
         });
+
+        window.addEventListener("converter-jump-to-date", (e) => {
+            if (!e.detail?.year) return;
+            const safeY = Math.min(MAX_YEAR, Math.max(MIN_YEAR, Number(e.detail.year)));
+            const safeM = Math.min(12, Math.max(1, Number(e.detail.month) || 1));
+            const maxD = new Date(safeY, safeM, 0).getDate();
+            const safeD = Math.min(maxD, Math.max(1, Number(e.detail.day) || 1));
+            timeState.date = new Date(safeY, safeM - 1, safeD);
+            timeYearGridStart = Math.floor((safeY - MIN_YEAR) / 12) * 12 + MIN_YEAR;
+            renderTimeBaziPickers();
+            if (activeMode !== "time") {
+                switchMode("time", { shouldSyncUrl: true });
+            } else {
+                renderTimeView();
+                syncUrlParams();
+            }
+        });
     };
 
     const boot = async () => {
@@ -1183,6 +1437,13 @@
         bindEvents();
 
         switchMode(activeMode, { shouldSyncUrl: false });
+        requestAnimationFrame(() => {
+            window.BentoUI?.initSlidingPills(document);
+            window.BentoUI?.syncPill(document.getElementById("pt-catalog-filters"), null, { animate: false });
+            if (activeMode === "house") {
+                window.BentoUI?.syncPill(document.getElementById("pt-house-sub-seg"), null, { animate: false });
+            }
+        });
     };
 
     document.addEventListener("DOMContentLoaded", boot);

@@ -9,12 +9,7 @@
     const WEEKDAY_VN = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
     const viWeekdayFormatter = new Intl.DateTimeFormat("vi-VN", { weekday: "long" });
 
-    const ARROW_DIAG_SVG = `
-        <svg class="festival-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="7" y1="17" x2="17" y2="7"></line>
-            <polyline points="7 7 17 7 17 17"></polyline>
-        </svg>
-    `;
+    const ARROW_DIAG_ICON = `<i class="ui-ico ui-ico--arrow-up-right festival-svg-icon" aria-hidden="true"></i>`;
 
     // Cấp 1 (2x2 đậm, xen kẽ trái - phải): 4 Đại lễ lớn rải đều 4 mùa
     const HERO_SLUGS = new Set([
@@ -908,6 +903,63 @@
         const remindBtn = document.getElementById("festival-remind-btn");
         const shareBtn = document.getElementById("festival-share-btn");
 
+        // ==================== SLIDING PILL (ĐỢT 2): BỘ LỌC LỄ TẾT & DROPDOWN SỰ KIỆN ====================
+        const setupFestivalSlidingGroup = (buttons, { full = false, small = false } = {}) => {
+            if (!buttons || !buttons.length) {
+                return { sync: () => {} };
+            }
+            const firstParent = buttons[0].parentElement;
+            if (!firstParent) return { sync: () => {} };
+
+            const areDirectChildren = buttons.every((b) => b.parentElement === firstParent);
+            if (areDirectChildren) {
+                firstParent.classList.add("festival-sliding-group", "bento-pills");
+                if (full) firstParent.classList.add("festival-sliding-group--full", "bento-pills--full");
+                if (small) firstParent.classList.add("bento-pills--sm");
+                firstParent.setAttribute("data-sliding-pill", "");
+                buttons.forEach((b) => b.classList.add("bento-pills__item"));
+                window.BentoUI?.initSlidingPills(firstParent.parentElement || document);
+
+                return {
+                    sync: (targetBtn = null, animate = false) => {
+                        const chosen =
+                            targetBtn || buttons.find((b) => b.classList.contains("is-active")) || buttons[0];
+                        window.BentoUI?.syncPill(firstParent, chosen, { animate });
+                    },
+                };
+            }
+
+            // Fallback nếu bọc trong <ul><li><button>
+            const listRoot = firstParent.parentElement;
+            if (!listRoot) return { sync: () => {} };
+            listRoot.classList.add("festival-sliding-group", "has-pill-indicator");
+            if (full) listRoot.classList.add("festival-sliding-group--full");
+            let ind = listRoot.querySelector(":scope > .festival-sliding-indicator");
+            if (!ind) {
+                ind = document.createElement("span");
+                ind.className = "festival-sliding-indicator";
+                ind.setAttribute("aria-hidden", "true");
+                listRoot.prepend(ind);
+            }
+            const syncList = (targetBtn = null, animate = false) => {
+                const chosen = targetBtn || buttons.find((b) => b.classList.contains("is-active")) || buttons[0];
+                if (!chosen) return;
+                const rootRect = listRoot.getBoundingClientRect();
+                const btnRect = chosen.getBoundingClientRect();
+                if (btnRect.width <= 0) return;
+                const x = btnRect.left - rootRect.left + listRoot.scrollLeft;
+                ind.classList.toggle("is-animated", Boolean(animate));
+                ind.style.setProperty("--pill-x", `${x}px`);
+                ind.style.setProperty("--pill-w", `${btnRect.width}px`);
+                ind.classList.add("is-visible");
+            };
+            requestAnimationFrame(() => syncList(null, false));
+            return { sync: syncList };
+        };
+
+        const filterPillCtrl = setupFestivalSlidingGroup(filterBtns, { small: true });
+        const pickerTabPillCtrl = setupFestivalSlidingGroup(pickerTabs, { full: true, small: true });
+
         const isMobileSheetViewport = () =>
             window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
 
@@ -996,16 +1048,26 @@
                 syncCountdownStickyGap();
                 const vis = Array.from(gridEl?.querySelectorAll(".festival-tile") || []).filter((t) => !t.hidden);
                 syncBentoRowFill(vis);
+                filterPillCtrl.sync(null, false);
+                if (customDropdown?.open) pickerTabPillCtrl.sync(null, false);
             },
             { passive: true },
         );
 
         window.addEventListener("ui:close-overlays", (e) => {
             if (e.detail?.except !== "festival-picker") closeFestivalDropdowns();
+            if (e.detail?.except !== "festival-guide-modal") closeGuideModal();
         });
 
         document.addEventListener("click", (e) => {
-            if (!e.target.closest("#festival-year-dropdown") && !e.target.closest("#festival-countdown-dropdown")) {
+            const clickPath = typeof e.composedPath === "function" ? e.composedPath() : [];
+            const inYear =
+                (yearDropdown && (yearDropdown.contains(e.target) || clickPath.includes(yearDropdown))) ||
+                Boolean(e.target.closest?.("#festival-year-dropdown"));
+            const inPicker =
+                (customDropdown && (customDropdown.contains(e.target) || clickPath.includes(customDropdown))) ||
+                Boolean(e.target.closest?.("#festival-countdown-dropdown"));
+            if (!inYear && !inPicker) {
                 closeFestivalDropdowns();
             }
         });
@@ -1289,7 +1351,7 @@
                                         <time itemprop="startDate" datetime="${ev.iso}" class="festival-tile__big-num">${escapeHtml(ev.solarShort)}</time>
                                         <span class="festival-tile__big-sub">${escapeHtml(ev.weekday)} • ${ev.shortTag ? escapeHtml(ev.shortTag) : `${escapeHtml(ev.lunarShort)} Âm lịch`}</span>
                                     </div>
-                                    <span class="festival-tile__cta" aria-hidden="true">${ARROW_DIAG_SVG}</span>
+                                    <span class="festival-tile__cta" aria-hidden="true">${ARROW_DIAG_ICON}</span>
                                 </div>
                                 <img src="./assets/icons/zodiac/${ev.zodiac}.svg" alt="" aria-hidden="true" class="festival-tile__zodiac" />
                             </button>
@@ -1417,6 +1479,7 @@
             setText("count-filter-solar", String(cSolar));
             setText("count-filter-buddhism", String(cBuddhism));
             setText("count-filter-upcoming", String(cUpcoming));
+            requestAnimationFrame(() => filterPillCtrl.sync(null, false));
 
             syncBentoRowFill(visibleTiles);
 
@@ -1563,12 +1626,38 @@
 
         if (shareBtn) {
             let resetShareTimer = null;
+            shareBtn.setAttribute("aria-haspopup", "dialog");
             shareBtn.addEventListener("click", async () => {
                 const url = new URL(window.location.href);
                 url.searchParams.set("year", String(activeYear));
                 if (activeEventId) url.searchParams.set("event", activeEventId);
 
-                const ok = await copyTextSafe(url.toString());
+                const ev = currentYearEvents.find((e) => e.id === activeEventId);
+                const shareUrl = url.toString();
+
+                if (typeof window.BentoUI?.openShareModal === "function") {
+                    const smart = ev ? resolveSmartCountdownTarget(ev) : null;
+                    const daysNote =
+                        smart && smart.diffDaysFromToday === 0
+                            ? "Diễn ra hôm nay"
+                            : smart
+                              ? `Còn ${smart.diffDaysFromToday} ngày`
+                              : "";
+                    const title = ev ? `Đếm ngược ${ev.displayName}` : `Sự Kiện & Lễ Tết ${activeYear}`;
+                    const text = ev
+                        ? `${ev.displayName} (${ev.solarShort}/${ev.sYear}${daysNote ? ` • ${daysNote}` : ""})`
+                        : title;
+
+                    window.BentoUI.openShareModal({
+                        badge: `Lễ Tết • ${activeYear}`,
+                        title,
+                        text,
+                        url: shareUrl,
+                    });
+                    return;
+                }
+
+                const ok = await copyTextSafe(shareUrl);
                 shareBtn.classList.add("is-copied");
                 setText("festival-share-label", ok ? "Đã sao chép link!" : "Sao chép trên thanh URL");
 
@@ -1592,7 +1681,9 @@
                         }),
                     );
                     renderCustomPickerOptions();
+                    requestAnimationFrame(() => pickerTabPillCtrl.sync(null, false));
                     setTimeout(() => {
+                        pickerTabPillCtrl.sync(null, false);
                         if (canAutoFocusSearch()) pickerSearchInput?.focus();
                         scrollSelectedOptionIntoContainer(pickerListEl);
                     }, 30);
@@ -1612,6 +1703,7 @@
                         t.setAttribute("aria-selected", String(isMatch));
                         t.setAttribute("tabindex", isMatch ? "0" : "-1");
                     });
+                    pickerTabPillCtrl.sync(tab, true);
                     renderCustomPickerOptions();
                 });
             });
@@ -1634,6 +1726,8 @@
                     b.classList.toggle("is-active", isMatch);
                     b.setAttribute("aria-pressed", String(isMatch));
                 });
+                filterPillCtrl.sync(btn, true);
+                btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
                 applyGridFilters();
             });
         });
@@ -1783,6 +1877,10 @@
                 b.classList.toggle("is-active", isAll);
                 b.setAttribute("aria-pressed", String(isAll));
             });
+            filterPillCtrl.sync(
+                filterBtns.find((b) => b.dataset.festivalFilter === "all"),
+                true,
+            );
             selectMonthTab(app.querySelector('[data-month-filter="all"]'), false);
         });
 
@@ -1821,14 +1919,18 @@
         yearSearch?.addEventListener("input", () => renderYearDropdownList(yearSearch.value));
 
         yearSearch?.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                e.preventDefault();
-                const typed = Number(yearSearch.value.trim());
-                if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
-                    loadYear(typed, { syncUrl: true });
-                    yearSearch.value = "";
-                    yearDropdown?.removeAttribute("open");
-                }
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = yearListEl?.querySelector("[data-year]");
+            if (firstMatch) {
+                firstMatch.click();
+                return;
+            }
+            const typed = Number(yearSearch.value.trim());
+            if (Number.isInteger(typed) && typed >= MIN_YEAR && typed <= MAX_YEAR) {
+                loadYear(typed, { syncUrl: true });
+                yearSearch.value = "";
+                yearDropdown?.removeAttribute("open");
             }
         });
 
@@ -1861,6 +1963,10 @@
                 : new Date().getFullYear();
 
         loadYear(initialYear, { preferredEventId: params.get("event") || "", syncUrl: false });
+
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) tickMasterCountdown();
+        });
 
         if (countdownInterval) clearInterval(countdownInterval);
         countdownInterval = setInterval(tickMasterCountdown, 1000);

@@ -425,12 +425,16 @@
     const DEFAULT_USER_TEMPLATE = {
         name: "Nguyễn Ngọc Lân",
         email: "ngoclan@lichphongthuy.vn",
+        phone: "",
         birthdate: "1987-01-13",
+        birthdateConfirmed: true,
         inputCalendar: "solar",
         birthHourKnown: true,
+        birthHourPrecision: "exact",
         birthHourKey: "mao",
         gender: "male",
         element: "fire",
+        profileCompleted: true,
         password: "Demo@1234",
     };
 
@@ -540,7 +544,13 @@
             return {
                 ...DEFAULT_USER_TEMPLATE,
                 ...u,
-                birthHourKnown: u.birthHourKnown !== false && u.birthHourKey !== "unknown",
+                birthHourPrecision: ["exact", "estimated", "unknown"].includes(u.birthHourPrecision)
+                    ? u.birthHourPrecision
+                    : u.birthHourKnown === false || u.birthHourKey === "unknown"
+                      ? "unknown"
+                      : "exact",
+                birthHourKnown:
+                    u.birthHourPrecision !== "unknown" && u.birthHourKnown !== false && u.birthHourKey !== "unknown",
                 birthHourKey: u.birthHourKey || "mao",
                 gender: u.gender || "male",
                 vegetarian: { ...DEFAULT_VEGETARIAN_CFG, ...(u.vegetarian || {}) },
@@ -1581,21 +1591,29 @@
         };
     };
 
+    let sharedChimeCtx = null;
+
     const playGentleChime = () => {
         try {
             const Ctx = window.AudioContext || window.webkitAudioContext;
             if (!Ctx) return;
-            const ctx = new Ctx();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
+            if (!sharedChimeCtx || sharedChimeCtx.state === "closed") {
+                sharedChimeCtx = new Ctx();
+            }
+            if (sharedChimeCtx.state === "suspended") {
+                sharedChimeCtx.resume().catch(() => {});
+            }
+            const now = sharedChimeCtx.currentTime;
+            const osc = sharedChimeCtx.createOscillator();
+            const gain = sharedChimeCtx.createGain();
             osc.type = "sine";
-            osc.frequency.setValueAtTime(528, ctx.currentTime);
-            gain.gain.setValueAtTime(0.08, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+            osc.frequency.setValueAtTime(528, now);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
             osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.9);
+            gain.connect(sharedChimeCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.9);
         } catch (err) {
             // Trình duyệt chặn autoplay
         }
@@ -1616,7 +1634,7 @@
         toast.innerHTML = `
             <div class="fs-reminder-toast__head">
                 <strong class="fs-reminder-toast__title">${escapeHtmlSafe(title)}</strong>
-                <button type="button" class="fs-reminder-toast__close" aria-label="Đóng thông báo">&#10005;</button>
+                <button type="button" class="fs-reminder-toast__close" aria-label="Đóng thông báo"><i class="ui-ico ui-ico--close" aria-hidden="true"></i></button>
             </div>
             <div class="fs-reminder-toast__body">${bodyHtml}</div>
             <div class="fs-reminder-toast__actions">

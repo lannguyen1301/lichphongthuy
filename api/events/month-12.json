@@ -1,0 +1,308 @@
+[
+    {
+        "id": "chien-thang-binh-gia-tren-lo-2-dap-tan-chien-thuat-thiet-xa-1964",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Bình Giã trên Lộ 2 – Đập tan chiến thuật 'Thiết xa vận'",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 9,
+            "month": 12,
+            "year": 1964,
+            "display": "09/12/1964"
+        },
+        "figure_ids": [],
+        "summary": "Trận đánh then chốt làm rúng động chiến trường miền Nam trong Chiến dịch Bình Giã (Bà Rịa). Ngày 09/12/1964, trên tuyến Lộ 2, Trung đoàn 1 bộ đội chủ lực Miền đã vận dụng lối đánh hiệp đồng xuất sắc, tiêu diệt hoàn toàn Chi đoàn 3 xe thiết giáp M113 của địch chỉ sau hơn một giờ giao chiến, đánh bại chiến thuật 'Thiết xa vận' tối tân và đẩy chiến lược 'Chiến tranh đặc biệt' của Mỹ đến bờ vực phá sản.",
+        "quote": "Bằng ý chí quyết thắng và lối đánh gần thần tốc, bộ đội chủ lực Miền đã biến đoàn xe thiết giáp M113 thành đống sắt vụn trên Lộ 2 Bình Giã.",
+        "media": {
+            "cover": "calendar-covers/thang-12/chien-thang-binh-gia-09-12-1964",
+            "detail_folder": "events/chien-thang-binh-gia-tren-lo-2-dap-tan-chien-thuat-thiet-xa-1964",
+            "gallery": ["chien-thang-binh-gia-09-12-1964"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm trận thắng tiêu diệt thiết giáp địch trên Lộ 2 trong Chiến dịch Bình Giã (09/12/1964).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://danviet.vn/kham-pha-nghe-thuat-chien-tranh-trong-tran-binh-gia-77771004995-d742071.html"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử của Chiến dịch Bình Giã (Đông Xuân 1964 - 1965)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "khoi-nghia-hon-khoai-1940",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Khởi nghĩa Hòn Khoai",
+        "tags": ["history", "revolutionary"],
+        "date": {
+            "day": 13,
+            "month": 12,
+            "year": 1940,
+            "display": "13/12/1940"
+        },
+        "figure_ids": [],
+        "summary": "Đỉnh cao chói lọi của cuộc Khởi nghĩa Nam Kỳ tại vùng cực Nam Tổ quốc. Đêm ngày 13/12/1940, dưới sự chỉ huy trực tiếp của nhà giáo, chiến sĩ cộng sản Phan Ngọc Hiển, lực lượng nghĩa quân đã mưu trí nổi dậy tiêu diệt tên chúa đảo người Pháp, thu toàn bộ vũ khí và làm chủ hoàn toàn đảo Hòn Khoai (Cà Mau), viết nên trang sử bất khuất nơi đầu sóng ngọn gió.",
+        "quote": "Chúng tôi là những người cộng sản, chúng tôi coi cái chết nhẹ tựa lông hồng vì sự nghiệp giải phóng dân tộc!",
+        "media": {
+            "cover": "calendar-covers/thang-12/khoi-nghia-hon-khoai-13-12-1940",
+            "detail_folder": "events/khoi-nghia-hon-khoai-1940",
+            "gallery": ["khoi-nghia-hon-khoai-13-12-1940"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày bùng nổ cuộc Khởi nghĩa Hòn Khoai do liệt sĩ Phan Ngọc Hiển lãnh đạo (13/12/1940).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Phan_Ng%E1%BB%8Dc_Hi%E1%BB%83n"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://nhandan.vn/tu-hao-khoi-nghia-hon-khoai-post849944.html"
+            },
+            {
+                "type": "quote",
+                "name": "Khí phách của liệt sĩ Phan Ngọc Hiển và các chiến sĩ Khởi nghĩa Hòn Khoai",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "mo-man-chien-dich-duong-14-phuoc-long-1974",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Mở màn Chiến dịch Đường 14 – Phước Long",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 14,
+            "month": 12,
+            "year": 1974,
+            "display": "14/12/1974"
+        },
+        "figure_ids": [],
+        "summary": "Đòn 'trinh sát chiến lược' mang tính bước ngoặt trước thềm Đại thắng mùa Xuân năm 1975. Ngày 14/12/1974, Quân Giải phóng miền Nam chính thức nổ súng mở màn Chiến dịch Đường 14 – Phước Long, đập tan hệ thống cứ điểm Bù Đăng, Bù Đốp và giải phóng hoàn toàn tỉnh Phước Long – tỉnh đầu tiên ở miền Nam được giải phóng hoàn toàn, củng cố cơ sở thực tiễn để Bộ Chính trị hạ quyết tâm giải phóng miền Nam ngay trong năm 1975.",
+        "quote": "Chiến thắng Đường 14 – Phước Long là đòn trinh sát chiến lược vô giá, khẳng định thế chủ động hoàn toàn của ta trên chiến trường miền Nam.",
+        "media": {
+            "cover": "calendar-covers/thang-12/chien-dich-duong-14-phuoc-long-14-12-1974",
+            "detail_folder": "events/mo-man-chien-dich-duong-14-phuoc-long-1974",
+            "gallery": ["chien-dich-duong-14-phuoc-long-14-12-1974"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày mở màn Chiến dịch Đường 14 – Phước Long lịch sử (14/12/1974).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90%C6%B0%E1%BB%9Dng_14_%E2%80%93_Ph%C6%B0%E1%BB%9Bc_Long"
+            },
+            {
+                "type": "quote",
+                "name": "Đánh giá tầm vóc chiến lược của Chiến dịch Đường 14 – Phước Long (12/1974 - 01/1975)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "be-mac-dai-hoi-vi-khoi-xuong-cong-cuoc-doi-moi-dat-nuoc-1986",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Bế mạc Đại hội VI – Khởi xướng công cuộc Đổi mới đất nước",
+        "tags": ["history", "politics"],
+        "date": {
+            "day": 18,
+            "month": 12,
+            "year": 1986,
+            "display": "18/12/1986"
+        },
+        "figure_ids": [],
+        "summary": "Cột mốc lịch sử trọng đại mở ra kỷ nguyên Đổi mới và phát triển của Việt Nam hiện đại. Ngày 18/12/1986, Đại hội đại biểu toàn quốc lần thứ VI của Đảng chính thức bế mạc và thông qua Nghị quyết Đại hội với phương châm 'Nhìn thẳng vào sự thật, đánh giá đúng sự thật, nói rõ sự thật', xóa bỏ cơ chế tập trung quan liêu bao cấp và chuyển sang nền kinh tế hàng hóa nhiều thành phần.",
+        "quote": "Nhìn thẳng vào sự thật, đánh giá đúng sự thật, nói rõ sự thật, quyết tâm đổi mới toàn diện để đưa đất nước vượt qua khủng hoảng.",
+        "media": {
+            "cover": "calendar-covers/thang-12/be-mac-dai-hoi-vi-18-12-1986",
+            "detail_folder": "events/be-mac-dai-hoi-vi-khoi-xuong-cong-cuoc-doi-moi-dat-nuoc-1986",
+            "gallery": ["be-mac-dai-hoi-vi-18-12-1986"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Đại hội VI chính thức thông qua Nghị quyết Đổi mới đất nước (18/12/1986).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A1i_h%E1%BB%99i_%C4%90%E1%BA%A3ng_C%E1%BB%99ng_s%E1%BA%A3n_Vi%E1%BB%87t_Nam_l%E1%BA%A7n_th%E1%BB%A9_VI"
+            },
+            {
+                "type": "quote",
+                "name": "Phương châm lịch sử tại Văn kiện Đại hội đại biểu toàn quốc lần thứ VI (12/1986)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chien-thang-cau-giay-lan-thu-nhat-1873",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Cầu Giấy lần thứ nhất",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 21,
+            "month": 12,
+            "year": 1873,
+            "display": "21/12/1873"
+        },
+        "figure_ids": [],
+        "summary": "Trận phục kích vang dội làm nức lòng quân dân cả nước trong buổi đầu chống thực dân Pháp xâm lược Bắc Kỳ. Ngày 21/12/1873, dưới sự chỉ huy của Thống đốc quân vụ Hoàng Tá Viêm cùng đội quân Cờ Đen của Lưu Vĩnh Phúc, quân ta đã dụ địch ra khỏi thành Hà Nội và tiêu diệt gọn toán quân Pháp cùng tên chỉ huy hiếu chiến Francis Garnier tại Cầu Giấy, làm phá sản âm mưu đánh chiếm Bắc Kỳ lần thứ nhất của Pháp.",
+        "quote": "Trận Cầu Giấy chém đầu tướng giặc Garnier đã giáng đòn sấm sét vào tham vọng bành trướng của thực dân Pháp tại Bắc Kỳ.",
+        "media": {
+            "cover": "calendar-covers/thang-12/chien-thang-cau-giay-21-12-1873",
+            "detail_folder": "events/chien-thang-cau-giay-lan-thu-nhat-1873",
+            "gallery": ["chien-thang-cau-giay-21-12-1873"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Chiến thắng Cầu Giấy lần thứ nhất tiêu diệt tướng Pháp Francis Garnier (21/12/1873).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_C%E1%BA%A7u_Gi%E1%BA%A5y_(1873)"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử của Chiến thắng Cầu Giấy năm 1873",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thanh-lap-quan-doi-nhan-dan-viet-nam-1944",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thành lập Quân đội Nhân dân Việt Nam",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 22,
+            "month": 12,
+            "year": 1944,
+            "display": "22/12/1944"
+        },
+        "figure_ids": ["ho-chi-minh", "vo-nguyen-giap"],
+        "summary": "Thực hiện Chỉ thị của Lãnh tụ Hồ Chí Minh, ngày 22/12/1944, tại khu rừng Trần Hưng Đạo (châu Nguyên Bình, tỉnh Cao Bằng), Đội Việt Nam Tuyên truyền Giải phóng quân — tiền thân của Quân đội Nhân dân Việt Nam — chính thức được thành lập dưới sự chỉ huy trực tiếp của đồng chí Võ Nguyên Giáp. Ban đầu đội gồm 34 chiến sĩ biên chế thành 3 tiểu đội với vũ khí thô sơ, nhưng chỉ vài ngày sau đã lập ngay hai chiến công vang dội tại Phay Khắt (25/12/1944) và Nà Ngần (26/12/1944), mở đầu truyền thống quyết chiến, quyết thắng của Quân đội ta.",
+        "quote": "Quân đội ta trung với Đảng, hiếu với dân, sẵn sàng chiến đấu hy sinh vì độc lập, tự do của Tổ quốc, vì chủ nghĩa xã hội. Nhiệm vụ nào cũng hoàn thành, khó khăn nào cũng vượt qua, kẻ thù nào cũng đánh thắng. — Chủ tịch Hồ Chí Minh",
+        "media": {
+            "cover": "calendar-covers/thang-12/thanh-lap-quan-doi-nhan-dan-viet-nam-22-12-1944",
+            "detail_folder": "events/thanh-lap-quan-doi-nhan-dan-viet-nam-1944",
+            "gallery": ["thanh-lap-quan-doi-nhan-dan-viet-nam-22-12-1944"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày thành lập Quân đội Nhân dân Việt Nam (22/12/1944) — tiền thân là Đội Việt Nam Tuyên truyền Giải phóng quân.",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt - Quân đội nhân dân Việt Nam",
+                "url": "https://vi.wikipedia.org/wiki/Qu%C3%A2n_%C4%91%E1%BB%99i_nh%C3%A2n_d%C3%A2n_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "history",
+                "name": "Trường Chính trị Tô Hiệu Hải Phòng - Lịch sử và ý nghĩa Ngày thành lập QĐND Việt Nam (22/12/1944)",
+                "url": "https://truongchinhtritohieu.haiphong.gov.vn/Bai-viet-chuyen-de/Lich-su-va-y-nghia-Ngay-thanh-lap-Quan-doi-Nhan-dan-Viet-Nam-22121944-86131.html"
+            },
+            {
+                "type": "history",
+                "name": "Báo Quân đội Nhân dân - Ngày 22-12-1944: Quân đội nhân dân Việt Nam ra đời như thế nào?",
+                "url": "https://www.qdnd.vn/tu-lieu-ho-so/ngay-nay-nam-xua/ngay-22-12-1944-quan-doi-nhan-dan-viet-nam-ra-doi-nhu-the-nao-680900"
+            }
+        ]
+    },
+    {
+        "id": "biet-dong-sai-gon-danh-sap-cu-xa-si-quan-my-brinks-1964",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Biệt động Sài Gòn đánh sập Cư xá sĩ quan Mỹ Brinks",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 24,
+            "month": 12,
+            "year": 1964,
+            "display": "24/12/1964"
+        },
+        "figure_ids": [],
+        "summary": "Một trong những trận đánh táo bạo và chấn động nhất của lực lượng Biệt động Sài Gòn. Chiều tối ngày 24/12/1964, đúng vào đêm Giáng sinh, các chiến sĩ biệt động do Nguyễn Thanh Xuân (Bảy Bê) chỉ huy đã hóa trang thành sĩ quan ngụy, điều khiển ô tô chứa 200kg thuốc nổ TNT vào thẳng tầng hầm Cư xá Brinks ngay giữa trung tâm Sài Gòn. Tiếng nổ long trời đã làm sập một phần tòa nhà 6 tầng, tiêu diệt và làm bị thương hàng trăm sĩ quan Mỹ.",
+        "quote": "Đánh ngay giữa trung tâm sào huyệt kẻ thù, làm rúng động từ Sài Gòn tới tận Lầu Năm Góc.",
+        "media": {
+            "cover": "calendar-covers/thang-12/biet-dong-sai-gon-danh-sap-cu-xa-brinks-24-12-1964",
+            "detail_folder": "events/biet-dong-sai-gon-danh-sap-cu-xa-si-quan-my-brinks-1964",
+            "gallery": ["biet-dong-sai-gon-danh-sap-cu-xa-brinks-24-12-1964"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm chiến công Biệt động Sài Gòn đánh sập Cư xá sĩ quan Mỹ Brinks (24/12/1964).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/V%E1%BB%A5_%C4%91%C3%A1nh_bom_c%C6%B0_x%C3%A1_Brinks"
+            },
+            {
+                "type": "quote",
+                "name": "Chiến công huyền thoại của Đội 5 Biệt động Sài Gòn - Gia Định",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thang-loi-hoan-toan-chien-dich-dien-bien-phu-tren-khong-1972",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thắng lợi hoàn toàn Chiến dịch 'Điện Biên Phủ trên không'",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 30,
+            "month": 12,
+            "year": 1972,
+            "display": "30/12/1972"
+        },
+        "figure_ids": [],
+        "summary": "Đỉnh cao chói lọi của cuộc chiến tranh nhân dân bảo vệ miền Bắc xã hội chủ nghĩa. Sau 12 ngày đêm chiến đấu kiên cường đập tan cuộc tập kích đường không chiến lược Linebacker II của Mỹ, bắn rơi 81 máy bay (trong đó có 34 siêu pháo đài bay B-52), đúng 7 giờ sáng ngày 30/12/1972, Tổng thống Mỹ Nixon buộc phải tuyên bố chấm dứt hoàn toàn việc ném bom từ vĩ tuyến 20 trở ra và đề nghị nối lại đàm phán ký kết Hiệp định Paris.",
+        "quote": "Bầu trời Hà Nội rực lửa tên lửa Rồng Thăng Long đã bẻ gãy uy thế không lực Hoa Kỳ, buộc đối phương phải đặt bút ký Hiệp định Paris.",
+        "media": {
+            "cover": "calendar-covers/thang-12/dien-bien-phu-tren-khong-18-12-1972-30-12-1972",
+            "detail_folder": "events/thang-loi-hoan-toan-chien-dich-dien-bien-phu-tren-khong-1972",
+            "gallery": ["dien-bien-phu-tren-khong-18-12-1972-30-12-1972"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày thắng lợi hoàn toàn Chiến dịch 'Điện Biên Phủ trên không' (30/12/1972).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Linebacker_II"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử của kỳ tích 12 ngày đêm 'Hà Nội - Điện Biên Phủ trên không' (12/1972)",
+                "url": null
+            }
+        ]
+    }
+]

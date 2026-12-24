@@ -720,6 +720,21 @@
     }
 }
 
+// Chế độ Dương -> Âm: ẩn ô Tháng Nhuận (chỉ dùng khi đổi ngược Âm -> Dương) để tránh hiểu nhầm nút bị liệt
+.converter-modal[data-convert-mode="solar2lunar"] {
+    .converter-modal__pickers {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    #conv-leap-field {
+        display: none;
+    }
+}
+
 html.is-converter-modal-open,
 body.is-converter-modal-open {
     overflow: hidden !important;

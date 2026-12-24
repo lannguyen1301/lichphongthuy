@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Chi Tiết Nhân Vật &amp; Sự Kiện Lịch Sử - Lịch Phong Thủy</title>
     <meta name="description"
         content="Tìm hiểu tiểu sử danh nhân, bối cảnh sự kiện lịch sử Việt Nam và thế giới theo từng ngày trong năm kèm tư liệu tham khảo chuẩn xác." />
@@ -46,7 +46,7 @@
     <script src="./assets/js/seo-meta.js" defer></script>
 </head>
 
-<body>
+<body data-page="detail">
     <!-- 1. Header dùng chung -->
     <header id="header" class="header"></header>
     <script>
@@ -91,6 +91,7 @@
 
                     <button type="button" class="btn detail-page__share-btn" id="detail-copy-link-btn"
                         title="Sao chép đường dẫn bài viết này">
+                        <span aria-hidden="true"><i class="ui-ico ui-ico--share" aria-hidden="true"></i></span>
                         <span id="detail-copy-label">Chia sẻ</span>
                     </button>
                 </div>
@@ -127,6 +128,8 @@
                                 </span>
 
                                 <h1 class="detail-hero__title" id="article-main-title">Nguyễn Thị Minh Khai</h1>
+                                <ul class="detail-hero__tags" id="article-tags-list" aria-label="Lĩnh vực liên quan"
+                                    hidden></ul>
                             </div>
 
                             <blockquote class="detail-hero__quote-box">
@@ -224,13 +227,34 @@
                             <p>Đang tải dữ liệu lịch sử...</p>
                         </div>
 
+                        <!-- Dòng thời gian các mốc sự kiện nổi bật (Schema v2: milestones) -->
+                        <div class="detail-milestones" id="article-milestones-section" hidden>
+                            <div class="detail-milestones__head">
+                                <h3 class="detail-milestones__title">Các mốc sự kiện nổi bật</h3>
+                                <span class="detail-milestones__count" id="article-milestones-count">0 mốc</span>
+                            </div>
+                            <div class="detail-milestones__list" id="article-milestones-list"></div>
+                        </div>
+
+                        <!-- Liên kết 2 chiều Nhân vật <-> Sự kiện (Schema v2: figure_ids) -->
+                        <div class="detail-relations" id="article-relations-section" hidden>
+                            <div class="detail-relations__head">
+                                <h3 class="detail-relations__title" id="article-relations-title">
+                                    Nhân vật &amp; Sự kiện liên quan
+                                </h3>
+                                <span class="detail-relations__count" id="article-relations-count">0 mục</span>
+                            </div>
+                            <div class="detail-relations__grid" id="article-relations-grid"></div>
+                        </div>
+
                         <!-- Thư viện hình ảnh tư liệu (Slider) từ api/media/*.json -->
                         <div class="detail-gallery" id="article-gallery-section" hidden>
                             <div class="detail-gallery__head">
                                 <div class="detail-gallery__title-group">
                                     <h3 class="detail-gallery__title">Tư liệu Hình ảnh Lưu trữ</h3>
-                                    <p class="detail-gallery__sub" id="article-gallery-sub">Hình ảnh nhân vật và bối
-                                        cảnh lịch sử</p>
+                                    <p class="detail-gallery__sub" id="article-gallery-sub">
+                                        Hình ảnh nhân vật và bối cảnh lịch sử
+                                    </p>
                                 </div>
 
                                 <div class="detail-gallery__controls">
@@ -250,13 +274,14 @@
                             </div>
                         </div>
 
-                        <!-- Khung Video Tư liệu & Danh sách phát từ api/media/*.json -->
-                        <!-- Khung Video Tư liệu (hỗ trợ linh hoạt 16:9 và 9:16) -->
+                        <!-- Khung Video Tư liệu & Danh sách phát (hỗ trợ linh hoạt 16:9 và 9:16) -->
                         <div class="detail-video" id="article-video-section" hidden>
                             <div class="detail-video__head">
                                 <div class="detail-video__title-group">
                                     <h3 class="detail-video__title">Video Tư liệu Lịch sử</h3>
-                                    <p class="detail-video__sub" id="article-video-sub">Chọn tư liệu bên dưới để xem</p>
+                                    <p class="detail-video__sub" id="article-video-sub">
+                                        Chọn tư liệu bên dưới để xem
+                                    </p>
                                 </div>
 
                                 <div class="detail-video__controls">
@@ -301,9 +326,33 @@
 
                         <!-- Nguồn sử liệu tham khảo (historical_sources từ JSON) -->
                         <footer class="detail-sources" id="article-sources-box">
-                            <h3 class="detail-sources__title">📚 Nguồn sử liệu &amp; Tài liệu tham khảo</h3>
+                            <h3 class="detail-sources__title"><i class="ui-ico ui-ico--info" aria-hidden="true"></i> Nguồn sử liệu &amp; Tài liệu tham khảo</h3>
                             <ul class="detail-sources__list" id="article-sources-list"></ul>
+
                         </footer>
+
+                        <!-- Lời ngỏ miễn trừ & bản quyền tư liệu -->
+                        <aside class="detail-disclaimer" aria-label="Lời ngỏ miễn trừ và bản quyền tư liệu">
+                            <strong class="detail-disclaimer__title">
+                                <i class="ui-ico ui-ico--info" aria-hidden="true"></i>
+                                <span>Lời ngỏ về tư liệu &amp; miễn trừ trách nhiệm</span>
+                            </strong>
+                            <p class="detail-disclaimer__text">
+                                Bài viết được chúng tôi biên soạn lại từ các nguồn tham khảo công khai nêu trên với
+                                lòng thành kính tri ân và mong muốn lưu giữ lịch sử. Hình ảnh minh họa theo phong
+                                cách thủy mặc được tạo bằng AI để tái hiện bối cảnh tư liệu và
+                                <strong>không mang ý nghĩa phát ngôn hay bảo chứng thương mại</strong> của nhân
+                                vật/tổ chức liên quan.
+                            </p>
+                            <p class="detail-disclaimer__text">
+                                Trong quá trình sưu tầm khó tránh khỏi sơ suất về nguồn ảnh gốc hoặc chi tiết niên
+                                biểu. Nếu quý tác giả, cơ quan giữ bản quyền hay thân nhân nhân vật có yêu cầu ghi
+                                công, đính chính hoặc gỡ bỏ, kính mong liên hệ qua
+                                <a href="./legal.html#lien-he" class="detail-disclaimer__link">trang Liên hệ &amp; Chính
+                                    sách</a>
+                                — chúng tôi xin nghiêm túc tiếp thu và xử lý trong vòng 24–48 giờ.
+                            </p>
+                        </aside>
                     </section>
                 </div>
 
@@ -312,9 +361,7 @@
                     <aside class="detail-sidebar" aria-label="Sự kiện khác trong cùng tháng">
                         <div class="detail-sidebar__card">
                             <div class="detail-sidebar__head">
-                                <h2 class="detail-sidebar__title" id="related-month-title">
-                                    Sự kiện Tháng 11
-                                </h2>
+                                <h2 class="detail-sidebar__title" id="related-month-title">Sự kiện Tháng 11</h2>
                                 <span class="detail-sidebar__count" id="related-events-count">0 mục</span>
                             </div>
 
@@ -381,6 +428,7 @@
     <script src="./assets/js/lunar-engine.js"></script>
     <script src="./assets/js/history-engine.js"></script>
     <script src="./assets/js/bento-picker.js"></script>
+    <script src="./assets/js/bento-ui.js" defer></script>
     <script src="./assets/js/reminder-engine.js"></script>
     <script src="./assets/js/header.js"></script>
     <script src="./assets/js/auth.js"></script>

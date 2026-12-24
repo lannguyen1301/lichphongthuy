@@ -91,14 +91,6 @@
     const hiCache = new Map();
     let currentHiFilteredList = [];
 
-    // Phân bổ Bento kín hàng trên lưới 3 cột (không hở ô trống)
-    const isFeaturedHistoryCard = (idx, len) => {
-        if (len === 7) return idx === 0 || idx === 6; // [2+1] / [1+1+1] / [1+2]
-        if (len === 5 || len === 2) return idx === 0; // [2+1] / [1+1+1] hoặc [2+1]
-        if (len === 4) return idx === 0 || idx === 3; // [2+1] / [1+2]
-        return false;
-    };
-
     // Nhận diện sự kiện trọng đại / mốc lịch sử lớn để ưu tiên hiển thị thẻ Bento rộng 2 cột
     const isMajorHistoricalEvent = (item) => {
         if (!item) return false;
@@ -504,7 +496,7 @@
                                 <span class="util-bio-meter__mid"></span>
                                 <span class="util-bio-meter__fill util-bio-meter__fill--sheen" data-bio-bar="${c.key}" style="width:0%;background-color:${c.color}"></span>
                             </div>
-                            <span class="util-bio-stat-card__advice util-bio-inline-label" style="color:${c.status === "critical" ? "#b45309" : "var(--text-color)"}">
+                            <span class="util-bio-stat-card__advice util-bio-inline-label" style="color:${c.status === "critical" ? "var(--status-warn-text, var(--color-warning))" : "var(--text-color)"}">
                                 ${ico(c.stateIcon, "sm")}
                                 <span>${c.stateText}</span>
                             </span>
@@ -654,7 +646,7 @@
               : "Không có chu kỳ nào chạm vùng cảnh báo sâu. Giữ nhịp sinh hoạt điều độ để bảo toàn phong độ.";
 
         const renderJumpChips = (list, type) => {
-            if (!list.length) return `<span class="util-bio-jump-empty">Không có trong 15 ngày tới</span>`;
+            if (!list.length) return `<span class="util-bio-jump-empty">Không có trong 30 ngày tới</span>`;
             return list
                 .map(
                     (item) => `
@@ -707,7 +699,7 @@
                 <article class="util-bento-item">
                     <div class="util-bento-item__top">
                         <span class="util-bento-item__icon-box util-bento-item__icon-box--filtered"><img src="./assets/icons/calendarCheck.svg" alt="" aria-hidden="true" /></span>
-                        <span class="util-bento-item__badge">Mốc Quan Trọng 15 Ngày Tới</span>
+                        <span class="util-bento-item__badge">Mốc Quan Trọng 30 Ngày Tới</span>
                     </div>
                     <div class="util-bento-item__body">
                         <strong class="util-bento-item__title">Bấm vào mốc ngày để soi trực tiếp trên biểu đồ</strong>
@@ -1386,7 +1378,7 @@
     });
 
     Hub.registerModule(() => {
-        bioBirthPicker = createBentoDatePicker("bio-birth-pickers", { day: 13, month: 1, year: 1987 }, renderBiorhythm);
+        bioBirthPicker = createBentoDatePicker("bio-birth-pickers", Hub.getDefaultBirthDate?.() || { day: 13, month: 1, year: 1987 }, renderBiorhythm);
 
         renderHistoryMonthPicker();
         fetchAndRenderHistory();
@@ -1400,8 +1392,7 @@
             e.stopPropagation();
             hiMonth = Number(btn.dataset.hiMonth);
             hiPage = 1;
-            hiMonthDropdown.removeAttribute("open");
-            hiMonthDropdown.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            window.BentoPicker?.closeAll ? window.BentoPicker.closeAll() : hiMonthDropdown.removeAttribute("open");
             renderHistoryMonthPicker();
             fetchAndRenderHistory();
             hiMonthDropdown.querySelector("summary")?.focus();
@@ -1445,7 +1436,7 @@
         document.getElementById("bio-prev-day")?.addEventListener("click", () => setBioDayOffset(bioDayOffset - 1));
         document.getElementById("bio-next-day")?.addEventListener("click", () => setBioDayOffset(bioDayOffset + 1));
         document.getElementById("bio-today-btn")?.addEventListener("click", () => setBioDayOffset(0));
-        document.getElementById("bio-tick-today")?.addEventListener("click", () => setBioDayOffset(0));
+        document.getElementById("bio-tick-today")?.addEventListener("click", () => setBioDayOffset(15));
 
         document.getElementById("bio-insights-grid")?.addEventListener("click", (e) => {
             const chip = e.target.closest("[data-bio-jump-offset]");

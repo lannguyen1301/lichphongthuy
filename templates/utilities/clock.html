@@ -35,13 +35,13 @@
 
                 <div class="util-sw-hero__dock" role="group" aria-label="Điều khiển bấm giờ">
                     <button type="button" class="btn util-btn util-btn--primary" id="sw-start-btn">
-                        <span>&#9654; Bắt đầu</span>
+                        <i class="util-ico util-ico--sm util-ico--play" aria-hidden="true"></i><span>Bắt đầu</span>
                     </button>
                     <button type="button" class="btn util-btn util-btn--secondary" id="sw-lap-btn" disabled>
-                        <span>&#9632; Ngắt (Vòng)</span>
+                        <i class="util-ico util-ico--sm util-ico--flag" aria-hidden="true"></i><span>Ngắt (Vòng)</span>
                     </button>
                     <button type="button" class="btn util-btn util-btn--outline" id="sw-reset-btn">
-                        <span><i class="ui-ico ui-ico--refresh" aria-hidden="true"></i> Đặt lại</span>
+                        <i class="util-ico util-ico--sm util-ico--rotate-ccw" aria-hidden="true"></i><span>Đặt lại</span>
                     </button>
                 </div>
             </div>
@@ -134,10 +134,10 @@
 
                 <div class="util-cd-hero__dock" role="group" aria-label="Điều khiển đếm ngược">
                     <button type="button" class="btn util-btn util-btn--primary" id="cd-start-btn">
-                        <span>&#9654; Bắt đầu hẹn giờ</span>
+                        <i class="util-ico util-ico--sm util-ico--play" aria-hidden="true"></i><span>Bắt đầu hẹn giờ</span>
                     </button>
                     <button type="button" class="btn util-btn util-btn--outline" id="cd-reset-btn">
-                        <span><i class="ui-ico ui-ico--refresh" aria-hidden="true"></i> Đặt lại</span>
+                        <i class="util-ico util-ico--sm util-ico--rotate-ccw" aria-hidden="true"></i><span>Đặt lại</span>
                     </button>
                 </div>
             </div>
@@ -150,8 +150,12 @@
                 </div>
 
                 <div class="util-cd-presets-bento" role="group" aria-label="Mốc thời gian đếm ngược nhanh">
-                    <button type="button" class="util-preset-tile util-preset-tile--wide is-active" data-cd-preset="300"
-                        aria-pressed="true">
+                    <button
+                        type="button"
+                        class="util-preset-tile util-preset-tile--wide is-active"
+                        data-cd-preset="300"
+                        aria-pressed="true"
+                    >
                         <div class="util-preset-tile__head">
                             <span class="util-preset-tile__tag">Phổ biến</span>
                             <span class="util-preset-tile__unit">phút</span>
@@ -160,8 +164,12 @@
                         <span class="util-preset-tile__desc">Giải lao ngắn</span>
                     </button>
 
-                    <button type="button" class="util-preset-tile util-preset-tile--wide" data-cd-preset="900"
-                        aria-pressed="false">
+                    <button
+                        type="button"
+                        class="util-preset-tile util-preset-tile--wide"
+                        data-cd-preset="900"
+                        aria-pressed="false"
+                    >
                         <div class="util-preset-tile__head">
                             <span class="util-preset-tile__tag">Hiệu suất</span>
                             <span class="util-preset-tile__unit">phút</span>
@@ -194,8 +202,12 @@
                         <span class="util-preset-tile__desc">Thiền nhẹ</span>
                     </button>
 
-                    <button type="button" class="util-preset-tile util-preset-tile--wide" data-cd-preset="1800"
-                        aria-pressed="false">
+                    <button
+                        type="button"
+                        class="util-preset-tile util-preset-tile--wide"
+                        data-cd-preset="1800"
+                        aria-pressed="false"
+                    >
                         <div class="util-preset-tile__head">
                             <span class="util-preset-tile__tag">Sâu</span>
                             <span class="util-preset-tile__unit">phút</span>
@@ -204,8 +216,12 @@
                         <span class="util-preset-tile__desc">Đọc sách / Học bài</span>
                     </button>
 
-                    <button type="button" class="util-preset-tile util-preset-tile--wide" data-cd-preset="3600"
-                        aria-pressed="false">
+                    <button
+                        type="button"
+                        class="util-preset-tile util-preset-tile--wide"
+                        data-cd-preset="3600"
+                        aria-pressed="false"
+                    >
                         <div class="util-preset-tile__head">
                             <span class="util-preset-tile__tag">Chặn lớn</span>
                             <span class="util-preset-tile__unit">giờ</span>
@@ -223,14 +239,31 @@
                     <div class="util-stepper-box">
                         <label for="cd-input-hours" class="util-stepper-box__label">Số Giờ</label>
                         <div class="util-stepper-box__ctrl">
-                            <button type="button" class="util-stepper-box__btn" data-step-target="cd-input-hours"
-                                data-step="-1" aria-label="Giảm số giờ">
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="cd-input-hours"
+                                data-step="-1"
+                                aria-label="Giảm số giờ"
+                            >
                                 <i class="ui-ico ui-ico--minus" aria-hidden="true"></i>
                             </button>
-                            <input type="number" inputmode="numeric" id="cd-input-hours" class="util-stepper-box__input"
-                                min="0" max="99" value="0" />
-                            <button type="button" class="util-stepper-box__btn" data-step-target="cd-input-hours"
-                                data-step="1" aria-label="Tăng số giờ">
+                            <input
+                                type="number"
+                                inputmode="numeric"
+                                id="cd-input-hours"
+                                class="util-stepper-box__input"
+                                min="0"
+                                max="99"
+                                value="0"
+                            />
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="cd-input-hours"
+                                data-step="1"
+                                aria-label="Tăng số giờ"
+                            >
                                 <i class="ui-ico ui-ico--plus" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -239,14 +272,31 @@
                     <div class="util-stepper-box">
                         <label for="cd-input-minutes" class="util-stepper-box__label">Số Phút</label>
                         <div class="util-stepper-box__ctrl">
-                            <button type="button" class="util-stepper-box__btn" data-step-target="cd-input-minutes"
-                                data-step="-1" aria-label="Giảm số phút">
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="cd-input-minutes"
+                                data-step="-1"
+                                aria-label="Giảm số phút"
+                            >
                                 <i class="ui-ico ui-ico--minus" aria-hidden="true"></i>
                             </button>
-                            <input type="number" inputmode="numeric" id="cd-input-minutes"
-                                class="util-stepper-box__input" min="0" max="59" value="5" />
-                            <button type="button" class="util-stepper-box__btn" data-step-target="cd-input-minutes"
-                                data-step="1" aria-label="Tăng số phút">
+                            <input
+                                type="number"
+                                inputmode="numeric"
+                                id="cd-input-minutes"
+                                class="util-stepper-box__input"
+                                min="0"
+                                max="59"
+                                value="5"
+                            />
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="cd-input-minutes"
+                                data-step="1"
+                                aria-label="Tăng số phút"
+                            >
                                 <i class="ui-ico ui-ico--plus" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -255,14 +305,31 @@
                     <div class="util-stepper-box">
                         <label for="cd-input-seconds" class="util-stepper-box__label">Số Giây</label>
                         <div class="util-stepper-box__ctrl">
-                            <button type="button" class="util-stepper-box__btn" data-step-target="cd-input-seconds"
-                                data-step="-1" aria-label="Giảm số giây">
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="cd-input-seconds"
+                                data-step="-1"
+                                aria-label="Giảm số giây"
+                            >
                                 <i class="ui-ico ui-ico--minus" aria-hidden="true"></i>
                             </button>
-                            <input type="number" inputmode="numeric" id="cd-input-seconds"
-                                class="util-stepper-box__input" min="0" max="59" value="0" />
-                            <button type="button" class="util-stepper-box__btn" data-step-target="cd-input-seconds"
-                                data-step="1" aria-label="Tăng số giây">
+                            <input
+                                type="number"
+                                inputmode="numeric"
+                                id="cd-input-seconds"
+                                class="util-stepper-box__input"
+                                min="0"
+                                max="59"
+                                value="0"
+                            />
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="cd-input-seconds"
+                                data-step="1"
+                                aria-label="Tăng số giây"
+                            >
                                 <i class="ui-ico ui-ico--plus" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -274,16 +341,26 @@
             <div class="util-sound-bento util-cd-sound-card">
                 <div class="util-field">
                     <label for="cd-input-title" class="util-field__label">Tiêu đề hẹn giờ</label>
-                    <input type="text" id="cd-input-title" class="util-field__input" value="Đồng hồ đếm ngược"
-                        placeholder="Nhập tên công việc..." />
+                    <input
+                        type="text"
+                        id="cd-input-title"
+                        class="util-field__input"
+                        value="Đồng hồ đếm ngược"
+                        placeholder="Nhập tên công việc..."
+                    />
                 </div>
 
                 <div class="util-sound-bento__row">
                     <div class="util-sound-bento__info">
                         <span class="util-field__label">Âm báo chuông</span>
                         <span class="util-sound-bento__label-wrap">
-                            <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-sound-bento__icon"
-                                id="cd-sound-icon" />
+                            <img
+                                src="./assets/icons/bell.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="util-sound-bento__icon"
+                                id="cd-sound-icon"
+                            />
                             <strong class="util-sound-bento__name" id="cd-sound-file-label">
                                 Chuông mặc định (Ngũ Hành)
                             </strong>
@@ -292,14 +369,25 @@
 
                     <div class="util-sound-bento__actions">
                         <input type="file" id="cd-audio-file" accept="audio/*" hidden />
-                        <button type="button" class="btn util-btn util-btn--outline util-btn--sm"
-                            id="cd-upload-sound-btn" title="Chọn file nhạc MP3/WAV/M4A từ thiết bị">
-                            <img src="./assets/icons/folder-music.svg" alt="" aria-hidden="true"
-                                class="util-btn__icon" />
+                        <button
+                            type="button"
+                            class="btn util-btn util-btn--outline util-btn--sm"
+                            id="cd-upload-sound-btn"
+                            title="Chọn file nhạc MP3/WAV/M4A từ thiết bị"
+                        >
+                            <img
+                                src="./assets/icons/folder-music.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="util-btn__icon"
+                            />
                             <span>Chọn nhạc</span>
                         </button>
-                        <button type="button" class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
-                            id="cd-test-sound-btn">
+                        <button
+                            type="button"
+                            class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
+                            id="cd-test-sound-btn"
+                        >
                             <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-btn__icon" />
                             <span>Nghe thử</span>
                         </button>
@@ -374,8 +462,12 @@
 
                 <footer class="util-al-hero__foot">
                     <span class="util-al-hero__countdown">
-                        <img src="./assets/icons/clock.svg" alt="" aria-hidden="true"
-                            class="util-al-hero__countdown-icon" />
+                        <img
+                            src="./assets/icons/clock.svg"
+                            alt=""
+                            aria-hidden="true"
+                            class="util-al-hero__countdown-icon"
+                        />
                         <span id="al-next-countdown">Đang tính thời gian còn lại...</span>
                     </span>
                 </footer>
@@ -403,14 +495,31 @@
                     <div class="util-stepper-box">
                         <label for="al-input-hour" class="util-stepper-box__label">Giờ (00 - 23)</label>
                         <div class="util-stepper-box__ctrl">
-                            <button type="button" class="util-stepper-box__btn" data-step-target="al-input-hour"
-                                data-step="-1" aria-label="Giảm giờ báo thức">
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="al-input-hour"
+                                data-step="-1"
+                                aria-label="Giảm giờ báo thức"
+                            >
                                 <i class="ui-ico ui-ico--minus" aria-hidden="true"></i>
                             </button>
-                            <input type="number" inputmode="numeric" id="al-input-hour" class="util-stepper-box__input"
-                                min="0" max="23" value="06" />
-                            <button type="button" class="util-stepper-box__btn" data-step-target="al-input-hour"
-                                data-step="1" aria-label="Tăng giờ báo thức">
+                            <input
+                                type="number"
+                                inputmode="numeric"
+                                id="al-input-hour"
+                                class="util-stepper-box__input"
+                                min="0"
+                                max="23"
+                                value="06"
+                            />
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="al-input-hour"
+                                data-step="1"
+                                aria-label="Tăng giờ báo thức"
+                            >
                                 <i class="ui-ico ui-ico--plus" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -421,14 +530,31 @@
                     <div class="util-stepper-box">
                         <label for="al-input-minute" class="util-stepper-box__label">Phút (00 - 59)</label>
                         <div class="util-stepper-box__ctrl">
-                            <button type="button" class="util-stepper-box__btn" data-step-target="al-input-minute"
-                                data-step="-1" aria-label="Giảm phút báo thức">
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="al-input-minute"
+                                data-step="-1"
+                                aria-label="Giảm phút báo thức"
+                            >
                                 <i class="ui-ico ui-ico--minus" aria-hidden="true"></i>
                             </button>
-                            <input type="number" inputmode="numeric" id="al-input-minute"
-                                class="util-stepper-box__input" min="0" max="59" value="30" />
-                            <button type="button" class="util-stepper-box__btn" data-step-target="al-input-minute"
-                                data-step="1" aria-label="Tăng phút báo thức">
+                            <input
+                                type="number"
+                                inputmode="numeric"
+                                id="al-input-minute"
+                                class="util-stepper-box__input"
+                                min="0"
+                                max="59"
+                                value="30"
+                            />
+                            <button
+                                type="button"
+                                class="util-stepper-box__btn"
+                                data-step-target="al-input-minute"
+                                data-step="1"
+                                aria-label="Tăng phút báo thức"
+                            >
                                 <i class="ui-ico ui-ico--plus" aria-hidden="true"></i>
                             </button>
                         </div>
@@ -438,54 +564,90 @@
                 <div class="util-form-grid util-form-grid--2cols">
                     <div class="util-field">
                         <label for="al-input-title" class="util-field__label">Tên báo thức</label>
-                        <input type="text" id="al-input-title" class="util-field__input"
-                            value="Dậy học bài &amp; Tập thể dục" placeholder="Ví dụ: Họp sáng, Uống thuốc..." />
+                        <input
+                            type="text"
+                            id="al-input-title"
+                            class="util-field__input"
+                            value="Dậy học bài &amp; Tập thể dục"
+                            placeholder="Ví dụ: Họp sáng, Uống thuốc..."
+                        />
                     </div>
 
                     <div class="util-field">
                         <span class="util-field__label" id="al-repeat-label">Chế độ lặp lại</span>
                         <details class="bento-picker js-cal-dropdown" id="al-repeat-dropdown">
-                            <summary class="bento-picker__summary" aria-labelledby="al-repeat-label al-repeat-text"
-                                aria-expanded="false" aria-controls="al-repeat-list">
-                                <span class="bento-picker__summary-text" id="al-repeat-text"
-                                    data-repeat-val="Hằng ngày">
+                            <summary
+                                class="bento-picker__summary"
+                                aria-labelledby="al-repeat-label al-repeat-text"
+                                aria-expanded="false"
+                                aria-controls="al-repeat-list"
+                            >
+                                <span
+                                    class="bento-picker__summary-text"
+                                    id="al-repeat-text"
+                                    data-repeat-val="Hằng ngày"
+                                >
                                     Hằng ngày
                                 </span>
-                                <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true"
-                                    class="bento-picker__arrow" />
+                                <img
+                                    src="./assets/icons/arrow-down.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="bento-picker__arrow"
+                                />
                             </summary>
                             <div class="bento-picker__popover bento-picker__popover--align-right">
                                 <div class="bento-picker__head">Chọn chế độ lặp lại</div>
-                                <ul class="bento-picker__list" id="al-repeat-list" role="listbox"
-                                    aria-label="Chọn chế độ lặp lại báo thức">
+                                <ul
+                                    class="bento-picker__list"
+                                    id="al-repeat-list"
+                                    role="listbox"
+                                    aria-label="Chọn chế độ lặp lại báo thức"
+                                >
                                     <li>
-                                        <button type="button" role="option" aria-selected="true"
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            aria-selected="true"
                                             class="bento-picker__option bento-picker__option--row is-selected"
-                                            data-al-repeat="Hằng ngày">
+                                            data-al-repeat="Hằng ngày"
+                                        >
                                             <span>Hằng ngày</span>
                                             <small>T2 – CN</small>
                                         </button>
                                     </li>
                                     <li>
-                                        <button type="button" role="option" aria-selected="false"
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            aria-selected="false"
                                             class="bento-picker__option bento-picker__option--row"
-                                            data-al-repeat="Thứ 2 – Thứ 6">
+                                            data-al-repeat="Thứ 2 – Thứ 6"
+                                        >
                                             <span>Thứ 2 – Thứ 6</span>
                                             <small>Ngày làm việc</small>
                                         </button>
                                     </li>
                                     <li>
-                                        <button type="button" role="option" aria-selected="false"
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            aria-selected="false"
                                             class="bento-picker__option bento-picker__option--row"
-                                            data-al-repeat="Cuối tuần (T7, CN)">
+                                            data-al-repeat="Cuối tuần (T7, CN)"
+                                        >
                                             <span>Cuối tuần (T7, CN)</span>
                                             <small>Nghỉ cuối tuần</small>
                                         </button>
                                     </li>
                                     <li>
-                                        <button type="button" role="option" aria-selected="false"
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            aria-selected="false"
                                             class="bento-picker__option bento-picker__option--row"
-                                            data-al-repeat="Chỉ một lần">
+                                            data-al-repeat="Chỉ một lần"
+                                        >
                                             <span>Chỉ một lần</span>
                                             <small>Kêu xong tự tắt</small>
                                         </button>
@@ -500,21 +662,36 @@
                     <div class="util-al-composer__sound">
                         <input type="file" id="al-audio-file" accept="audio/*" hidden />
                         <span class="util-sound-bento__label-wrap">
-                            <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-sound-bento__icon"
-                                id="al-sound-icon" />
+                            <img
+                                src="./assets/icons/bell.svg"
+                                alt=""
+                                aria-hidden="true"
+                                class="util-sound-bento__icon"
+                                id="al-sound-icon"
+                            />
                             <strong class="util-sound-bento__name" id="al-sound-file-label">
                                 Chuông mặc định (Ngũ Hành)
                             </strong>
                         </span>
                         <div class="util-sound-bento__actions">
-                            <button type="button" class="btn util-btn util-btn--outline util-btn--sm"
-                                id="al-upload-sound-btn">
-                                <img src="./assets/icons/folder-music.svg" alt="" aria-hidden="true"
-                                    class="util-btn__icon" />
+                            <button
+                                type="button"
+                                class="btn util-btn util-btn--outline util-btn--sm"
+                                id="al-upload-sound-btn"
+                            >
+                                <img
+                                    src="./assets/icons/folder-music.svg"
+                                    alt=""
+                                    aria-hidden="true"
+                                    class="util-btn__icon"
+                                />
                                 <span>Chọn nhạc</span>
                             </button>
-                            <button type="button" class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
-                                id="al-test-sound-btn">
+                            <button
+                                type="button"
+                                class="btn util-btn util-btn--secondary util-btn--sm util-btn--bell"
+                                id="al-test-sound-btn"
+                            >
                                 <img src="./assets/icons/bell.svg" alt="" aria-hidden="true" class="util-btn__icon" />
                                 <span>Nghe thử</span>
                             </button>

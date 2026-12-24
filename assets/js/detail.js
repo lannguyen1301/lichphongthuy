@@ -1,10 +1,7 @@
 // assets/js/detail.js
 // Chuyên trách trang Chi Tiết Sự Kiện / Danh Nhân (detail.html)
-// - Kết nối HistoryEngine (Cách A): hiển thị đúng ngữ cảnh Ngày sinh / Ngày mất (kể cả chéo tháng)
-// - Tự dò ảnh ưu tiên .webp -> .jpg -> .png cho Hero, Gallery & Video Poster (đồng bộ Lightbox)
-// - YouTube Facade (click-to-play) song song MP4 local + Hover Preview + Gallery Slider
-// - Segmented Control trượt mượt cho bộ lọc Sidebar (Tất cả / Việt Nam / Quốc tế)
-// - Phát sự kiện "detail-rendered" cho module SEO (seo-meta.js) & Trình đọc 2 giọng (tts-reader.js)
+// - Hỗ trợ Schema v2 (đọc trực tiếp id, coverPath, media.gallery, media.videos từ figures.json & events/month-XX.json)
+// - Hiển thị đầy đủ nhãn lĩnh vực (tags), mốc sự kiện (milestones), liên kết 2 chiều (figure_ids), gallery & video
 (() => {
     const App = window.AppUtils || {};
 
@@ -47,10 +44,9 @@
     let allMonthItemsCache = [];
     let currentSelectedItem = null;
     let currentEventMonth = new Date().getMonth() + 1;
-    let activeRelatedFilter = "all"; // "all" | "vn" | "intl"
+    let activeRelatedFilter = "all";
     let lastFocusedBeforeLightbox = null;
 
-    const mediaManifestCache = new Map();
     let lightboxItems = [];
     let lightboxIndex = 0;
 
@@ -68,20 +64,28 @@
         return /\.[a-z0-9]{2,5}$/i.test(clean) ? clean : `${clean}.${defaultExt}`;
     };
 
-    // Tạo danh sách ứng viên ảnh: ưu tiên đuôi ghi sẵn (nếu có), sau đó lần lượt .webp -> .jpg -> .png
     const buildMediaImageCandidates = (basePath, fileName) => {
         const clean = String(fileName || "").trim();
         if (!clean) return [];
         if (/^https?:\/\//i.test(clean) || clean.startsWith("data:")) return [clean];
 
-        const extMatch = clean.match(/\.(webp|jpg|jpeg|png)$/i);
+        // Hỗ trợ đường dẫn tương đối đã có sẵn thư mục (vd: figures/nguyen-phu-trong/...)
+        const normalizedRel = clean.replace(/^\.?\/?assets\/images\//i, "").replace(/^\/+/, "");
+        const hasFolderPrefix =
+            normalizedRel.startsWith("figures/") ||
+            normalizedRel.startsWith("events/") ||
+            normalizedRel.startsWith("world-events/") ||
+            normalizedRel.startsWith("calendar-covers/");
+
+        const extMatch = normalizedRel.match(/\.(webp|jpg|jpeg|png)$/i);
         const explicitExt = extMatch ? extMatch[1].toLowerCase() : "";
-        const baseNoExt = clean.replace(/\.(webp|jpg|jpeg|png)$/i, "");
+        const baseNoExt = normalizedRel.replace(/\.(webp|jpg|jpeg|png)$/i, "");
         const exts = explicitExt
             ? [explicitExt, ...["webp", "jpg", "png"].filter((e) => e !== explicitExt)]
             : ["webp", "jpg", "png"];
 
-        return exts.map((ext) => `${basePath}/${baseNoExt}.${ext}`);
+        const prefix = hasFolderPrefix ? "./assets/images" : basePath;
+        return exts.map((ext) => `${prefix}/${baseNoExt}.${ext}`);
     };
 
     const bindImgWithCandidates = (imgEl, candidates, fallbackSrc = DEFAULT_COVER_IMG, onResolved = null) => {
@@ -150,24 +154,58 @@
         return `${pad(mins)}:${pad(secs)}`;
     };
 
-    const fetchMediaManifest = async (mediaType) => {
-        if (!["figures", "events", "world-events"].includes(mediaType)) return [];
-        if (mediaManifestCache.has(mediaType)) return mediaManifestCache.get(mediaType);
+    // Chuyển khối media của Schema v2 sang định dạng chung cho Gallery Slider & Video Player
+    const buildMediaEntryFromV2Item = (item, fallbackFolder, milestoneId = "") => {
+        const media = item?.media;
+        if (!media || typeof media !== "object") return null;
 
-        try {
-            const res = await fetch(`./api/media/${mediaType}.json`);
-            if (!res.ok) {
-                mediaManifestCache.set(mediaType, []);
-                return [];
-            }
-            const data = await res.json();
-            const list = Array.isArray(data) ? data : [];
-            mediaManifestCache.set(mediaType, list);
-            return list;
-        } catch (err) {
-            mediaManifestCache.set(mediaType, []);
-            return [];
+        const rawFolder = String(media.detail_folder || media.folder || fallbackFolder || "")
+            .replace(/^\.?\/?assets\/images\//i, "")
+            .replace(/^(figures|events|world-events)\//i, "")
+            .replace(/^\/+|\/+$/g, "");
+
+        const rawGallery = Array.isArray(media.gallery) ? media.gallery : [];
+        const images = rawGallery
+            .map((entry, idx) => {
+                if (typeof entry === "string" && entry.trim()) {
+                    return {
+                        file: entry.trim(),
+                        badge: "Tư liệu",
+                        caption: `${item.ten || item.name || item.title || "Tư liệu"} - Ảnh ${idx + 1}`,
+                    };
+                }
+                if (entry && typeof entry === "object" && entry.file) {
+                    return {
+                        file: String(entry.file).trim(),
+                        badge: entry.badge || "Tư liệu",
+                        caption:
+                            entry.caption || `${item.ten || item.name || item.title || "Tư liệu"} - Ảnh ${idx + 1}`,
+                    };
+                }
+                return null;
+            })
+            .filter(Boolean);
+
+        const rawVideos = Array.isArray(media.videos) ? media.videos : [];
+        let videos = rawVideos
+            .filter((v) => v && (v.youtubeId || v.src || v.file))
+            .map((v) => ({
+                ...v,
+                file: v.file || "",
+                src: v.src || "",
+            }));
+
+        // Nếu đang xem từ 1 milestone cụ thể -> đẩy video khớp milestone_id lên đầu
+        if (milestoneId && videos.length > 1) {
+            videos = [...videos].sort((a, b) => {
+                const aMatch = a.milestone_id === milestoneId ? -1 : 0;
+                const bMatch = b.milestone_id === milestoneId ? -1 : 0;
+                return aMatch - bMatch;
+            });
         }
+
+        if (!images.length && !videos.length) return null;
+        return { folder: rawFolder || fallbackFolder, images, videos };
     };
 
     const findItemForDay = (items, targetDay) => {
@@ -240,8 +278,10 @@
         lastFocusedBeforeLightbox = document.activeElement;
         renderLightboxSlide();
 
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "detail-lightbox" } }));
         lightbox.hidden = false;
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-detail-lightbox-open");
+        document.body.classList.add("is-detail-lightbox-open");
         document.getElementById("detail-lightbox-close")?.focus();
     };
 
@@ -251,20 +291,22 @@
         renderLightboxSlide();
     };
 
-    const closeLightbox = () => {
+    const closeLightbox = ({ restoreFocus = true } = {}) => {
         const lightbox = document.getElementById("detail-lightbox");
         if (!lightbox || lightbox.hidden) return;
         lightbox.hidden = true;
+        document.documentElement.classList.remove("is-detail-lightbox-open");
+        document.body.classList.remove("is-detail-lightbox-open");
         document.body.style.overflow = "";
         galleryAutoplayPaused = false;
-        if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === "function") {
+        if (restoreFocus && lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === "function") {
             lastFocusedBeforeLightbox.focus();
             lastFocusedBeforeLightbox = null;
         }
     };
 
-    // ==================== ẢNH HERO (.webp ưu tiên -> .jpg) ====================
-    const setHeroImageWithFallback = (imgEl, coverMonth, imageSlug, altText) => {
+    // ==================== ẢNH HERO (.webp ưu tiên -> .jpg -> .png) ====================
+    const setHeroImageWithFallback = (imgEl, candidates, altText) => {
         if (!imgEl) return;
         const figureEl = imgEl.closest(".detail-hero__media");
         const finishLoading = () => figureEl?.classList.remove("is-loading");
@@ -272,8 +314,8 @@
         figureEl?.classList.add("is-loading");
         if (altText) imgEl.alt = altText;
 
-        const candidates = window.HistoryEngine?.buildCoverCandidates(coverMonth, imageSlug) || [];
-        if (!candidates.length) {
+        const list = Array.isArray(candidates) ? candidates.filter(Boolean) : [];
+        if (!list.length) {
             imgEl.onload = finishLoading;
             imgEl.onerror = finishLoading;
             imgEl.src = DEFAULT_COVER_IMG;
@@ -282,7 +324,7 @@
 
         let idx = 0;
         const tryNext = () => {
-            if (idx >= candidates.length) {
+            if (idx >= list.length) {
                 imgEl.onload = finishLoading;
                 imgEl.onerror = finishLoading;
                 imgEl.src = DEFAULT_COVER_IMG;
@@ -290,7 +332,7 @@
             }
             imgEl.onload = finishLoading;
             imgEl.onerror = tryNext;
-            imgEl.src = candidates[idx++];
+            imgEl.src = list[idx++];
 
             if (imgEl.complete && imgEl.naturalWidth > 0) {
                 finishLoading();
@@ -487,6 +529,16 @@
         tempVideo.src = videoUrl;
     };
 
+    const resolveVideoSrc = (vid, videoBasePath) => {
+        if (vid.src) {
+            const clean = String(vid.src).trim();
+            if (/^https?:\/\//i.test(clean) || clean.startsWith("./") || clean.startsWith("/")) return clean;
+            return `./assets/${clean.replace(/^assets\//i, "")}`;
+        }
+        if (vid.file) return `${videoBasePath}/${appendExt(vid.file, "mp4")}`;
+        return "";
+    };
+
     const renderMediaVideos = (mediaEntry, mediaType, fallbackCoverUrl, fallbackTitle) => {
         const sectionEl = document.getElementById("article-video-section");
         const stageEl = document.getElementById("article-video-stage");
@@ -504,7 +556,7 @@
         if (!sectionEl || !playerEl || !playlistEl) return;
 
         const videos = Array.isArray(mediaEntry?.videos)
-            ? mediaEntry.videos.filter((v) => v && (v.youtubeId || v.file))
+            ? mediaEntry.videos.filter((v) => v && (v.youtubeId || v.src || v.file))
             : [];
 
         if (!videos.length) {
@@ -546,7 +598,7 @@
 
             return {
                 youtubeId: ytId,
-                src: vid.file ? `${videoBasePath}/${appendExt(vid.file, "mp4")}` : "",
+                src: resolveVideoSrc(vid, videoBasePath),
                 posterCandidates,
                 resolvedPoster: posterCandidates[0] || DEFAULT_COVER_IMG,
                 preview: previewSrc,
@@ -981,6 +1033,161 @@
         }
     };
 
+    // ==================== SCHEMA V2: TAGS, MILESTONES & LIÊN KẾT 2 CHIỀU ====================
+    const renderArticleTags = (item, HE) => {
+        const listEl = document.getElementById("article-tags-list");
+        if (!listEl) return;
+        const tagIds = Array.isArray(item?.tags) ? item.tags.filter(Boolean) : [];
+        if (!tagIds.length) {
+            listEl.innerHTML = "";
+            listEl.hidden = true;
+            return;
+        }
+        listEl.innerHTML = tagIds
+            .map((id) => `<li class="detail-hero__tag-item">#${escapeHtml(HE.getTagLabel(id, "vi"))}</li>`)
+            .join("");
+        listEl.hidden = false;
+    };
+
+    const renderFigureMilestones = (item, activeMilestoneId, HE) => {
+        const sectionEl = document.getElementById("article-milestones-section");
+        const listEl = document.getElementById("article-milestones-list");
+        const countEl = document.getElementById("article-milestones-count");
+        if (!sectionEl || !listEl) return;
+
+        const milestones = Array.isArray(item?.milestones)
+            ? item.milestones.filter((ms) => ms && Number(ms.day) >= 1 && Number(ms.month) >= 1)
+            : [];
+
+        if (!milestones.length) {
+            listEl.innerHTML = "";
+            sectionEl.hidden = true;
+            return;
+        }
+
+        if (countEl) countEl.textContent = `${milestones.length} mốc`;
+        listEl.innerHTML = milestones
+            .map((ms) => {
+                const msId = ms.id || `${ms.day}-${ms.month}`;
+                const isActive = Boolean(activeMilestoneId && activeMilestoneId === msId);
+                const dateLabel = `${pad(ms.day)}/${pad(ms.month)}${ms.year ? `/${ms.year}` : ""}`;
+                const href = HE.buildDetailUrl(
+                    {
+                        ...item,
+                        _schemaVersion: 2,
+                        viewDay: Number(ms.day),
+                        viewMonth: Number(ms.month),
+                        occasionType: "milestone",
+                        milestoneId: msId,
+                    },
+                    Number(ms.month),
+                    Number(ms.day),
+                );
+                return `
+                    <a
+                        href="${href}"
+                        class="detail-milestones__item ${isActive ? "is-active" : ""}"
+                        ${isActive ? 'aria-current="page"' : ""}
+                    >
+                        <span class="detail-milestones__date">${escapeHtml(dateLabel)}</span>
+                        <div class="detail-milestones__content">
+                            <strong class="detail-milestones__item-title">${escapeHtml(ms.title || "Mốc lịch sử")}</strong>
+                            ${ms.text ? `<p class="detail-milestones__item-desc">${escapeHtml(ms.text)}</p>` : ""}
+                        </div>
+                    </a>
+                `;
+            })
+            .join("");
+        sectionEl.hidden = false;
+    };
+
+    const renderRelatedConnections = async (item, isEventCategory, HE) => {
+        const sectionEl = document.getElementById("article-relations-section");
+        const titleEl = document.getElementById("article-relations-title");
+        const countEl = document.getElementById("article-relations-count");
+        const gridEl = document.getElementById("article-relations-grid");
+        if (!sectionEl || !gridEl || !item) return;
+
+        let cards = [];
+
+        if (isEventCategory) {
+            const relatedFigs = await HE.getRelatedFigures(item);
+            if (titleEl) titleEl.textContent = "Nhân vật lịch sử liên quan";
+            cards = relatedFigs.map((fig) => {
+                const refDate = fig.birth?.day ? fig.birth : fig.pinned_date?.day ? fig.pinned_date : fig.death || {};
+                const m = Number(refDate.month) || 1;
+                const d = Number(refDate.day) || 1;
+                const href = HE.buildDetailUrl(
+                    {
+                        ...fig,
+                        _schemaVersion: 2,
+                        viewMonth: m,
+                        viewDay: d,
+                        detailFolder: fig.media?.detail_folder || `figures/${fig.id}`,
+                        image_slug: HE.extractCleanSlug(fig.media?.cover || fig.id),
+                    },
+                    m,
+                    d,
+                );
+                const lifeSpan = [fig.birth?.year, fig.status === "alive" ? "nay" : fig.death?.year]
+                    .filter(Boolean)
+                    .join(" – ");
+                return {
+                    href,
+                    badge: lifeSpan || "Danh nhân",
+                    title: fig.name || fig.id,
+                    desc: fig.summary || "",
+                };
+            });
+        } else if (item.id) {
+            const relatedEvs = await HE.getRelatedEventsForFigure(item.id);
+            if (titleEl) titleEl.textContent = "Sự kiện lịch sử liên quan";
+            cards = relatedEvs.map((ev) => {
+                const m = Number(ev.date?.month) || 1;
+                const d = Number(ev.date?.day) || 1;
+                const href = HE.buildDetailUrl(
+                    {
+                        ...ev,
+                        _schemaVersion: 2,
+                        viewMonth: m,
+                        viewDay: d,
+                        detailFolder: ev.media?.detail_folder || `events/${ev.id}`,
+                        image_slug: HE.extractCleanSlug(ev.media?.cover || ev.id),
+                    },
+                    m,
+                    d,
+                );
+                const dateStr = ev.date?.display || `${pad(d)}/${pad(m)}${ev.date?.year ? `/${ev.date.year}` : ""}`;
+                return {
+                    href,
+                    badge: dateStr,
+                    title: ev.title || ev.id,
+                    desc: ev.caption || ev.summary || "",
+                };
+            });
+        }
+
+        if (!cards.length) {
+            gridEl.innerHTML = "";
+            sectionEl.hidden = true;
+            return;
+        }
+
+        if (countEl) countEl.textContent = `${cards.length} mục`;
+        gridEl.innerHTML = cards
+            .map(
+                (c) => `
+                    <a href="${c.href}" class="detail-relations__card">
+                        <span class="detail-relations__badge">${escapeHtml(c.badge)}</span>
+                        <strong class="detail-relations__name">${escapeHtml(c.title)}</strong>
+                        ${c.desc ? `<p class="detail-relations__desc">${escapeHtml(c.desc)}</p>` : ""}
+                    </a>
+                `,
+            )
+            .join("");
+        sectionEl.hidden = false;
+    };
+
     // ==================== KHỞI TẠO TRANG CHI TIẾT ====================
     const initDetailPage = async () => {
         if (!window.HistoryEngine) return;
@@ -989,6 +1196,8 @@
         const HE = window.HistoryEngine;
         const now = new Date();
         const params = new URLSearchParams(window.location.search);
+        const idParam = params.get("id") || "";
+        const milestoneParam = params.get("milestone") || "";
         const typeParam = params.get("type") || "figures";
         const folderParam = params.get("folder") || "";
         const slugParam = params.get("slug") || "";
@@ -1009,6 +1218,14 @@
             String(entry.image_slug || "").startsWith(folderParam);
 
         currentSelectedItem =
+            (idParam &&
+                milestoneParam &&
+                allMonthItemsCache.find((e) => e.id === idParam && e.milestoneId === milestoneParam)) ||
+            (idParam &&
+                occasionParam &&
+                allMonthItemsCache.find((e) => e.id === idParam && e.occasionType === occasionParam)) ||
+            (idParam && dayParam && allMonthItemsCache.find((e) => e.id === idParam && e.viewDay === dayParam)) ||
+            (idParam && allMonthItemsCache.find((e) => e.id === idParam)) ||
             (slugParam &&
                 occasionParam &&
                 allMonthItemsCache.find((entry) => matchesSlug(entry) && entry.occasionType === occasionParam)) ||
@@ -1042,8 +1259,12 @@
             currentSelectedItem?.hien_thi_nhan_dip ||
             `Sự kiện & Nhân vật lịch sử ngày ${pad(eventDay)}/${pad(eventMonth)}`;
         const rawSlug = currentSelectedItem?.image_slug || slugParam;
-        const resolvedFolder = HE.extractFolderFromSlug(rawSlug) || folderParam;
-        const coverCandidates = HE.buildCoverCandidates(coverMonth, rawSlug);
+        const resolvedFolder = currentSelectedItem?.id || HE.extractFolderFromSlug(rawSlug) || folderParam;
+
+        // Ưu tiên truyền nguyên object (Schema v2 đọc thẳng coverPath như figures/nguyen-phu-trong/...)
+        const coverCandidates = currentSelectedItem
+            ? HE.buildCoverCandidates(currentSelectedItem)
+            : HE.buildCoverCandidates(coverMonth, rawSlug);
         const primaryCoverUrl = coverCandidates[0] || DEFAULT_COVER_IMG;
 
         document.title = `${titleText} - Lịch Phong Thủy`;
@@ -1083,7 +1304,7 @@
             quoteAuthorEl.textContent = `— ${currentSelectedItem?.tac_gia || titleText}`;
         }
 
-        // Đồng bộ 4 Bento Stat Cards theo đúng ngày đang xem (ví dụ 16/12 nếu đang xem ngày mất)
+        // Đồng bộ 4 Bento Stat Cards theo đúng ngày đang xem
         setElText("article-solar-date", `${pad(eventDay)}/${pad(eventMonth)}/${currentYear}`);
 
         if (window.LunarEngine) {
@@ -1128,10 +1349,10 @@
             setElText("article-term-sub", `Tiết ${info.solarTerm} • Trực ${info.trucObj.name}`);
         }
 
-        // Ảnh Hero 16:9 & Lightbox (trỏ đúng coverMonth gốc)
+        // Ảnh Hero 16:9 & Lightbox
         const heroImgEl = document.getElementById("article-hero-img");
         const heroFigureEl = document.getElementById("detail-hero-figure");
-        setHeroImageWithFallback(heroImgEl, coverMonth, rawSlug, titleText);
+        setHeroImageWithFallback(heroImgEl, coverCandidates, titleText);
 
         if (heroFigureEl && heroImgEl) {
             const triggerHeroLightbox = () => openLightbox(heroImgEl.currentSrc || heroImgEl.src, occasionText);
@@ -1155,39 +1376,73 @@
             bodyEl.innerHTML = paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
         }
 
-        // Media tầng 2 (Gallery Slider + Video Playlist)
-        const mediaManifest = await fetchMediaManifest(mediaType);
-        const matchedMedia =
-            mediaManifest.find((entry) => entry?.folder === resolvedFolder) ||
-            (folderParam ? mediaManifest.find((entry) => entry?.folder === folderParam) : null) ||
-            null;
+        // Schema v2 UI: Nhãn lĩnh vực (tags), Mốc sự kiện (milestones) & Liên kết 2 chiều (figure_ids)
+        renderArticleTags(currentSelectedItem, HE);
+        renderFigureMilestones(currentSelectedItem, milestoneParam, HE);
+        renderRelatedConnections(currentSelectedItem, isEventCategory, HE);
+
+        // Media tầng 2: đọc trực tiếp từ Schema v2 (figures.json / events/month-XX.json / world-events.json)
+        const matchedMedia = buildMediaEntryFromV2Item(currentSelectedItem, resolvedFolder, milestoneParam);
 
         renderMediaGallery(matchedMedia, mediaType, titleText);
         renderMediaVideos(matchedMedia, mediaType, primaryCoverUrl, titleText);
 
-        // Nguồn sử liệu
-        const sources = Array.isArray(currentSelectedItem?.historical_sources)
-            ? currentSelectedItem.historical_sources
-            : currentSelectedItem?.nguon_su_lieu
-              ? [currentSelectedItem.nguon_su_lieu]
-              : ["Đại cương Lịch sử Việt Nam", "Bảo tàng Lịch sử Quốc gia Việt Nam"];
+        // Nguồn sử liệu (hỗ trợ cả Schema v2 `sources` và fallback cũ)
+        const rawSources =
+            Array.isArray(currentSelectedItem?.sources) && currentSelectedItem.sources.length
+                ? currentSelectedItem.sources
+                : Array.isArray(currentSelectedItem?.historical_sources) &&
+                    currentSelectedItem.historical_sources.length
+                  ? currentSelectedItem.historical_sources
+                  : currentSelectedItem?.nguon_su_lieu
+                    ? [currentSelectedItem.nguon_su_lieu]
+                    : [];
+
         const sourcesListEl = document.getElementById("article-sources-list");
         if (sourcesListEl) {
-            sourcesListEl.innerHTML = sources
-                .map((src) => {
-                    const label =
-                        typeof src === "string" ? src : src.ten_nguon || src.title || src.name || "Tài liệu lịch sử";
-                    const rawUrl = typeof src === "object" && src?.url ? String(src.url).trim() : "";
-                    const isSafeHttp = /^https?:\/\//i.test(rawUrl);
+            const sourceItemsHtml = rawSources.map((src) => {
+                const label =
+                    typeof src === "string" ? src : src.ten_nguon || src.title || src.name || "Tài liệu lịch sử";
+                const rawUrl = typeof src === "object" && src?.url ? String(src.url).trim() : "";
+                const isSafeHttp = /^https?:\/\//i.test(rawUrl);
 
-                    return isSafeHttp
-                        ? `<li class="detail-sources__item"><a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a></li>`
-                        : `<li class="detail-sources__item">${escapeHtml(label)}</li>`;
-                })
-                .join("");
+                return isSafeHttp
+                    ? `<li class="detail-sources__item"><a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a></li>`
+                    : `<li class="detail-sources__item">${escapeHtml(label)}</li>`;
+            });
+
+            // Kiểm tra xem đã có nguồn chính thống hay chưa
+            const hasOfficial = rawSources.some((src) => {
+                const meta =
+                    typeof src === "string"
+                        ? src
+                        : `${src.type || ""} ${src.name || ""} ${src.title || ""} ${src.ten_nguon || ""} ${src.url || ""}`;
+                return /official|chinhphu\.vn|vnanet\.vn|ttxvn|nhandan\.vn|baotang|quochoi\.vn|dangcongsan\.vn|chính phủ|thông tấn xã|bảo tàng/i.test(
+                    meta,
+                );
+            });
+
+            // Tự động bổ sung lời nhắc đối chiếu nếu chưa có nguồn, ít hơn 2 nguồn hoặc chưa có link chính thống
+            const noteItemsHtml = [];
+            if (rawSources.length === 0) {
+                noteItemsHtml.push(
+                    `<li class="detail-sources__item detail-sources__item--note"><em>Đang cập nhật tư liệu:</em> Bài viết hiện chưa có danh mục nguồn cụ thể và sẽ sớm được bổ sung.</li>`,
+                    `<li class="detail-sources__item detail-sources__item--note"><em>Gợi ý đối chiếu:</em> Nên tham khảo thêm các nguồn uy tín liên quan đến giai đoạn lịch sử này (Cổng TTĐT Chính phủ, TTXVN, Bảo tàng Lịch sử Quốc gia, sách đại cương lịch sử).</li>`,
+                );
+            } else if (rawSources.length < 2 || !hasOfficial) {
+                noteItemsHtml.push(
+                    `<li class="detail-sources__item detail-sources__item--note"><em>Lưu ý đối chiếu:</em> Nên tham khảo thêm các nguồn chính thống khác liên quan đến thời kỳ bài viết (Cổng TTĐT Chính phủ, TTXVN, Bảo tàng Lịch sử…).</li>`,
+                );
+                if (rawSources.length < 2) {
+                    noteItemsHtml.push(
+                        `<li class="detail-sources__item detail-sources__item--note"><em>Đang bổ sung nguồn:</em> Dữ liệu tham khảo cho mục này sẽ tiếp tục được cập nhật thêm.</li>`,
+                    );
+                }
+            }
+
+            sourcesListEl.innerHTML = [...sourceItemsHtml, ...noteItemsHtml].join("");
         }
 
-        // Phát dữ liệu bài viết cho module SEO (seo-meta.js) & Trình đọc TTS 2 giọng (tts-reader.js)
         window.dispatchEvent(
             new CustomEvent("detail-rendered", {
                 detail: {
@@ -1201,7 +1456,7 @@
                     audioKey: resolvedFolder ? `${mediaType}/${resolvedFolder}` : "",
                     eventDay,
                     eventMonth,
-                    sources,
+                    sources: rawSources,
                 },
             }),
         );
@@ -1219,31 +1474,51 @@
         syncSidebarFilterUI("all");
         renderRelatedSidebarList();
 
-        // Cập nhật bổ sung sidebar + nút Trước/Sau sau khi Cách A nạp ngầm xong 11 tháng còn lại
         HE.onAllMonthsHydrated(async () => {
             allMonthItemsCache = await HE.getMonthItems(currentEventMonth);
             syncPrevNextNavigation();
             renderRelatedSidebarList({ resetTop: false });
         });
 
-        if (typeof App.bindShareButton === "function") {
-            App.bindShareButton("detail-copy-link-btn", "detail-copy-label");
-        } else {
-            const copyBtn = document.getElementById("detail-copy-link-btn");
-            const copyLabel = document.getElementById("detail-copy-label");
-            if (copyBtn && copyLabel) {
-                copyBtn.onclick = async () => {
-                    try {
-                        await navigator.clipboard.writeText(window.location.href);
-                        copyLabel.textContent = "Đã sao chép!";
+        const shareTriggerBtn = document.getElementById("detail-copy-link-btn");
+        if (shareTriggerBtn) {
+            const shareBadgeText = `${
+                mediaType === "world-events"
+                    ? "Sự kiện quốc tế"
+                    : isEventCategory
+                      ? "Sự kiện lịch sử"
+                      : "Nhân vật lịch sử"
+            } • Ngày ${pad(eventDay)}/${pad(eventMonth)}`;
+
+            shareTriggerBtn.setAttribute("aria-haspopup", "dialog");
+            shareTriggerBtn.onclick = async () => {
+                const payload = {
+                    badge: shareBadgeText,
+                    title: titleText,
+                    text: occasionText,
+                    url: window.location.href,
+                };
+                if (typeof window.BentoUI?.openShareModal === "function") {
+                    window.BentoUI.openShareModal(payload);
+                    return;
+                }
+                const copyLabel = document.getElementById("detail-copy-label");
+                const copied =
+                    typeof window.BentoUI?.copyTextSafe === "function"
+                        ? await window.BentoUI.copyTextSafe(payload.url)
+                        : await navigator.clipboard
+                              .writeText(payload.url)
+                              .then(() => true)
+                              .catch(() => false);
+                if (copyLabel) {
+                    copyLabel.textContent = copied ? "Đã sao chép!" : "Chia sẻ";
+                    if (copied) {
                         setTimeout(() => {
                             copyLabel.textContent = "Chia sẻ";
                         }, 2000);
-                    } catch (e) {
-                        copyLabel.textContent = "Chia sẻ";
                     }
-                };
-            }
+                }
+            };
         }
 
         document.getElementById("detail-lightbox-close")?.addEventListener("click", closeLightbox);
@@ -1257,6 +1532,10 @@
             if (e.key === "Escape") closeLightbox();
             if (e.key === "ArrowLeft") stepLightbox(-1);
             if (e.key === "ArrowRight") stepLightbox(1);
+        });
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            if (e.detail?.except !== "detail-lightbox") closeLightbox({ restoreFocus: false });
         });
     };
 

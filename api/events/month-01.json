@@ -1,0 +1,320 @@
+[
+    {
+        "id": "chien-thang-bien-gioi-tay-nam-1979",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng chiến tranh bảo vệ biên giới Tây Nam",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 7,
+            "month": 1,
+            "year": 1979,
+            "display": "07/01/1979"
+        },
+        "figure_ids": [],
+        "summary": "Ngày chiến thắng chiến tranh bảo vệ biên giới Tây Nam của Tổ quốc và quân dân Campuchia chiến thắng chế độ diệt chủng Pol Pot. Đây là một mốc son lịch sử, thể hiện tinh thần đoàn kết quốc tế cao cả và ý chí bảo vệ độc lập, toàn vẹn lãnh thổ của dân tộc Việt Nam.",
+        "quote": "Bảo vệ vững chắc độc lập, chủ quyền và toàn vẹn lãnh thổ của Tổ quốc.",
+        "media": {
+            "cover": "calendar-covers/thang-01/chien-thang-bien-gioi-tay-nam",
+            "detail_folder": "events/chien-thang-bien-gioi-tay-nam",
+            "gallery": ["chien-thang-bien-gioi-tay-nam"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày chiến thắng chiến tranh bảo vệ biên giới Tây Nam (07/01/1979).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_tranh_bi%C3%AAn_gi%E1%BB%9Bi_T%C3%A2y_Nam"
+            },
+            {
+                "type": "history",
+                "name": "báo quân đội nhân dân",
+                "url": "https://www.qdnd.vn/tu-lieu-ho-so/van-kien-tu-lieu/ky-niem-45-nam-ngay-chien-thang-chien-tranh-bao-ve-bien-gioi-tay-nam-cua-to-quoc-va-cung-quan-dan-campuchia-chien-thang-che-do-diet-chung-7-1-1979-7-1-2024-trang-su-ve-vang-cua-hai-dan-toc-bai-2-viet-nam-nhan-ai-759293"
+            }
+        ]
+    },
+    {
+        "id": "viet-nam-gia-nhap-wto-2007",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Việt Nam chính thức gia nhập WTO",
+        "tags": ["history", "economy"],
+        "date": {
+            "day": 11,
+            "month": 1,
+            "year": 2007,
+            "display": "11/01/2007"
+        },
+        "figure_ids": [],
+        "summary": "Ngày 11/01/2007, Việt Nam chính thức trở thành thành viên thứ 150 của Tổ chức Thương mại Thế giới (WTO). Đây là một cột mốc lịch sử mang tính bước ngoặt, mở ra kỷ nguyên hội nhập kinh tế quốc tế sâu rộng, tạo đà cho sự phát triển vượt bậc của đất nước.",
+        "quote": "Sẵn sàng vươn ra biển lớn, hội nhập và phát triển cùng thế giới.",
+        "media": {
+            "cover": "calendar-covers/thang-01/viet-nam-gia-nhap-wto-11-01-2007",
+            "detail_folder": "events/viet-nam-gia-nhap-wto-11-01-2007",
+            "gallery": ["viet-nam-gia-nhap-wto"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Việt Nam chính thức trở thành thành viên của WTO (11/01/2007).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Cổng Thông tin Điện tử Chính phủ",
+                "url": "https://baochinhphu.vn/dau-an-tich-cuc-tren-hanh-trinh-doi-moi-va-hoi-nhap-quoc-te-cua-viet-nam-102220110083625022.htm"
+            }
+        ]
+    },
+    {
+        "id": "phong-trao-dong-khoi-ben-tre-1960",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Phong trào Đồng Khởi Bến Tre",
+        "tags": ["history", "revolutionary"],
+        "date": {
+            "day": 17,
+            "month": 1,
+            "year": 1960,
+            "display": "17/01/1960"
+        },
+        "figure_ids": ["nguyen-thi-dinh"],
+        "summary": "Ngày 17/01/1960, phong trào Đồng Khởi bùng nổ tại ba xã Đinh Thủy, Bình Khánh, Phước Hiệp (huyện Mỏ Cày, Bến Tre). Tiếng mỏ Nam Bộ vang lên đã tạo ra bước ngoặt chiến lược, chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công, đồng thời khai sinh ra 'Đội quân tóc dài' huyền thoại.",
+        "quote": "Bến Tre quê hương Đồng Khởi, anh dũng kiên cường, đi đầu diệt Mỹ.",
+        "media": {
+            "cover": "calendar-covers/thang-01/phong-trao-dong-khoi-ben-tre",
+            "detail_folder": "events/phong-trao-dong-khoi-ben-tre",
+            "gallery": ["phong-trao-dong-khoi-ben-tre"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày bùng nổ phong trào Đồng Khởi lịch sử tại Bến Tre (17/01/1960).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Phong_tr%C3%A0o_%C4%90%E1%BB%93ng_kh%E1%BB%9Fi"
+            },
+            {
+                "type": "history",
+                "name": "Báo QĐNDVN",
+                "url": "https://www.qdnd.vn/tu-lieu-ho-so/ngay-nay-nam-xua/ngay-17-1-1960-ngay-ben-tre-dong-khoi-682772"
+            }
+        ]
+    },
+    {
+        "id": "hoi-nghi-paris-ve-viet-nam-1969",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Phiên họp đầu tiên của Hội nghị Paris về Việt Nam",
+        "tags": ["history", "diplomacy"],
+        "date": {
+            "day": 18,
+            "month": 1,
+            "year": 1969,
+            "display": "18/01/1969"
+        },
+        "figure_ids": ["le-duc-tho", "nguyen-thi-binh"],
+        "summary": "Ngày 18/01/1969, phiên họp toàn thể đầu tiên của Hội nghị bốn bên về Việt Nam đã chính thức khai mạc tại Paris (Pháp). Đây là bước khởi đầu cho cuộc đàm phán ngoại giao dài nhất trong lịch sử, mở ra mặt trận đấu trí cam go nhằm buộc đế quốc Mỹ phải chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam.",
+        "quote": "Thực lực là cái chiêng, ngoại giao là cái tiếng. Cái chiêng có to, tiếng mới lớn.",
+        "media": {
+            "cover": "calendar-covers/thang-01/hoi-nghi-paris-ve-viet-nam",
+            "detail_folder": "events/hoi-nghi-paris-ve-viet-nam",
+            "gallery": ["hoi-nghi-paris-ve-viet-nam"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày khai mạc phiên họp 4 bên đầu tiên của Hội nghị Paris về Việt Nam (18/01/1969).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_%C4%91%E1%BB%8Bnh_Paris_1973"
+            },
+            {
+                "type": "history",
+                "name": "Cục Thông tin và Truyền thông Chính phủ",
+                "url": "https://chinhphu.vn/giai-doan-1955-1975-xay-dung-cnxh-va-dau-tranh-thong-nhat-dat-nuoc/5-hoi-nghi-pari-ve-viet-nam-cuoc-dam-phan-hoa-binh-gay-go-nhat-the-ky-xx-10001595"
+            }
+        ]
+    },
+    {
+        "id": "phong-ham-dai-tuong-vo-nguyen-giap-1948",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Sự kiện thụ phong Đại tướng Võ Nguyên Giáp",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 20,
+            "month": 1,
+            "year": 1948,
+            "display": "20/01/1948"
+        },
+        "figure_ids": ["ho-chi-minh", "vo-nguyen-giap"],
+        "summary": "Ngày 20/01/1948, Chủ tịch Hồ Chí Minh ký Sắc lệnh số 110-SL chính thức phong quân hàm Đại tướng cho đồng chí Võ Nguyên Giáp. Sự kiện này đánh dấu bước trưởng thành vượt bậc của Quân đội nhân dân Việt Nam, đưa ông trở thành vị Đại tướng đầu tiên và là huyền thoại quân sự của dân tộc.",
+        "quote": "Thần tốc, thần tốc hơn nữa, táo bạo, táo bạo hơn nữa, tranh thủ từng phút, từng giờ, xốc tới mặt trận, giải phóng miền Nam. Quyết chiến và toàn thắng.",
+        "media": {
+            "cover": "calendar-covers/thang-01/su-kien-phong-ham-dai-tuong-vo-nguyen-giap",
+            "detail_folder": "events/su-kien-phong-ham-dai-tuong-vo-nguyen-giap",
+            "gallery": ["su-kien-phong-ham-dai-tuong-vo-nguyen-giap"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Bác Hồ phong hàm Đại tướng đầu tiên của Quân đội nhân dân Việt Nam (20/01/1948).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Sắc lệnh 110-SL (1948)",
+                "url": "https://vi.wikisource.org/wiki/S%E1%BA%AFc_l%E1%BB%87nh_110-SL_(1948)"
+            }
+        ]
+    },
+    {
+        "id": "chien-dich-igloo-white-1968",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến dịch Igloo White",
+        "tags": ["history", "military", "science"],
+        "date": {
+            "day": 22,
+            "month": 1,
+            "year": 1968,
+            "display": "22/01/1968"
+        },
+        "figure_ids": [],
+        "summary": "Hoạt động chiến tranh điện tử quy mô lớn của quân đội Hoa Kỳ (1968–1973) trong Chiến tranh Việt Nam, triển khai hàng chục nghìn cảm biến địa chấn và âm thanh (thường gọi là 'cây nhiệt đới'), máy bay chuyển tiếp tín hiệu và hệ thống máy tính IBM tại trung tâm cảnh giới nhằm ngăn chặn tuyến chi viện trên đường mòn Hồ Chí Minh. Dù tiêu tốn hàng tỷ USD, hệ thống này nhanh chóng bị lực lượng khoa học kỹ thuật và Bộ đội Trường Sơn hóa giải, đánh lừa và làm phá sản về mặt chiến lược.",
+        "quote": "Không quân Mỹ đang phải gánh chịu những tổn thất to lớn trong cuộc chiến kỳ lạ để giành lấy những thắng lợi nhỏ nhoi... Tôi chưa bao giờ thất vọng như lúc này. — John McConnell, Tham mưu trưởng Không quân Hoa Kỳ",
+        "media": {
+            "cover": "calendar-covers/thang-01/chien-dich-igloo-white",
+            "detail_folder": "events/chien-dich-igloo-white",
+            "gallery": ["chien-dich-igloo-white"],
+            "videos": []
+        },
+        "caption": "22/01/1968: Hoa Kỳ triển khai Chiến dịch Igloo White với hệ thống cảm biến 'cây nhiệt đới' nhưng bị Bộ đội Trường Sơn khắc chế.",
+        "editorial_note": "Bài Wikipedia tiếng Việt về Chiến dịch Igloo White chỉ ghi thời gian chung từ cuối tháng 01/1968 đến tháng 02/1973; mốc cụ thể 22/01/1968 được đối chiếu từ trang '22 tháng 1' (Wikipedia tiếng Việt) và thời điểm triển khai loạt cảm biến đầu tiên trên chiến trường.",
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt - Chiến dịch Igloo White",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Igloo_White"
+            }
+        ]
+    },
+    {
+        "id": "ngay-quoc-te-giao-duc",
+        "type": "event",
+        "scope": "world",
+        "lang": "vi",
+        "title": "Ngày Quốc tế Giáo dục",
+        "tags": ["culture", "education"],
+        "date": {
+            "day": 24,
+            "month": 1,
+            "year": 2018,
+            "display": "24/01/2018"
+        },
+        "figure_ids": [],
+        "summary": "Ngày 24/01 hàng năm được Đại hội đồng Liên Hợp Quốc chọn làm Ngày Quốc tế Giáo dục. Đây là sự kiện toàn cầu nhằm tôn vinh vai trò nền tảng của giáo dục đối với hòa bình và phát triển bền vững, đồng thời khẳng định giáo dục là nhân quyền cơ bản, là lợi ích công cộng và là trách nhiệm chung của toàn nhân loại.",
+        "quote": "Giáo dục là vũ khí mạnh nhất mà người ta có thể sử dụng để thay đổi thế giới.",
+        "media": {
+            "cover": "calendar-covers/thang-01/ngay-quoc-te-giao-duc",
+            "detail_folder": "events/ngay-quoc-te-giao-duc",
+            "gallery": ["ngay-quoc-te-giao-duc"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Quốc tế Giáo dục (International Day of Education).",
+        "editorial_note": "Sự kiện toàn cầu; đặt scope 'world'.",
+        "sources": [
+            {
+                "type": "history",
+                "name": "Liên Hợp Quốc (United Nations)",
+                "url": "https://www.un.org/en/observances/education-day"
+            },
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Ng%C3%A0y_Qu%E1%BB%91c_t%E1%BA%BF_Gi%C3%A1o_d%E1%BB%A5c"
+            }
+        ]
+    },
+    {
+        "id": "quang-trung-dai-pha-quan-thanh-1789",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Vua Quang Trung đại phá quân Thanh",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 29,
+            "month": 1,
+            "year": 1789,
+            "display": "29/01/1789"
+        },
+        "figure_ids": ["quang-trung"],
+        "summary": "Vào ngày 29/01/1789 (tức Mùng 4 Tết Kỷ Dậu), đại quân Tây Sơn dưới sự chỉ huy xuất thần của Hoàng đế Quang Trung đã thần tốc siết chặt vòng vây, phá vỡ các phòng tuyến then chốt của quân Thanh. Cuộc tiến công vũ bão này là tiền đề quyết định dẫn đến đại thắng Ngọc Hồi - Đống Đa, quét sạch 29 vạn quân xâm lược ra khỏi bờ cõi Đại Việt.",
+        "quote": "Bọn Thanh sang dòm ngó nước ta, định lấy làm quận huyện... Các ngươi đều là những kẻ có lương tri lương năng, hãy nên cùng ta đồng tâm hiệp lực để dựng nên công lớn.",
+        "media": {
+            "cover": "calendar-covers/thang-01/quang-trung-dai-pha-quan-thanh",
+            "detail_folder": "events/quang-trung-dai-pha-quan-thanh",
+            "gallery": ["quang-trung-dai-pha-quan-thanh"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm chiến dịch mùa xuân thần tốc của Hoàng đế Quang Trung đại phá quân Thanh (29/01/1789).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Ng%E1%BB%8Dc_H%E1%BB%93i_%E2%80%93_%C4%90%E1%BB%91ng_%C4%90a"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Lời phủ dụ quân sĩ của Vua Quang Trung tại Thọ Xuân (Thanh Hóa)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "tong-tien-cong-mau-than-1968",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Tổng tiến công và nổi dậy Xuân Mậu Thân",
+        "tags": ["history", "military"],
+        "date": {
+            "day": 30,
+            "month": 1,
+            "year": 1968,
+            "display": "30/01/1968"
+        },
+        "figure_ids": ["ho-chi-minh"],
+        "summary": "Đêm 30, rạng sáng 31/01/1968 (tức mùng 1 Tết Mậu Thân), quân và dân miền Nam đồng loạt nổ súng tiến công vào hầu hết các đô thị, căn cứ quân sự của Mỹ và chính quyền Sài Gòn. Trận đánh bất ngờ và táo bạo này đã làm chấn động nước Mỹ, tạo ra bước ngoặt chiến lược buộc đế quốc Mỹ phải xuống thang chiến tranh và ngồi vào bàn đàm phán Paris.",
+        "quote": "Xuân này hơn hẳn mấy xuân qua. Thắng trận tin vui khắp nước nhà. Nam Bắc thi đua đánh giặc Mỹ. Tiến lên! Toàn thắng ắt về ta!",
+        "media": {
+            "cover": "calendar-covers/thang-01/tong-tien-cong-mau-than-1968",
+            "detail_folder": "events/tong-tien-cong-mau-than-1968",
+            "gallery": ["tong-tien-cong-mau-than-1968"],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày mở màn cuộc Tổng tiến công và nổi dậy Xuân Mậu Thân lịch sử (30/01/1968).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_T%E1%BA%BFt_M%E1%BA%ADu_Th%C3%A2n"
+            },
+            {
+                "type": "quote",
+                "name": "Bài thơ chúc Tết Xuân Mậu Thân 1968 của Chủ tịch Hồ Chí Minh",
+                "url": null
+            }
+        ]
+    }
+]

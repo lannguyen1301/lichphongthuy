@@ -23,7 +23,8 @@
     }
 }
 
-html.is-sh-modal-open {
+html.is-sh-modal-open,
+body.is-sh-modal-open {
     overflow: hidden !important;
     overscroll-behavior: none;
 }
@@ -47,11 +48,6 @@ html.is-sh-modal-open {
     &--arrow-right {
         -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E");
         mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E");
-    }
-
-    &--chev-down {
-        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
     }
 
     &--minus {
@@ -115,8 +111,14 @@ html.is-sh-modal-open {
     border-radius: 2.4rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
+    position: relative;
+    z-index: 2;
     box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
     overflow: visible;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
 
     @include abs.screen(sm) {
         border-radius: 2rem;
@@ -271,8 +273,14 @@ html.is-sh-modal-open {
 }
 
 .sh-card {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
     gap: 1.6rem;
     padding: 2.2rem 2.4rem;
     border-radius: 2.2rem;
@@ -381,6 +389,10 @@ html.is-sh-modal-open {
         background-color 0.2s ease,
         box-shadow 0.2s ease;
 
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
+
     &:focus {
         outline: none;
         border-color: var(--primary-color);
@@ -390,31 +402,21 @@ html.is-sh-modal-open {
 }
 
 .sh-birth-mode {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    padding: 0.25rem;
+    padding: 0.28rem;
     border-radius: 1rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.28rem;
+        height: calc(100% - 0.56rem);
+        border-radius: 0.75rem;
+    }
 
     &__btn {
-        height: 2.8rem;
-        padding: 0 1rem;
+        height: 2.9rem;
+        padding: 0 1.05rem;
         border-radius: 0.75rem;
         font-size: 1.18rem;
         font-weight: 800;
-        color: var(--text-muted);
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        transition:
-            background-color 0.18s ease,
-            color 0.18s ease;
-
-        &.is-active {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
     }
 }
 
@@ -427,168 +429,22 @@ html.is-sh-modal-open {
         display: none;
     }
 
+    .bento-picker {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .bento-picker__summary {
+        width: 100%;
+        height: 4.4rem;
+    }
+
     @include abs.screen(sm) {
         gap: 0.6rem;
-    }
-}
 
-.sh-picker {
-    position: relative;
-
-    &__summary {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.4rem;
-        height: 4.4rem;
-        padding: 0 1.15rem;
-        border-radius: 1.3rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        font-size: 1.32rem;
-        font-weight: 800;
-        color: var(--text-color);
-        cursor: pointer;
-        user-select: none;
-        list-style: none;
-        -webkit-tap-highlight-color: transparent;
-
-        &::-webkit-details-marker {
-            display: none;
-        }
-
-        @include abs.screen(sm) {
+        .bento-picker__summary {
             padding: 0 0.85rem;
             font-size: 1.24rem;
-        }
-    }
-
-    &[open] &__summary {
-        border-color: var(--primary-color);
-        background-color: var(--body-bg);
-        color: var(--primary-color);
-    }
-
-    &[open] &__summary .sh-sym--chev-down {
-        transform: rotate(180deg);
-    }
-
-    &__popover {
-        position: absolute;
-        top: calc(100% + 0.7rem);
-        left: 0;
-        z-index: 95;
-        width: 26rem;
-        max-width: calc(100vw - 2.4rem);
-        padding: 1.2rem;
-        border-radius: 1.6rem;
-        background-color: var(--body-bg);
-        border: 1.5px solid var(--border-color);
-        box-shadow: 0 1.4rem 3.4rem var(--shadow-color);
-
-        @include abs.screen(sm) {
-            position: fixed;
-            left: 1.2rem;
-            right: 1.2rem;
-            top: auto;
-            bottom: max(1.2rem, env(safe-area-inset-bottom, 0px));
-            width: auto;
-            max-width: none;
-            z-index: 1250;
-            box-shadow:
-                0 1.6rem 4rem rgba(0, 0, 0, 0.28),
-                0 0 0 100vmax rgba(15, 23, 42, 0.45);
-        }
-    }
-
-    &:last-child &__popover {
-        left: auto;
-        right: 0;
-
-        @include abs.screen(sm) {
-            left: 1.2rem;
-            right: 1.2rem;
-        }
-    }
-
-    &__head {
-        margin-bottom: 0.9rem;
-        padding-bottom: 0.7rem;
-        border-bottom: 1px dashed var(--border-color);
-        font-size: 1.22rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        text-align: center;
-    }
-
-    &__year-nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 0.9rem;
-        padding-bottom: 0.7rem;
-        border-bottom: 1px dashed var(--border-color);
-
-        strong {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--text-color);
-            font-variant-numeric: tabular-nums;
-        }
-    }
-
-    &__step {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 3.2rem;
-        height: 3.2rem;
-        border-radius: 0.9rem;
-        background-color: var(--bg-surface);
-        border: 1px solid var(--border-color);
-        color: var(--text-color);
-        cursor: pointer;
-
-        &:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-    }
-
-    &__cells {
-        display: grid;
-        gap: 0.45rem;
-
-        &--days {
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-        }
-        &--months {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-        &--years {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
-        button {
-            height: 3.5rem;
-            border-radius: 0.9rem;
-            background-color: var(--bg-surface);
-            font-size: 1.26rem;
-            font-weight: 700;
-            color: var(--text-color);
-            cursor: pointer;
-            font-variant-numeric: tabular-nums;
-            -webkit-tap-highlight-color: transparent;
-
-            &:hover {
-                color: var(--primary-color);
-            }
-
-            &.is-selected {
-                background-color: var(--primary-color);
-                color: #ffffff;
-                font-weight: 800;
-            }
         }
     }
 }
@@ -611,30 +467,24 @@ html.is-sh-modal-open {
 }
 
 .sh-gender-seg {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.35rem;
     height: 4.4rem;
     padding: 0.35rem;
     border-radius: 1.3rem;
     background-color: var(--bg-surface);
     border: 1.5px solid var(--border-color);
 
+    .bento-pills__indicator {
+        top: 0.35rem;
+        height: calc(100% - 0.7rem);
+        border-radius: 0.95rem;
+    }
+
     &__btn {
+        height: 100%;
+        padding: 0 0.85rem;
         border-radius: 0.95rem;
         font-size: 1.3rem;
         font-weight: 800;
-        color: var(--text-muted);
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        transition:
-            background-color 0.2s ease,
-            color 0.2s ease;
-
-        &.is-active {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
     }
 }
 
@@ -1342,5 +1192,15 @@ html.is-sh-modal-open {
             color: var(--primary-color);
             font-variant-numeric: tabular-nums;
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sh-page,
+    .sh-page *,
+    .sh-modal,
+    .sh-modal * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

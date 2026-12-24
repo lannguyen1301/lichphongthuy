@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audit Schema v2 — Lịch Phong Thủy</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #f1ede4;
+      --text: #1f2328;
+      --muted: #656d76;
+      --border: #d8d2c5;
+      --accent: #b45309;
+      --accent-soft: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --media: #0369a1;
+      --media-bg: #e0f2fe;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 24px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .stat__label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat__val { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .stat--err .stat__val { color: var(--err); }
+    .stat--warn .stat__val { color: var(--warn); }
+    .stat--media .stat__val { color: var(--media); }
+    .stat--ok .stat__val { color: var(--ok); }
+
+    .toolbar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 14px; position: sticky; top: 8px; z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,.05);
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+    }
+    .chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+    input[type="search"], select {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 8px; padding: 7px 11px; font-size: 13px;
+    }
+    input[type="search"] { min-width: 260px; flex: 1; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .table-wrap {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: var(--surface-2); font-weight: 700; position: sticky; top: 0; }
+    tr:hover td { background: #faf8f3; }
+    code, .mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge--error { background: var(--err-bg); color: var(--err); }
+    .badge--warning { background: var(--warn-bg); color: var(--warn); }
+    .badge--media { background: var(--media-bg); color: var(--media); }
+    .copy-btn {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px;
+      padding: 3px 7px; font-size: 11px; cursor: pointer; margin-left: 6px;
+    }
+    .copy-btn.is-copied { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+    a.link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a.link:hover { text-decoration: underline; }
+    .empty { padding: 32px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Báo cáo Audit Schema v2</h1>
+        <div class="meta">
+          Tags: <b>27</b> · Nhân vật: <b>245</b> · Sự kiện (12 tháng + Quốc tế): <b>166</b> · Xuất lúc: 2026-12-22 19:41:50
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="btn-copy-paths">Copy danh sách path đang lọc</button>
+        <button type="button" class="btn" id="btn-export-csv">Tải CSV đang lọc</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Tổng quan">
+      <div class="stat stat--err"><div class="stat__label">Lỗi nghiêm trọng</div><div class="stat__val">1</div></div>
+      <div class="stat stat--warn"><div class="stat__label">Cảnh báo tag</div><div class="stat__val">0</div></div>
+      <div class="stat stat--media"><div class="stat__label">Thiếu cover</div><div class="stat__val">0</div></div>
+      <div class="stat stat--media"><div class="stat__label">Thiếu gallery</div><div class="stat__val">0</div></div>
+      <div class="stat stat--media"><div class="stat__label">Thiếu video</div><div class="stat__val">0</div></div>
+      <div class="stat stat--ok"><div class="stat__label">Tổng mục cần rà</div><div class="stat__val">1</div></div>
+    </section>
+
+    <div class="toolbar">
+      <div class="filters" id="filters">
+        <button type="button" class="chip is-active" data-filter="all">Tất cả (1)</button>
+        <button type="button" class="chip" data-filter="error">Lỗi (1)</button>
+        <button type="button" class="chip" data-filter="warning">Tag (0)</button>
+        <button type="button" class="chip" data-filter="cover">Cover (0)</button>
+        <button type="button" class="chip" data-filter="gallery">Gallery (0)</button>
+        <button type="button" class="chip" data-filter="video">Video (0)</button>
+      </div>
+      <select id="source-select" aria-label="Lọc theo nguồn">
+        <option value="">Mọi nguồn dữ liệu</option>
+      </select>
+      <input type="search" id="search-input" placeholder="Tìm theo ID, nguồn, loại lỗi, đường dẫn..." />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:92px">Mức</th>
+            <th style="width:180px">Nguồn</th>
+            <th style="width:220px">ID / Xem nhanh</th>
+            <th style="width:140px">Loại</th>
+            <th>Đường dẫn / Chi tiết</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>Không có mục nào khớp bộ lọc hiện tại.</div>
+    </div>
+  </div>
+
+  <script>
+    const RECORDS = [{"severity": "error", "source": "events/month-01.json", "id": "hoi-nghi-paris-ve-viet-nam-1969", "kind": "Sai figure_id", "detail": "Tham chiếu figure_id không tồn tại: 'nguyen-thi-binh'", "path": "nguyen-thi-binh", "detail_url": "./detail.html?type=events&folder=hoi-nghi-paris-ve-viet-nam-1969&id=hoi-nghi-paris-ve-viet-nam-1969&month=01&day=18"}];
+    let activeFilter = "all";
+
+    const rowsEl = document.getElementById("rows");
+    const emptyEl = document.getElementById("empty");
+    const searchEl = document.getElementById("search-input");
+    const sourceEl = document.getElementById("source-select");
+
+    const sources = [...new Set(RECORDS.map(r => r.source))].sort();
+    for (const s of sources) {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      sourceEl.appendChild(opt);
+    }
+
+    const badgeText = (sev) => sev === "error" ? "LỖI" : sev === "warning" ? "TAG" : "MEDIA";
+
+    const getFiltered = () => {
+      const q = searchEl.value.trim().toLowerCase();
+      const src = sourceEl.value;
+      return RECORDS.filter(r => {
+        if (activeFilter === "error" && r.severity !== "error") return false;
+        if (activeFilter === "warning" && r.severity !== "warning") return false;
+        if (activeFilter === "cover" && r.kind !== "Thiếu cover") return false;
+        if (activeFilter === "gallery" && r.kind !== "Thiếu gallery") return false;
+        if (activeFilter === "video" && r.kind !== "Thiếu video") return false;
+        if (src && r.source !== src) return false;
+        if (q) {
+          const hay = `${r.source} ${r.id} ${r.kind} ${r.detail} ${r.path}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    };
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+    const render = () => {
+      const list = getFiltered();
+      emptyEl.hidden = list.length > 0;
+      rowsEl.innerHTML = list.map((r, i) => `
+        <tr>
+          <td><span class="badge badge--${esc(r.severity)}">${badgeText(r.severity)}</span></td>
+          <td class="mono">${esc(r.source)}</td>
+          <td>
+            <div class="mono">${esc(r.id)}</div>
+            ${r.detail_url ? `<a class="link" href="${esc(r.detail_url)}" target="_blank" rel="noopener">Mở detail.html ↗</a>` : ""}
+          </td>
+          <td>${esc(r.kind)}</td>
+          <td>
+            <div>${esc(r.detail)}</div>
+            ${r.path ? `<div><code>${esc(r.path)}</code><button type="button" class="copy-btn" data-copy-idx="${i}">Copy</button></div>` : ""}
+          </td>
+        </tr>
+      `).join("");
+
+      rowsEl.querySelectorAll("[data-copy-idx]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = list[Number(btn.dataset.copyIdx)];
+          if (!item?.path) return;
+          try {
+            await navigator.clipboard.writeText(item.path);
+            btn.textContent = "Đã copy";
+            btn.classList.add("is-copied");
+            setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("is-copied"); }, 1400);
+          } catch {}
+        });
+      });
+    };
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-filter]");
+      if (!chip) return;
+      activeFilter = chip.dataset.filter;
+      document.querySelectorAll("#filters .chip").forEach(c => c.classList.toggle("is-active", c === chip));
+      render();
+    });
+    sourceEl.addEventListener("change", render);
+    searchEl.addEventListener("input", render);
+
+    document.getElementById("btn-copy-paths").addEventListener("click", async (e) => {
+      const paths = [...new Set(getFiltered().map(r => r.path).filter(Boolean))];
+      if (!paths.length) return;
+      await navigator.clipboard.writeText(paths.join("\n"));
+      const btn = e.currentTarget;
+      const old = btn.textContent;
+      btn.textContent = `Đã copy ${paths.length} path`;
+      setTimeout(() => btn.textContent = old, 1600);
+    });
+
+    document.getElementById("btn-export-csv").addEventListener("click", () => {
+      const list = getFiltered();
+      const header = ["severity", "source", "id", "kind", "detail", "path", "detail_url"];
+      const csvRows = [header.join(",")];
+      for (const r of list) {
+        csvRows.push(header.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","));
+      }
+      const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "audit-schema-v2.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    render();
+  </script>
+</body>
+</html>

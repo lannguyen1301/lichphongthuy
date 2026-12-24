@@ -5,15 +5,20 @@
     padding-bottom: abs.$gap-section-default;
     overflow-x: clip;
 
-    // 1. Thanh điều hướng đầu trang (Back + Breadcrumb + Prev/Next)
+    // 1. Thanh điều hướng đầu trang (Back + Breadcrumb + Prev/Next + Chia sẻ)
     &__top-bar {
         @extend %bentoCard;
         @extend %flexBetween;
         flex-wrap: wrap;
-        gap: 1.4rem;
+        gap: 1.2rem 1.4rem;
         margin-bottom: 2.2rem;
         padding: 1.4rem 1.8rem;
         border-radius: 2rem;
+
+        @media (max-width: 1199.98px) {
+            gap: 1.1rem;
+            padding: 1.4rem 1.6rem;
+        }
 
         @include abs.screen(md) {
             display: grid;
@@ -30,19 +35,42 @@
     &__badges {
         @extend %flexItemCenter;
         flex-wrap: wrap;
-        gap: 1rem;
+        gap: 0.9rem;
     }
 
-    &__top-left,
-    &__top-right {
+    &__top-left {
+        @media (max-width: 1199.98px) {
+            width: 100%;
+            justify-content: space-between;
+        }
+
         @include abs.screen(md) {
             display: contents;
+            width: auto;
+        }
+    }
+
+    &__top-right {
+        @media (max-width: 1199.98px) {
+            width: 100%;
+            justify-content: flex-start;
+            padding-top: 1.1rem;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        @include abs.screen(md) {
+            display: contents;
+            width: auto;
+            padding-top: 0;
+            border-top: 0;
         }
     }
 
     &__back-btn,
     &__step-btn,
     &__share-btn {
+        @extend %inlineFlexCenter;
+        gap: 0.7rem;
         height: 4rem;
         padding: 0 1.6rem;
         background-color: var(--bg-surface);
@@ -51,6 +79,7 @@
         font-size: 1.35rem;
         font-weight: 700;
         color: var(--text-color);
+        white-space: nowrap;
 
         &:hover {
             border-color: var(--primary-color);
@@ -63,6 +92,14 @@
         background-color: var(--primary-color);
         border-color: var(--primary-color);
         color: #ffffff;
+
+        .ui-ico {
+            font-size: 1.55rem;
+        }
+
+        @media (max-width: 1199.98px) {
+            margin-left: auto;
+        }
 
         &:hover {
             background-color: var(--primary-hover);
@@ -83,6 +120,7 @@
         padding: 0 1.4rem;
         font-size: 1.3rem;
         font-weight: 700;
+        white-space: nowrap;
     }
 
     &__cat-pill {
@@ -110,6 +148,7 @@
             grid-column: 2 / 4;
             grid-row: 1;
             justify-self: end;
+            margin-left: 0;
             height: 3.8rem;
             padding: 0 1.4rem;
             font-size: 1.28rem;
@@ -308,6 +347,28 @@
         font-weight: 800;
         line-height: 1.2;
         color: var(--text-color);
+    }
+
+    &__tags {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 0.2rem;
+
+        &[hidden] {
+            display: none;
+        }
+    }
+
+    &__tag-item {
+        @extend %pillBadge;
+        padding: 0.45rem 1.2rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        @extend %transTheme;
     }
 
     &__quote-box {
@@ -564,6 +625,201 @@
             background-color: var(--primary-soft-bg, var(--bg-surface));
             border-color: var(--primary-color);
         }
+    }
+}
+
+// 3.1. Dòng thời gian các mốc sự kiện nổi bật (Schema v2: milestones)
+.detail-milestones {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding: 2.2rem;
+    border-radius: 2.2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__count {
+        @extend %pillBadge;
+        padding: 0.45rem 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__list {
+        @extend %flexColumn;
+        gap: 1rem;
+    }
+
+    &__item {
+        @extend %flexItemCenter;
+        align-items: flex-start;
+        gap: 1.4rem;
+        padding: 1.4rem 1.6rem;
+        border-radius: 1.6rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            gap: 0.8rem;
+            padding: 1.2rem;
+        }
+
+        &:hover,
+        &.is-active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+            transform: translateY(-2px);
+        }
+
+        &.is-active {
+            background-color: var(--primary-soft-bg, var(--body-bg));
+        }
+    }
+
+    &__date {
+        @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        min-width: 9.6rem;
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-size: 1.25rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        @extend %transTheme;
+    }
+
+    &__content {
+        @extend %flexColumn;
+        gap: 0.4rem;
+        min-width: 0;
+    }
+
+    &__item-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--text-color);
+    }
+
+    &__item-desc {
+        font-size: 1.35rem;
+        line-height: 1.55;
+        color: var(--text-muted);
+    }
+}
+
+// 3.2. Liên kết 2 chiều Nhân vật <-> Sự kiện (Schema v2: figure_ids)
+.detail-relations {
+    @extend %bentoSubCard;
+    @extend %flexColumn;
+    gap: 1.6rem;
+    padding: 2.2rem;
+    border-radius: 2.2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem;
+        border-radius: 1.8rem;
+    }
+
+    &__head {
+        @extend %flexBetween;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__count {
+        @extend %pillBadge;
+        padding: 0.45rem 1.2rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--primary-color);
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__card {
+        @extend %flexColumn;
+        gap: 0.65rem;
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        color: var(--text-color);
+        @extend %transInteractive;
+
+        &:hover {
+            border-color: var(--primary-color);
+            box-shadow: 0 0.6rem 1.6rem var(--shadow-color);
+            transform: translateY(-2px);
+
+            .detail-relations__name {
+                color: var(--primary-color);
+            }
+        }
+    }
+
+    &__badge {
+        @extend %pillBadge;
+        align-self: flex-start;
+        padding: 0.3rem 0.9rem;
+        background-color: var(--primary-soft-bg, var(--bg-surface));
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__name {
+        font-size: 1.5rem;
+        font-weight: 800;
+        line-height: 1.35;
+        color: var(--text-color);
+        @extend %transTheme;
+    }
+
+    &__desc {
+        font-size: 1.3rem;
+        line-height: 1.5;
+        color: var(--text-muted);
+        @extend %textClamp2;
     }
 }
 
@@ -1282,6 +1538,18 @@
                 color: var(--primary-hover);
             }
         }
+
+        &--note {
+            font-size: 1.35rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+
+            em {
+                font-style: normal;
+                font-weight: 700;
+                color: var(--text-color);
+            }
+        }
     }
 }
 
@@ -1435,11 +1703,21 @@
 }
 
 // 5. Hộp thoại Lightbox phóng to ảnh tư liệu
+html.is-detail-lightbox-open,
+body.is-detail-lightbox-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
 .detail-lightbox {
     @extend %fixedCover;
     @extend %flexCenter;
     z-index: 1200;
     padding: 2.4rem;
+
+    &[hidden] {
+        display: none;
+    }
 
     &__backdrop {
         @extend %absCover;
@@ -1549,6 +1827,47 @@
         &--float,
         &--sun {
             animation: none;
+        }
+    }
+}
+
+// 3d. Lời ngỏ miễn trừ & bản quyền tư liệu (detail.html)
+.detail-disclaimer {
+    @extend %flexColumn;
+    gap: 0.9rem;
+    padding: 2rem 2.2rem;
+    background-color: var(--primary-soft-bg, var(--bg-surface));
+    border: 1px dashed var(--primary-color);
+    border-radius: 2rem;
+
+    @include abs.screen(sm) {
+        padding: 1.6rem;
+        border-radius: 1.6rem;
+    }
+
+    &__title {
+        @extend %flexItemCenter;
+        gap: 0.7rem;
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    &__text {
+        font-size: 1.4rem;
+        line-height: 1.65;
+        color: var(--text-color);
+    }
+
+    &__link {
+        font-weight: 700;
+        color: var(--primary-color);
+        text-decoration: underline;
+        text-underline-offset: 0.3rem;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--primary-hover);
         }
     }
 }

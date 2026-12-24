@@ -1,8 +1,8 @@
 // assets/js/header.js
 // Chuyên trách Header: Sticky & Smart Auto-Hide Mobile, Đồng hồ + Vòng sáng dạ quang 60s,
 // Thời tiết Open-Meteo (chống race condition, Reverse Geocoding 2 tầng, Popover, tìm toàn cầu, Micro-toast),
-// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load 6 kho dữ liệu),
-// Điều phối Overlay Backdrop + Khóa cuộn nền + Đóng chéo với Sidebar & Dropdown Ngôn ngữ / Theme Ngũ hành
+// Tìm kiếm nhanh Ctrl + K (Singleton chống trùng ID, tìm sâu lazy-load 8 kho dữ liệu),
+// Điều phối Overlay Backdrop + Khóa cuộn nền trên html + Đóng chéo với Sidebar & Dropdown Ngôn ngữ / Theme Ngũ hành
 (() => {
     const THEME_STORAGE_KEY = "feng_shui_theme";
     const WX_CITY_KEY = "feng_shui_weather_city";
@@ -782,7 +782,6 @@
             fetchWeatherForCity(customCity, { forceRefresh: true, allowToast: false });
         });
 
-        // Giữ popover thời tiết luôn mở khi thao tác bên trong (Làm mới, Vị trí tôi, đổi thành phố...)
         document.getElementById("header-weather-popover")?.addEventListener("click", (e) => {
             e.stopPropagation();
         });
@@ -911,7 +910,7 @@
         }
     };
 
-    // ==================== 4. TÌM KIẾM NHANH (CTRL + K — SINGLETON + TÌM SÂU 6 KHO DỮ LIỆU) ====================
+    // ==================== 4. TÌM KIẾM NHANH (CTRL + K — SINGLETON + TÌM SÂU 8 KHO DỮ LIỆU) ====================
     const DEEP_SEARCH_CONFIG = {
         holidaysVnUrl: "./api/holidays/vietnam.json",
         holidaysBudUrl: "./api/holidays/buddhism.json",
@@ -939,18 +938,25 @@
             detailPage: "./phitinh-detail.html",
             paramKey: "star",
         },
+        vankhan: {
+            url: "./api/vankhan-data.json",
+            detailPage: "./vankhan-detail.html",
+            paramKey: "slug",
+        },
     };
 
     let deepIchingItems = [];
     let deepTarotItems = [];
     let deepNumerologyItems = [];
+    let deepPhiTinhItems = [];
+    let deepVanKhanItems = [];
     let deepHistoryItems = [];
     let deepHistoryByDay = new Map();
 
     const extractCollection = (payload) => {
         if (Array.isArray(payload)) return payload;
         if (!payload || typeof payload !== "object") return [];
-        for (const key of ["cards", "items", "data", "hexagrams", "list", "results"]) {
+        for (const key of ["cards", "items", "data", "hexagrams", "stars", "list", "results"]) {
             if (Array.isArray(payload[key])) return payload[key];
         }
         const vals = Object.values(payload);
@@ -1001,8 +1007,9 @@
     };
 
     const STATIC_SEARCH_ITEMS = [
+        // 1. Nhóm Lịch & Trạch Nhật
         {
-            group: "Trang & Công cụ",
+            group: "Lịch & Trạch Nhật",
             title: "Lịch Tháng Vạn Niên",
             sub: "Xem lịch Âm – Dương theo tháng, ngày Hoàng Đạo & sự kiện",
             badge: "Trang chủ",
@@ -1010,7 +1017,24 @@
             keywords: "lich thang trang chu am lich duong lich van nien",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Lịch & Trạch Nhật",
+            title: "Lịch Dụng Sự & Chọn Ngày Tốt",
+            sub: "Quét 30–90 ngày tốt hợp tuổi: Khai trương, Cưới hỏi, Động thổ, Nhập trạch, Mua xe",
+            badge: "Ngày tốt",
+            href: "./dungsu.html",
+            keywords:
+                "lich dung su chon ngay tot trach nhat khai truong cuoi hoi dong tho nhap trach mua xe xuat hanh ky hop dong tam nuong nguyet ky sat chu",
+        },
+        {
+            group: "Lịch & Trạch Nhật",
+            title: "Bấm Đốt Tính Trùng Tang (Hiếu Sự)",
+            sub: "Tính 4 cung Tuổi – Tháng – Ngày – Giờ mất (Nhập Mộ, Thiên Di, Trùng Tang)",
+            badge: "Hiếu sự",
+            href: "./dungsu.html#trungtang",
+            keywords: "trung tang nhap mo thien di hieu su an tang cai tang",
+        },
+        {
+            group: "Lịch & Trạch Nhật",
             title: "Chi Tiết Ngày Hôm Nay",
             sub: "Hướng xuất hành, 12 canh giờ, 28 Tú, Khổng Minh Lục Diệu",
             badge: "Lịch ngày",
@@ -1018,15 +1042,15 @@
             keywords: "lich ngay chi tiet ngay hom nay huong xuat hanh luc dieu nhi thap bat tu",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Lịch & Trạch Nhật",
             title: "Lịch Tuần Phong Thủy",
             sub: "Chọn ngày vàng theo việc, biểu đồ nhịp cát khí 7 ngày & nhắc việc",
             badge: "Lịch tuần",
             href: "./week.html",
-            keywords: "lich tuan 7 ngay chon ngay vang khai truong ky ket nhac viec",
+            keywords: "lich tuan 7 ngay chon ngay vang nhac viec",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Lịch & Trạch Nhật",
             title: "Lịch Năm (12 Tháng & 24 Tiết Khí)",
             sub: "Tổng quan vận niên, bộ lọc lễ Tết, Mùng 1 & Rằm cả năm",
             badge: "Lịch năm",
@@ -1034,7 +1058,7 @@
             keywords: "lich nam 12 thang van nien nghi le dai 24 tiet khi",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Lịch & Trạch Nhật",
             title: "Sự Kiện & Lễ Tết Trong Năm",
             sub: "Đồng hồ đếm ngược lễ Tết, lịch nghỉ lễ, mẹo ghép phép & lời chúc",
             badge: "Lễ Tết",
@@ -1042,23 +1066,87 @@
             keywords: "su kien le tet dem nguoc nghi le ghep phep tet nguyen dan gio to trung thu vu lan",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Lịch & Trạch Nhật",
             title: "Đồng Hồ 12 Canh Giờ & Giờ Quốc Tế",
             sub: "Tra cứu giờ Hoàng Đạo / Hắc Đạo, 12 con giáp & 24 thành phố toàn cầu",
             badge: "Canh giờ",
             href: "./clock.html",
             keywords: "dong ho 12 canh gio gio hoang dao gio hac dao ty suu dan mao gio quoc te",
         },
+
+        // 2. Nhóm Mệnh Lý & Phong Thủy
         {
-            group: "Trang & Công cụ",
+            group: "Mệnh Lý & Phong Thủy",
             title: "Lập Lá Số Bát Tự (Tứ Trụ)",
             sub: "Tính Năm – Tháng – Ngày – Giờ, Ngũ Hành, Dụng Thần & 8 Đại Vận",
-            badge: "Huyền học",
+            badge: "Bát Tự",
             href: "./bazi.html",
             keywords: "bat tu tu tru la so ngu hanh dung than menh dai van",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Mệnh Lý & Phong Thủy",
+            title: "Lập Lá Số Tử Vi Nam Phái",
+            sub: "An 12 cung, 14 Chính Tinh, 110 sao & luận giải đại tiểu hạn",
+            badge: "Tử Vi",
+            href: "./tuvi.html",
+            keywords: "tu vi nam phai la so 12 cung chinh tinh tu hoa dai han tieu han",
+        },
+        {
+            group: "Mệnh Lý & Phong Thủy",
+            title: "Xem Tuổi Hợp – Xung (Vợ Chồng, Làm Ăn & Sinh Con)",
+            sub: "Chấm điểm 5 tiêu chí Nạp Âm, Can Chi, Cung Phi & quét năm sinh con hợp cha mẹ",
+            badge: "Hợp tuổi",
+            href: "./xemtuoi.html",
+            keywords: "xem tuoi hop xung vo chong ket hon lam an doi tac chon nam sinh con cung phi",
+        },
+        {
+            group: "Mệnh Lý & Phong Thủy",
+            title: "Huyền Không Phi Tinh Vận 9",
+            sub: "Tinh bàn Niên – Nguyệt – Nhật & Trạch Bàn 24 Sơn Hướng Cửu Tử",
+            badge: "Phi Tinh",
+            href: "./phitinh.html",
+            keywords: "huyen khong phi tinh van 9 cuu tinh trach ban 24 son cuu tu bat bach",
+        },
+        {
+            group: "Mệnh Lý & Phong Thủy",
+            title: "Xem Hướng Nhà & La Bàn Bát Trạch",
+            sub: "Tính Đông / Tây Tứ Mệnh, xoay la bàn 8 hướng Sinh Khí – Thiên Y & bố trí 6 phòng",
+            badge: "Bát Trạch",
+            href: "./battrach.html",
+            keywords:
+                "bat trach huong nha la ban dong tu menh tay tu menh sinh khi thien y dien nien phuc vi huong bep ban tho",
+        },
+
+        // 3. Nhóm Vận Hạn & Nghi Lễ
+        {
+            group: "Vận Hạn & Nghi Lễ",
+            title: "Bảng Sao Hạn Gia Đình (Cửu Diệu & Bát Hạn)",
+            sub: "Tính tuổi mụ chuẩn Âm lịch, sao chiếu mệnh, Tam Tai, Kim Lâu, Hoang Ốc & xuất PDF/Word",
+            badge: "Sao Hạn",
+            href: "./saohan.html",
+            keywords: "sao han cuu dieu la hau ke do thai bach moc duc tam tai kim lau hoang oc cung sao giai han",
+        },
+        {
+            group: "Vận Hạn & Nghi Lễ",
+            title: "Xem Tuổi Xông Đất Đầu Năm",
+            sub: "Top 10 tuổi xông nhà Đại Cát, chấm trực tiếp người thân & giờ đẹp sáng Mùng 1 Tết",
+            badge: "Xông Đất",
+            href: "./xongdat.html",
+            keywords: "xong dat xong nha dau nam 2027 dinh mui mung 1 tet hop tuoi gia chu",
+        },
+        {
+            group: "Vận Hạn & Nghi Lễ",
+            title: "Kho Văn Khấn Cổ Truyền Việt Nam",
+            sub: "Mùng 1, Rằm, Thần Tài, Ông Táo, Giao Thừa, Khai Trương, Nhập Trạch, Cúng Sao (tự điền tên)",
+            badge: "Văn Khấn",
+            href: "./vankhan.html",
+            keywords:
+                "van khan bai cung mung 1 ram than tai ong cong ong tao giao thua tat nien khai truong nhap trach dong tho cung sao ngay gio",
+        },
+
+        // 4. Nhóm Tiện Ích Cổ Học
+        {
+            group: "Tiện Ích Cổ Học",
             title: "Gieo Quẻ Kinh Dịch (64 Quẻ)",
             sub: "Gieo 3 đồng xu Lục Hào, Hào Động, Quẻ Biến & tra cứu 64 lá bài",
             badge: "Kinh Dịch",
@@ -1066,7 +1154,7 @@
             keywords: "kinh dich 64 que gieo que luc hao hao dong que bien chu dich",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Tiện Ích Cổ Học",
             title: "Rút Bài Tarot (78 Lá Rider-Waite)",
             sub: "Tráo quạt 9 lá, lật 3D Xuôi/Ngược & tra cứu trọn bộ 78 lá",
             badge: "Tarot",
@@ -1074,7 +1162,7 @@
             keywords: "tarot rut bai 78 la rider waite bo an chinh an phu",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Tiện Ích Cổ Học",
             title: "Thần Số Học Pythagoras (60 Lá)",
             sub: "Con số Chủ Đạo, Biểu đồ 3x3, 8 Mũi tên & Lịch năng lượng ngày",
             badge: "Thần số học",
@@ -1082,7 +1170,7 @@
             keywords: "than so hoc pythagoras so chu dao duong doi bieu do ngay sinh 60 la",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Tiện Ích Cổ Học",
             title: "12 Cung Hoàng Đạo (Horoscope)",
             sub: "Tra cứu cung theo ngày sinh, nguyên tố, hành tinh & vận trình hôm nay",
             badge: "Hoàng đạo",
@@ -1090,7 +1178,7 @@
             keywords: "cung hoang dao horoscope chiem tinh 12 cung ma ket bach duong kim nguu",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Tiện Ích Cổ Học",
             title: "Từ Điển Cổ Học & Nạp Âm",
             sub: "Tra cứu 60 Hoa Giáp, Nạp Âm Ngũ Hành, Bát Quái & thuật ngữ phong thủy",
             badge: "Từ điển",
@@ -1098,7 +1186,7 @@
             keywords: "tu dien co hoc nap am hoa giap bat quai phong thuy ngu hanh",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Tiện Ích Cổ Học",
             title: "Tính Khoảng Cách & Đếm Ngày Công",
             sub: "Đếm số ngày giữa 2 mốc, cộng/trừ ngày & tính ngày công hành chính VN",
             badge: "Tiện ích",
@@ -1106,13 +1194,15 @@
             keywords: "dem ngay khoang cach cong ngay tinh thoi gian ngay cong van phong",
         },
         {
-            group: "Trang & Công cụ",
+            group: "Tiện Ích Cổ Học",
             title: "Biểu Đồ Nhịp Sinh Học (Biorhythm)",
             sub: "Dự báo chu kỳ Thể chất, Cảm xúc & Trí tuệ trong 30 ngày tới",
             badge: "Tiện ích",
             href: "./utilities.html#biorhythm",
             keywords: "nhip sinh hoc biorhythm the chat cam xuc tri tue chu ky",
         },
+
+        // 5. Hành động nhanh
         {
             group: "Hành động nhanh",
             title: "Đổi Ngày Âm ⇄ Dương Nhanh",
@@ -1167,7 +1257,6 @@
         return [];
     };
 
-    // Nạp kho Lịch sử (ưu tiên dùng lại HistoryEngine trên index/day/detail; tự lazy-load trên các trang khác)
     const buildHistorySearchHrefFallback = (entry, viewDay, viewMonth, occasionType, coverMonth) => {
         const rawSlug = String(entry?.image_slug || entry?.slug || "");
         const cleanSlug = rawSlug
@@ -1219,7 +1308,6 @@
             if (!bucket.some((it) => it.href === record.href)) bucket.push(record);
         };
 
-        // Nhánh 1: Trang đã có HistoryEngine -> tái sử dụng 100% cache RAM & logic ưu tiên 3 bậc
         if (window.HistoryEngine) {
             const HE = window.HistoryEngine;
             await HE.hydrateAllMonthsInBackground().catch(() => {});
@@ -1271,7 +1359,6 @@
             return { primaryItems, byDayMap };
         }
 
-        // Nhánh 2: Trang không nhúng HistoryEngine -> tự lazy-load 12 tháng + world-events.json
         const [monthResults, worldRaw] = await Promise.all([
             Promise.all(
                 Array.from({ length: 12 }, (_, idx) => {
@@ -1504,7 +1591,54 @@
             })
             .filter(Boolean);
 
-    // Tải lười (lazy-load) toàn bộ 6 kho dữ liệu ở lần đầu bấm Ctrl + K
+    const normalizePhiTinhRecords = (rawList) =>
+        extractCollection(rawList)
+            .map((raw, idx) => {
+                if (!raw || typeof raw !== "object") return null;
+                const num = raw.star ?? raw.number ?? raw.id ?? idx + 1;
+                const title = pickLocalizedText(raw.name) || raw.title || raw.ten_sao || "";
+                if (!title) return null;
+
+                const elem = pickLocalizedText(raw.element) || raw.ngu_hanh || "";
+                const nature = pickLocalizedText(raw.nature) || raw.tinh_chat || "";
+                const keywords = joinKeywordList(raw.keywords, raw.tu_khoa);
+                const summary = pickLocalizedText(raw.summary) || raw.mo_ta || raw.meaning || "";
+
+                return {
+                    group: "Huyền Không Phi Tinh (9 Sao)",
+                    title: title.includes(String(num)) ? title : `Cửu Tinh số ${num} • ${title}`,
+                    sub:
+                        [elem, nature, summary || keywords].filter(Boolean).join(" • ") ||
+                        "Xem ý nghĩa, kích hoạt & hóa giải Vận 9",
+                    badge: "Phi Tinh",
+                    href: `${DEEP_SEARCH_CONFIG.phitinh.detailPage}?star=${encodeURIComponent(String(num))}`,
+                    searchKey: normalizeText(
+                        `phi tinh cuu tinh sao ${num} ${title} ${elem} ${nature} ${keywords} ${summary}`,
+                    ),
+                };
+            })
+            .filter(Boolean);
+
+    const normalizeVanKhanRecords = (rawList) =>
+        extractCollection(rawList)
+            .map((raw) => {
+                if (!raw || typeof raw !== "object" || !raw.title || !raw.slug) return null;
+                return {
+                    group: "Kho Văn Khấn Cổ Truyền",
+                    title: raw.title,
+                    sub: raw.occasion
+                        ? `${raw.occasion} — ${raw.shortDesc || ""}`
+                        : raw.shortDesc || "Đọc bài văn khấn tự điền tên tín chủ & checklist sắm lễ",
+                    badge: raw.categoryLabel || "Văn khấn",
+                    href: `${DEEP_SEARCH_CONFIG.vankhan.detailPage}?slug=${encodeURIComponent(raw.slug)}`,
+                    searchKey: normalizeText(
+                        `van khan bai cung ${raw.title} ${raw.categoryLabel || ""} ${raw.occasion || ""} ${raw.shortDesc || ""}`,
+                    ),
+                };
+            })
+            .filter(Boolean);
+
+    // Tải lười (lazy-load) toàn bộ 8 kho dữ liệu ở lần đầu bấm Ctrl + K
     const ensureDeepSearchIndexLoaded = () => {
         if (deepSearchLoaded) return Promise.resolve();
         if (deepSearchPromise) return deepSearchPromise;
@@ -1516,72 +1650,88 @@
             fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.iching.url, 4500).catch(() => []),
             loadTarotSource().catch(() => []),
             fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.numerology.url, 4500).catch(() => []),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.phitinh.url, 4500).catch(() => []),
+            fetchJsonWithTimeout(DEEP_SEARCH_CONFIG.vankhan.url, 4500).catch(() => []),
             loadHistorySearchIndex().catch(() => ({ primaryItems: [], byDayMap: new Map() })),
         ])
-            .then(([vnHolidays, budHolidays, cities, ichingRaw, tarotRaw, numerologyRaw, historyBundle]) => {
-                const seenSlugs = new Set();
-                const allHolidays = [...extractCollection(vnHolidays), ...extractCollection(budHolidays)];
+            .then(
+                ([
+                    vnHolidays,
+                    budHolidays,
+                    cities,
+                    ichingRaw,
+                    tarotRaw,
+                    numerologyRaw,
+                    phitinhRaw,
+                    vankhanRaw,
+                    historyBundle,
+                ]) => {
+                    const seenSlugs = new Set();
+                    const allHolidays = [...extractCollection(vnHolidays), ...extractCollection(budHolidays)];
 
-                deepHolidayItems = [];
-                allHolidays.forEach((raw) => {
-                    if (!raw || typeof raw !== "object") return;
-                    const title = raw.name?.vi || raw.short_label || "";
-                    if (!title) return;
-                    const slug = raw.slug || toSlug(title);
-                    if (!slug || seenSlugs.has(slug)) return;
-                    seenSlugs.add(slug);
+                    deepHolidayItems = [];
+                    allHolidays.forEach((raw) => {
+                        if (!raw || typeof raw !== "object") return;
+                        const title = raw.name?.vi || raw.short_label || "";
+                        if (!title) return;
+                        const slug = raw.slug || toSlug(title);
+                        if (!slug || seenSlugs.has(slug)) return;
+                        seenSlugs.add(slug);
 
-                    const calTag =
-                        raw.tradition === "buddhism"
-                            ? "Phật giáo"
-                            : raw.calendar_type === "lunar"
-                              ? "Lễ Âm lịch"
-                              : raw.is_day_off
-                                ? "Nghỉ lễ"
-                                : "Lễ Dương lịch";
-                    const dateHint =
-                        raw.day && raw.month
-                            ? `${pad(raw.day)}/${pad(raw.month)} ${raw.calendar_type === "lunar" ? "ÂL" : "DL"}`
-                            : "";
-                    const summary = raw.summary || `Xem đếm ngược, phong tục và lời chúc cho ${title}`;
+                        const calTag =
+                            raw.tradition === "buddhism"
+                                ? "Phật giáo"
+                                : raw.calendar_type === "lunar"
+                                  ? "Lễ Âm lịch"
+                                  : raw.is_day_off
+                                    ? "Nghỉ lễ"
+                                    : "Lễ Dương lịch";
+                        const dateHint =
+                            raw.day && raw.month
+                                ? `${pad(raw.day)}/${pad(raw.month)} ${raw.calendar_type === "lunar" ? "ÂL" : "DL"}`
+                                : "";
+                        const summary = raw.summary || `Xem đếm ngược, phong tục và lời chúc cho ${title}`;
 
-                    deepHolidayItems.push({
-                        group: "Lễ Tết & Sự kiện",
-                        title,
-                        sub: dateHint ? `${dateHint} — ${summary}` : summary,
-                        badge: calTag,
-                        href: `./festival.html?event=${encodeURIComponent(slug)}`,
-                        searchKey: normalizeText(`${title} ${raw.short_label || ""} ${dateHint} ${summary}`),
+                        deepHolidayItems.push({
+                            group: "Lễ Tết & Sự kiện",
+                            title,
+                            sub: dateHint ? `${dateHint} — ${summary}` : summary,
+                            badge: calTag,
+                            href: `./festival.html?event=${encodeURIComponent(slug)}`,
+                            searchKey: normalizeText(`${title} ${raw.short_label || ""} ${dateHint} ${summary}`),
+                        });
                     });
-                });
 
-                deepCityItems = extractCollection(cities)
-                    .filter((c) => c && c.id && c.name)
-                    .map((c) => ({
-                        group: "Giờ Quốc Tế",
-                        title: `Giờ ${c.name}, ${c.country || ""}`.replace(/,\s*$/, ""),
-                        sub: `${c.region || "Quốc tế"} • Múi giờ ${c.tz || ""} • Xem đồng hồ & 12 canh giờ`,
-                        badge: "Đồng hồ",
-                        href: `./clock.html?city=${encodeURIComponent(c.id)}`,
-                        searchKey: normalizeText(
-                            `${c.name} ${c.country || ""} ${c.region || ""} ${(c.landmarks || []).join(" ")}`,
-                        ),
-                    }));
+                    deepCityItems = extractCollection(cities)
+                        .filter((c) => c && c.id && c.name)
+                        .map((c) => ({
+                            group: "Giờ Quốc Tế",
+                            title: `Giờ ${c.name}, ${c.country || ""}`.replace(/,\s*$/, ""),
+                            sub: `${c.region || "Quốc tế"} • Múi giờ ${c.tz || ""} • Xem đồng hồ & 12 canh giờ`,
+                            badge: "Đồng hồ",
+                            href: `./clock.html?city=${encodeURIComponent(c.id)}`,
+                            searchKey: normalizeText(
+                                `${c.name} ${c.country || ""} ${c.region || ""} ${(c.landmarks || []).join(" ")}`,
+                            ),
+                        }));
 
-                deepIchingItems = normalizeIchingRecords(ichingRaw);
-                deepTarotItems = normalizeTarotRecords(tarotRaw);
-                deepNumerologyItems = normalizeNumerologyRecords(numerologyRaw);
-                deepHistoryItems = historyBundle?.primaryItems || [];
-                deepHistoryByDay = historyBundle?.byDayMap || new Map();
+                    deepIchingItems = normalizeIchingRecords(ichingRaw);
+                    deepTarotItems = normalizeTarotRecords(tarotRaw);
+                    deepNumerologyItems = normalizeNumerologyRecords(numerologyRaw);
+                    deepPhiTinhItems = normalizePhiTinhRecords(phitinhRaw);
+                    deepVanKhanItems = normalizeVanKhanRecords(vankhanRaw);
+                    deepHistoryItems = historyBundle?.primaryItems || [];
+                    deepHistoryByDay = historyBundle?.byDayMap || new Map();
 
-                deepSearchLoaded = true;
+                    deepSearchLoaded = true;
 
-                const modal = document.getElementById("quick-search-modal");
-                const input = modal?.querySelector("#quick-search-input");
-                if (modal && !modal.hidden && input && input.value.trim().length >= 2) {
-                    renderQuickSearchResults(input.value);
-                }
-            })
+                    const modal = document.getElementById("quick-search-modal");
+                    const input = modal?.querySelector("#quick-search-input");
+                    if (modal && !modal.hidden && input && input.value.trim().length >= 2) {
+                        renderQuickSearchResults(input.value);
+                    }
+                },
+            )
             .catch(() => {
                 deepSearchPromise = null;
             });
@@ -1589,12 +1739,13 @@
         return deepSearchPromise;
     };
 
-    // Hàm kiểm tra nhanh trong Console: gõ QuickSearchDebug() sau khi bấm Ctrl + K
     window.QuickSearchDebug = () => ({
         loaded: deepSearchLoaded,
         history: deepHistoryItems.length,
         historyDays: deepHistoryByDay.size,
         holidays: deepHolidayItems.length,
+        vankhan: deepVanKhanItems.length,
+        phitinh: deepPhiTinhItems.length,
         cities: deepCityItems.length,
         iching: deepIchingItems.length,
         tarot: deepTarotItems.length,
@@ -1624,7 +1775,7 @@
                     <div class="quick-search__dialog" role="document">
                         <div class="quick-search__bar">
                             <label for="quick-search-input" id="quick-search-label" class="clock-page__sr-only">
-                                Tìm kiếm nhanh ngày, năm, danh nhân, sự kiện lịch sử, tiết khí, lễ Tết, Kinh Dịch, Tarot và Thần Số Học
+                                Tìm kiếm nhanh ngày tốt, năm, văn khấn, sao hạn, xông đất, bát trạch, danh nhân, Kinh Dịch và Tarot
                             </label>
                             <img
                                 src="./assets/icons/search.svg"
@@ -1636,7 +1787,7 @@
                                 type="search"
                                 id="quick-search-input"
                                 class="quick-search__input"
-                                placeholder="Gõ ngày (16/12), danh nhân, sự kiện, lễ Tết, Kinh Dịch, Tarot, Thần Số Học..."
+                                placeholder="Gõ ngày (21/12), năm (2027), văn khấn, xông đất, sao hạn, bát trạch, Kinh Dịch..."
                                 autocomplete="off"
                                 spellcheck="false"
                             />
@@ -1757,18 +1908,36 @@
         if (yearMatch) {
             const y = Number(yearMatch[1]);
             if (y >= 1900 && y <= 2100) {
-                let yearSub = `Xem toàn bộ 12 tháng, ngày lễ và 24 Tiết khí năm ${y}`;
+                let cc = "";
                 if (window.LunarEngine) {
-                    const cc = `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
-                    yearSub = `Năm ${cc} • Xem 12 tháng, Mùng 1 Tết và 24 Tiết khí`;
+                    cc = `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
                 }
-                dynamic.push({
-                    group: "Nhảy thẳng tới năm",
-                    title: `Mở Lịch Năm ${y}`,
-                    sub: yearSub,
-                    badge: `Năm ${y}`,
-                    href: `./year.html?year=${y}`,
-                });
+                const ccTag = cc ? ` (${cc})` : "";
+                dynamic.push(
+                    {
+                        group: "Nhảy thẳng tới năm",
+                        title: `Mở Lịch Năm ${y}${ccTag}`,
+                        sub: `Xem 12 tháng, Mùng 1 Tết và bảng 24 Tiết khí năm ${y}`,
+                        badge: `Lịch ${y}`,
+                        href: `./year.html?year=${y}`,
+                    },
+                    {
+                        group: "Nhảy thẳng tới năm",
+                        title: `Xem Sao Hạn Gia Đình Năm ${y}${ccTag}`,
+                        sub: `Lập bảng Cửu Diệu, Bát Hạn, Tam Tai & Kim Lâu cho cả nhà năm ${y}`,
+                        badge: "Sao Hạn",
+                        href: `./saohan.html?year=${y}`,
+                    },
+                );
+                if (y >= 2020 && y <= 2060) {
+                    dynamic.push({
+                        group: "Nhảy thẳng tới năm",
+                        title: `Xem Tuổi Xông Đất Năm ${y}${ccTag}`,
+                        sub: `Tìm Top 10 tuổi Đại Cát & giờ Hoàng Đạo mở cửa sáng Mùng 1 Tết ${y}`,
+                        badge: "Xông Đất",
+                        href: `./xongdat.html?year=${y}`,
+                    });
+                }
             }
         }
 
@@ -1789,7 +1958,7 @@
         }
 
         const matchedStatic = !normQ
-            ? STATIC_SEARCH_ITEMS.slice(0, 8)
+            ? STATIC_SEARCH_ITEMS.slice(0, 10)
             : STATIC_SEARCH_ITEMS.filter((it) =>
                   normalizeText(`${it.title} ${it.sub} ${it.keywords || ""}`).includes(normQ),
               );
@@ -1797,6 +1966,8 @@
         let matchedDeep = [];
         if (normQ.length >= 2) {
             matchedDeep = [
+                ...filterTopMatches(deepVanKhanItems, normQ, 4),
+                ...filterTopMatches(deepPhiTinhItems, normQ, 3),
                 ...(!dmy ? filterTopMatches(deepHistoryItems, normQ, 4) : []),
                 ...filterTopMatches(deepHolidayItems, normQ, 4),
                 ...filterTopMatches(deepIchingItems, normQ, 4),
@@ -1806,7 +1977,7 @@
             ];
         }
 
-        return [...dynamic, ...matchedStatic, ...matchedDeep].slice(0, 18);
+        return [...dynamic, ...matchedStatic, ...matchedDeep].slice(0, 20);
     };
 
     const executeSearchItem = (item) => {
@@ -1849,7 +2020,7 @@
         activeSearchIdx = 0;
 
         if (!currentSearchItems.length) {
-            listEl.innerHTML = `<li class="quick-search__empty">Không tìm thấy kết quả khớp "${escapeHtml(query)}". Thử gõ ngày <b>16/12</b>, tên danh nhân (<b>Trần Nhân Tông</b>), <b>Apollo 11</b>, <b>Càn Vi Thiên</b> hoặc <b>The Fool</b>.</li>`;
+            listEl.innerHTML = `<li class="quick-search__empty">Không tìm thấy kết quả khớp "${escapeHtml(query)}". Thử gõ ngày <b>21/12</b>, năm <b>2027</b>, <b>Văn khấn Thần Tài</b>, <b>Xông đất</b>, <b>Bát Trạch</b> hoặc <b>Càn Vi Thiên</b>.</li>`;
             return;
         }
 
@@ -1984,9 +2155,9 @@
             headerBackdrop.classList.toggle("is-active", mobile && headerDropdownOpen && !sidebarOpen);
         }
 
+        // Chỉ khóa cuộn trên html để giữ nguyên position: sticky của .header trên Mobile
         const shouldLockScroll = searchOpen || (mobile && (sidebarOpen || headerDropdownOpen));
         document.documentElement.classList.toggle("is-mobile-overlay-open", shouldLockScroll);
-        document.body.classList.toggle("is-mobile-overlay-open", shouldLockScroll);
 
         if (sidebarOpen || headerDropdownOpen || searchOpen) {
             const header = document.getElementById("header") || document.getElementById("site-header");
@@ -2038,7 +2209,6 @@
             };
         });
 
-        // Chặn nhảy hash #! ở Dropdown Ngôn ngữ & nhường quyền cho i18n nếu có
         langLinks.forEach((link) => {
             if (link.dataset.langBound === "true") return;
             link.dataset.langBound = "true";

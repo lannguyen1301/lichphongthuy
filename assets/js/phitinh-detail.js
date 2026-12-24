@@ -113,6 +113,11 @@
         if (ogTitle) ogTitle.setAttribute("content", title);
         const ogDesc = document.querySelector('meta[property="og:description"]');
         if (ogDesc) ogDesc.setAttribute("content", desc);
+        const starUrl = `https://lichphongthuy.vn/phitinh-detail.html?star=${star.num}`;
+        const canonicalEl = document.querySelector('link[rel="canonical"]');
+        if (canonicalEl) canonicalEl.setAttribute("href", starUrl);
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        if (ogUrl) ogUrl.setAttribute("content", starUrl);
     };
 
     const syncUrl = (starNum, { push = false } = {}) => {
@@ -181,6 +186,100 @@
                 `;
             })
             .join("");
+    };
+
+    const renderDeepAnalysis = (star) => {
+        const topEl = document.getElementById("ptd-deep-top");
+        const aspectsEl = document.getElementById("ptd-aspects-grid");
+
+        if (topEl) {
+            const paragraphs =
+                Array.isArray(star.deepMeaning) && star.deepMeaning.length ? star.deepMeaning : [star.shortDesc];
+
+            topEl.innerHTML = `
+                <article class="ptd-deep-card ptd-deep-card--origin">
+                    <span class="ptd-deep-card__eyebrow">
+                        <span class="pt-ico pt-ico--star-${star.num}" aria-hidden="true"></span>
+                        <span>${escapeHtml(star.astronomicalName || `Cửu Tinh số ${star.num}`)}</span>
+                    </span>
+                    <h3>Bản chất &amp; Chiều sâu biểu tượng</h3>
+                    ${paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+                </article>
+
+                <article class="ptd-deep-card ptd-deep-card--shift">
+                    <span class="ptd-deep-card__eyebrow">
+                        ${sym("sparkle")}
+                        <span>Chuyển dịch Vận 8 – Vận 9 (2024 – 2043)</span>
+                    </span>
+                    <h3>${escapeHtml(star.period9Status)}</h3>
+                    <p>${escapeHtml(star.period9Shift || star.shortDesc)}</p>
+                </article>
+            `;
+        }
+
+        if (aspectsEl && star.aspects) {
+            const order = [
+                { key: "career", badge: "Sự nghiệp", icon: "sparkle" },
+                { key: "wealth", badge: "Tài lộc", icon: "sparkle" },
+                { key: "relationship", badge: "Quan hệ", icon: "info" },
+                { key: "health", badge: "Sức khỏe", icon: "warn" },
+            ];
+
+            aspectsEl.innerHTML = order
+                .map(({ key, badge, icon }) => {
+                    const item = star.aspects[key];
+                    if (!item) return "";
+                    return `
+                        <article class="ptd-aspect-card">
+                            <div class="ptd-aspect-card__head">
+                                <span class="ptd-aspect-card__tag">${sym(icon)}<span>${badge}</span></span>
+                                <h4>${escapeHtml(item.title)}</h4>
+                            </div>
+                            <p class="ptd-aspect-card__summary">${escapeHtml(item.summary)}</p>
+                            <div class="ptd-aspect-card__tip">
+                                <strong>Gợi ý:</strong> ${escapeHtml(item.tip)}
+                            </div>
+                        </article>
+                    `;
+                })
+                .join("");
+        }
+    };
+
+    const renderDecorBento = (star) => {
+        const decorEl = document.getElementById("ptd-decor-grid");
+        if (!decorEl || (!star.spaces && !star.decor)) return;
+
+        const renderChips = (arr, mod = "") =>
+            (arr || []).map((txt) => `<span class="ptd-decor-chip ${mod}">${escapeHtml(txt)}</span>`).join("");
+
+        decorEl.innerHTML = `
+            <article class="ptd-decor-card">
+                <h4>${sym("sparkle")}<span>Không gian phù hợp</span></h4>
+                <div class="ptd-decor-chips">${renderChips(star.spaces?.best, "ptd-decor-chip--good")}</div>
+                <small class="ptd-decor-sub">Nên hạn chế: ${escapeHtml((star.spaces?.avoid || []).join(" • "))}</small>
+            </article>
+
+            <article class="ptd-decor-card">
+                <h4>${sym("info")}<span>Bảng màu &amp; Chất liệu</span></h4>
+                <div class="ptd-decor-chips">${renderChips(star.decor?.colors)}</div>
+                <small class="ptd-decor-sub">Chất liệu hợp: ${escapeHtml((star.decor?.materials || []).join(" • "))}</small>
+            </article>
+
+            <article class="ptd-decor-card">
+                <h4>${sym("sparkle")}<span>Gợi ý bài trí</span></h4>
+                <ul class="ptd-decor-list">
+                    ${(star.decor?.recommended || []).map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
+                </ul>
+            </article>
+
+            <article class="ptd-decor-card ptd-decor-card--avoid">
+                <h4>${sym("warn")}<span>Nên tránh tại phương vị này</span></h4>
+                <ul class="ptd-decor-list">
+                    ${(star.decor?.avoid || []).map((it) => `<li>${escapeHtml(it)}</li>`).join("")}
+                </ul>
+            </article>
+        `;
     };
 
     const renderGuides = (star, homePalace) => {
@@ -331,11 +430,6 @@
             cardImg.alt = `Thẻ bài động ${star.fullName}`;
         }
 
-        if (cardFallback) {
-            cardFallback.src = star.cardSvg;
-            cardFallback.alt = star.fullName;
-        }
-
         // Headline & Desc
         setText("ptd-star-title", `${pad(star.num)}. ${star.fullName}`);
         setText("ptd-star-desc", star.shortDesc);
@@ -375,7 +469,9 @@
         }
 
         renderLivePositions(star);
+        renderDeepAnalysis(star);
         renderGuides(star, homePalace);
+        renderDecorBento(star);
         renderCombinations(star);
 
         // Sao trước / Sao sau
@@ -458,6 +554,7 @@
                     b.classList.toggle("is-active", isAct);
                     b.setAttribute("aria-pressed", String(isAct));
                 });
+                window.BentoUI?.syncPill(document.getElementById("ptd-role-seg"), btn, { animate: true });
                 renderCombinations(getStarByNum(currentStarNum));
             });
         });
@@ -471,6 +568,7 @@
                     b.classList.toggle("is-active", isAct);
                     b.setAttribute("aria-pressed", String(isAct));
                 });
+                window.BentoUI?.syncPill(document.getElementById("ptd-rating-filters"), btn, { animate: true });
                 renderCombinations(getStarByNum(currentStarNum));
             });
         });
@@ -478,7 +576,21 @@
         document.getElementById("ptd-open-lightbox-btn")?.addEventListener("click", openLightbox);
 
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape") closeLightbox();
+            const modal = document.getElementById("ptd-lightbox-modal");
+            if (!modal || modal.hidden) return;
+            if (e.key === "Escape") {
+                closeLightbox();
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                const step = e.key === "ArrowLeft" ? -1 : 1;
+                renderStarDetail(currentStarNum + step, { pushUrl: true, scrollTop: false });
+                const star = getStarByNum(currentStarNum);
+                const frame = document.getElementById("ptd-lightbox-frame");
+                if (star && frame) {
+                    setText("ptd-lightbox-badge", `${pad(star.num)}/09 • ${star.hanzi} • Hành ${star.elementVn}`);
+                    setText("ptd-lightbox-title", star.fullName);
+                    frame.innerHTML = `<img src="${escapeHtml(star.cardSvg)}" alt="Thẻ bài động ${escapeHtml(star.fullName)}" decoding="async" />`;
+                }
+            }
         });
 
         window.addEventListener("ui:close-overlays", (e) => {
@@ -505,6 +617,11 @@
 
         bindEvents();
         renderStarDetail(readStarFromUrl(), { pushUrl: false, scrollTop: false });
+        requestAnimationFrame(() => {
+            window.BentoUI?.initSlidingPills(document);
+            window.BentoUI?.syncPill(document.getElementById("ptd-role-seg"), null, { animate: false });
+            window.BentoUI?.syncPill(document.getElementById("ptd-rating-filters"), null, { animate: false });
+        });
     };
 
     document.addEventListener("DOMContentLoaded", boot);

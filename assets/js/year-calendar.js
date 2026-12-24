@@ -118,6 +118,16 @@
         return `${window.LunarEngine.THIEN_CAN[(y + 6) % 10]} ${window.LunarEngine.DIA_CHI[(y + 8) % 12]}`;
     };
 
+    const getElementFromNapAm = (napAmStr) => {
+        const s = String(napAmStr || "").trim();
+        if (s.endsWith("Kim")) return { key: "metal", name: "Kim" };
+        if (s.endsWith("Mộc")) return { key: "wood", name: "Mộc" };
+        if (s.endsWith("Thủy")) return { key: "water", name: "Thủy" };
+        if (s.endsWith("Hỏa")) return { key: "fire", name: "Hỏa" };
+        if (s.endsWith("Thổ")) return { key: "earth", name: "Thổ" };
+        return { key: "earth", name: "Thổ" };
+    };
+
     const parseYearFromUrl = () => {
         const raw = new URLSearchParams(window.location.search).get("year");
         const num = Number(raw);
@@ -417,8 +427,8 @@
             yearNapAm: midYearInfo.yearNapAm,
             yearChiIdx: midYearInfo.yearChiIdx,
             yearZodiacFile: midYearInfo.yearZodiacFile,
-            yearElementKey: midYearInfo.elementInfo?.key || "water",
-            yearElementName: midYearInfo.elementInfo?.name || "Thủy",
+            yearElementKey: getElementFromNapAm(midYearInfo.yearNapAm).key,
+            yearElementName: getElementFromNapAm(midYearInfo.yearNapAm).name,
             lunarLeapMonthNum,
             tetIso,
             goodDayCount,
@@ -596,7 +606,7 @@
             if (tagsEl) tagsEl.innerHTML = "";
             if (ctaEl) {
                 ctaEl.href = "./sign-in.html";
-                ctaEl.textContent = "Đăng nhập cá nhân hóa →";
+                ctaEl.innerHTML = 'Đăng nhập cá nhân hóa <i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i>';
             }
             return;
         }
@@ -687,7 +697,7 @@
             ctaEl.href = profile.birthdate
                 ? `./bazi.html?date=${encodeURIComponent(profile.birthdate)}${hParam}${gParam}`
                 : "./bazi.html";
-            ctaEl.textContent = "Xem trọn lá số Bát Tự →";
+            ctaEl.innerHTML = 'Xem trọn lá số Bát Tự <i class="ui-ico ui-ico--arrow-right" aria-hidden="true"></i>';
         }
     };
 
@@ -936,6 +946,7 @@
         if (statusEl) {
             statusEl.textContent = `Đang làm nổi bật ${matchCount} ${labelMap[activeSpotlight] || "ngày phù hợp"} trong năm ${activeYear}.`;
         }
+        syncMobileMonthsSpotlight();
     };
 
     // ==================== 5. RENDER TẦNG 4: LỄ – TẾT & BẢNG 24 TIẾT KHÍ DÙNG CHUNG ====================
@@ -953,7 +964,7 @@
         setText("year-holidays-count", `${filtered.length} sự kiện`);
 
         if (!filtered.length) {
-            listEl.innerHTML = `<p class="week-agenda__empty">Không có sự kiện nào thuộc nhóm lọc này.</p>`;
+            listEl.innerHTML = `<p class="year-holidays-list__empty">Không có sự kiện nào thuộc nhóm lọc này.</p>`;
             return;
         }
 
@@ -1141,6 +1152,7 @@
         const yearList = document.getElementById("year-dropdown-list");
 
         yearDropdown?.addEventListener("toggle", () => {
+            yearDropdown.querySelector("summary")?.setAttribute("aria-expanded", String(yearDropdown.open));
             if (yearDropdown.open) {
                 if (yearSearch) yearSearch.value = "";
                 yearGridStart = Math.floor((activeYear - MIN_YEAR) / 12) * 12 + MIN_YEAR;
@@ -1233,8 +1245,24 @@
             { passive: true },
         );
 
-        // Tầng 2: Bộ lọc Spotlight 12 tháng
+        // Helper gắn Sliding Pill dùng chung (BentoUI) cho các cụm bộ lọc Lịch Năm
+        const attachYearSlidingPill = (wrapEl, itemSelector, { small = false } = {}) => {
+            if (!wrapEl) return;
+            wrapEl.classList.add("bento-pills");
+            if (small) wrapEl.classList.add("bento-pills--sm");
+            wrapEl.setAttribute("data-sliding-pill", "");
+            wrapEl.querySelectorAll(itemSelector).forEach((btn) => {
+                btn.classList.add("bento-pills__item");
+            });
+            window.BentoUI?.initSlidingPills(wrapEl.parentElement || document);
+            requestAnimationFrame(() => {
+                window.BentoUI?.syncPill(wrapEl, null, { animate: false });
+            });
+        };
+
+        // Tầng 2: Bộ lọc Spotlight 12 tháng (có Sliding Pill trượt mượt)
         const spotlightWrap = document.getElementById("year-spotlight-filters");
+        attachYearSlidingPill(spotlightWrap, "[data-filter]");
         spotlightWrap?.addEventListener("click", (e) => {
             const pill = e.target.closest("[data-filter]");
             if (!pill) return;
@@ -1244,6 +1272,8 @@
                 p.classList.toggle("is-active", isMatch);
                 p.setAttribute("aria-pressed", String(isMatch));
             });
+            window.BentoUI?.syncPill(spotlightWrap, pill, { animate: true });
+            pill.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
             applySpotlightFilter();
         });
 
@@ -1257,8 +1287,9 @@
             window.BentoPicker?.syncSegmented("year-layout-switch", mode === "quarter" ? 1 : 0);
         });
 
-        // Tầng 4: Lọc tab Ngày lễ & click sự kiện -> cuộn + nháy ô ngày trên lưới 12 tháng
+        // Tầng 4: Lọc tab Ngày lễ (có Sliding Pill trượt mượt) & click sự kiện -> cuộn + nháy ô ngày trên lưới 12 tháng
         const holTabsWrap = document.getElementById("year-holiday-tabs");
+        attachYearSlidingPill(holTabsWrap, "[data-hol-tab]", { small: true });
         holTabsWrap?.addEventListener("click", (e) => {
             const tab = e.target.closest("[data-hol-tab]");
             if (!tab || !currentYearModel) return;
@@ -1268,6 +1299,8 @@
                 t.classList.toggle("is-active", isMatch);
                 t.setAttribute("aria-pressed", String(isMatch));
             });
+            window.BentoUI?.syncPill(holTabsWrap, tab, { animate: true });
+            tab.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
             renderTier4Holidays(currentYearModel);
         });
 

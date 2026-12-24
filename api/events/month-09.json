@@ -1,0 +1,304 @@
+[
+    {
+        "id": "chu-tich-ho-chi-minh-doc-tuyen-ngon-doc-lap-khai-sinh-nuoc-v-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chủ tịch Hồ Chí Minh đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 2,
+            "month": 9,
+            "year": 1945,
+            "display": "02/09/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Mốc son chói lọi nhất trong lịch sử dân tộc Việt Nam thời hiện đại. Ngày 02/09/1945, tại Quảng trường Ba Đình (Hà Nội), trước hàng chục vạn quốc dân đồng bào, Chủ tịch Hồ Chí Minh đã thay mặt Chính phủ Lâm thời trịnh trọng đọc bản 'Tuyên ngôn Độc lập', tuyên bố trước toàn thế giới sự ra đời của nước Việt Nam Dân chủ Cộng hòa – nhà nước công nông đầu tiên ở Đông Nam Á, mở ra kỷ nguyên độc lập, tự do cho dân tộc.",
+        "quote": "Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do, độc lập. Toàn thể dân tộc Việt Nam quyết đem tất cả tinh thần và lực lượng, tính mạng và của cải để giữ vững quyền tự do, độc lập ấy.",
+        "media": {
+            "cover": "calendar-covers/thang-09/tuyen-ngon-doc-lap-quoc-khanh-02-09-1945",
+            "detail_folder": "events/chu-tich-ho-chi-minh-doc-tuyen-ngon-doc-lap-khai-sinh-nuoc-v-1945",
+            "gallery": [
+                "tuyen-ngon-doc-lap-quoc-khanh-02-09-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Quốc khánh nước Cộng hòa Xã hội Chủ nghĩa Việt Nam (02/09/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tuy%C3%AAn_ng%C3%B4n_%C4%91%E1%BB%99c_l%E1%BA%ADp_n%C6%B0%E1%BB%9Bc_Vi%E1%BB%87t_Nam_D%C3%A2n_ch%E1%BB%A7_C%E1%BB%99ng_h%C3%B2a"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Tuyên ngôn Độc lập của nước Việt Nam Dân chủ Cộng hòa (02/09/1945)",
+                "url": "https://vi.wikisource.org/wiki/Tuy%C3%AAn_ng%C3%B4n_%C4%91%E1%BB%99c_l%E1%BA%ADp_(V%C4%83n_ki%E1%BB%87n_1945)"
+            }
+        ]
+    },
+    {
+        "id": "phien-hop-dau-tien-cua-chinh-phu-lam-thoi-nuoc-viet-nam-dan-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Phiên họp đầu tiên của Chính phủ Lâm thời nước Việt Nam Dân chủ Cộng hòa",
+        "tags": [
+            "history",
+            "politics"
+        ],
+        "date": {
+            "day": 3,
+            "month": 9,
+            "year": 1945,
+            "display": "03/09/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Sự kiện mở đầu công cuộc kiến quốc của chính quyền cách mạng non trẻ ngay sau ngày Tuyên ngôn Độc lập. Sáng ngày 03/09/1945, tại Bắc Bộ Phủ (Hà Nội), Chủ tịch Hồ Chí Minh đã chủ trì phiên họp đầu tiên của Hội đồng Chính phủ Lâm thời, đề ra 6 nhiệm vụ cấp bách sống còn của quốc gia: phát động tăng gia sản xuất chống giặc đói, mở chiến dịch chống nạn mù chữ (giặc dốt), tổ chức Tổng tuyển cử phổ thông đầu phiếu, giáo dục tinh thần Cần Kiệm Liêm Chính, bỏ ngay các thứ thuế vô lý và tuyên bố tự do tín ngưỡng.",
+        "quote": "Một dân tộc dốt là một dân tộc yếu. Vì vậy tôi đề nghị mở một chiến dịch để chống nạn mù chữ.",
+        "media": {
+            "cover": "calendar-covers/thang-09/phien-hop-dau-tien-chinh-phu-lam-thoi-03-09-1945",
+            "detail_folder": "events/phien-hop-dau-tien-cua-chinh-phu-lam-thoi-nuoc-viet-nam-dan-1945",
+            "gallery": [
+                "phien-hop-dau-tien-chinh-phu-lam-thoi-03-09-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Phiên họp đầu tiên của Chính phủ Lâm thời đề ra 6 nhiệm vụ cấp bách kiến quốc (03/09/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Báo Điện tử Chính phủ - Những nhiệm vụ cấp bách của Nhà nước Việt Nam Dân chủ Cộng hòa",
+                "url": "https://baochinhphu.vn/"
+            },
+            {
+                "type": "quote",
+                "name": "Trích phát biểu của Chủ tịch Hồ Chí Minh tại phiên họp Chính phủ đầu tiên ngày 03/09/1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chinh-phu-lam-thoi-thanh-lap-quy-doc-lap-va-phat-dong-tuan-l-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chính phủ Lâm thời thành lập Quỹ Độc lập và phát động Tuần lễ Vàng",
+        "tags": [
+            "history",
+            "economy"
+        ],
+        "date": {
+            "day": 4,
+            "month": 9,
+            "year": 1945,
+            "display": "04/09/1945"
+        },
+        "figure_ids": [
+            "vo-nguyen-giap"
+        ],
+        "summary": "Quyết sách lịch sử khơi dậy sức mạnh đại đoàn kết toàn dân nhằm giải quyết tình trạng ngân khố quốc gia trống rỗng sau Cách mạng Tháng Tám (chỉ còn hơn 1,2 triệu đồng Đông Dương rách nát). Ngày 04/09/1945, Bộ trưởng Nội vụ Võ Nguyên Giáp thay mặt Chủ tịch Chính phủ Lâm thời ký Sắc lệnh số 4-SL thành lập 'Quỹ Độc lập' và khởi xướng 'Tuần lễ Vàng', thu hút các tầng lớp nhân dân tự nguyện đóng góp 370 kg vàng và 20 triệu đồng cho nền tài chính quốc phòng non trẻ.",
+        "quote": "Muốn củng cố nền tự do độc lập ấy, chúng ta không những cần phải hy sinh tính mệnh, mà còn phải hy sinh cả của cải nữa.",
+        "media": {
+            "cover": "calendar-covers/thang-09/thanh-lap-quy-doc-lap-tuan-le-vang-04-09-1945",
+            "detail_folder": "events/chinh-phu-lam-thoi-thanh-lap-quy-doc-lap-va-phat-dong-tuan-l-1945",
+            "gallery": [
+                "thanh-lap-quy-doc-lap-tuan-le-vang-04-09-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày ban hành Sắc lệnh thành lập Quỹ Độc lập và phát động Tuần lễ Vàng (04/09/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt - Tuần lễ Vàng và Quỹ Độc lập",
+                "url": "https://vi.wikipedia.org/wiki/Tu%E1%BA%A7n_l%E1%BB%85_V%C3%A0ng"
+            },
+            {
+                "type": "quote",
+                "name": "Thư của Chủ tịch Hồ Chí Minh gửi đồng bào toàn quốc nhân dịp Tuần lễ Vàng (Tháng 9/1945)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thanh-lap-va-phat-song-chuong-trinh-dau-tien-cua-dai-tieng-n-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thành lập và phát sóng chương trình đầu tiên của Đài Tiếng nói Việt Nam",
+        "tags": [
+            "culture",
+            "journalism"
+        ],
+        "date": {
+            "day": 7,
+            "month": 9,
+            "year": 1945,
+            "display": "07/09/1945"
+        },
+        "figure_ids": [],
+        "summary": "Cột mốc lịch sử khai sinh ngành phát thanh cách mạng Việt Nam. Đúng 11 giờ 30 phút ngày 07/09/1945, từ Hà Nội, Đài Tiếng nói Việt Nam (VOV) chính thức phát sóng chương trình đầu tiên trên nền giai điệu bài 'Diệt phát xít' và truyền đi toàn văn bản Tuyên ngôn Độc lập bằng tiếng Việt, tiếng Anh, tiếng Pháp, tiếng Trung, khẳng định chủ quyền quốc gia độc lập trên làn sóng điện quốc tế.",
+        "quote": "Đây là Tiếng nói Việt Nam, phát thanh từ Hà Nội, thủ đô nước Việt Nam Dân chủ Cộng hòa!",
+        "media": {
+            "cover": "calendar-covers/thang-09/thanh-lap-dai-tieng-noi-viet-nam-07-09-1945",
+            "detail_folder": "events/thanh-lap-va-phat-song-chuong-trinh-dau-tien-cua-dai-tieng-n-1945",
+            "gallery": [
+                "thanh-lap-dai-tieng-noi-viet-nam-07-09-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày thành lập Đài Tiếng nói Việt Nam (07/09/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/%C4%90%C3%A0i_Ti%E1%BA%BFng_n%C3%B3i_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Lời xướng lịch sử trong buổi phát sóng đầu tiên trưa ngày 07/09/1945",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "thiet-lap-quan-he-ngoai-giao-chinh-thuc-viet-nam-nhat-ban-1973",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Thiết lập quan hệ ngoại giao chính thức Việt Nam – Nhật Bản",
+        "tags": [
+            "history",
+            "diplomacy"
+        ],
+        "date": {
+            "day": 21,
+            "month": 9,
+            "year": 1973,
+            "display": "21/09/1973"
+        },
+        "figure_ids": [],
+        "summary": "Cột mốc lịch sử mở ra trang mới trong lịch sử bang giao giữa hai quốc gia Á Đông. Ngày 21/09/1973, tại Paris (Pháp), đại diện Chính phủ Việt Nam Dân chủ Cộng hòa và Chính phủ Nhật Bản đã chính thức ký Công hàm thiết lập quan hệ ngoại giao cấp Đại sứ, đặt nền tảng vững chắc cho mối quan hệ Đối tác Chiến lược Toàn diện vì hòa bình và thịnh vượng tại châu Á.",
+        "quote": "Sự tương đồng về văn hóa, ý chí tự cường và lòng tôn trọng lẫn nhau là nhịp cầu bền vững gắn kết hai dân tộc Việt Nam – Nhật Bản.",
+        "media": {
+            "cover": "calendar-covers/thang-09/thiet-lap-quan-he-ngoai-giao-viet-nhat-21-09-1973",
+            "detail_folder": "events/thiet-lap-quan-he-ngoai-giao-chinh-thuc-viet-nam-nhat-ban-1973",
+            "gallery": [
+                "thiet-lap-quan-he-ngoai-giao-viet-nhat-21-09-1973"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày thiết lập quan hệ ngoại giao chính thức Việt Nam – Nhật Bản (21/09/1973).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt - Quan hệ Nhật Bản – Việt Nam",
+                "url": "https://vi.wikipedia.org/wiki/Quan_h%E1%BB%87_Nh%E1%BA%ADt_B%E1%BA%A3n_%E2%80%93_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa lịch sử của sự kiện thiết lập quan hệ ngoại giao Việt Nam – Nhật Bản (21/09/1973)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-nam-bo-khang-chien-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Nam Bộ kháng chiến",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 23,
+            "month": 9,
+            "year": 1945,
+            "display": "23/09/1945"
+        },
+        "figure_ids": [],
+        "summary": "Bản anh hùng ca mở đầu cho cuộc kháng chiến 30 năm bảo vệ độc lập của dân tộc Việt Nam. Đêm 22 rạng sáng ngày 23/09/1945, thực dân Pháp núp bóng quân đội Anh nổ súng đánh chiếm trụ sở Ủy ban Nhân dân Nam Bộ tại Sài Gòn, âm mưu tái chiếm nước ta lần thứ hai. Ngay sáng 23/09 tại số 629 đường Cây Mai, Xứ ủy và Ủy ban Nhân dân Nam Bộ đã họp khẩn cấp, phát lệnh tổng đình công, bất hợp tác và kêu gọi quân dân miền Nam cầm vũ khí nhất tề đứng lên kháng chiến, xứng đáng với danh hiệu 'Thành đồng Tổ quốc'.",
+        "quote": "Mùa thu rồi, ngày hăm ba, ta đi theo tiếng kêu sơn hà nguy biến. Rền khắp trời lời hoan hô, dân quân Nam nhịp chân tiến ra trận tiền...",
+        "media": {
+            "cover": "calendar-covers/thang-09/ngay-nam-bo-khang-chien-23-09-1945",
+            "detail_folder": "events/ngay-nam-bo-khang-chien-1945",
+            "gallery": [
+                "ngay-nam-bo-khang-chien-23-09-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Nam Bộ kháng chiến lịch sử (23/09/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Nam_B%E1%BB%99_kh%C3%A1ng_chi%E1%BA%BFn"
+            },
+            {
+                "type": "quote",
+                "name": "Trích ca khúc lịch sử 'Nam Bộ kháng chiến' của nhạc sĩ Tạ Thanh Sơn",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chu-tich-ho-chi-minh-phat-dong-phong-trao-hu-gao-cuu-doi-nhu-1945",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chủ tịch Hồ Chí Minh phát động phong trào 'Hũ gạo cứu đói' – 'Nhường cơm sẻ áo'",
+        "tags": [
+            "history",
+            "society"
+        ],
+        "date": {
+            "day": 28,
+            "month": 9,
+            "year": 1945,
+            "display": "28/09/1945"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Chiến dịch nhân đạo quy mô toàn quốc nhằm đẩy lùi thảm họa nạn đói năm Ất Dậu (1945) và cứu trợ đồng bào nghèo. Ngày 28/09/1945, trên báo Cứu Quốc, Chủ tịch Hồ Chí Minh đã viết bài kêu gọi đồng bào cả nước thực hiện 'Sẻ cơm nhường áo', đề xướng cứ 10 ngày nhịn ăn một bữa, mỗi bữa bớt một nắm gạo bỏ vào 'Hũ gạo cứu đói'. Chính Bác Hồ đã gương mẫu thực hiện trước tiên, tạo nên phong trào tương thân tương ái sâu rộng cứu sống hàng vạn sinh mạng.",
+        "quote": "Lúc chúng ta nâng bát cơm mà ăn, nghĩ đến kẻ đói khổ, chúng ta không khỏi động lòng. Vậy tôi đề nghị với đồng bào cả nước, và tôi xin thực hành trước: Cứ 10 ngày nhịn ăn một bữa, mỗi tháng nhịn 3 bữa. Đem gạo đó để cứu dân nghèo.",
+        "media": {
+            "cover": "calendar-covers/thang-09/phong-trao-hu-gao-cuu-doi-28-09-1945",
+            "detail_folder": "events/chu-tich-ho-chi-minh-phat-dong-phong-trao-hu-gao-cuu-doi-nhu-1945",
+            "gallery": [
+                "phong-trao-hu-gao-cuu-doi-28-09-1945"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày Chủ tịch Hồ Chí Minh phát động phong trào 'Sẻ cơm nhường áo – Hũ gạo cứu đói' (28/09/1945).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Bảo tàng Hồ Chí Minh - Phong trào Hũ gạo cứu đói năm 1945",
+                "url": "https://baotanghochiminh.vn/"
+            },
+            {
+                "type": "quote",
+                "name": "Trích thư kêu gọi 'Sẻ cơm nhường áo' của Chủ tịch Hồ Chí Minh trên báo Cứu Quốc (Tháng 9/1945)",
+                "url": null
+            }
+        ]
+    }
+]

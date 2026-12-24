@@ -27,22 +27,6 @@
     const MIN_YEAR = 1900;
     const MAX_YEAR = 2100;
 
-    const SHARE_SVG_ICON = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-        </svg>
-    `;
-
-    const CHECK_SVG_ICON = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-    `;
-
     const initNow = new Date();
     let currentYearNumber = initNow.getFullYear();
     let currentMonthNumber = initNow.getMonth() + 1;
@@ -57,8 +41,6 @@
 
     let yearWindowStart = getYearWindowStart(currentYearNumber);
 
-    const monthApiCache = new Map();
-    let worldEventsCache = null;
     let historyRequestToken = 0;
     let activeDayVnEvents = [];
     let activeDayIntlEvents = [];
@@ -650,7 +632,7 @@
         }, 460);
     };
 
-    const setCoverImageWithFallback = (imgEl, coverMonth, imageSlug, altText) => {
+    const setCoverImageWithFallback = (imgEl, itemOrMonth, imageSlug, altText) => {
         if (!imgEl) return;
         const mediaBoxEl = document.getElementById("bloc-media-box") || imgEl.closest(".bloc-card__media");
         const reqToken = String(Date.now() + Math.random());
@@ -681,7 +663,10 @@
             }, 220);
         }
 
-        const candidates = window.HistoryEngine?.buildCoverCandidates(coverMonth, imageSlug) || [];
+        const candidates =
+            itemOrMonth && typeof itemOrMonth === "object"
+                ? window.HistoryEngine?.buildCoverCandidates(itemOrMonth) || []
+                : window.HistoryEngine?.buildCoverCandidates(itemOrMonth, imageSlug) || [];
         if (!candidates.length) {
             revealCoverSmoothly(imgEl, DEFAULT_COVER_IMG, altText, finishLoading);
             return;
@@ -749,12 +734,11 @@
 
         displayedHistoryItemKey = item.itemKey || "";
         const occasionText = item.hien_thi_nhan_dip || item.ten || `Sự kiện lịch sử ngày ${paddedDay}/${paddedMonth}`;
-        const coverMonth = item.coverMonth || item._sourceMonth || monthNum;
         const detailHref = window.HistoryEngine
             ? window.HistoryEngine.buildDetailUrl(item, monthNum, solarDay)
             : `./detail.html?day=${paddedDay}&month=${paddedMonth}`;
 
-        setCoverImageWithFallback(imgEl, coverMonth, item.image_slug || item.slug, occasionText);
+        setCoverImageWithFallback(imgEl, item, item.coverPath || item.image_slug || item.slug, occasionText);
         animateCaptionText(captionTextEl, occasionText);
         if (mediaLinkEl) mediaLinkEl.href = detailHref;
         if (captionLinkEl) captionLinkEl.href = detailHref;
@@ -1383,8 +1367,6 @@
 
         if (shareBtn) {
             let shareResetTimer = null;
-            const isMobileShare = () =>
-                window.matchMedia?.("(max-width: 767.98px)")?.matches ?? window.innerWidth < 768;
 
             const buildSharePayload = () => {
                 const dd = pad(selectedSolarDay);
@@ -1400,214 +1382,35 @@
                     .filter(Boolean)
                     .join(" • ");
                 return {
+                    badge: `Lịch Vạn Niên • ${dd}/${mm}`,
                     url,
                     title,
-                    subtitle: `${dd}/${mm}/${currentYearNumber}${metaParts ? ` • ${metaParts}` : ""}`,
                     text: metaParts ? `${title} (${metaParts})` : title,
                 };
             };
 
-            const ensureShareSheet = () => {
-                let backdrop = document.getElementById("bento-share-backdrop");
-                if (!backdrop) {
-                    backdrop = document.createElement("div");
-                    backdrop.id = "bento-share-backdrop";
-                    backdrop.className = "bento-share-backdrop";
-                    backdrop.setAttribute("aria-hidden", "true");
-                    document.body.appendChild(backdrop);
-                }
-
-                let sheet = document.getElementById("bento-share-sheet");
-                if (!sheet) {
-                    sheet = document.createElement("div");
-                    sheet.id = "bento-share-sheet";
-                    sheet.className = "bento-share-sheet";
-                    sheet.setAttribute("role", "dialog");
-                    sheet.setAttribute("aria-modal", "false");
-                    sheet.setAttribute("aria-labelledby", "bento-share-title");
-                    sheet.hidden = true;
-                    sheet.innerHTML = `
-                        <header class="bento-share-sheet__head">
-                            <div>
-                                <h3 class="bento-share-sheet__title" id="bento-share-title">Chia sẻ tờ lịch này</h3>
-                                <p class="bento-share-sheet__sub" id="bento-share-sub"></p>
-                            </div>
-                            <button type="button" class="bento-share-sheet__close" data-share-close aria-label="Đóng hộp chia sẻ">&#10005;</button>
-                        </header>
-                        <div class="bento-share-sheet__grid">
-                            <a href="#" target="_blank" rel="noopener noreferrer" class="bento-share-sheet__item" data-share-channel="facebook">
-                                <span class="bento-share-sheet__ico bento-share-sheet__ico--fb" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.5V21h2.8Z"/></svg>
-                                </span>
-                                <span class="bento-share-sheet__label">Facebook</span>
-                            </a>
-                            <a href="#" target="_blank" rel="noopener noreferrer" class="bento-share-sheet__item" data-share-channel="threads">
-                                <span class="bento-share-sheet__ico bento-share-sheet__ico--threads" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 0-3.5 6.06"/><path d="M15.8 11.6c0-2.5-1.5-4.1-3.8-4.1-2.1 0-3.5 1.2-3.7 2.8"/><path d="M15.8 11.6c0 2.7-1.6 4.4-4 4.4-1.8 0-3-1-3-2.3 0-1.4 1.3-2.3 3.2-2.3 1.4 0 2.7.4 3.8 1.1"/><path d="M15.8 11.6c1.5.5 2.7 1.5 2.7 3.2 0 1.8-1.4 3.2-3.5 3.2"/></svg>
-                                </span>
-                                <span class="bento-share-sheet__label">Threads</span>
-                            </a>
-                            <a href="#" target="_blank" rel="noopener noreferrer" class="bento-share-sheet__item" data-share-channel="x">
-                                <span class="bento-share-sheet__ico bento-share-sheet__ico--x" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>
-                                </span>
-                                <span class="bento-share-sheet__label">X</span>
-                            </a>
-                            <button type="button" class="bento-share-sheet__item" data-share-channel="native" hidden>
-                                <span class="bento-share-sheet__ico bento-share-sheet__ico--native" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                                </span>
-                                <span class="bento-share-sheet__label">Zalo / Khác</span>
-                            </button>
-                            <button type="button" class="bento-share-sheet__item" data-share-channel="copy">
-                                <span class="bento-share-sheet__ico bento-share-sheet__ico--link" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                                </span>
-                                <span class="bento-share-sheet__label">Chép link</span>
-                            </button>
-                        </div>
-                    `;
-                    document.body.appendChild(sheet);
-                }
-
-                if (sheet.dataset.bound !== "true") {
-                    sheet.dataset.bound = "true";
-                    backdrop.addEventListener("click", closeShareSheet);
-                    sheet.querySelector("[data-share-close]")?.addEventListener("click", closeShareSheet);
-
-                    sheet.addEventListener("click", async (e) => {
-                        const item = e.target.closest("[data-share-channel]");
-                        if (!item) return;
-                        const channel = item.dataset.shareChannel;
-                        const payload = buildSharePayload();
-
-                        if (channel === "native" && typeof navigator.share === "function") {
-                            try {
-                                await navigator.share({ title: payload.title, text: payload.text, url: payload.url });
-                                closeShareSheet();
-                            } catch (err) {
-                                // Người dùng bấm hủy hộp thoại chia sẻ hệ thống
-                            }
-                            return;
-                        }
-
-                        if (channel === "copy") {
-                            const copied = await copyTextSafe(payload.url);
-                            const labelEl = item.querySelector(".bento-share-sheet__label");
-                            item.classList.add("is-copied");
-                            if (labelEl) labelEl.textContent = copied ? "Đã chép!" : "Chép URL";
-                            shareBtn.classList.add("is-copied");
-                            shareBtn.innerHTML = CHECK_SVG_ICON;
-
-                            clearTimeout(shareResetTimer);
-                            shareResetTimer = setTimeout(() => {
-                                item.classList.remove("is-copied");
-                                if (labelEl) labelEl.textContent = "Chép link";
-                                shareBtn.classList.remove("is-copied");
-                                shareBtn.innerHTML = SHARE_SVG_ICON;
-                                closeShareSheet();
-                            }, 1300);
-                            return;
-                        }
-
-                        setTimeout(closeShareSheet, 120);
-                    });
-
-                    document.addEventListener("click", (e) => {
-                        if (sheet.hidden) return;
-                        if (!sheet.contains(e.target) && !shareBtn.contains(e.target)) closeShareSheet();
-                    });
-
-                    document.addEventListener("keydown", (e) => {
-                        if (e.key === "Escape" && !sheet.hidden) {
-                            closeShareSheet();
-                            shareBtn.focus();
-                        }
-                    });
-
-                    window.addEventListener("ui:close-overlays", (e) => {
-                        if (e.detail?.except !== "share-sheet") closeShareSheet();
-                    });
-
-                    window.addEventListener("resize", () => {
-                        if (!sheet.hidden) positionShareSheet(sheet);
-                    });
-                }
-
-                return { sheet, backdrop };
-            };
-
-            const positionShareSheet = (sheet) => {
-                if (isMobileShare()) {
-                    sheet.style.top = "";
-                    sheet.style.right = "";
-                    sheet.style.left = "";
-                    sheet.setAttribute("aria-modal", "true");
-                    return;
-                }
-                const rect = shareBtn.getBoundingClientRect();
-                const topPos = Math.min(window.innerHeight - 190, Math.max(12, rect.bottom + 10));
-                const rightPos = Math.max(12, window.innerWidth - rect.right);
-                sheet.style.top = `${Math.round(topPos)}px`;
-                sheet.style.right = `${Math.round(rightPos)}px`;
-                sheet.style.left = "auto";
-                sheet.setAttribute("aria-modal", "false");
-            };
-
-            const closeShareSheet = () => {
-                const sheet = document.getElementById("bento-share-sheet");
-                const backdrop = document.getElementById("bento-share-backdrop");
-                if (!sheet || sheet.hidden) return;
-                sheet.hidden = true;
-                backdrop?.classList.remove("is-active");
-                shareBtn.setAttribute("aria-expanded", "false");
-                document.documentElement.classList.remove("is-share-sheet-open");
-                document.body.classList.remove("is-share-sheet-open");
-            };
-
-            const openShareSheet = () => {
-                const { sheet, backdrop } = ensureShareSheet();
+            shareBtn.setAttribute("aria-haspopup", "dialog");
+            shareBtn.onclick = async (e) => {
+                e.stopPropagation();
                 const payload = buildSharePayload();
 
-                window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "share-sheet" } }));
-
-                const subEl = sheet.querySelector("#bento-share-sub");
-                if (subEl) subEl.textContent = payload.subtitle;
-
-                const fbLink = sheet.querySelector('[data-share-channel="facebook"]');
-                const threadsLink = sheet.querySelector('[data-share-channel="threads"]');
-                const xLink = sheet.querySelector('[data-share-channel="x"]');
-                const nativeBtn = sheet.querySelector('[data-share-channel="native"]');
-
-                if (fbLink)
-                    fbLink.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(payload.url)}`;
-                if (threadsLink) {
-                    threadsLink.href = `https://www.threads.net/intent/post?text=${encodeURIComponent(`${payload.text}\n${payload.url}`)}`;
-                }
-                if (xLink) {
-                    xLink.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(payload.text)}&url=${encodeURIComponent(payload.url)}`;
-                }
-                if (nativeBtn) {
-                    nativeBtn.hidden = typeof navigator.share !== "function";
+                if (typeof window.BentoUI?.openShareModal === "function") {
+                    window.BentoUI.openShareModal(payload);
+                    return;
                 }
 
-                positionShareSheet(sheet);
-                sheet.hidden = false;
-                shareBtn.setAttribute("aria-expanded", "true");
+                // Fallback khi BentoUI chưa sẵn sàng: dùng .ui-ico thay cho SVG inline
+                const copied = await copyTextSafe(payload.url);
+                shareBtn.classList.add("is-copied");
+                shareBtn.innerHTML = '<i class="ui-ico ui-ico--check" aria-hidden="true"></i>';
+                shareBtn.title = copied ? `Đã sao chép link ${payload.title}` : "Không thể tự sao chép";
 
-                const mobile = isMobileShare();
-                backdrop.classList.toggle("is-active", mobile);
-                document.documentElement.classList.toggle("is-share-sheet-open", mobile);
-                document.body.classList.toggle("is-share-sheet-open", mobile);
-            };
-
-            shareBtn.setAttribute("aria-haspopup", "dialog");
-            shareBtn.setAttribute("aria-expanded", "false");
-            shareBtn.onclick = (e) => {
-                e.stopPropagation();
-                const sheet = document.getElementById("bento-share-sheet");
-                if (sheet && !sheet.hidden) closeShareSheet();
-                else openShareSheet();
+                clearTimeout(shareResetTimer);
+                shareResetTimer = setTimeout(() => {
+                    shareBtn.classList.remove("is-copied");
+                    shareBtn.innerHTML = '<i class="ui-ico ui-ico--share" aria-hidden="true"></i>';
+                    shareBtn.title = "Chia sẻ ngày đang xem";
+                }, 2000);
             };
         }
 

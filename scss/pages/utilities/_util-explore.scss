@@ -596,13 +596,13 @@
     cursor: pointer;
 
     &--peak {
-        border-color: rgba(16, 185, 129, 0.4);
-        color: #059669;
+        border-color: var(--status-good-border, rgba(16, 185, 129, 0.4));
+        color: var(--status-good-text, #059669);
     }
 
     &--critical {
-        border-color: rgba(245, 158, 11, 0.45);
-        color: #b45309;
+        border-color: var(--status-warn-border, rgba(245, 158, 11, 0.45));
+        color: var(--status-warn-text, #b45309);
     }
 
     &:hover,
@@ -652,7 +652,7 @@
         line-height: 1;
         color: var(--bio-color);
         font-variant-numeric: tabular-nums;
-        text-shadow: 0 2px 10px rgba(255, 255, 255, 0.7);
+        text-shadow: 0 2px 10px var(--shadow-color);
     }
 
     &__phase {
@@ -792,16 +792,16 @@
 
 .util-fs-badge {
     &--napam {
-        background-color: rgba(217, 119, 6, 0.14);
-        color: #b45309;
+        background-color: var(--status-warn-bg, rgba(217, 119, 6, 0.14));
+        color: var(--status-warn-text, var(--color-warning));
     }
     &--lucdieu {
-        background-color: rgba(16, 185, 129, 0.14);
-        color: #059669;
+        background-color: var(--status-good-bg, rgba(16, 185, 129, 0.14));
+        color: var(--status-good-text, var(--color-success));
     }
     &--bagua {
-        background-color: rgba(79, 70, 229, 0.14);
-        color: #4f46e5;
+        background-color: var(--status-info-bg, rgba(79, 70, 229, 0.14));
+        color: var(--status-info-text, var(--primary-color));
     }
 }
 
@@ -859,11 +859,11 @@
     margin-right: 0.35rem;
 
     &--good {
-        color: #059669;
+        color: var(--status-good-text, #059669);
     }
 
     &--warn {
-        color: #b45309;
+        color: var(--status-warn-text, #b45309);
     }
 }
 

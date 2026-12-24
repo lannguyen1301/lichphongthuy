@@ -528,11 +528,22 @@ $util-mask-icons: (
 // ==========================================================================
 // 2. KHUNG CARD CHUNG & HỆ THỐNG FORM / BENTO STEPPER / ICON MASK
 // ==========================================================================
+html.is-util-modal-open,
+body.is-util-modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
 .util-card {
     @extend %bentoCard;
     @extend %flexColumn;
     position: relative;
+    z-index: 2;
     overflow: visible;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
     min-width: 0;
     gap: 2.2rem;
     padding: 2.6rem 2.8rem;
@@ -643,6 +654,14 @@ $util-mask-icons: (
         }
     }
 
+    &--3cols {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
     &--4cols {
         grid-template-columns: repeat(4, minmax(0, 1fr));
 
@@ -674,6 +693,10 @@ $util-mask-icons: (
         height: 4.8rem;
         font-size: 1.45rem;
         font-variant-numeric: tabular-nums;
+
+        @include abs.screen(md) {
+            font-size: 1.6rem;
+        }
     }
 
     &__hint {
@@ -1104,4 +1127,10 @@ $util-mask-icons: (
         animation: none !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+.day-term-modal__btn-share {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
 }

@@ -49,7 +49,7 @@
         { name: "Bình Địa Mộc", el: "wood" },
         { name: "Bích Thượng Thổ", el: "earth" },
         { name: "Kim Bạch Kim", el: "metal" },
-        { name: "Phúc Đăng Hỏa", el: "fire" },
+        { name: "Phú Đăng Hỏa", el: "fire" },
         { name: "Thiên Hà Thủy", el: "water" },
         { name: "Đại Trạch Thổ", el: "earth" },
         { name: "Thoa Xuyến Kim", el: "metal" },
@@ -315,7 +315,9 @@
         } else {
             return null;
         }
-        if (y < 1920 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+        if (y < 1920 || y > 2100 || m < 1 || m > 12) return null;
+        const maxDayInMonth = new Date(y, m, 0).getDate();
+        if (d < 1 || d > maxDayInMonth) return null;
 
         let lunarYear = y;
         try {
@@ -361,6 +363,7 @@
         let lunarDay = d;
         let lunarMonth = m;
         let lunarYear = y;
+        let isLunarLeap = false;
         let dayCanChi = "";
         let dayNapAmName = "";
         let trucName = "";
@@ -373,6 +376,7 @@
                 lunarDay = info.lunarDay || d;
                 lunarMonth = Math.abs(info.lunarMonth || m);
                 lunarYear = info.lunarYear || y;
+                isLunarLeap = Boolean(info.lunarLeap);
                 dayCanChi = info.dayCanChi || "";
                 dayNapAmName = info.dayNapAm || "";
                 trucName = info.trucObj?.name || "";
@@ -527,7 +531,8 @@
             lunarDay,
             lunarMonth,
             lunarYear,
-            lunarStr: `${pad(lunarDay)}/${pad(lunarMonth)}/${lunarYear} ÂL`,
+            isLunarLeap,
+            lunarStr: `${pad(lunarDay)}/${pad(lunarMonth)}/${lunarYear}${isLunarLeap ? " (Nhuận)" : ""} ÂL`,
             dayCanChi,
             dayNapAm: dayNapAmName,
             dayElement: napAmObj.el,
@@ -566,12 +571,12 @@
     // - Tứ Mộ (Sửu, Thìn, Mùi, Tuất) = Nhập Mộ | Tứ Sinh (Dần, Tỵ, Thân, Hợi) = Thiên Di | Tứ Chính (Tý, Mão, Ngọ, Dậu) = Trùng Tang
     const classifyTrungTangPalace = (branchIdx) => {
         if ([1, 4, 7, 10].includes(branchIdx)) {
-            return { key: "nhap_mo", label: "Nhập Mộ", tone: "good", desc: "Cung Tứ Mộ — mồ yên mả đẹp, có tác dụng hóa giải." };
+            return { key: "nhap_mo", palaceLabel: "Nhập Mộ", tone: "good", desc: "Cung Tứ Mộ — mồ yên mả đẹp, có tác dụng hóa giải." };
         }
         if ([2, 5, 8, 11].includes(branchIdx)) {
-            return { key: "thien_di", label: "Thiên Di", tone: "neutral", desc: "Cung Tứ Sinh — xuất ngoại, ra đi thanh thản, không phạm Trùng." };
+            return { key: "thien_di", palaceLabel: "Thiên Di", tone: "neutral", desc: "Cung Tứ Sinh — xuất ngoại, ra đi thanh thản, không phạm Trùng." };
         }
-        return { key: "trung_tang", label: "Trùng Tang", tone: "bad", desc: "Cung Tứ Chính — rơi vào cung Trùng Tang, cần lưu tâm khi chọn ngày giờ an táng." };
+        return { key: "trung_tang", palaceLabel: "Trùng Tang", tone: "bad", desc: "Cung Tứ Chính — rơi vào cung Trùng Tang, cần lưu tâm khi chọn ngày giờ an táng." };
     };
 
     const calculateTrungTang = ({ gender = "male", tuoiMu = 70, deathMonth = 1, deathDay = 1, deathHourIdx = 0 }) => {
@@ -600,10 +605,10 @@
         const hourPos = (dayPos + dir * (h + 1) + 120) % 12;
 
         const steps = [
-            { label: "Cung Tuổi mụ", input: `${age} tuổi (${isMale ? "Nam" : "Nữ"})`, branchIdx: agePos, branch: BRANCHES[agePos], ...classifyTrungTangPalace(agePos) },
-            { label: "Cung Tháng mất (ÂL)", input: `Tháng ${m} Âm lịch`, branchIdx: monthPos, branch: BRANCHES[monthPos], ...classifyTrungTangPalace(monthPos) },
-            { label: "Cung Ngày mất (ÂL)", input: `Ngày ${d} Âm lịch`, branchIdx: dayPos, branch: BRANCHES[dayPos], ...classifyTrungTangPalace(dayPos) },
-            { label: "Cung Giờ mất", input: `Giờ ${BRANCHES[h]} (${HOUR_RANGES[h]})`, branchIdx: hourPos, branch: BRANCHES[hourPos], ...classifyTrungTangPalace(hourPos) },
+            { stepLabel: "Cung Tuổi mụ", label: "Cung Tuổi mụ", input: `${age} tuổi (${isMale ? "Nam" : "Nữ"})`, branchIdx: agePos, branch: BRANCHES[agePos], ...classifyTrungTangPalace(agePos) },
+            { stepLabel: "Cung Tháng mất (ÂL)", label: "Cung Tháng mất (ÂL)", input: `Tháng ${m} Âm lịch`, branchIdx: monthPos, branch: BRANCHES[monthPos], ...classifyTrungTangPalace(monthPos) },
+            { stepLabel: "Cung Ngày mất (ÂL)", label: "Cung Ngày mất (ÂL)", input: `Ngày ${d} Âm lịch`, branchIdx: dayPos, branch: BRANCHES[dayPos], ...classifyTrungTangPalace(dayPos) },
+            { stepLabel: "Cung Giờ mất", label: "Cung Giờ mất", input: `Giờ ${BRANCHES[h]} (${HOUR_RANGES[h]})`, branchIdx: hourPos, branch: BRANCHES[hourPos], ...classifyTrungTangPalace(hourPos) },
         ];
 
         const trungCount = steps.filter((s) => s.key === "trung_tang").length;

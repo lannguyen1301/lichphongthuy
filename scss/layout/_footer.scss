@@ -92,18 +92,10 @@
         width: 2.2rem;
         height: 2.2rem;
         object-fit: contain;
+        filter: var(--icon-filter);
         transition:
             filter 0.2s ease,
             transform 0.3s ease;
-        @extend %flexItemFixed;
-    }
-
-    &__element-icon {
-        width: 2.2rem;
-        height: 2.2rem;
-        object-fit: contain;
-        filter: var(--icon-filter);
-        transition: filter 0.2s ease;
         @extend %flexItemFixed;
     }
 
@@ -428,6 +420,79 @@
             border-color: var(--primary-color);
             color: var(--primary-color);
             transform: translateY(-2px);
+        }
+    }
+
+    // ==========================================================================
+    // DẢI PHÁP LÝ, LỜI NGỎ & MIỄN TRỪ TRÁCH NHIỆM
+    // ==========================================================================
+    &__legal {
+        @extend %bentoCard;
+        @extend %flexColumn;
+        gap: 1rem;
+        margin-top: 2.4rem;
+        padding: 1.8rem 2.4rem;
+        border-radius: 2rem;
+        background-color: var(--bg-surface);
+        border: 1px dashed var(--border-color);
+
+        @include abs.screen(sm) {
+            padding: 1.4rem 1.6rem;
+            border-radius: 1.6rem;
+        }
+    }
+
+    &__legal-nav {
+        @extend %flexItemCenter;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.2rem;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__legal-link {
+        color: var(--primary-color);
+        @extend %transInteractive;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+            text-underline-offset: 0.3rem;
+        }
+    }
+
+    &__legal-note {
+        font-size: 1.28rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+    }
+}
+
+// Hộp lưu ý tham khảo & miễn trừ dùng chung (day.html, index.html...)
+.page-disclaimer {
+    margin-top: 2rem;
+    padding: 1.4rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1px dashed var(--border-color);
+    border-radius: 1.6rem;
+
+    &__text {
+        font-size: 1.3rem;
+        line-height: 1.6;
+        color: var(--text-muted);
+    }
+
+    &__link {
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-left: 0.4rem;
+        white-space: nowrap;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+            text-underline-offset: 0.3rem;
         }
     }
 }

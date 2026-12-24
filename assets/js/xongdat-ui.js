@@ -44,7 +44,7 @@
             const params = new URLSearchParams(window.location.search);
             const yr = Number(params.get("year"));
             const host = Number(params.get("host"));
-            if (yr >= 1950 && yr <= 2100) targetYear = yr;
+            if (yr >= 2020 && yr <= 2060) targetYear = yr;
             if (host >= 1920 && host <= 2050) hostLunarYear = host;
         } catch (err) {
             // Bỏ qua
@@ -95,6 +95,7 @@
     // ==================== 1. RENDER HERO & MÙNG 1 TẾT ====================
     const renderHeaderAndTet = () => {
         const tet = window.XongDatEngine.getTetOpeningInfo(targetYear);
+        document.title = `Xem Tuổi Xông Đất Năm ${tet.year} (${tet.canChi}) Hợp Tuổi Gia Chủ — Lịch Phong Thủy`;
         setText("xd-hero-year-label", `Năm ${tet.year} (${tet.canChi})`);
         yearPickerCtrl?.setYear(targetYear);
 
@@ -306,6 +307,7 @@
         window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "xd-detail-modal" } }));
         modal.hidden = false;
         document.documentElement.classList.add("is-xd-modal-open");
+        document.body.classList.add("is-xd-modal-open");
         modal.querySelector(".xd-modal__close")?.focus();
     };
 
@@ -314,6 +316,7 @@
         if (!modal || modal.hidden) return;
         modal.hidden = true;
         document.documentElement.classList.remove("is-xd-modal-open");
+        document.body.classList.remove("is-xd-modal-open");
         if (restoreFocus && lastFocused && typeof lastFocused.focus === "function") {
             lastFocused.focus();
             lastFocused = null;
@@ -462,6 +465,7 @@
                     b.classList.toggle("is-active", act);
                     b.setAttribute("aria-selected", String(act));
                 });
+                window.BentoUI?.syncPill(document.getElementById("xd-check-tabs"), btn, { animate: true });
                 const pFam = document.getElementById("xd-panel-family");
                 const pCus = document.getElementById("xd-panel-custom");
                 if (pFam) pFam.hidden = key !== "family";
@@ -516,6 +520,7 @@
                     b.classList.toggle("is-active", act);
                     b.setAttribute("aria-pressed", String(act));
                 });
+                window.BentoUI?.syncPill(document.getElementById("xd-top-filters"), btn, { animate: true });
                 renderTopCandidates();
             });
         });
@@ -554,9 +559,15 @@
             if (e.detail?.except !== "xd-detail-modal") closeDetailModal({ restoreFocus: false });
         });
 
-        window.addEventListener("reminder-updated", () => {
+        const syncProfileChanges = () => {
             initHostFromProfile();
             renderAll();
+        };
+        window.addEventListener("reminder-updated", syncProfileChanges);
+        window.addEventListener("storage", (e) => {
+            if (e.key === "feng_shui_user_session" || e.key === "feng_shui_family_members") {
+                syncProfileChanges();
+            }
         });
     };
 
@@ -567,6 +578,11 @@
         initControls();
         bindEvents();
         renderAll();
+        requestAnimationFrame(() => {
+            window.BentoUI?.initSlidingPills(document);
+            window.BentoUI?.syncPill(document.getElementById("xd-check-tabs"), null, { animate: false });
+            window.BentoUI?.syncPill(document.getElementById("xd-top-filters"), null, { animate: false });
+        });
     };
 
     document.addEventListener("DOMContentLoaded", boot);

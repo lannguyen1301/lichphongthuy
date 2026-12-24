@@ -130,7 +130,7 @@
         numberAnimFrames.set(id, requestAnimationFrame(step));
     };
 
-    const flashCopyButton = (btnId, labelId, defaultText, copiedText = "Đã sao chép ✓") => {
+    const flashCopyButton = (btnId, labelId, defaultText, copiedText = "Đã sao chép!") => {
         const btn = document.getElementById(btnId);
         const label = document.getElementById(labelId);
         if (!btn || !label) return;
@@ -144,6 +144,9 @@
     };
 
     const copyTextFallback = async (text) => {
+        if (typeof window.BentoUI?.copyTextSafe === "function") {
+            return window.BentoUI.copyTextSafe(text);
+        }
         if (typeof window.AppUtils?.copyText === "function") {
             return window.AppUtils.copyText(text);
         }
@@ -583,7 +586,7 @@
                         <p class="util-bento-item__desc">${escapeHtml(t.meaning)}</p>
                         <footer class="util-bento-item__foot">
                             <span>Xem dưỡng sinh &amp; hành sự</span>
-                            
+                            <i class="util-ico util-ico--sm util-ico--arrow-right" aria-hidden="true"></i>
                         </footer>
                         ${Shared.buildTooltipHtml(t, {
                             title: `Tiết ${t.name} (${startDateStr} – ${endDateStr})`,
@@ -975,7 +978,7 @@
                                         ${isHoliday ? '<i class="util-milestone-row__dot" aria-hidden="true"></i>' : ""}
                                         <span>${escapeHtml(m.tag)}</span>
                                     </span>
-                                    <span class="util-milestone-row__arrow" aria-hidden="true">&#8594;</span>
+                                    <i class="util-ico util-ico--sm util-ico--arrow-right util-milestone-row__arrow" aria-hidden="true"></i>
                                 </a>
                             `;
                         })

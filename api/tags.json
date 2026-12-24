@@ -1,0 +1,218 @@
+[
+    {
+        "id": "history",
+        "label": {
+            "vi": "Lịch sử",
+            "en": "History",
+            "ja": "歴史"
+        }
+    },
+    {
+        "id": "politics",
+        "label": {
+            "vi": "Chính trị",
+            "en": "Politics",
+            "ja": "政治"
+        }
+    },
+    {
+        "id": "leader",
+        "label": {
+            "vi": "Lãnh tụ & Lãnh đạo",
+            "en": "Leadership",
+            "ja": "指導者"
+        }
+    },
+    {
+        "id": "military",
+        "label": {
+            "vi": "Quân sự",
+            "en": "Military",
+            "ja": "軍事"
+        }
+    },
+    {
+        "id": "revolutionary",
+        "label": {
+            "vi": "Cách mạng",
+            "en": "Revolutionary",
+            "ja": "革命"
+        }
+    },
+    {
+        "id": "royalty",
+        "label": {
+            "vi": "Vương triều",
+            "en": "Royalty",
+            "ja": "王朝"
+        }
+    },
+    {
+        "id": "diplomacy",
+        "label": {
+            "vi": "Ngoại giao",
+            "en": "Diplomacy",
+            "ja": "外交"
+        }
+    },
+    {
+        "id": "economy",
+        "label": {
+            "vi": "Kinh tế",
+            "en": "Economy",
+            "ja": "経済"
+        }
+    },
+    {
+        "id": "reform",
+        "label": {
+            "vi": "Canh tân & Đổi mới",
+            "en": "Reform",
+            "ja": "改革"
+        }
+    },
+    {
+        "id": "culture",
+        "label": {
+            "vi": "Văn hóa",
+            "en": "Culture",
+            "ja": "文化"
+        }
+    },
+    {
+        "id": "literature",
+        "label": {
+            "vi": "Văn học",
+            "en": "Literature",
+            "ja": "文学"
+        }
+    },
+    {
+        "id": "music",
+        "label": {
+            "vi": "Âm nhạc",
+            "en": "Music",
+            "ja": "音楽"
+        }
+    },
+    {
+        "id": "art",
+        "label": {
+            "vi": "Nghệ thuật & Hội họa",
+            "en": "Art & Painting",
+            "ja": "芸術・絵画"
+        }
+    },
+    {
+        "id": "cinema",
+        "label": {
+            "vi": "Điện ảnh",
+            "en": "Cinema",
+            "ja": "映画"
+        }
+    },
+    {
+        "id": "architecture",
+        "label": {
+            "vi": "Kiến trúc",
+            "en": "Architecture",
+            "ja": "建築"
+        }
+    },
+    {
+        "id": "journalism",
+        "label": {
+            "vi": "Báo chí & Truyền thông",
+            "en": "Journalism & Media",
+            "ja": "報道・メディア"
+        }
+    },
+    {
+        "id": "education",
+        "label": {
+            "vi": "Giáo dục",
+            "en": "Education",
+            "ja": "教育"
+        }
+    },
+    {
+        "id": "science",
+        "label": {
+            "vi": "Khoa học & Công nghệ",
+            "en": "Science & Tech",
+            "ja": "科学技術"
+        }
+    },
+    {
+        "id": "medicine",
+        "label": {
+            "vi": "Y học",
+            "en": "Medicine",
+            "ja": "医学"
+        }
+    },
+    {
+        "id": "philosophy",
+        "label": {
+            "vi": "Tư tưởng & Triết học",
+            "en": "Philosophy",
+            "ja": "思想・哲学"
+        }
+    },
+    {
+        "id": "religion",
+        "label": {
+            "vi": "Tôn giáo",
+            "en": "Religion",
+            "ja": "宗教"
+        }
+    },
+    {
+        "id": "sport",
+        "label": {
+            "vi": "Thể thao & Võ học",
+            "en": "Sports & Martial Arts",
+            "ja": "スポーツ・武道"
+        }
+    },
+    {
+        "id": "society",
+        "label": {
+            "vi": "Xã hội",
+            "en": "Society",
+            "ja": "社会"
+        }
+    },
+    {
+        "id": "agriculture",
+        "label": {
+            "vi": "Nông nghiệp",
+            "en": "Agriculture",
+            "ja": "農業"
+        }
+    },
+    {
+        "id": "technology",
+        "label": {
+            "vi": "Công nghệ",
+            "en": "Technology",
+            "ja": "テクノロジー"
+        }
+    },
+    {
+        "id": "space",
+        "label": {
+            "vi": "Vũ trụ & Hàng không",
+            "en": "Space & Aviation",
+            "ja": "宇宙・航空"
+        }
+    },
+    {
+        "id": "environment",
+        "label": {
+            "vi": "Môi trường & Tự nhiên",
+            "en": "Environment & Nature",
+            "ja": "環境・自然"
+        }
+    }
+]

@@ -2,6 +2,12 @@
 // Bàn lá số Bát Tự (Tứ Trụ, Ngũ Hành, Thập Thần, Dụng Thần & 8 Đại Vận)
 @use "../abstracts" as abs;
 
+html.is-bazi-modal-open,
+body.is-bazi-modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
 .bazi-page {
     padding-bottom: abs.$gap-section-default;
     overflow-x: clip;
@@ -119,6 +125,10 @@
 .bazi-toolbar {
     gap: 2rem;
     z-index: 35;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
 
     @include abs.screen(md) {
         z-index: auto;
@@ -259,51 +269,6 @@
         padding-left: 0.2rem;
     }
 
-    &__gender-group {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.5rem;
-        height: 4.8rem;
-        padding: 0.45rem;
-        background-color: var(--bg-surface);
-        border: 1.5px solid var(--border-color);
-        border-radius: 1.4rem;
-    }
-
-    &__gender-btn {
-        @extend %inlineFlexCenter;
-        gap: 0.6rem;
-        height: 100%;
-        border-radius: 1rem;
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: var(--text-muted);
-        @extend %textNoWrap;
-        @extend %transTheme;
-
-        &:hover {
-            color: var(--text-color);
-        }
-
-        &.is-active {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            box-shadow: 0 0.3rem 0.8rem var(--shadow-color);
-
-            .bazi-toolbar__gender-dot {
-                background-color: #ffffff;
-                box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
-            }
-        }
-    }
-
-    &__gender-dot {
-        width: 0.75rem;
-        height: 0.75rem;
-        border-radius: 50%;
-        background-color: var(--text-muted);
-        @extend %flexItemFixed;
-    }
 }
 
 // ==========================================================================
@@ -778,11 +743,11 @@
         @extend %flexItemFixed;
 
         &--gen {
-            border: 2px dashed #10b981;
+            border: 2px dashed var(--color-success);
         }
 
         &--ctrl {
-            background-color: #ef4444;
+            background-color: var(--color-danger);
         }
     }
 
@@ -1630,5 +1595,13 @@
             line-height: 1.5;
             color: var(--text-muted);
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bazi-page,
+    .bazi-page * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

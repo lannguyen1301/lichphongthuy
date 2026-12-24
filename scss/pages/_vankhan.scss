@@ -189,6 +189,10 @@
             background-color 0.2s ease,
             box-shadow 0.2s ease;
 
+        @include abs.screen(md) {
+            font-size: 1.6rem;
+        }
+
         &:focus {
             outline: none;
             border-color: var(--primary-color);
@@ -199,46 +203,36 @@
 }
 
 .vk-cat-bar {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.35rem;
+    max-width: 100%;
+    padding: 0.32rem;
+    border-radius: 1.25rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
     overflow-x: auto;
     scrollbar-width: none;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
 
     &::-webkit-scrollbar {
         display: none;
     }
+
+    .bento-pills__indicator {
+        top: 0.32rem;
+        height: calc(100% - 0.64rem);
+        border-radius: 0.95rem;
+    }
 }
 
 .vk-cat-btn {
-    height: 3.5rem;
-    padding: 0 1.3rem;
-    border-radius: 1.05rem;
-    background-color: var(--body-bg);
-    border: 1px solid var(--border-color);
+    height: 3.4rem;
+    padding: 0 1.25rem;
+    border-radius: 0.95rem;
     font-size: 1.24rem;
-    font-weight: 700;
-    color: var(--text-muted);
+    font-weight: 800;
     white-space: nowrap;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-        background-color 0.18s ease,
-        color 0.18s ease,
-        border-color 0.18s ease;
-
-    &:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-    }
-
-    &.is-active {
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-        font-weight: 800;
-    }
 }
 
 .vk-fav-filter {
@@ -601,7 +595,13 @@
 }
 
 .vk-personalize-card {
+    position: relative;
+    z-index: 15;
     margin-bottom: 1.8rem;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
 
     &__head {
         display: flex;
@@ -663,6 +663,10 @@
     font-size: 1.36rem;
     font-weight: 700;
     color: var(--text-color);
+
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
 
     &:focus {
         outline: none;
@@ -865,5 +869,13 @@
             color: var(--primary-color);
             background-color: var(--primary-soft-bg);
         }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vk-page,
+    .vk-page * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

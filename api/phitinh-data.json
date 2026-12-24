@@ -1,5 +1,5 @@
 {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "currentPeriod": 9,
     "stars": [
         {
@@ -13,12 +13,77 @@
             "period9Status": "Tiến Khí (Đại Cát)",
             "nature": "good",
             "domain": "Quý Nhân, Trí Tuệ & Nhân Duyên",
-            "keywords": ["Quý Nhân", "Đào Hoa", "Hanh Thông"],
+            "keywords": [
+                "Quý Nhân",
+                "Đào Hoa",
+                "Hanh Thông"
+            ],
             "icon": "./assets/icons/phitinh/star-1-nhat-bach.svg",
             "cardSvg": "./assets/images/phitinh/01-nhat-bach-tham-lang.svg",
             "shortDesc": "Sao Thủy chủ quản quý nhân, giao tiếp, trí tuệ và các mối quan hệ hanh thông; sang Vận 9 thuộc Tiến Khí rất cát lành.",
             "activate": "Giữ không gian sáng sủa, sạch thoáng; hợp đặt bàn làm việc, nước sạch, bình hoa tươi hoặc điểm nhấn màu trắng, xám bạc, xanh dương.",
-            "remedy": "Tránh để khu vực ẩm mốc, nước tù đọng hoặc bừa bộn khiến Thủy khí bị đục, dễ sinh phiền toái tình cảm."
+            "remedy": "Tránh để khu vực ẩm mốc, nước tù đọng hoặc bừa bộn khiến Thủy khí bị đục, dễ sinh phiền toái tình cảm.",
+            "astronomicalName": "Thiên Xu Tinh (Ngôi sao thứ nhất Bắc Đẩu) • Cung gốc Khảm (Chính Bắc)",
+            "period9Shift": "Trong Vận 8, Nhất Bạch là Viễn Sinh Khí; bước sang Vận 9 (2024–2043), Nhất Bạch chính thức thăng hạng thành Tiến Khí (Sinh Khí bậc nhất sau Cửu Tử), trở thành nguồn lực chủ chốt cho kết nối, thương mại xuyên biên giới và công nghệ thông tin.",
+            "deepMeaning": [
+                "Nhất Bạch Tham Lang đại diện cho dòng chảy tự nhiên của trí tuệ, khả năng thích ứng và sức hút giao tiếp. Trong cổ học Huyền Không, Thủy tính của Nhất Bạch tượng trưng cho sự luân chuyển không ngừng — nơi nào Thủy khí thanh sạch, nơi đó dễ nảy sinh quý nhân và cơ hội mới.",
+                "Khi đón đúng vị trí Nhất Bạch ở trạng thái sáng sạch, tinh thần thường tỉnh táo, tư duy mạch lạc và dễ tạo thiện cảm trong đàm phán. Ngược lại, nếu đặt ở góc ẩm thấp, nước tù đọng hoặc thiếu ánh sáng, năng lượng Thủy dễ chuyển sang cảm xúc bất ổn và thị phi quan hệ."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Sự nghiệp & Quý nhân",
+                    "summary": "Rất lợi cho các vị trí cần đối ngoại, tư vấn, thương mại, công nghệ và xây dựng mạng lưới đối tác.",
+                    "tip": "Ưu tiên đặt bàn làm việc hoặc khu vực trao đổi khách hàng hướng về phương vị Nhất Bạch sạch thoáng."
+                },
+                "wealth": {
+                    "title": "Tài lộc & Dòng tiền",
+                    "summary": "Thúc đẩy nguồn thu đến từ uy tín cá nhân, khách hàng giới thiệu và các hợp đồng lưu động nhanh.",
+                    "tip": "Giữ lối đi và mặt bàn gọn gàng để dòng lưu thông khí không bị nghẽn."
+                },
+                "relationship": {
+                    "title": "Nhân duyên & Giao tiếp",
+                    "summary": "Tăng sức hút tự nhiên, dễ mở rộng quan hệ xã hội hài hòa và tháo gỡ hiểu lầm qua đối thoại.",
+                    "tip": "Đặt bình hoa tươi thay nước thường xuyên; tránh hoa héo hoặc bình nước đục."
+                },
+                "health": {
+                    "title": "Sức khỏe & Nhịp sống",
+                    "summary": "Liên hệ mật thiết với hệ bài tiết, tai và giấc ngủ; cần giữ không gian khô ráo, đủ ánh sáng.",
+                    "tip": "Uống đủ nước, giữ phòng thông gió tốt và tránh ẩm mốc kéo dài."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Bàn làm việc tư duy",
+                    "Phòng tiếp khách / họp",
+                    "Khu vực sảnh sáng sạch"
+                ],
+                "avoid": [
+                    "Góc ẩm thấp, đọng nước",
+                    "Kho chứa đồ cũ bừa bộn"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Trắng sáng",
+                    "Xám bạc",
+                    "Xanh dương nhạt"
+                ],
+                "materials": [
+                    "Kim loại mịn",
+                    "Thủy tinh trong",
+                    "Gốm men trắng"
+                ],
+                "recommended": [
+                    "Bình hoa tươi nước sạch",
+                    "Đèn bàn ánh sáng trung tính",
+                    "Vật trang trí hình tròn ánh kim"
+                ],
+                "avoid": [
+                    "Nước tù đọng lâu ngày",
+                    "Đồ đất nâu tối chất đống",
+                    "Ánh sáng u ám"
+                ]
+            }
         },
         {
             "num": 2,
@@ -31,12 +96,78 @@
             "period9Status": "Viễn Sinh Khí (Cần giữ tĩnh)",
             "nature": "bad",
             "domain": "Sức Khỏe, Tĩnh Dưỡng & Điền Sản",
-            "keywords": ["Tĩnh Dưỡng", "Thận Trọng", "Tích Lũy"],
+            "keywords": [
+                "Tĩnh Dưỡng",
+                "Thận Trọng",
+                "Tích Lũy"
+            ],
             "icon": "./assets/icons/phitinh/star-2-nhi-hac.svg",
             "cardSvg": "./assets/images/phitinh/02-nhi-hac-cu-mon.svg",
             "shortDesc": "Sao Thổ truyền thống gọi là Bệnh Phù, dễ ảnh hưởng sức khỏe, giấc ngủ và tiêu hóa nếu bị kích động mạnh; Vận 9 đã giảm hung nhưng vẫn nên giữ tĩnh.",
             "activate": "Nếu gặp cát tinh trợ lực, có thể dùng làm khu vực lưu trữ hồ sơ, tích lũy tài sản tĩnh hoặc nghỉ ngơi yên bình.",
-            "remedy": "Giữ yên tĩnh, tránh khoan đục sửa chữa; dùng tông trắng, xám bạc hoặc vật trang trí kim loại (Kim tiết Thổ), hạn chế tông đỏ gắt và đèn chiếu quá nóng."
+            "remedy": "Giữ yên tĩnh, tránh khoan đục sửa chữa; dùng tông trắng, xám bạc hoặc vật trang trí kim loại (Kim tiết Thổ), hạn chế tông đỏ gắt và đèn chiếu quá nóng.",
+            "astronomicalName": "Thiên Toàn Tinh (Ngôi sao thứ hai Bắc Đẩu) • Cung gốc Khôn (Tây Nam)",
+            "period9Shift": "Ở Vận 8, Nhị Hắc thuộc Tử Khí mang tính Bệnh Phù nặng; sang Vận 9 (2024–2043), Nhị Hắc chuyển thành Viễn Sinh Khí nên sát khí dịu đi đáng kể, dần có lợi cho tích lũy điền sản và quản lý tài sản tĩnh — tuy vậy vẫn cần giữ nguyên tắc yên tĩnh, tránh động thổ mạnh.",
+            "deepMeaning": [
+                "Nhị Hắc Cự Môn thuộc hành Thổ, đại diện cho mặt đất dày nặng, sức chịu đựng và sự tích trữ lâu dài. Do tính Thổ trầm lắng, khi gặp môi trường ồn ào, rung chấn hoặc nhiệt độ cao, khí Thổ dễ bị khuấy động gây cảm giác nặng nề, mệt mỏi và ảnh hưởng đến tiêu hóa, giấc ngủ.",
+                "Cách ứng xử khôn ngoan với phương vị Nhị Hắc không phải lo lắng mà là 'dĩ tĩnh chế động': giữ không gian sạch thoáng, ít xáo trộn, ưu tiên gam màu sáng mát và chất liệu kim loại để tiết giảm Thổ khí một cách êm dịu."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Công việc & Nhịp độ",
+                    "summary": "Hợp với công việc hậu cần, lưu trữ dữ liệu, quản lý tài sản cố định hoặc rà soát quy trình ổn định.",
+                    "tip": "Tránh khởi động thay đổi đột ngột hay gây áp lực tiến độ gấp tại khu vực này."
+                },
+                "wealth": {
+                    "title": "Tích lũy & Điền sản",
+                    "summary": "Vận 9 mở ra chiều hướng tích lũy chậm mà chắc, phù hợp tiết kiệm dài hạn và giữ bất động sản.",
+                    "tip": "Không nên đầu cơ lướt sóng vội vàng khi Nhị Hắc trùng hung tinh khác."
+                },
+                "relationship": {
+                    "title": "Gia đạo & Cảm xúc",
+                    "summary": "Dễ nảy sinh tâm lý giữ kín áp lực hoặc hay lo nghĩ vụn vặt nếu không gian bí bách.",
+                    "tip": "Tăng sự thông thoáng, dọn dẹp đồ cũ tồn đọng để tâm trạng nhẹ nhõm hơn."
+                },
+                "health": {
+                    "title": "Thể trạng & Giấc ngủ",
+                    "summary": "Nhắc lưu ý hệ tiêu hóa, dạ dày và chất lượng giấc ngủ sâu — nhất là với người lớn tuổi.",
+                    "tip": "Tránh kê đầu giường sát nguồn nhiệt/loa lớn; giữ phòng ngủ sạch sẽ, yên tĩnh."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Kho lưu trữ gọn gàng",
+                    "Phòng đọc tĩnh lặng",
+                    "Hành lang ít va chạm"
+                ],
+                "avoid": [
+                    "Vị trí khoan đục sửa chữa",
+                    "Khu vực bếp lửa quá nóng",
+                    "Phòng ngủ người đang suy nhược"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Trắng ngà",
+                    "Xám bạc",
+                    "Ghi sáng"
+                ],
+                "materials": [
+                    "Kim loại sáng",
+                    "Đồng nguyên khối",
+                    "Đá cẩm thạch sáng"
+                ],
+                "recommended": [
+                    "Vật trang trí kim loại bo tròn",
+                    "Hộp lưu trữ màu trắng gọn gàng",
+                    "Máy lọc không khí êm"
+                ],
+                "avoid": [
+                    "Thảm đỏ rực, đèn rọi nóng",
+                    "Chuông ồn hoặc thiết bị rung mạnh",
+                    "Đồ cũ tích bụi"
+                ]
+            }
         },
         {
             "num": 3,
@@ -49,12 +180,77 @@
             "period9Status": "Suy Khí (Hung tinh)",
             "nature": "bad",
             "domain": "Hành Động, Cạnh Tranh & Thị Phi",
-            "keywords": ["Kiềm Chế", "Bình Tĩnh", "Hành Động"],
+            "keywords": [
+                "Kiềm Chế",
+                "Bình Tĩnh",
+                "Hành Động"
+            ],
             "icon": "./assets/icons/phitinh/star-3-tam-bich.svg",
             "cardSvg": "./assets/images/phitinh/03-tam-bich-loc-ton.svg",
             "shortDesc": "Sao Mộc tính động mạnh, khi thất vận dễ kích hoạt nóng nảy, tranh luận khẩu thiệt, va chạm pháp lý hoặc vội vàng.",
             "activate": "Hợp cho các công việc cần quyết đoán nhanh, thể thao hoặc cạnh tranh lành mạnh khi có Hỏa khí điều tiết.",
-            "remedy": "Dùng ánh đèn vàng ấm, điểm nhấn đỏ, hồng hoặc cam dịu (Hỏa tiết Mộc) để hạ hỏa khí tranh cãi; tránh đặt nhiều cây xanh rậm hoặc nước chảy mạnh."
+            "remedy": "Dùng ánh đèn vàng ấm, điểm nhấn đỏ, hồng hoặc cam dịu (Hỏa tiết Mộc) để hạ hỏa khí tranh cãi; tránh đặt nhiều cây xanh rậm hoặc nước chảy mạnh.",
+            "astronomicalName": "Thiên Cơ Tinh (Ngôi sao thứ ba Bắc Đẩu) • Cung gốc Chấn (Chính Đông)",
+            "period9Shift": "Sang Vận 9, Tam Bích vẫn thuộc nhóm Suy Khí mang tính động mạnh. Tuy nhiên vì Vận 9 là Hỏa Vận (Mộc sinh Hỏa), nếu biết đưa ánh sáng ấm áp và quy tắc làm việc rõ ràng vào đúng chỗ, tính bốc đồng của Tam Bích có thể chuyển hóa thành sức bật hành động tích cực.",
+            "deepMeaning": [
+                "Tam Bích Lộc Tồn mang hành Mộc của quẻ Chấn (sấm sét, khởi động). Ưu điểm của nguồn năng lượng này là phản xạ nhanh, dám làm và tinh thần cạnh tranh cao; nhưng khi mất cân bằng lại dễ biến thành nóng tính, tranh luận gay gắt và sai sót vì vội vàng.",
+                "Trong bài trí không gian, nguyên tắc Ngũ Hành 'Hỏa tiết Mộc' giúp làm mềm sự gai góc của Tam Bích: dùng ánh sáng vàng ấm, điểm nhấn đỏ/cam dịu và giữ môi trường gọn gàng, tránh âm thanh chói gắt hoặc nước chảy ồn ào kích thêm Mộc khí."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Hành động & Cạnh tranh",
+                    "summary": "Giàu động lực thực thi, hợp giai đoạn chạy nước rút nhưng cần kỷ luật để tránh mâu thuẫn nội bộ.",
+                    "tip": "Chốt thỏa thuận bằng văn bản rõ ràng, tránh tranh luận cảm tính."
+                },
+                "wealth": {
+                    "title": "Tài chính & Hợp đồng",
+                    "summary": "Dễ hao tốn do quyết định vội hoặc chi phí phát sinh tranh chấp nhỏ nếu bỏ qua chi tiết điều khoản.",
+                    "tip": "Đọc kỹ hợp đồng và giữ quỹ dự phòng trước khi ký cam kết mới."
+                },
+                "relationship": {
+                    "title": "Giao tiếp & Hòa khí",
+                    "summary": "Lời nói dễ thẳng quá mức gây hiểu lầm; nên lắng nghe chậm lại một nhịp trước khi phản hồi.",
+                    "tip": "Dùng ánh đèn vàng ấm tại phòng sinh hoạt chung để tạo cảm giác dịu mắt."
+                },
+                "health": {
+                    "title": "Thể lực & Thần kinh",
+                    "summary": "Liên quan đến gan mật, căng cơ và trạng thái dễ căng thẳng khi thiếu ngủ.",
+                    "tip": "Giải tỏa năng lượng dư thừa qua thể thao đều đặn và hít thở thư giãn."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Khu vực vận động nhẹ",
+                    "Lối đi thông thoáng",
+                    "Góc xử lý việc ngắn hạn"
+                ],
+                "avoid": [
+                    "Phòng họp đàm phán căng thẳng",
+                    "Bể cá lớn, thác nước mini"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Vàng ấm",
+                    "Cam đào dịu",
+                    "Đỏ rượu nhẹ"
+                ],
+                "materials": [
+                    "Đèn ánh sáng ấm",
+                    "Vải dệt tông ấm",
+                    "Gỗ sáng gọn nhẹ"
+                ],
+                "recommended": [
+                    "Đèn bàn ánh sáng 3000K",
+                    "Gối tựa tông cam đất/đỏ trầm",
+                    "Không gian tối giản ít nhiễu"
+                ],
+                "avoid": [
+                    "Cây xanh rậm gai nhọn",
+                    "Nước chảy động lớn",
+                    "Tông xanh đen quá dày"
+                ]
+            }
         },
         {
             "num": 4,
@@ -67,12 +263,77 @@
             "period9Status": "Văn Xương (Bình Cát)",
             "nature": "good",
             "domain": "Học Vấn, Sáng Tạo & Danh Tiếng",
-            "keywords": ["Văn Xương", "Sáng Tạo", "Nhân Duyên"],
+            "keywords": [
+                "Văn Xương",
+                "Sáng Tạo",
+                "Nhân Duyên"
+            ],
             "icon": "./assets/icons/phitinh/star-4-tu-luc.svg",
             "cardSvg": "./assets/images/phitinh/04-tu-luc-van-khuc.svg",
             "shortDesc": "Sao Mộc chủ Văn Xương, học hành, nghiên cứu, nghệ thuật, truyền thông và kết nối xã hội mềm mỏng.",
             "activate": "Đặt bàn học, góc đọc sách, 4 nhánh trúc thủy sinh hoặc giữ không gian gọn gàng kết hợp sắc xanh lá và xanh dương nhẹ.",
-            "remedy": "Tránh để góc tối, dây điện rối hoặc kim loại sắc nhọn vì Kim khắc Mộc làm phân tán tư duy."
+            "remedy": "Tránh để góc tối, dây điện rối hoặc kim loại sắc nhọn vì Kim khắc Mộc làm phân tán tư duy.",
+            "astronomicalName": "Thiên Quyền Tinh (Ngôi sao thứ tư Bắc Đẩu) • Cung gốc Tốn (Đông Nam)",
+            "period9Shift": "Trong Vận 9, Tứ Lục Văn Khúc tuy thuộc Thoái/Bình Khí nhưng được hưởng lợi lớn nhờ thế 'Mộc sinh Hỏa' trợ lực trực tiếp cho Cửu Tử Đương Vận — đặc biệt tỏa sáng trong các lĩnh vực giáo dục, viết lách, truyền thông số, thiết kế và xây dựng thương hiệu cá nhân.",
+            "deepMeaning": [
+                "Tứ Lục Văn Khúc thuộc hành Mộc của quẻ Tốn (gió nhẹ, sự lan tỏa), từ lâu được xem là ngôi sao Văn Xương của học thuật, nghệ thuật và duyên giao tiếp mềm mỏng. Khí chất của Tứ Lục là sự tinh tế, linh hoạt và khả năng tiếp thu tri thức nhanh.",
+                "Khi đặt bàn học, kệ sách hoặc góc sáng tạo tại phương vị Tứ Lục sáng sạch, khả năng tập trung và mạch cảm hứng thường ổn định hơn. Điểm cần tránh duy nhất là sự lộn xộn của dây cáp, giấy tờ chất đống hoặc kim loại sắc nhọn (Kim khắc Mộc) làm đứt mạch tư duy."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Học thuật & Sáng tạo",
+                    "summary": "Rất thuận cho nghiên cứu, giảng dạy, viết lách, thiết kế, marketing nội dung và thi cử nâng bậc.",
+                    "tip": "Đặt góc học tập, bảng kế hoạch hoặc kệ sách ngăn nắp tại phương vị này."
+                },
+                "wealth": {
+                    "title": "Thu nhập từ Tri thức",
+                    "summary": "Tài lộc tăng trưởng thông qua uy tín chuyên môn, sản phẩm trí tuệ và dịch vụ tư vấn.",
+                    "tip": "Đầu tư vào kỹ năng cốt lõi và hệ thống hóa tài liệu làm việc."
+                },
+                "relationship": {
+                    "title": "Nhân duyên & Thiện cảm",
+                    "summary": "Tăng duyên giao tiếp nhẹ nhàng, dễ tạo kết nối xã hội và mở rộng vòng bạn bè đồng điệu.",
+                    "tip": "Giữ không gian sạch đẹp, thoáng gió và tràn ánh sáng tự nhiên."
+                },
+                "health": {
+                    "title": "Tinh thần & Hô hấp",
+                    "summary": "Hưởng lợi từ không khí trong lành và nhịp làm việc xen kẽ nghỉ ngắn để tránh mỏi mắt, căng vai gáy.",
+                    "tip": "Đặt 1 chậu cây lá xanh nhỏ giúp dịu mắt khi làm việc với màn hình."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Góc học tập & đọc sách",
+                    "Bàn làm việc sáng tạo",
+                    "Ban công xanh gọn gàng"
+                ],
+                "avoid": [
+                    "Góc tối bí khí",
+                    "Nơi chất nhiều đồ kim loại sắc nhọn"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Xanh lá dịu",
+                    "Xanh dương nhạt",
+                    "Gỗ tự nhiên sáng"
+                ],
+                "materials": [
+                    "Gỗ tự nhiên",
+                    "Thủy tinh sạch",
+                    "Giấy/vải linen"
+                ],
+                "recommended": [
+                    "4 nhánh trúc thủy sinh sạch",
+                    "Kệ sách ngăn nắp",
+                    "Đèn học chống chói"
+                ],
+                "avoid": [
+                    "Dây điện chằng chịt",
+                    "Kéo dao/vật sắc lộ thiên",
+                    "Tông trắng kim loại quá lạnh"
+                ]
+            }
         },
         {
             "num": 5,
@@ -85,12 +346,77 @@
             "period9Status": "Đại Sát (Kỵ động thổ)",
             "nature": "bad",
             "domain": "Biến Động, Kỷ Luật & Chuyển Hóa",
-            "keywords": ["Bất Động", "Hóa Giải", "An Tĩnh"],
+            "keywords": [
+                "Bất Động",
+                "Hóa Giải",
+                "An Tĩnh"
+            ],
             "icon": "./assets/icons/phitinh/star-5-ngu-hoang.svg",
             "cardSvg": "./assets/images/phitinh/05-ngu-hoang-liem-trinh.svg",
             "shortDesc": "Ngôi sao quyền lực nhưng sát khí mạnh nhất trong Cửu Tinh khi thất vận; kỵ nhất là động thổ, tiếng ồn lớn và lửa đỏ.",
             "activate": "Không kích hoạt trực tiếp; ưu tiên giữ tĩnh lặng tuyệt đối để biến động lắng xuống thành sự ổn định.",
-            "remedy": "Tuyệt đối tránh sửa chữa, khoan đục, loa công suất lớn hay tông đỏ/cam rực; dùng gam trắng, xám bạc, vật kim loại tròn hoặc chuông đồng nhẹ (Kim tiết Thổ)."
+            "remedy": "Tuyệt đối tránh sửa chữa, khoan đục, loa công suất lớn hay tông đỏ/cam rực; dùng gam trắng, xám bạc, vật kim loại tròn hoặc chuông đồng nhẹ (Kim tiết Thổ).",
+            "astronomicalName": "Ngọc Hành Tinh / Liêm Trinh (Ngôi sao thứ năm Bắc Đẩu) • Cung gốc Trung Cung",
+            "period9Shift": "Dù bước sang Vận 9, Ngũ Hoàng Đại Sát vẫn là ngôi sao cần tôn trọng nguyên tắc 'bất động' cao nhất trong toàn hệ thống Cửu Tinh. Vì Hỏa Vận 9 dễ sinh vượng cho Thổ sát (Hỏa sinh Thổ), việc tránh kích hoạt nhiệt/đỏ và tiết giảm bằng Kim khí càng quan trọng hơn.",
+            "deepMeaning": [
+                "Ngũ Hoàng Liêm Trinh đóng tại Trung Cung của Lạc Thư gốc — vị trí trung tâm điều phối bốn phương. Khi ở trung tâm thì tượng trưng cho quyền uy tối cao, nhưng khi phi tinh ra tám phương ngoài lại dễ tạo ra biến động mạnh nếu gặp rung chấn, khoan đục hoặc không gian quá nóng bức.",
+                "Nguyên tắc ứng dụng chuẩn mực và khoa học nhất cho Ngũ Hoàng là giữ sạch sẽ, yên tĩnh, không bày biện rườm rà và tuyệt đối tránh sửa chữa lớn tại phương vị sao này đóng trong năm/tháng. Dùng sắc trắng, ghi sáng hoặc vật kim loại trơn tròn (Kim tiết Thổ) giúp trung hòa năng lượng rất êm."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Quản trị Rủi ro & Kỷ luật",
+                    "summary": "Nhắc rà soát chặt chẽ quy trình, dự phòng phương án B và tránh mạo hiểm thiếu kiểm soát.",
+                    "tip": "Không đặt vị trí chốt giao dịch nóng vội tại cung có Ngũ Hoàng bay tới."
+                },
+                "wealth": {
+                    "title": "Bảo toàn Tài sản",
+                    "summary": "Ưu tiên giữ dòng tiền an toàn, tránh đầu tư bốc đồng hoặc chi khoản lớn không nằm trong kế hoạch.",
+                    "tip": "Kiểm tra kỹ sổ sách và hạn chế cho vay mượn thiếu đảm bảo."
+                },
+                "relationship": {
+                    "title": "Giữ tâm An tĩnh",
+                    "summary": "Tránh để căng thẳng công việc ảnh hưởng không khí gia đình; giữ thái độ điềm đạm.",
+                    "tip": "Giảm tiếng ồn, ánh sáng chói gắt để không gian sinh hoạt luôn dễ chịu."
+                },
+                "health": {
+                    "title": "An toàn & Nghỉ ngơi",
+                    "summary": "Chú trọng an toàn sinh hoạt, phòng trượt ngã, kiểm tra thiết bị điện và nghỉ ngơi đủ giấc.",
+                    "tip": "Giữ lối đi thông thoáng, không chất đồ cao dễ đổ vỡ ở góc này."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Không gian ít sử dụng, yên tĩnh",
+                    "Khu vực trống thoáng sạch"
+                ],
+                "avoid": [
+                    "Vị trí khoan đục động thổ",
+                    "Khu vực loa công suất lớn",
+                    "Góc để đèn đỏ/nến nhiệt cao"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Trắng tinh khiết",
+                    "Xám bạc",
+                    "Ánh kim dịu"
+                ],
+                "materials": [
+                    "Đồng trơn",
+                    "Thép không gỉ",
+                    "Đá trắng sáng"
+                ],
+                "recommended": [
+                    "Vật trang trí kim loại bo tròn",
+                    "Không gian tối giản yên tĩnh",
+                    "Khăn/rèm tông trắng xám"
+                ],
+                "avoid": [
+                    "Đỏ tươi, cam rực, tím đậm",
+                    "Đèn rọi nóng, nến thơm liên tục",
+                    "Thiết bị rung ồn"
+                ]
+            }
         },
         {
             "num": 6,
@@ -103,12 +429,78 @@
             "period9Status": "Thoái Khí (Tiểu Cát)",
             "nature": "good",
             "domain": "Quyền Uy, Kỷ Luật & Hoạch Tài",
-            "keywords": ["Kỷ Luật", "Quyền Uy", "Dịch Chuyển"],
+            "keywords": [
+                "Kỷ Luật",
+                "Quyền Uy",
+                "Dịch Chuyển"
+            ],
             "icon": "./assets/icons/phitinh/star-6-luc-bach.svg",
             "cardSvg": "./assets/images/phitinh/06-luc-bach-vu-khuc.svg",
             "shortDesc": "Sao Kim chủ quản năng lực tổ chức, thăng tiến, quý nhân cấp trên, công tác xa và nguồn thu ngoài dự kiến.",
             "activate": "Giữ gọn gàng, ngăn nắp; phối hợp gam màu trắng, ánh kim hoặc vàng đất nhẹ (Thổ sinh Kim) để củng cố sự tập trung.",
-            "remedy": "Tránh đặt bếp lửa, nến đỏ hay vật sắc nhọn lộn xộn vì Hỏa khắc Kim dễ gây áp lực và căng thẳng công việc."
+            "remedy": "Tránh đặt bếp lửa, nến đỏ hay vật sắc nhọn lộn xộn vì Hỏa khắc Kim dễ gây áp lực và căng thẳng công việc.",
+            "astronomicalName": "Khai Dương Tinh (Ngôi sao thứ sáu Bắc Đẩu) • Cung gốc Càn (Tây Bắc)",
+            "period9Shift": "Trong Vận 9, Lục Bạch Vũ Khúc là Thoái Khí (Tiểu Cát), tuy giảm phần bùng nổ so với thời kỳ Vận 6–7 nhưng vẫn giữ vững giá trị cốt lõi về kỷ luật, uy tín quản trị, quý nhân cấp trên và thu nhập phụ từ năng lực chuyên môn.",
+            "deepMeaning": [
+                "Lục Bạch Vũ Khúc thuộc hành Kim của quẻ Càn (trời, người dẫn dắt), đại diện cho tinh thần trách nhiệm, sự chuẩn mực, khả năng tổ chức hệ thống và tư duy thực tế. Đây là ngôi sao nâng đỡ rất tốt cho người làm quản lý, kỹ thuật, tài chính và những ai thường xuyên đi công tác xa.",
+                "Vì Vận 9 thuộc Hỏa (Hỏa khắc Kim), phương vị Lục Bạch cần được giữ gọn gàng, sáng sạch và bổ sung chất liệu hành Thổ dịu nhẹ (gốm sứ, đá tự nhiên màu be/vàng nhạt — Thổ thông quan Hỏa–Kim) để bảo toàn cát khí bền bỉ."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Lãnh đạo & Tổ chức",
+                    "summary": "Hỗ trợ mạnh cho vị trí điều hành, quản lý dự án, kỹ thuật chính xác và nhận sự tin cậy từ cấp trên.",
+                    "tip": "Giữ bàn làm việc tinh gọn, phân loại hồ sơ rõ ràng theo đúng tính Kim."
+                },
+                "wealth": {
+                    "title": "Hoạch tài & Cơ hội ngoài",
+                    "summary": "Dễ có thêm khoản thưởng hiệu suất, dự án cộng tác hoặc cơ hội mở rộng thị trường xa.",
+                    "tip": "Chủ động nắm bắt cơ hội công tác, kết nối với đối tác có kinh nghiệm."
+                },
+                "relationship": {
+                    "title": "Tôn trọng & Chữ tín",
+                    "summary": "Đề cao sự thẳng thắn và giữ lời hứa; lưu ý tránh quá cứng nhắc khiến người thân cảm thấy xa cách.",
+                    "tip": "Cân bằng giữa nguyên tắc công việc và sự mềm mỏng trong gia đình."
+                },
+                "health": {
+                    "title": "Đầu óc & Hô hấp",
+                    "summary": "Chú ý giảm căng thẳng trí óc, tránh thức khuya kéo dài và giữ đường hô hấp thông thoáng.",
+                    "tip": "Nghỉ giải lao đều đặn, hạn chế nguồn nhiệt gắt chiếu trực tiếp vào góc ngồi."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Bàn làm việc quản lý",
+                    "Góc để hồ sơ quan trọng",
+                    "Phòng làm việc gọn gàng"
+                ],
+                "avoid": [
+                    "Bếp lửa quá sát",
+                    "Góc bừa bộn thiếu ngăn nắp"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Trắng sáng",
+                    "Vàng cát nhạt",
+                    "Kem ấm",
+                    "Ánh kim"
+                ],
+                "materials": [
+                    "Gốm sứ tự nhiên",
+                    "Đá tự nhiên",
+                    "Kim loại tinh gọn"
+                ],
+                "recommended": [
+                    "Bình gốm tông be/vàng nhạt",
+                    "Đồng hồ để bàn sắc nét",
+                    "Khay sắp xếp bàn làm việc"
+                ],
+                "avoid": [
+                    "Tông đỏ rực áp đảo",
+                    "Vật sắc nhọn bừa bãi",
+                    "Nhiệt độ cao liên tục"
+                ]
+            }
         },
         {
             "num": 7,
@@ -121,12 +513,76 @@
             "period9Status": "Tử Khí (Hung tinh)",
             "nature": "bad",
             "domain": "Khẩu Thiệt, Hợp Đồng & Bảo Toàn",
-            "keywords": ["Cẩn Ngôn", "Giữ Tài", "Kín Đáo"],
+            "keywords": [
+                "Cẩn Ngôn",
+                "Giữ Tài",
+                "Kín Đáo"
+            ],
             "icon": "./assets/icons/phitinh/star-7-that-xich.svg",
             "cardSvg": "./assets/images/phitinh/07-that-xich-pha-quan.svg",
             "shortDesc": "Sao Kim sắc bén, khi thất vận dễ phát sinh hiểu lầm lời nói, hao hụt tiền bạc nhỏ, trộm cắp vặt hoặc sai sót điều khoản.",
             "activate": "Thích hợp rà soát chặt chẽ giấy tờ, đàm phán rõ ràng hoặc làm nghề nói, tư vấn nếu biết tiết chế lời ăn tiếng nói.",
-            "remedy": "Đặt bình nước tĩnh hoặc điểm nhấn màu xanh dương, đen (Thủy tiết Kim); chú ý khóa cửa an toàn và cất gọn vật sắc nhọn."
+            "remedy": "Đặt bình nước tĩnh hoặc điểm nhấn màu xanh dương, đen (Thủy tiết Kim); chú ý khóa cửa an toàn và cất gọn vật sắc nhọn.",
+            "astronomicalName": "Dao Quang Tinh (Ngôi sao thứ bảy Bắc Đẩu) • Cung gốc Đoài (Chính Tây)",
+            "period9Shift": "Bước sang Vận 9, Thất Xích Phá Quân rơi vào Tử Khí (Hung tinh) và đồng thời chịu thế Hỏa Vận khắc Kim. Do đó cần ưu tiên sự kín đáo, minh bạch giấy tờ, cẩn trọng lời nói và dùng năng lượng Thủy tĩnh (Thủy tiết Kim) để làm dịu sự sắc bén.",
+            "deepMeaning": [
+                "Thất Xích Phá Quân thuộc hành Kim của quẻ Đoài (miệng nói, sự giao thương). Ở thời kỳ đắc vận, sao này mang lại tài hùng biện và sự nhạy bén thương mại; nhưng khi thất vận, tính Kim sắc nhọn dễ biến thành lời nói gây hiểu lầm, cạnh tranh ngầm hoặc hao hụt nhỏ không đáng có.",
+                "Ứng xử đúng mực với Thất Xích là kiểm tra kỹ khóa cửa, bảo mật thông tin, giữ lời ăn tiếng nói ôn hòa và dùng các yếu tố hành Thủy nhẹ nhàng (tông xanh dương, bình nước tĩnh sạch) để tiết bớt Kim khí căng thẳng."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Đàm phán & Giấy tờ",
+                    "summary": "Phù hợp cho việc rà soát hợp đồng, kiểm toán, tư vấn chuyên sâu nếu giữ thái độ chuẩn mực.",
+                    "tip": "Mọi cam kết công việc nên có xác nhận rõ ràng, tránh hứa miệng mơ hồ."
+                },
+                "wealth": {
+                    "title": "Kiểm soát Chi tiêu",
+                    "summary": "Dễ phát sinh các khoản chi vặt hoặc thất thoát nhỏ do chủ quan trong giao dịch.",
+                    "tip": "Cẩn trọng bảo mật tài khoản, quản lý hóa đơn và tránh đầu tư theo tin đồn."
+                },
+                "relationship": {
+                    "title": "Khẩu thiệt & Thấu hiểu",
+                    "summary": "Tránh tranh luận lúc nóng nảy hoặc chia sẻ quá sâu chuyện riêng tư với người chưa tin cậy.",
+                    "tip": "Giữ tông giọng ôn hòa và ưu tiên lắng nghe trước khi kết luận."
+                },
+                "health": {
+                    "title": "Hô hấp & An toàn vật sắc",
+                    "summary": "Lưu ý chăm sóc cổ họng, răng miệng và cẩn thận khi thao tác với dao kéo, dụng cụ kim loại.",
+                    "tip": "Cất gọn vật sắc nhọn và giữ không khí trong phòng đủ độ ẩm dễ chịu."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Góc lưu trữ kín đáo",
+                    "Không gian yên tĩnh tông mát"
+                ],
+                "avoid": [
+                    "Cửa ra vào lỏng khóa",
+                    "Nơi trưng bày nhiều vật kim loại sắc"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Xanh dương đậm",
+                    "Xanh lam dịu",
+                    "Đen nhấn nhẹ"
+                ],
+                "materials": [
+                    "Thủy tinh",
+                    "Nước tĩnh sạch",
+                    "Vải tông xanh mát"
+                ],
+                "recommended": [
+                    "Bình nước tĩnh sạch (thay định kỳ)",
+                    "Tranh phong cảnh sông biển dịu",
+                    "Khóa cửa chắc chắn"
+                ],
+                "avoid": [
+                    "Đồ kim loại sắc nhọn lộ thiên",
+                    "Tông vàng/nâu Thổ quá nặng (Thổ sinh Kim hung)",
+                    "Âm thanh chói tai"
+                ]
+            }
         },
         {
             "num": 8,
@@ -139,12 +595,77 @@
             "period9Status": "Thoái Khí (Chính Tài ổn định)",
             "nature": "good",
             "domain": "Chính Tài, Tích Lũy & Bền Vững",
-            "keywords": ["Chính Tài", "Vững Bền", "Tích Lũy"],
+            "keywords": [
+                "Chính Tài",
+                "Vững Bền",
+                "Tích Lũy"
+            ],
             "icon": "./assets/icons/phitinh/star-8-bat-bach.svg",
             "cardSvg": "./assets/images/phitinh/08-bat-bach-ta-phu.svg",
             "shortDesc": "Sao Thổ phúc hậu chủ Chính Tài và sự bền bỉ; đã chuyển từ Đương Vận sang Thoái Khí ở Vận 9 nên vẫn cát nhưng cần nỗ lực chắc chắn.",
             "activate": "Duy trì sinh khí sạch sẽ, dùng đèn sáng ấm hoặc gốm sứ tông be, vàng đất để giữ dòng tiền ổn định.",
-            "remedy": "Tránh đầu tư mạo hiểm thiếu kiểm chứng hoặc để góc này quá ẩm ướt, tối tăm làm suy giảm sự vững chãi."
+            "remedy": "Tránh đầu tư mạo hiểm thiếu kiểm chứng hoặc để góc này quá ẩm ướt, tối tăm làm suy giảm sự vững chãi.",
+            "astronomicalName": "Tả Phụ Tinh (Phụ tinh của Bắc Đẩu) • Cung gốc Cấn (Đông Bắc)",
+            "period9Shift": "Sau 20 năm giữ ngôi Đương Vận (2004–2023), Bát Bạch bước sang Vận 9 chuyển thành Thoái Khí. Dù không còn tốc độ bứt phá như Cửu Tử, Bát Bạch vẫn là Chính Tài tinh phúc hậu, bền bỉ — đặc biệt tốt cho thu nhập ổn định, tích sản dài hạn và gia đạo an hòa.",
+            "deepMeaning": [
+                "Bát Bạch Tả Phụ thuộc hành Thổ của quẻ Cấn (ngọn núi vững chãi), biểu trưng cho sự cần mẫn, chữ tín, nền tảng tích lũy và khả năng bảo vệ thành quả. Đây là ngôi sao của 'làm thật ăn thật', càng kiên trì và bài bản thì kết quả càng chắc chắn.",
+                "Trong Vận 9 (Hỏa Vận), Bát Bạch vẫn nhận được dòng tương sinh 'Hỏa sinh Thổ' từ Cửu Tử nên không hề suy kiệt; chỉ cần giữ không gian sáng sủa, sạch thoáng và tránh sự trì trệ, ẩm tối là vẫn duy trì nguồn Chính Tài rất ổn định."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Nền tảng & Chuyên môn",
+                    "summary": "Thuận lợi cho việc củng cố vị thế, xây dựng quy trình bền vững và phát triển sự nghiệp đường dài.",
+                    "tip": "Tập trung nâng cao chất lượng cốt lõi thay vì chạy theo xu hướng ngắn hạn."
+                },
+                "wealth": {
+                    "title": "Chính Tài & Tích sản",
+                    "summary": "Hỗ trợ tốt cho dòng tiền đều đặn từ công việc chính, tiết kiệm có kỷ luật và bất động sản an toàn.",
+                    "tip": "Giữ góc tài chính/két hồ sơ sạch sẽ, có ánh sáng ấm vừa phải."
+                },
+                "relationship": {
+                    "title": "Gia đạo & Tin cậy",
+                    "summary": "Mang lại cảm giác ấm áp, chân thành và chỗ dựa tinh thần vững vàng cho người thân.",
+                    "tip": "Dành thời gian sinh hoạt chung định kỳ để nuôi dưỡng sự gắn kết."
+                },
+                "health": {
+                    "title": "Xương khớp & Sức bền",
+                    "summary": "Năng lượng Thổ ổn định nhưng nếu ít vận động dễ gây cứng mỏi vai lưng, khớp gối.",
+                    "tip": "Duy trì đi bộ, giãn cơ đều đặn và giữ không gian khô ráo."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Phòng khách gia đình",
+                    "Góc làm việc ổn định",
+                    "Khu vực lưu trữ tài chính"
+                ],
+                "avoid": [
+                    "Góc ẩm thấp thiếu sáng",
+                    "Nơi chất đầy đồ hư hỏng"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Vàng cát ấm",
+                    "Be sáng",
+                    "Nâu nhạt",
+                    "Điểm nhấn đỏ ấm nhẹ"
+                ],
+                "materials": [
+                    "Gốm sứ thủ công",
+                    "Đá tự nhiên sáng",
+                    "Đèn ánh sáng vàng ấm"
+                ],
+                "recommended": [
+                    "Đèn bàn ánh sáng ấm",
+                    "Bình gốm/đá trang trí sạch đẹp",
+                    "Không gian gọn gàng sáng sủa"
+                ],
+                "avoid": [
+                    "Cây quá rậm che kín ánh sáng",
+                    "Góc ẩm mốc tối tăm"
+                ]
+            }
         },
         {
             "num": 9,
@@ -157,12 +678,77 @@
             "period9Status": "Đương Vận (Đại Cát số 1)",
             "nature": "good",
             "domain": "Tài Lộc Vận 9, Danh Vọng & Hỷ Khánh",
-            "keywords": ["Đương Vận", "Hỷ Khánh", "Bứt Phá"],
+            "keywords": [
+                "Đương Vận",
+                "Hỷ Khánh",
+                "Bứt Phá"
+            ],
             "icon": "./assets/icons/phitinh/star-9-cuu-tu.svg",
             "cardSvg": "./assets/images/phitinh/09-cuu-tu-huu-bat.svg",
             "shortDesc": "Ngôi sao quyền uy và vượng khí bậc nhất suốt 20 năm Vận 9 (2024–2043), chủ tài lộc bứt phá, danh tiếng, hỷ sự và đổi mới công nghệ.",
             "activate": "Mở thoáng ánh sáng tự nhiên, đặt cây xanh lá tròn khỏe mạnh (Mộc sinh Hỏa), đèn ấm hoặc điểm nhấn đỏ rượu, tím thanh lịch.",
-            "remedy": "Tránh đặt bể nước quá lớn, tông đen lạnh dày đặc hoặc để không gian tối ẩm làm dập tắt vượng khí Đương Vận."
+            "remedy": "Tránh đặt bể nước quá lớn, tông đen lạnh dày đặc hoặc để không gian tối ẩm làm dập tắt vượng khí Đương Vận.",
+            "astronomicalName": "Hữu Bật Tinh (Phụ tinh của Bắc Đẩu) • Cung gốc Ly (Chính Nam)",
+            "period9Shift": "Từ Lập Xuân năm 2024 đến hết năm 2043, Cửu Tử Hữu Bật chính thức lên ngôi Đương Vận (Đệ Nhất Cát Tinh của suốt 20 năm Vận 9). Mọi phương vị đón Cửu Tử không bị hung sát phá đều là tâm điểm của tài lộc bứt phá, danh tiếng, hỷ khánh và chuyển đổi công nghệ.",
+            "deepMeaning": [
+                "Cửu Tử Hữu Bật mang hành Hỏa của quẻ Ly (ánh sáng, văn minh, tầm nhìn). Không chỉ tượng trưng cho niềm vui hỷ sự và danh vọng công khai, năng lượng Cửu Tử trong kỷ nguyên Vận 9 còn gắn liền với trí tuệ số, sáng tạo nội dung, năng lượng sạch và sức lan tỏa thương hiệu.",
+                "Để đón trọn vượng khí của Cửu Tử, yếu tố then chốt là ánh sáng thoáng đãng, không khí lưu thông và một điểm nhấn hành Mộc tươi tốt (như cây xanh lá tròn khỏe mạnh — Mộc sinh Hỏa). Tránh đặt bể nước quá lớn hoặc mảng tối lạnh che lấp phương vị Đương Vận."
+            ],
+            "aspects": {
+                "career": {
+                    "title": "Danh vọng & Đột phá",
+                    "summary": "Cực kỳ vượng cho thăng tiến, ra mắt dự án mới, công nghệ, truyền thông và xây dựng thương hiệu cá nhân.",
+                    "tip": "Ưu tiên đặt bàn làm việc chính hoặc góc sáng tạo hướng về phương vị Cửu Tử."
+                },
+                "wealth": {
+                    "title": "Tài lộc Vận 9",
+                    "summary": "Thúc đẩy tăng trưởng doanh thu nhanh, mở rộng thị trường và thu hút cơ hội hợp tác giá trị cao.",
+                    "tip": "Giữ khu vực này luôn sáng sủa, sạch đẹp và giàu sinh khí hoạt động."
+                },
+                "relationship": {
+                    "title": "Hỷ khánh & Kết nối",
+                    "summary": "Mang lại tin vui, sự hào hứng, gắn kết tình cảm và bầu không khí tích cực trong gia đình.",
+                    "tip": "Rất hợp làm khu vực tiếp khách, trò chuyện hoặc trưng bày kỷ niệm vui."
+                },
+                "health": {
+                    "title": "Tim mạch, Mắt & Năng lượng",
+                    "summary": "Năng lượng Hỏa vượng mang lại sự nhiệt huyết; cần chú ý bảo vệ mắt và ngủ đủ để tránh quá tải.",
+                    "tip": "Cân bằng ánh sáng dịu mắt, tránh quá nóng bức hoặc làm việc thâu đêm."
+                }
+            },
+            "spaces": {
+                "best": [
+                    "Phòng khách trung tâm",
+                    "Bàn làm việc chính",
+                    "Khu vực tiếp khách / sáng tạo"
+                ],
+                "avoid": [
+                    "Khu vực tối ẩm, bừa bộn",
+                    "Bể nước quá lớn áp sát"
+                ]
+            },
+            "decor": {
+                "colors": [
+                    "Đỏ rượu thanh lịch",
+                    "Tím trầm",
+                    "Cam ấm",
+                    "Xanh lá tươi (Mộc sinh Hỏa)"
+                ],
+                "materials": [
+                    "Ánh sáng tự nhiên & đèn ấm",
+                    "Cây xanh lá tròn",
+                    "Gỗ ấm"
+                ],
+                "recommended": [
+                    "1 chậu cây xanh lá tròn khỏe mạnh",
+                    "Đèn chiếu sáng ấm áp",
+                    "Điểm nhấn sắc đỏ/tím tinh tế"
+                ],
+                "avoid": [
+                    "Bể nước lớn hoặc mảng màu đen lạnh dày đặc",
+                    "Không gian tối tăm ẩm thấp"
+                ]
+            }
         }
     ],
     "palaces": [
@@ -677,7 +1263,6 @@
             "summary": "1 + 9 thành Hợp Thập, kết hợp Tiến Khí (1) và Đương Vận (9) tạo bước đột phá lớn về danh tiếng và tài lộc.",
             "advice": "Đặt thêm cây xanh lá tròn (Mộc thông quan Thủy–Hỏa) để cân bằng và kích hoạt tối đa."
         },
-
         "2-1": {
             "title": "Thổ Chế Thủy",
             "rating": "bad",
@@ -732,7 +1317,6 @@
             "summary": "Cửu Tử Đương Vận sinh Nhị Hắc vừa kích hoạt cơ hội tài sản nhanh vừa dễ làm tăng tính nóng nảy, huyết áp.",
             "advice": "Giữ mát mẻ, dùng thêm sắc trắng hoặc xám sáng để cân bằng Hỏa–Thổ."
         },
-
         "3-1": {
             "title": "Mộc Được Thủy Dưỡng",
             "rating": "neutral",
@@ -787,7 +1371,6 @@
             "summary": "Tam Bích sinh Cửu Tử Đương Vận — biến tính động thành sáng kiến đột phá, danh tiếng và cơ hội mới.",
             "advice": "Rất hợp triển khai ý tưởng sáng tạo, truyền thông; nhớ giữ nhịp nghỉ hợp lý."
         },
-
         "4-1": {
             "title": "Đồng Cung Văn Xương",
             "rating": "good",
@@ -842,7 +1425,6 @@
             "summary": "Tứ Lục sinh Cửu Tử Đương Vận — cực kỳ rực rỡ cho danh vọng, thi cử, truyền thông và hỷ sự Vận 9.",
             "advice": "Ưu tiên ngồi làm việc, tiếp khách hoặc đặt cây xanh khỏe mạnh để đón vượng khí."
         },
-
         "5-1": {
             "title": "Hoàng Thổ Áp Thủy",
             "rating": "bad",
@@ -897,7 +1479,6 @@
             "summary": "Cửu Tử Hỏa sinh vượng Ngũ Hoàng Thổ sát — dễ nóng nảy, mắt/tim mệt hoặc trục trặc bất ngờ dù Vận 9.",
             "advice": "Hạn chế màu đỏ gắt và nhiệt độ cao; dùng sắc trắng, xám bạc hoặc kim loại để tiết Thổ."
         },
-
         "6-1": {
             "title": "Kim Bạch Sinh Thủy • Quý Nhân",
             "rating": "good",
@@ -952,7 +1533,6 @@
             "summary": "Cửu Tử Hỏa khắc Lục Bạch Kim — dễ gây áp lực lên người trụ cột, đau đầu hoặc mâu thuẫn thế hệ.",
             "advice": "Dùng gốm sứ màu vàng đất/be (Thổ thông quan Hỏa–Kim) để hóa giải êm đẹp."
         },
-
         "7-1": {
             "title": "Kim Thủy Đào Hoa",
             "rating": "neutral",
@@ -1007,7 +1587,6 @@
             "summary": "Cửu Tử Hỏa khắc Thất Xích Kim vừa giúp bứt phá doanh số vừa dễ gây nóng nảy, hao hụt nếu vội vàng.",
             "advice": "Dùng gốm sứ tông vàng đất/be (Thổ thông quan Hỏa–Kim) để giữ sự điềm tĩnh."
         },
-
         "8-1": {
             "title": "Trung Nam Thổ Thủy",
             "rating": "neutral",
@@ -1062,7 +1641,6 @@
             "summary": "Cửu Tử Đương Vận sinh Bát Bạch — một trong những tổ hợp cát lành nhất Vận 9 về tài lộc, mua nhà và hỷ sự.",
             "advice": "Mở thoáng ánh sáng tự nhiên, dùng đèn ấm hoặc gốm sứ để kích hoạt mạnh vượng khí."
         },
-
         "9-1": {
             "title": "Hợp Thập Thủy Hỏa • Đại Cát",
             "rating": "good",

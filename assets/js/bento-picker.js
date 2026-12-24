@@ -250,7 +250,11 @@
         window.__bentoPickerGlobalBound = true;
 
         document.addEventListener("click", (e) => {
-            if (!e.target.closest(".bento-picker")) {
+            const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+            const insidePicker =
+                path.some((node) => node instanceof Element && node.classList?.contains("bento-picker")) ||
+                Boolean(e.target?.closest?.(".bento-picker"));
+            if (!insidePicker) {
                 closeAllPickers();
             }
         });
@@ -432,10 +436,10 @@
             const yearRangeText = `${state.yearStart} – ${Math.min(maxYear, state.yearStart + 11)}`;
 
             const dayDetails = `
-                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="day">
+                <details class="bento-picker${sizeClass}" data-bp-kind="day">
                     <summary class="bento-picker__summary" aria-label="Chọn ngày, hiện tại Ngày ${pad(state.day)}" aria-expanded="false" aria-controls="${dayListId}">
                         <span class="bento-picker__summary-text">Ngày ${pad(state.day)}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
+                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow icon" />
                     </summary>
                     <div class="bento-picker__popover bento-picker__popover--days">
                         <div class="bento-picker__head">Chọn ngày trong tháng</div>
@@ -445,10 +449,10 @@
             `;
 
             const monthDetails = `
-                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="month">
+                <details class="bento-picker${sizeClass}" data-bp-kind="month">
                     <summary class="bento-picker__summary" aria-label="Chọn tháng, hiện tại ${monthLabelText}" aria-expanded="false" aria-controls="${monthListId}">
                         <span class="bento-picker__summary-text">${monthLabelText}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
+                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow icon" />
                     </summary>
                     <div class="bento-picker__popover bento-picker__popover--months">
                         <div class="bento-picker__head">${monthHeadTitle}</div>
@@ -458,10 +462,10 @@
             `;
 
             const yearDetails = `
-                <details class="bento-picker${sizeClass} js-cal-dropdown" data-bp-kind="year">
+                <details class="bento-picker${sizeClass}" data-bp-kind="year">
                     <summary class="bento-picker__summary" aria-label="Chọn năm, hiện tại Năm ${state.year}" aria-expanded="false" aria-controls="${yearListId}">
                         <span class="bento-picker__summary-text">Năm ${state.year}</span>
-                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow" />
+                        <img src="./assets/icons/arrow-down.svg" alt="" aria-hidden="true" class="bento-picker__arrow icon" />
                     </summary>
                     <div class="bento-picker__popover bento-picker__popover--years${alignYearRight ? " bento-picker__popover--align-right" : ""}">
                         <div class="bento-picker__search-wrap">
@@ -475,9 +479,9 @@
                             />
                         </div>
                         <div class="bento-picker__nav" data-bp-year-nav>
-                            <button type="button" class="bento-picker__step" data-bp-yrange="-12" aria-label="Lùi 12 năm">&#10094;</button>
+                            <button type="button" class="bento-picker__step" data-bp-yrange="-12" aria-label="Lùi 12 năm"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i></button>
                             <span class="bento-picker__range" data-bp-year-range>${yearRangeText}</span>
-                            <button type="button" class="bento-picker__step" data-bp-yrange="12" aria-label="Tiến 12 năm">&#10095;</button>
+                            <button type="button" class="bento-picker__step" data-bp-yrange="12" aria-label="Tiến 12 năm"><i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></button>
                         </div>
                         <ul class="bento-picker__grid bento-picker__grid--years" id="${yearListId}" data-bp-year-grid role="listbox" aria-label="Danh sách năm">${yearsHtml}</ul>
                     </div>

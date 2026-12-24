@@ -1,0 +1,57 @@
+{
+    "version": "1.0",
+    "juBySolarTerm": {
+        "dong_chi": { "dun": "yang", "ju": [1, 7, 4] },
+        "tieu_han": { "dun": "yang", "ju": [2, 8, 5] },
+        "ha_chi": { "dun": "yin", "ju": [9, 3, 6] }
+    },
+    "gates8": [
+        {
+            "id": "huu",
+            "name": "Hưu Môn",
+            "originPalace": 1,
+            "element": "water",
+            "nature": "good",
+            "short": "Quý nhân, nghỉ ngơi, hòa giải"
+        }
+    ],
+    "stars9": [
+        {
+            "id": "bong",
+            "name": "Thiên Bồng",
+            "originPalace": 1,
+            "element": "water",
+            "nature": "bad",
+            "short": "Mưu lược lớn, mạo hiểm"
+        }
+    ],
+    "deities8": [
+        { "id": "truc_phu", "name": "Trực Phù", "nature": "good", "short": "Quý nhân tối cao, bách hung tiêu tán" }
+    ],
+    "purposeMap": [
+        {
+            "id": "tai_loc",
+            "label": "Cầu Tài & Kinh Doanh",
+            "dungThan": { "gate": "sinh", "star": "nham", "stem": "mau" },
+            "rule": "Xét cung Sinh Môn (lợi nhuận) và cung Mậu (vốn), so sánh sinh khắc với cung Nhật Can."
+        },
+        {
+            "id": "cong_viec",
+            "label": "Công Việc & Thăng Tiến",
+            "dungThan": { "gate": "khai", "star": "tam", "stem": "nhat_can" },
+            "rule": "Xét Khai Môn (công việc) đối chiếu Nhật Can (bản thân) và Niên Can (lãnh đạo)."
+        }
+    ],
+    "stemInteractions": {
+        "Mậu-Mậu": {
+            "name": "Thanh Long Phục Ngâm",
+            "tone": "neutral",
+            "desc": "Mọi việc nên giữ tĩnh, chờ thời, tránh đổi hướng đột ngột."
+        },
+        "Ất-Bính": {
+            "name": "Kỳ Nghi Thuận Toại",
+            "tone": "good",
+            "desc": "Cát lợi cho thăng tiến, hợp tác, quý nhân giúp sức."
+        }
+    }
+}

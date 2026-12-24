@@ -1,0 +1,346 @@
+[
+    {
+        "id": "chien-thang-phan-rang-giai-phong-tinh-ninh-thuan-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Phan Rang – Giải phóng tỉnh Ninh Thuận",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 16,
+            "month": 4,
+            "year": 1975,
+            "display": "16/04/1975"
+        },
+        "figure_ids": [],
+        "summary": "Thắng lợi chiến lược mở toang cánh cửa tiến vào Nam Bộ của Cánh quân Duyên Hải trong cuộc Tổng tiến công và nổi dậy mùa Xuân năm 1975. Ngày 16/04/1975, Quân Giải phóng đã tiến công thần tốc đập tan 'lá chắn thép' Phan Rang, làm chủ sân bay Thành Sơn và giải phóng hoàn toàn tỉnh Ninh Thuận, làm sụp đổ tuyến phòng thủ từ xa của đối phương.",
+        "quote": "Nắm vững thời cơ chiến lược, tiến công thần tốc trong hành tiến, mở đường thẳng tiến về Sài Gòn!",
+        "media": {
+            "cover": "calendar-covers/thang-04/chien-thang-phan-rang-giai-phong-ninh-thuan-16-04-1975",
+            "detail_folder": "events/chien-thang-phan-rang-giai-phong-tinh-ninh-thuan-1975",
+            "gallery": [
+                "chien-thang-phan-rang-giai-phong-ninh-thuan-16-04-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Chiến thắng Phan Rang và Ngày giải phóng hoàn toàn tỉnh Ninh Thuận (16/04/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_Phan_Rang_%E2%80%93_Xu%C3%A2n_L%E1%BB%99c"
+            },
+            {
+                "type": "quote",
+                "name": "Mệnh lệnh tác chiến thần tốc của Cánh quân Duyên Hải tháng 4/1975",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-nguoi-khuyet-tat-viet-nam-1998",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Người khuyết tật Việt Nam",
+        "tags": [
+            "culture",
+            "society"
+        ],
+        "date": {
+            "day": 18,
+            "month": 4,
+            "year": 1998,
+            "display": "18/04/1998"
+        },
+        "figure_ids": [],
+        "summary": "Ngày kỷ niệm mang ý nghĩa nhân văn sâu sắc của dân tộc Việt Nam, bắt nguồn từ việc ban hành Pháp lệnh về Người tàn tật năm 1998 và được luật hóa chính thức tại Điều 11 Luật Người khuyết tật năm 2010. Đây là dịp tôn vinh nghị lực phi thường của hàng triệu người khuyết tật Việt Nam 'tàn nhưng không phế', đồng thời thúc đẩy sự bình đẳng, hòa nhập cộng đồng.",
+        "quote": "Thương binh tàn nhưng không phế.",
+        "media": {
+            "cover": "calendar-covers/thang-04/ngay-nguoi-khuyet-tat-viet-nam-18-04-1998",
+            "detail_folder": "events/ngay-nguoi-khuyet-tat-viet-nam-1998",
+            "gallery": [
+                "ngay-nguoi-khuyet-tat-viet-nam-18-04-1998"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Người khuyết tật Việt Nam (18/04).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Cổng Thông tin điện tử Chính phủ - Luật Người khuyết tật Việt Nam (Điều 11)",
+                "url": "https://vanban.chinhphu.vn/default.aspx?pageid=27160&docid=95621"
+            },
+            {
+                "type": "quote",
+                "name": "Lời động viên bất hủ của Chủ tịch Hồ Chí Minh về nghị lực vượt lên nghịch cảnh",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "chien-thang-xuan-loc-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Chiến thắng Xuân Lộc",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 21,
+            "month": 4,
+            "year": 1975,
+            "display": "21/04/1975"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Trận quyết chiến chiến lược đập tan 'Cánh cửa thép' bảo vệ cửa ngõ phía Đông Sài Gòn trong mùa Xuân năm 1975. Sau 12 ngày đêm chiến đấu vô cùng ác liệt với lối đánh vây lấn, chia cắt cô lập làm tan rã hoàn toàn lực lượng phòng thủ trọng yếu của địch, rạng sáng ngày 21/04/1975, thị xã Xuân Lộc và toàn tỉnh Long Khánh được giải phóng, mở toang đường tiến vào Chiến dịch Hồ Chí Minh lịch sử.",
+        "quote": "Cánh cửa thép Xuân Lộc đã mở, đại quân ta sẵn sàng tiến thẳng vào sào huyệt cuối cùng!",
+        "media": {
+            "cover": "calendar-covers/thang-04/chien-thang-xuan-loc-21-04-1975",
+            "detail_folder": "events/chien-thang-xuan-loc-1975",
+            "gallery": [
+                "chien-thang-xuan-loc-21-04-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Chiến thắng Xuân Lộc và giải phóng tỉnh Long Khánh (21/04/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_Xu%C3%A2n_L%E1%BB%99c"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa chiến lược của Chiến dịch Xuân Lộc (09/04 – 21/04/1975)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Giải phóng thị xã Hàm Tân và tỉnh Bình Tuy",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 23,
+            "month": 4,
+            "year": 1975,
+            "display": "23/04/1975"
+        },
+        "figure_ids": [],
+        "summary": "Thắng lợi quan trọng trên hướng tiến công ven biển của Cánh quân Duyên Hải ngay sau khi đập tan phòng tuyến Xuân Lộc. Rạng sáng ngày 23/04/1975, Quân Giải phóng phối hợp cùng lực lượng vũ trang địa phương làm chủ hoàn toàn thị xã Hàm Tân và giải phóng toàn tỉnh Bình Tuy (nay thuộc tỉnh Bình Thuận), nối thông hành lang chiến lược áp sát phía Đông Sài Gòn.",
+        "quote": "Phối hợp chặt chẽ giữa bộ đội chủ lực và lực lượng vũ trang địa phương, giải phóng đến đâu giữ vững vùng giải phóng đến đó.",
+        "media": {
+            "cover": "calendar-covers/thang-04/giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-23-04-1975",
+            "detail_folder": "events/giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-1975",
+            "gallery": [
+                "giai-phong-thi-xa-ham-tan-va-tinh-binh-tuy-23-04-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày giải phóng thị xã Hàm Tân và tỉnh Bình Tuy (23/04/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/B%C3%ACnh_Tuy"
+            },
+            {
+                "type": "quote",
+                "name": "Diễn biến tiến công của Cánh quân Duyên Hải trên hướng Đông Nam Bộ tháng 4/1975",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "mo-man-chien-dich-ho-chi-minh-lich-su-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Mở màn Chiến dịch Hồ Chí Minh lịch sử",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 26,
+            "month": 4,
+            "year": 1975,
+            "display": "26/04/1975"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Trận quyết chiến chiến lược cuối cùng kết thúc thắng lợi cuộc kháng chiến chống Mỹ cứu nước của dân tộc Việt Nam. Đúng 17 giờ ngày 26/04/1975, năm cánh quân hùng hậu của Quân Giải phóng đồng loạt nổ súng mở màn Chiến dịch Hồ Chí Minh, vượt qua các tuyến phòng thủ vòng ngoài của địch để tiến thẳng vào trung tâm Sài Gòn – Gia Định.",
+        "quote": "Thần tốc, thần tốc hơn nữa; táo bạo, táo bạo hơn nữa; tranh thủ từng giờ, từng phút, xốc tới mặt trận, giải phóng miền Nam. Quyết chiến và toàn thắng!",
+        "media": {
+            "cover": "calendar-covers/thang-04/mo-man-chien-dich-ho-chi-minh-26-04-1975",
+            "detail_folder": "events/mo-man-chien-dich-ho-chi-minh-lich-su-1975",
+            "gallery": [
+                "mo-man-chien-dich-ho-chi-minh-26-04-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm ngày mở màn Chiến dịch Hồ Chí Minh lịch sử (26/04/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh"
+            },
+            {
+                "type": "quote",
+                "name": "Mệnh lệnh lịch sử của Đại tướng, Tổng Tư lệnh Võ Nguyên Giáp tháng 4/1975",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-kien-truc-viet-nam-1948",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Kiến trúc Việt Nam",
+        "tags": [
+            "culture",
+            "architecture"
+        ],
+        "date": {
+            "day": 27,
+            "month": 4,
+            "year": 1948,
+            "display": "27/04/1948"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Ngày truyền thống của giới kiến trúc sư và ngành Kiến trúc Việt Nam. Ngày 27/04/1948, tại chiến khu Việt Bắc, Chủ tịch Hồ Chí Minh đã gửi bức thư lịch sử cho Hội nghị Kiến trúc sư đầu tiên, đặt nền móng cho sự ra đời của Đoàn Kiến trúc sư Việt Nam (nay là Hội Kiến trúc sư Việt Nam) với sứ mệnh kiến thiết không gian sống giàu bản sắc dân tộc.",
+        "quote": "Trong bốn điều cần thiết cho dân sống là: ở và đi đứng, cũng quan trọng như ăn và mặc. Vì vậy việc kiến trúc là một việc rất quan hệ.",
+        "media": {
+            "cover": "calendar-covers/thang-04/ngay-kien-truc-viet-nam-27-04-1948",
+            "detail_folder": "events/ngay-kien-truc-viet-nam-1948",
+            "gallery": [
+                "ngay-kien-truc-viet-nam-27-04-1948"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Kiến trúc Việt Nam và ngày thành lập Hội Kiến trúc sư Việt Nam (27/04/1948).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/H%E1%BB%99i_Ki%E1%BA%BFn_tr%C3%BAc_s%C6%B0_Vi%E1%BB%87t_Nam"
+            },
+            {
+                "type": "quote",
+                "name": "Trích Thư của Chủ tịch Hồ Chí Minh gửi Hội nghị Kiến trúc sư Việt Nam (Tháng 4/1948)",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Phi đội Quyết Thắng tập kích sân bay Tân Sơn Nhất",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 28,
+            "month": 4,
+            "year": 1975,
+            "display": "28/04/1975"
+        },
+        "figure_ids": [
+            "ho-chi-minh"
+        ],
+        "summary": "Trận đánh trên không táo bạo và độc đáo bậc nhất trong Chiến dịch Hồ Chí Minh lịch sử. Chiều ngày 28/04/1975, 'Phi đội Quyết Thắng' của Không quân nhân dân Việt Nam do Nguyễn Thành Trung dẫn đầu đã điều khiển 5 máy bay cường kích A-37 thu được của đối phương bất ngờ ném bom vào khu quân sự sân bay Tân Sơn Nhất, phá hủy hàng chục máy bay và làm tê liệt hoàn toàn cầu hàng không của địch.",
+        "quote": "Dùng chính máy bay thu được của địch giáng đòn sấm sét ngay giữa sào huyệt Tân Sơn Nhất!",
+        "media": {
+            "cover": "calendar-covers/thang-04/phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-28-04-1975",
+            "detail_folder": "events/phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-1975",
+            "gallery": [
+                "phi-doi-quyet-thang-tap-kich-san-bay-tan-son-nhat-28-04-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm chiến công của Phi đội Quyết Thắng tập kích sân bay Tân Sơn Nhất (28/04/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_t%E1%BA%ADp_k%C3%ADch_s%C3%A2n_bay_T%C3%A2n_S%C6%A1n_Nh%E1%BA%A5t_n%C4%83m_1975"
+            },
+            {
+                "type": "quote",
+                "name": "Ý nghĩa chiến dịch của trận không kích chiều 28/04/1975 trong Chiến dịch Hồ Chí Minh",
+                "url": null
+            }
+        ]
+    },
+    {
+        "id": "ngay-giai-phong-mien-nam-thong-nhat-dat-nuoc-1975",
+        "type": "event",
+        "scope": "vn",
+        "lang": "vi",
+        "title": "Ngày Giải phóng miền Nam, thống nhất đất nước",
+        "tags": [
+            "history",
+            "military"
+        ],
+        "date": {
+            "day": 30,
+            "month": 4,
+            "year": 1975,
+            "display": "30/04/1975"
+        },
+        "figure_ids": [],
+        "summary": "Đỉnh cao chói lọi của lịch sử giữ nước, mốc son vĩ đại kết thúc thắng lợi cuộc kháng chiến chống Mỹ cứu nước kéo dài 21 năm. Vào lúc 11 giờ 30 phút ngày 30/04/1975, xe tăng quân giải phóng đã húc đổ cổng Dinh Độc Lập, hiện thực hóa khát vọng hòa bình, độc lập và thống nhất non sông.",
+        "quote": "Như có Bác Hồ trong ngày vui đại thắng, khúc hát vui ca mừng chiến thắng hoan hô...",
+        "media": {
+            "cover": "calendar-covers/thang-04/giai-phong-mien-nam-viet-nam-30-04-1975",
+            "detail_folder": "events/ngay-giai-phong-mien-nam-thong-nhat-dat-nuoc-1975",
+            "gallery": [
+                "giai-phong-mien-nam-viet-nam-30-04-1975"
+            ],
+            "videos": []
+        },
+        "caption": "Kỷ niệm Ngày Giải phóng miền Nam, thống nhất đất nước (30/04/1975).",
+        "editorial_note": null,
+        "sources": [
+            {
+                "type": "history",
+                "name": "Wikipedia tiếng Việt",
+                "url": "https://vi.wikipedia.org/wiki/S%E1%BB%B1_ki%E1%BB%87n_30_th%C3%A1ng_4_n%C4%83m_1975"
+            },
+            {
+                "type": "quote",
+                "name": "Ca khúc 'Như có Bác Hồ trong ngày vui đại thắng' của nhạc sĩ Phạm Tuyên",
+                "url": null
+            }
+        ]
+    }
+]

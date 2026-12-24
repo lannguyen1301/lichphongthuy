@@ -23,7 +23,8 @@
     }
 }
 
-html.is-xd-modal-open {
+html.is-xd-modal-open,
+body.is-xd-modal-open {
     overflow: hidden !important;
     overscroll-behavior: none;
 }
@@ -89,9 +90,15 @@ html.is-xd-modal-open {
 // 2. HERO CONTROL BAR & DẢI LỊCH MÙNG 1 TẾT
 // ==========================================================================
 .xd-hero {
+    position: relative;
+    z-index: 15;
     display: flex;
     flex-direction: column;
     margin-bottom: 1.8rem;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
     border-radius: 2.4rem;
     background-color: var(--body-bg);
     border: 1px solid var(--border-color);
@@ -312,6 +319,10 @@ html.is-xd-modal-open {
         background-color 0.2s ease,
         box-shadow 0.2s ease;
 
+    @include abs.screen(md) {
+        font-size: 1.6rem;
+    }
+
     &:focus {
         outline: none;
         border-color: var(--primary-color);
@@ -503,15 +514,16 @@ html.is-xd-modal-open {
     }
 }
 
-// Segment tabs
+// Segment tabs (Sliding Pill)
 .xd-seg {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
     padding: 0.3rem;
     border-radius: 1.2rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.3rem;
+        height: calc(100% - 0.6rem);
+        border-radius: 0.9rem;
+    }
 
     &__btn {
         height: 3.4rem;
@@ -519,17 +531,6 @@ html.is-xd-modal-open {
         border-radius: 0.9rem;
         font-size: 1.25rem;
         font-weight: 800;
-        color: var(--text-muted);
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-        transition:
-            background-color 0.18s ease,
-            color 0.18s ease;
-
-        &.is-active {
-            background-color: var(--primary-color);
-            color: #ffffff;
-        }
     }
 }
 
@@ -717,38 +718,29 @@ html.is-xd-modal-open {
 }
 
 .xd-filters {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.6rem;
+    max-width: 100%;
+    padding: 0.32rem;
+    border-radius: 1.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bento-pills__indicator {
+        top: 0.32rem;
+        height: calc(100% - 0.64rem);
+        border-radius: 0.95rem;
+    }
 }
 
 .xd-filter-btn {
-    height: 3.6rem;
-    padding: 0 1.3rem;
-    border-radius: 1.1rem;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    height: 3.4rem;
+    padding: 0 1.25rem;
+    border-radius: 0.95rem;
     font-size: 1.24rem;
-    font-weight: 700;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition:
-        background-color 0.18s ease,
-        color 0.18s ease,
-        border-color 0.18s ease;
-
-    &:hover {
-        border-color: var(--primary-color);
-        color: var(--primary-color);
-    }
-
-    &.is-active {
-        background-color: var(--primary-color);
-        border-color: var(--primary-color);
-        color: #ffffff;
-        font-weight: 800;
-    }
+    font-weight: 800;
 }
 
 .xd-candidates-grid {
@@ -1119,5 +1111,15 @@ html.is-xd-modal-open {
         font-size: 1.28rem;
         line-height: 1.52;
         color: var(--text-muted);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xd-page,
+    .xd-page *,
+    .xd-modal,
+    .xd-modal * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

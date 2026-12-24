@@ -59,6 +59,99 @@
     let activateProfileTabRef = null;
 
     const pad = (n) => String(n).padStart(2, "0");
+    const calcYearRangeStart = (yr) => {
+        const base = 1900 + Math.floor((yr - 1900) / 12) * 12;
+        return Math.max(1900, Math.min(2089, base));
+    };
+    const getYearCanChiLabel = (yr) => {
+        if (window.SaoHanEngine?.getCanChiYear) return window.SaoHanEngine.getCanChiYear(yr);
+        if (window.LunarEngine?.THIEN_CAN && window.LunarEngine?.DIA_CHI) {
+            return `${window.LunarEngine.THIEN_CAN[(yr + 6) % 10]} ${window.LunarEngine.DIA_CHI[(yr + 8) % 12]}`;
+        }
+        return "";
+    };
+    const profileSelectCtrls = {};
+
+    const setProfileSelectValue = (hiddenId, val) => {
+        const strVal = String(val ?? "");
+        const hidden = document.getElementById(hiddenId);
+        if (hidden) hidden.value = strVal;
+        profileSelectCtrls[hiddenId]?.setValue?.(strVal);
+    };
+
+    const mountProfileSelect = (hiddenId, options, { alignRight = false } = {}) => {
+        const mountEl = document.getElementById(`${hiddenId}-ctrl`);
+        const hidden = document.getElementById(hiddenId);
+        if (!mountEl || !hidden || !window.BentoControls?.createSelect) return null;
+        const ctrl = window.BentoControls.createSelect(mountEl, {
+            id: `${hiddenId}-bento`,
+            value: hidden.value,
+            options,
+            alignRight,
+            onChange: (val) => {
+                hidden.value = String(val ?? "");
+            },
+        });
+        profileSelectCtrls[hiddenId] = ctrl;
+        return ctrl;
+    };
+
+    const initProfileBentoSelects = () => {
+        mountProfileSelect("journal-type", [
+            { value: "Kinh Dịch", label: "Kinh Dịch", sub: "64 Quẻ" },
+            { value: "Tarot", label: "Tarot", sub: "78 Lá bài" },
+            { value: "Chiêm nghiệm", label: "Chiêm nghiệm", sub: "Ghi chép riêng" },
+        ]);
+        mountProfileSelect(
+            "family-relation",
+            [
+                { value: "Vợ / Chồng", label: "Vợ / Chồng" },
+                { value: "Con cái", label: "Con cái" },
+                { value: "Cha / Mẹ", label: "Cha / Mẹ" },
+                { value: "Anh / Chị / Em", label: "Anh / Chị / Em" },
+                { value: "Đối tác / Quý nhân", label: "Đối tác / Quý nhân" },
+            ],
+            { alignRight: true },
+        );
+        mountProfileSelect(
+            "family-hour",
+            HOURS_12.map((h) => ({ value: h.key, label: `Giờ ${h.name}`, sub: h.range })),
+        );
+        mountProfileSelect(
+            "family-gender",
+            [
+                { value: "female", label: "Nữ mệnh" },
+                { value: "male", label: "Nam mệnh" },
+            ],
+            { alignRight: true },
+        );
+        mountProfileSelect("rem-pre-time", [
+            { value: "18:00", label: "18:00", sub: "Chiều tối" },
+            { value: "19:00", label: "19:00", sub: "Tối sớm" },
+            { value: "19:30", label: "19:30" },
+            { value: "20:00", label: "20:00", sub: "Khuyên dùng" },
+            { value: "21:00", label: "21:00", sub: "Trước khi ngủ" },
+        ]);
+        mountProfileSelect("rem-interval-hours", [
+            { value: "2", label: "Mỗi 2 giờ", sub: "Đúng 1 Canh giờ ÂL" },
+            { value: "3", label: "Mỗi 3 giờ" },
+            { value: "4", label: "Mỗi 4 giờ" },
+        ]);
+        mountProfileSelect(
+            "anniv-remind-before",
+            [
+                { value: "1", label: "Trước 1 ngày" },
+                { value: "3", label: "Trước 3 ngày", sub: "Khuyên dùng" },
+                { value: "7", label: "Trước 7 ngày" },
+            ],
+            { alignRight: true },
+        );
+    };
+    const syncProfileTabInfoPills = ({ animate = false } = {}) => {
+        window.BentoUI?.syncPill(document.getElementById("pf-cal-switch"), null, { animate });
+        window.BentoUI?.syncPill(document.getElementById("pf-hour-precision-switch"), null, { animate });
+        window.BentoUI?.syncPill(document.getElementById("profile-gender-group"), null, { animate });
+    };
     const setText = (id, val) => {
         const el = document.getElementById(id);
         if (el) el.textContent = val;
@@ -373,11 +466,14 @@
         const unknownCb = document.getElementById("pf-unknown-hour");
         if (unknownCb) unknownCb.checked = !pickerHourKnown;
 
+        let actPrecBtn = null;
         document.querySelectorAll("[data-hour-precision]").forEach((btn) => {
             const active = btn.dataset.hourPrecision === pickerHourPrecision;
             btn.classList.toggle("is-active", active);
             btn.setAttribute("aria-pressed", String(active));
+            if (active) actPrecBtn = btn;
         });
+        window.BentoUI?.syncPill(document.getElementById("pf-hour-precision-switch"), actPrecBtn, { animate: true });
 
         const noteEl = document.getElementById("pf-hour-precision-note");
         if (noteEl) {
@@ -463,10 +559,10 @@
             precisionWrap.setAttribute("aria-label", "Độ chính xác của giờ sinh");
             precisionWrap.innerHTML = `
                 <span class="profile-hour-precision__label">Giờ sinh:</span>
-                <div class="profile-cal-switch profile-hour-precision__switch">
-                    <button type="button" class="profile-cal-switch__btn" data-hour-precision="exact" aria-pressed="true">Chính xác</button>
-                    <button type="button" class="profile-cal-switch__btn" data-hour-precision="estimated" aria-pressed="false">Ước lượng</button>
-                    <button type="button" class="profile-cal-switch__btn" data-hour-precision="unknown" aria-pressed="false">Bỏ qua (Tam Trụ)</button>
+                <div class="profile-cal-switch profile-hour-precision__switch bento-pills bento-pills--sm" id="pf-hour-precision-switch" data-sliding-pill>
+                    <button type="button" class="profile-cal-switch__btn bento-pills__item" data-hour-precision="exact" aria-pressed="true">Chính xác</button>
+                    <button type="button" class="profile-cal-switch__btn bento-pills__item" data-hour-precision="estimated" aria-pressed="false">Ước lượng</button>
+                    <button type="button" class="profile-cal-switch__btn bento-pills__item" data-hour-precision="unknown" aria-pressed="false">Bỏ qua (Tam Trụ)</button>
                 </div>
             `;
             birthControls.appendChild(precisionWrap);
@@ -493,11 +589,52 @@
     };
 
     // ==================== 1. CUSTOM BENTO PICKER (DƯƠNG/ÂM + 3 CHẾ ĐỘ GIỜ SINH) ====================
+    const renderPfYearGrid = (searchQuery = "") => {
+        const yearList = document.getElementById("pf-year-list");
+        if (!yearList) return;
+
+        const trimmed = String(searchQuery || "").trim();
+        pickerYearStart = Math.max(1900, Math.min(2089, pickerYearStart));
+        const rangeEnd = Math.min(2100, pickerYearStart + 11);
+
+        const rangeLabelEl = document.getElementById("pf-year-range-label");
+        const navEl = rangeLabelEl?.closest(".bento-picker__nav");
+        if (navEl) navEl.hidden = Boolean(trimmed);
+        setText("pf-year-range-label", `${pickerYearStart} – ${rangeEnd}`);
+
+        const prevBtn = document.getElementById("pf-year-prev-range");
+        const nextBtn = document.getElementById("pf-year-next-range");
+        if (prevBtn) prevBtn.disabled = pickerYearStart <= 1900;
+        if (nextBtn) nextBtn.disabled = pickerYearStart >= 2089;
+
+        if (window.BentoPicker?.renderYearsHtml) {
+            yearList.innerHTML = window.BentoPicker.renderYearsHtml({
+                selectedYear: pickerYear,
+                startYear: pickerYearStart,
+                minYear: 1900,
+                maxYear: 2100,
+                query: trimmed,
+                getSubLabel: getYearCanChiLabel,
+                dataAttr: "data-pf-year",
+            });
+            return;
+        }
+
+        yearList.innerHTML = Array.from({ length: 12 }, (_, i) => pickerYearStart + i)
+            .filter((y) => y <= 2100)
+            .map((y) => {
+                const cc = getYearCanChiLabel(y);
+                return `<li><button type="button" role="option" aria-selected="${y === pickerYear}" data-pf-year="${y}" class="bento-picker__option bento-picker__option--stack ${y === pickerYear ? "is-selected" : ""}"><span>${y}</span>${cc ? `<small>${escapeHtml(cc)}</small>` : ""}</button></li>`;
+            })
+            .join("");
+    };
+
     const renderBirthPickers = () => {
-        const maxDays = pickerCalMode === "lunar" ? 30 : new Date(pickerYear, pickerMonth, 0).getDate();
+        const isLunar = pickerCalMode === "lunar";
+        const maxDays = isLunar ? 30 : new Date(pickerYear, pickerMonth, 0).getDate();
         if (pickerDay > maxDays) pickerDay = maxDays;
         const hourObj = HOURS_12.find((h) => h.key === pickerHourKey) || HOURS_12[3];
-        const calSuffix = pickerCalMode === "lunar" ? "(ÂL)" : "(DL)";
+        const calSuffix = isLunar ? "(ÂL)" : "(DL)";
 
         const hourDisplayText =
             pickerHourPrecision === "unknown"
@@ -511,13 +648,16 @@
         setText("pf-label-year", `Năm sinh ${calSuffix}`);
         setText(
             "pf-day-pop-head",
-            pickerCalMode === "lunar" ? "Chọn ngày sinh Âm lịch (1 - 30)" : "Chọn ngày sinh Dương lịch",
+            isLunar ? "Chọn ngày sinh Âm lịch (1 – 30)" : "Chọn ngày sinh Dương lịch",
+        );
+        setText(
+            "pf-month-pop-head",
+            isLunar ? "Chọn tháng Âm lịch (1 – 12)" : "Chọn tháng Dương lịch (1 – 12)",
         );
         setText("pf-day-text", `Ngày ${pad(pickerDay)}`);
         setText("pf-month-text", `Tháng ${pad(pickerMonth)}`);
         setText("pf-year-text", `Năm ${pickerYear}`);
         setText("pf-hour-text", hourDisplayText);
-        setText("pf-year-range-label", `${pickerYearStart} - ${pickerYearStart + 11}`);
 
         const hourDd = document.getElementById("pf-hour-dropdown");
         if (hourDd) {
@@ -526,41 +666,35 @@
         }
 
         const dayList = document.getElementById("pf-day-list");
-        if (dayList) {
-            dayList.innerHTML = Array.from({ length: maxDays }, (_, i) => i + 1)
-                .map(
-                    (d) =>
-                        `<li><button type="button" role="option" aria-selected="${d === pickerDay}" data-pf-day="${d}" class="bazi-picker__option ${d === pickerDay ? "is-selected" : ""}">${pad(d)}</button></li>`,
-                )
-                .join("");
+        if (dayList && window.BentoPicker?.renderDaysHtml) {
+            dayList.innerHTML = window.BentoPicker.renderDaysHtml({
+                selectedDay: pickerDay,
+                maxDays,
+                totalSlots: isLunar ? 30 : 31,
+                dataAttr: "data-pf-day",
+            });
         }
 
         const monthList = document.getElementById("pf-month-list");
-        if (monthList) {
-            monthList.innerHTML = Array.from({ length: 12 }, (_, i) => i + 1)
-                .map(
-                    (m) =>
-                        `<li><button type="button" role="option" aria-selected="${m === pickerMonth}" data-pf-month="${m}" class="bazi-picker__option ${m === pickerMonth ? "is-selected" : ""}">Tháng ${pad(m)}</button></li>`,
-                )
-                .join("");
+        if (monthList && window.BentoPicker?.renderMonthsHtml) {
+            const metaList = isLunar
+                ? window.BentoPicker.LUNAR_MONTH_META || []
+                : window.BentoPicker.SOLAR_MONTH_META || [];
+            monthList.innerHTML = window.BentoPicker.renderMonthsHtml({
+                selectedMonth: pickerMonth,
+                metaList,
+                dataAttr: "data-pf-month",
+            });
         }
 
-        const yearList = document.getElementById("pf-year-list");
-        if (yearList) {
-            yearList.innerHTML = Array.from({ length: 12 }, (_, i) => pickerYearStart + i)
-                .map(
-                    (y) =>
-                        `<li><button type="button" role="option" aria-selected="${y === pickerYear}" data-pf-year="${y}" class="bazi-picker__option ${y === pickerYear ? "is-selected" : ""}">${y}</button></li>`,
-                )
-                .join("");
-        }
+        renderPfYearGrid(document.getElementById("pf-year-search")?.value || "");
 
         const hourList = document.getElementById("pf-hour-list");
         if (hourList) {
             hourList.innerHTML = HOURS_12.map(
                 (h) => `
                 <li>
-                    <button type="button" role="option" aria-selected="${h.key === pickerHourKey}" data-pf-hour="${h.key}" class="bazi-picker__option bazi-picker__option--row ${h.key === pickerHourKey ? "is-selected" : ""}">
+                    <button type="button" role="option" aria-selected="${h.key === pickerHourKey}" data-pf-hour="${h.key}" class="bento-picker__option bento-picker__option--row ${h.key === pickerHourKey ? "is-selected" : ""}">
                         <span>Giờ ${h.name}</span>
                         <small>${h.range}</small>
                     </button>
@@ -663,7 +797,7 @@
                         </label>
                         ${
                             task.isCustom
-                                ? `<button type="button" class="profile-todo-item__del" data-todo-del="${escapeHtml(task.id)}" aria-label="Xóa nhắc việc">&#10005;</button>`
+                                ? `<button type="button" class="profile-todo-item__del" data-todo-del="${escapeHtml(task.id)}" aria-label="Xóa nhắc việc"><i class="ui-ico ui-ico--close" aria-hidden="true"></i></button>`
                                 : ""
                         }
                     </li>
@@ -807,7 +941,7 @@
                                 data-del-journal-id="${escapeHtml(entry.id)}"
                                 aria-label="Xóa ghi chép này"
                                 title="Xóa ghi chép"
-                            >&#10005;</button>
+                            ><i class="ui-ico ui-ico--close" aria-hidden="true"></i></button>
                         </div>
                     </article>
                 `,
@@ -1227,7 +1361,7 @@
                                 <span>Xem Bát Tự</span>
                                 ${ico("arrow-right")}
                             </a>
-                            <button type="button" class="profile-member-card__del" data-del-family-id="${escapeHtml(m.id)}" aria-label="Xóa ${escapeHtml(m.name)}" title="Xóa hồ sơ">&#10005;</button>
+                            <button type="button" class="profile-member-card__del" data-del-family-id="${escapeHtml(m.id)}" aria-label="Xóa ${escapeHtml(m.name)}" title="Xóa hồ sơ"><i class="ui-ico ui-ico--close" aria-hidden="true"></i></button>
                         </div>
                     </article>
                 `;
@@ -1345,10 +1479,10 @@
         const bioRemCb = document.getElementById("rem-type-bio");
         if (bioRemCb) bioRemCb.checked = rem.types.biorhythmCritical !== false;
 
-        document.getElementById("rem-pre-time").value = rem.preRemindTime || "20:00";
+        setProfileSelectValue("rem-pre-time", rem.preRemindTime || "20:00");
         document.getElementById("rem-quiet-start").value = rem.quietHours?.start || "22:00";
         document.getElementById("rem-quiet-end").value = rem.quietHours?.end || "06:00";
-        document.getElementById("rem-interval-hours").value = String(rem.repeatIntervalHours || 2);
+        setProfileSelectValue("rem-interval-hours", String(rem.repeatIntervalHours || 2));
         document.getElementById("rem-browser-notif").checked = Boolean(rem.browserNotification);
         document.getElementById("rem-sound-alert").checked = Boolean(rem.soundAlert);
 
@@ -1421,7 +1555,7 @@
                                 <span>Xem ngày này</span>
                                 ${ico("arrow-right")}
                             </a>
-                            <button type="button" class="profile-member-card__del" data-del-anniv-id="${escapeHtml(a.id)}" aria-label="Xóa ${escapeHtml(a.title)}">&#10005;</button>
+                            <button type="button" class="profile-member-card__del" data-del-anniv-id="${escapeHtml(a.id)}" aria-label="Xóa ${escapeHtml(a.title)}"><i class="ui-ico ui-ico--close" aria-hidden="true"></i></button>
                         </div>
                     </article>
                 `;
@@ -1445,7 +1579,7 @@
         pickerYear = y || 1987;
         pickerMonth = m || 1;
         pickerDay = d || 13;
-        pickerYearStart = Math.floor(pickerYear / 12) * 12;
+        pickerYearStart = calcYearRangeStart(pickerYear);
         pickerHourKey = user.birthHourKey && user.birthHourKey !== "unknown" ? user.birthHourKey : "mao";
         pickerHourPrecision = resolveHourPrecision(user);
         pickerHourKnown = pickerHourPrecision !== "unknown";
@@ -1494,10 +1628,15 @@
                 if (panel) panel.hidden = !sel;
             });
             document.getElementById("profile-alert").hidden = true;
+            if (target?.dataset.profileTab === "info") {
+                requestAnimationFrame(() => syncProfileTabInfoPills({ animate: false }));
+            }
             if (shouldFocus) target.focus();
         };
         activateProfileTabRef = activateTab;
 
+        window.BentoPicker?.bind();
+        initProfileBentoSelects();
         renderBirthPickers();
         renderTopDashboard(user);
         renderFamilyGrid();
@@ -1601,6 +1740,7 @@
                     b.classList.toggle("is-active", isAct);
                     b.setAttribute("aria-pressed", String(isAct));
                 });
+                window.BentoUI?.syncPill(document.getElementById("profile-radar-switch"), btn, { animate: true });
                 renderRadarCards(ensureUser());
             });
         });
@@ -1643,7 +1783,7 @@
                             pickerYear = conv.sYear;
                         }
                     }
-                    pickerYearStart = Math.floor(pickerYear / 12) * 12;
+                    pickerYearStart = calcYearRangeStart(pickerYear);
                 }
 
                 pickerCalMode = nextMode;
@@ -1652,6 +1792,7 @@
                     b.classList.toggle("is-active", isAct);
                     b.setAttribute("aria-pressed", String(isAct));
                 });
+                window.BentoUI?.syncPill(document.getElementById("pf-cal-switch"), btn, { animate: true });
                 renderBirthPickers();
             });
         });
@@ -1662,38 +1803,81 @@
             renderBirthPickers();
         });
 
-        // Custom Pickers
+        // Custom Bento Pickers (Ngày / Tháng / Năm kèm tìm Can Chi / 12 Canh Giờ)
+        const pfYearSearch = document.getElementById("pf-year-search");
+        const pfYearDropdown = document.getElementById("pf-year-dropdown");
+
         document.getElementById("pf-day-dropdown")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-pf-day]");
-            if (!btn) return;
+            if (!btn || btn.disabled) return;
+            e.stopPropagation();
             pickerDay = Number(btn.dataset.pfDay);
-            document.getElementById("pf-day-dropdown").removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderBirthPickers();
         });
+
         document.getElementById("pf-month-dropdown")?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-pf-month]");
             if (!btn) return;
+            e.stopPropagation();
             pickerMonth = Number(btn.dataset.pfMonth);
-            document.getElementById("pf-month-dropdown").removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderBirthPickers();
         });
-        document.getElementById("pf-year-dropdown")?.addEventListener("click", (e) => {
+
+        pfYearDropdown?.addEventListener("toggle", () => {
+            if (pfYearDropdown.open) {
+                if (pfYearSearch) pfYearSearch.value = "";
+                pickerYearStart = calcYearRangeStart(pickerYear);
+                renderPfYearGrid("");
+            }
+        });
+
+        pfYearDropdown?.addEventListener("click", (e) => {
             const btn = e.target.closest("[data-pf-year]");
             if (!btn) return;
+            e.stopPropagation();
             pickerYear = Number(btn.dataset.pfYear);
-            document.getElementById("pf-year-dropdown").removeAttribute("open");
+            pickerYearStart = calcYearRangeStart(pickerYear);
+            if (pfYearSearch) pfYearSearch.value = "";
+            window.BentoPicker?.closeAll();
             renderBirthPickers();
         });
+
         document.getElementById("pf-year-prev-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
             pickerYearStart = Math.max(1900, pickerYearStart - 12);
-            renderBirthPickers();
+            renderPfYearGrid("");
         });
+
         document.getElementById("pf-year-next-range")?.addEventListener("click", (e) => {
             e.stopPropagation();
-            pickerYearStart = Math.min(2090, pickerYearStart + 12);
-            renderBirthPickers();
+            pickerYearStart = Math.min(2089, pickerYearStart + 12);
+            renderPfYearGrid("");
         });
+
+        pfYearSearch?.addEventListener("input", () => {
+            renderPfYearGrid(pfYearSearch.value);
+        });
+
+        pfYearSearch?.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            const firstMatch = document.querySelector("#pf-year-list [data-pf-year]");
+            if (firstMatch) {
+                firstMatch.click();
+                return;
+            }
+            const typed = Number(pfYearSearch.value.trim());
+            if (Number.isInteger(typed) && typed >= 1900 && typed <= 2100) {
+                pickerYear = typed;
+                pickerYearStart = calcYearRangeStart(typed);
+                pfYearSearch.value = "";
+                window.BentoPicker?.closeAll();
+                renderBirthPickers();
+            }
+        });
+
         document.getElementById("pf-hour-dropdown")?.addEventListener("click", (e) => {
             if (!pickerHourKnown) {
                 e.preventDefault();
@@ -1701,9 +1885,16 @@
             }
             const btn = e.target.closest("[data-pf-hour]");
             if (!btn) return;
+            e.stopPropagation();
             pickerHourKey = btn.dataset.pfHour;
-            document.getElementById("pf-hour-dropdown").removeAttribute("open");
+            window.BentoPicker?.closeAll();
             renderBirthPickers();
+        });
+
+        requestAnimationFrame(() => {
+            window.BentoUI?.initSlidingPills(document);
+            window.BentoUI?.syncPill(document.getElementById("profile-radar-switch"), null, { animate: false });
+            syncProfileTabInfoPills({ animate: false });
         });
 
         document.getElementById("profile-gender-group")?.addEventListener("click", (e) => {
@@ -1715,6 +1906,7 @@
                 b.classList.toggle("is-active", act);
                 b.setAttribute("aria-pressed", String(act));
             });
+            window.BentoUI?.syncPill(document.getElementById("profile-gender-group"), btn, { animate: true });
         });
 
         document.getElementById("profile-element-group")?.addEventListener("click", (e) => {
@@ -1851,6 +2043,9 @@
             });
             localStorage.setItem(FAMILY_STORAGE_KEY, JSON.stringify(list));
             e.target.reset();
+            setProfileSelectValue("family-relation", "Vợ / Chồng");
+            setProfileSelectValue("family-hour", "mao");
+            setProfileSelectValue("family-gender", "female");
             famPanel.hidden = true;
             toggleFamBtn.setAttribute("aria-expanded", "false");
             renderFamilyGrid();
@@ -2010,6 +2205,7 @@
             });
             localStorage.setItem(ANNIV_STORAGE_KEY, JSON.stringify(list));
             e.target.reset();
+            setProfileSelectValue("anniv-remind-before", "3");
             renderAnniversaries();
             renderTopDashboard(ensureUser());
             showAlert("Đã lưu ngày giỗ Âm lịch và tự động bật lịch nhắc trước!");

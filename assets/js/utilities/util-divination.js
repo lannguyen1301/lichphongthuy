@@ -276,6 +276,11 @@
 
     // ==================== KHỞI TẠO MODULE HOROSCOPE ====================
     Hub.registerModule(() => {
+        const userBirth = Hub.getDefaultBirthDate?.();
+        if (userBirth) {
+            hsDay = userBirth.day;
+            hsMonth = userBirth.month;
+        }
         renderHsPickers();
         renderHoroscopeSign(HOROSCOPE_SIGNS[0]);
 
@@ -293,8 +298,7 @@
             if (!btn) return;
             e.stopPropagation();
             hsDay = Number(btn.dataset.hsDay);
-            dayDropdown.removeAttribute("open");
-            dayDropdown.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            window.BentoPicker?.closeAll ? window.BentoPicker.closeAll() : dayDropdown.removeAttribute("open");
             renderHsPickers();
             renderHoroscopeSign(getSignByMonthDay(hsMonth, hsDay));
             dayDropdown.querySelector("summary")?.focus();
@@ -305,8 +309,7 @@
             if (!btn) return;
             e.stopPropagation();
             hsMonth = Number(btn.dataset.hsMonth);
-            monthDropdown.removeAttribute("open");
-            monthDropdown.querySelector("summary")?.setAttribute("aria-expanded", "false");
+            window.BentoPicker?.closeAll ? window.BentoPicker.closeAll() : monthDropdown.removeAttribute("open");
             renderHsPickers();
             renderHoroscopeSign(getSignByMonthDay(hsMonth, hsDay));
             monthDropdown.querySelector("summary")?.focus();

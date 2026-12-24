@@ -135,7 +135,6 @@
         height: 0.8rem;
         border-radius: 50%;
         background-color: var(--primary-color);
-        animation: pulse 2s ease-in-out infinite;
     }
 
     &__selector {
@@ -158,7 +157,7 @@
         color: var(--text-muted);
         @extend %textNoWrap;
 
-        svg {
+        .festival-svg-icon {
             color: var(--primary-color);
         }
     }
@@ -331,7 +330,6 @@
         font-size: 2.5rem;
         font-weight: 800;
         color: var(--primary-color);
-        animation: pulse 2s ease-in-out infinite;
 
         @include abs.screen(sm) {
             font-size: 1.8rem;
@@ -868,6 +866,10 @@
     position: relative;
     z-index: 30;
     overflow: visible;
+
+    &:has(details[open]) {
+        z-index: 60;
+    }
     justify-content: space-between;
     gap: 1.4rem;
     padding: 2.2rem 2.4rem;
@@ -1034,6 +1036,8 @@
 
     &__filter-btn {
         @extend %inlineFlexCenter;
+        @extend %flexItemFixed;
+        @extend %textNoWrap;
         gap: 0.6rem;
         height: 3.7rem;
         padding: 0 1.35rem;
@@ -1309,7 +1313,7 @@
         font-weight: 600;
         color: var(--text-muted);
 
-        svg {
+        .festival-svg-icon {
             color: var(--primary-color);
         }
     }
@@ -1530,7 +1534,7 @@
         font-variant-numeric: tabular-nums;
 
         &--lunar {
-            border-color: rgba(239, 68, 68, 0.4);
+            border-color: color-mix(in srgb, var(--color-danger) 42%, transparent);
             color: var(--color-danger);
         }
     }
@@ -1541,18 +1545,18 @@
         font-size: 1.12rem;
 
         &--solar {
-            background-color: rgba(37, 99, 235, 0.12);
-            color: #1d4ed8;
+            background-color: color-mix(in srgb, #3b82f6 14%, transparent);
+            color: color-mix(in srgb, #3b82f6 82%, var(--text-color));
         }
 
         &--lunar {
-            background-color: rgba(239, 68, 68, 0.12);
-            color: #b91c1c;
+            background-color: color-mix(in srgb, var(--color-danger) 14%, transparent);
+            color: var(--color-danger);
         }
 
         &--dayoff {
-            background-color: rgba(16, 185, 129, 0.14);
-            color: #047857;
+            background-color: color-mix(in srgb, var(--color-success) 15%, transparent);
+            color: var(--color-success);
         }
     }
 
@@ -2198,4 +2202,3 @@
         transition-duration: 0.01ms !important;
     }
 }
-

@@ -69,13 +69,7 @@
         const isIos = mode === "ios";
         const iosLocationHint = isIosSafari() ? "ở cạnh dưới màn hình" : "trên thanh địa chỉ";
 
-        const iosShareSvg = `
-            <svg class="pwa-banner__share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3v12" />
-                <polyline points="7 8 12 3 17 8" />
-                <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
-            </svg>
-        `;
+        const iosShareIcon = `<img src="./assets/icons/ui/share-ios.svg" alt="" aria-hidden="true" width="16" height="16" class="pwa-banner__share-ico icon" />`;
 
         const wrap = document.createElement("div");
         wrap.innerHTML = `
@@ -92,7 +86,7 @@
                         <p class="pwa-banner__desc">
                             ${
                                 isIos
-                                    ? `Chạm nút Chia sẻ ${iosShareSvg} ${iosLocationHint}, sau đó chọn <strong>Thêm vào MH chính</strong>.`
+                                    ? `Chạm nút Chia sẻ ${iosShareIcon} ${iosLocationHint}, sau đó chọn <strong>Thêm vào MH chính</strong>.`
                                     : "Mở nhanh toàn màn hình từ màn hình chính, mượt và gọn như app thật."
                             }
                         </p>

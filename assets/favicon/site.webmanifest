@@ -2,12 +2,14 @@
     "id": "../../",
     "name": "Lịch Phong Thủy - Lịch Vạn Niên",
     "short_name": "Lịch Vạn Niên",
-    "description": "Lịch Vạn Niên, đổi ngày Âm Dương, 12 canh giờ, Bát Tự, Tử Vi Nam Phái 110 sao, Kinh Dịch, Tarot và Thần Số Học.",
+    "description": "Lịch Vạn Niên, đổi ngày Âm Dương, xem ngày tốt Dụng Sự, 12 canh giờ, Văn Khấn, Sao Hạn, Bát Tự, Tử Vi Nam Phái, Huyền Không Phi Tinh, Bát Trạch, Kinh Dịch, Tarot và Thần Số Học.",
     "lang": "vi",
     "dir": "ltr",
     "start_url": "../../index.html",
     "scope": "../../",
     "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+    "prefer_related_applications": false,
     "categories": ["lifestyle", "utilities"],
     "theme_color": "#d97706",
     "background_color": "#ffffff",
@@ -35,6 +37,60 @@
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Xem Ngày Hôm Nay",
+            "short_name": "Ngày Hôm Nay",
+            "description": "Xem chi tiết Âm Dương, Can Chi, Giờ Hoàng Đạo hôm nay",
+            "url": "../../day.html",
+            "icons": [
+                {
+                    "src": "./web-app-manifest-192x192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Chọn Ngày Tốt (Dụng Sự)",
+            "short_name": "Ngày Tốt",
+            "description": "Tra cứu ngày đẹp khai trương, cưới hỏi, động thổ, xuất hành",
+            "url": "../../dungsu.html",
+            "icons": [
+                {
+                    "src": "./web-app-manifest-192x192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Kho Văn Khấn Cổ Truyền",
+            "short_name": "Văn Khấn",
+            "description": "Mở nhanh bài cúng Mùng 1, Rằm, Gia tiên, Thần Tài, Lễ Tết",
+            "url": "../../vankhan.html",
+            "icons": [
+                {
+                    "src": "./web-app-manifest-192x192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
+        },
+        {
+            "name": "Lập Lá Số Bát Tự",
+            "short_name": "Bát Tự",
+            "description": "Lập Tứ Trụ Bát Tự và xem Ngũ Hành bản mệnh",
+            "url": "../../bazi.html",
+            "icons": [
+                {
+                    "src": "./web-app-manifest-192x192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
         }
     ]
 }

@@ -1254,7 +1254,13 @@
 
 .profile-content-card {
     @extend %bentoCard;
+    position: relative;
+    z-index: 2;
     padding: 2.8rem 3rem;
+
+    &:has(details[open]) {
+        z-index: 55;
+    }
     border-radius: 2.6rem;
     box-shadow: 0 0.6rem 2rem var(--shadow-color);
 
@@ -1390,9 +1396,25 @@
     }
 
     &__picker-grid {
+        position: relative;
+        z-index: 2;
         display: grid;
         grid-template-columns: 0.9fr 0.95fr 0.95fr 1.5fr;
         gap: 1.4rem;
+
+        &:has(details[open]) {
+            z-index: 50;
+        }
+
+        .bento-picker {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .bento-picker__summary {
+            width: 100%;
+            height: 4.8rem;
+        }
 
         @include abs.screen(xl) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1423,6 +1445,10 @@
         padding: 0 1.4rem;
         font-size: 1.45rem;
         font-weight: 600;
+
+        @include abs.screen(md) {
+            font-size: 1.6rem;
+        }
 
         &[aria-invalid="true"] {
             border-color: var(--color-danger);
@@ -1523,21 +1549,16 @@
     }
 }
 
-.bazi-picker.is-disabled {
+.bento-picker.is-disabled {
     opacity: 0.55;
     pointer-events: none;
 }
 
-// Mobile (< 768px): Bung gọn popover .bazi-picker ngay trong dòng để không bị cắt mép ngang
-@include abs.screen(md) {
-    .profile-page .bazi-picker[open] > .bazi-picker__popover {
-        position: static;
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
-        margin-top: 0.7rem;
-        box-shadow: none;
-        transform: none;
+.profile-select-mount {
+    width: 100%;
+
+    .bento-ctrl__trigger {
+        height: 4.8rem;
     }
 }
 
@@ -1643,7 +1664,13 @@
 .profile-subcard {
     @extend %bentoSubCard;
     @extend %flexColumn;
+    position: relative;
+    z-index: 1;
     min-width: 0;
+
+    &:has(details[open]) {
+        z-index: 45;
+    }
     gap: 1.6rem;
     padding: 2rem 2.2rem;
     border-radius: 2rem;
@@ -1804,9 +1831,9 @@
     border: 1px solid transparent;
 
     &--good {
-        background-color: rgba(16, 185, 129, 0.12);
-        border-color: rgba(16, 185, 129, 0.35);
-        color: #059669;
+        background-color: var(--status-good-bg, rgba(16, 185, 129, 0.12));
+        border-color: var(--status-good-border, rgba(16, 185, 129, 0.35));
+        color: var(--status-good-text, var(--color-success));
     }
 
     &--neutral {
@@ -1816,9 +1843,9 @@
     }
 
     &--caution {
-        background-color: rgba(245, 158, 11, 0.13);
-        border-color: rgba(245, 158, 11, 0.38);
-        color: #b45309;
+        background-color: var(--status-warn-bg, rgba(245, 158, 11, 0.13));
+        border-color: var(--status-warn-border, rgba(245, 158, 11, 0.38));
+        color: var(--status-warn-text, var(--color-warning));
     }
 }
 
@@ -2424,21 +2451,21 @@
     border-radius: 1.5rem;
 
     &[data-status="safe"] {
-        border-color: rgba(16, 185, 129, 0.38);
+        border-color: var(--status-good-border, rgba(16, 185, 129, 0.38));
 
         .profile-affliction-card__badge {
-            background-color: rgba(16, 185, 129, 0.14);
-            color: #059669;
+            background-color: var(--status-good-bg, rgba(16, 185, 129, 0.14));
+            color: var(--status-good-text, var(--color-success));
         }
     }
 
     &[data-status="warn"] {
-        border-color: rgba(245, 158, 11, 0.45);
-        background-color: rgba(245, 158, 11, 0.05);
+        border-color: var(--status-warn-border, rgba(245, 158, 11, 0.45));
+        background-color: color-mix(in srgb, var(--status-warn-bg, rgba(245, 158, 11, 0.08)) 55%, var(--body-bg));
 
         .profile-affliction-card__badge {
-            background-color: rgba(245, 158, 11, 0.18);
-            color: #b45309;
+            background-color: var(--status-warn-bg, rgba(245, 158, 11, 0.18));
+            color: var(--status-warn-text, var(--color-warning));
         }
     }
 
@@ -2534,7 +2561,7 @@
 // 4. Nhật ký Gieo Quẻ & Rút Bài (Divination Journal)
 .profile-journal-form {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr) auto;
+    grid-template-columns: 17.5rem minmax(0, 1fr) auto;
     gap: 0.9rem;
 
     @include abs.screen(md) {
@@ -2546,7 +2573,8 @@
         }
     }
 
-    .profile-form__input {
+    .profile-form__input,
+    .profile-select-mount .bento-ctrl__trigger {
         height: 4.4rem;
     }
 
@@ -2607,5 +2635,81 @@
         @extend %flexItemCenter;
         gap: 0.6rem;
         flex-shrink: 0;
+    }
+}
+
+// ==========================================================================
+// CỤM 7A: ĐỒNG BỘ SLIDING PILL, NÚT GIỚI TÍNH & BỘ CHỌN BENTO
+// ==========================================================================
+.profile-radar__switch.bento-pills {
+    padding: 0.4rem;
+    border-radius: 99.9rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.4rem;
+        height: calc(100% - 0.8rem);
+        border-radius: 99.9rem;
+    }
+
+    &.has-pill-indicator .profile-radar__switch-btn {
+        background-color: transparent;
+
+        &.is-active {
+            background-color: transparent;
+            color: #ffffff;
+        }
+    }
+}
+
+.profile-cal-switch.bento-pills {
+    padding: 0.32rem;
+    border-radius: 1.1rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.32rem;
+        height: calc(100% - 0.64rem);
+        border-radius: 0.85rem;
+    }
+
+    &.has-pill-indicator .profile-cal-switch__btn {
+        background-color: transparent;
+
+        &.is-active {
+            background-color: transparent;
+            color: #ffffff;
+        }
+    }
+}
+
+.profile-gender-group.bento-pills {
+    display: flex;
+    align-items: center;
+    height: 4.8rem;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+
+    .bento-pills__indicator {
+        top: 0.4rem;
+        height: calc(100% - 0.8rem);
+        border-radius: 1rem;
+    }
+
+    .profile-gender-btn {
+        height: 100%;
+        padding: 0 1rem;
+        border-radius: 1rem;
+        font-size: 1.35rem;
+        font-weight: 800;
+    }
+
+    &.has-pill-indicator .profile-gender-btn.is-active {
+        background-color: transparent;
+        color: #ffffff;
     }
 }

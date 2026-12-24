@@ -152,7 +152,12 @@
     &__hero {
         position: relative;
         overflow: visible;
-        z-index: 12;
+        z-index: 2;
+
+        &:hover,
+        &:focus-within {
+            z-index: 25;
+        }
         @extend %flexColumn;
         justify-content: space-between;
         gap: 1.4rem;
@@ -580,8 +585,9 @@
         cursor: pointer;
 
         &:hover,
-        &:focus-visible {
-            z-index: 6;
+        &:focus-visible,
+        &:focus-within {
+            z-index: 20;
 
             .week-cal__card-zodiac {
                 opacity: 0.36;
@@ -801,9 +807,9 @@
         border: 1px solid transparent;
 
         &--good {
-            background-color: rgba(234, 179, 8, 0.15);
-            border-color: rgba(234, 179, 8, 0.35);
-            color: #b45309;
+            background-color: var(--status-good-bg, rgba(234, 179, 8, 0.15));
+            border-color: var(--status-good-border, rgba(234, 179, 8, 0.35));
+            color: var(--status-good-text, #b45309);
         }
 
         &--bad {
@@ -843,7 +849,7 @@
         }
 
         &--bad {
-            background-color: #374151;
+            background-color: var(--text-muted);
         }
 
         &--today {
@@ -1367,7 +1373,6 @@
         }
     }
 
-    &__select,
     &__input {
         height: 4rem;
         padding: 0 1.2rem;

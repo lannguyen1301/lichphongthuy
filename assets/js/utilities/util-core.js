@@ -93,6 +93,27 @@
             .replace(/[^a-z0-9]+/g, "-")
             .replace(/(^-|-$)/g, "");
 
+    const getDefaultBirthDate = () => {
+        const fallback = { day: 13, month: 1, year: 1987 };
+        try {
+            const user =
+                window.ReminderEngine?.getStoredUser?.() ||
+                JSON.parse(localStorage.getItem("feng_shui_user_session") || "null");
+            const raw = String(user?.birthdate || "").trim();
+            const m = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+            if (!m) return fallback;
+            const year = Number(m[1]);
+            const month = Number(m[2]);
+            const day = Number(m[3]);
+            if (year >= 1900 && year <= 2100 && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+                return { day, month, year };
+            }
+        } catch (err) {
+            // Dùng ngày mẫu mặc định nếu localStorage không đọc được
+        }
+        return fallback;
+    };
+
     const getYearCanChi = (year) => {
         const can = window.LunarEngine?.THIEN_CAN || CAN_FALLBACK;
         const chi = window.LunarEngine?.DIA_CHI || CHI_FALLBACK;
@@ -359,13 +380,24 @@
     // ==================== 2. SHARED CARD LIGHTBOX (KINH DỊCH, TAROT, THẦN SỐ HỌC) ====================
     let lastFocusedBeforeLightbox = null;
 
-    const closeCardLightbox = () => {
+    const unlockUtilScrollIfIdle = () => {
+        const lbOpen = Boolean(document.getElementById("util-card-lightbox")?.classList.contains("is-open"));
+        const modal = document.getElementById("util-detail-modal");
+        const modalOpen = Boolean(modal && !modal.hidden);
+        if (!lbOpen && !modalOpen) {
+            document.documentElement.classList.remove("is-util-modal-open");
+            document.body.classList.remove("is-util-modal-open");
+            document.body.style.overflow = "";
+        }
+    };
+
+    const closeCardLightbox = ({ restoreFocus = true } = {}) => {
         const lightbox = document.getElementById("util-card-lightbox");
         if (!lightbox || !lightbox.classList.contains("is-open")) return;
         lightbox.classList.remove("is-open");
         lightbox.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
-        if (lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === "function") {
+        unlockUtilScrollIfIdle();
+        if (restoreFocus && lastFocusedBeforeLightbox && typeof lastFocusedBeforeLightbox.focus === "function") {
             lastFocusedBeforeLightbox.focus();
             lastFocusedBeforeLightbox = null;
         }
@@ -409,9 +441,11 @@
             cap.hidden = !captionText;
         }
 
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "util-card-lightbox" } }));
         lightbox.classList.add("is-open");
         lightbox.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-util-modal-open");
+        document.body.classList.add("is-util-modal-open");
         lightbox.querySelector(".util-card-lightbox__close")?.focus();
     };
 
@@ -419,18 +453,19 @@
     let modalSlideUrls = [];
     let modalSlideIdx = 0;
     let lastFocusedBeforeModal = null;
+    let lastModalPayload = null;
 
-    const closeUtilModal = () => {
+    const closeUtilModal = ({ restoreFocus = true } = {}) => {
         const modal = document.getElementById("util-detail-modal");
         if (!modal || modal.hidden) return;
         modal.hidden = true;
-        document.body.style.overflow = "";
+        unlockUtilScrollIfIdle();
         const mediaStage = document.getElementById("util-modal-media-stage");
         if (mediaStage) {
             mediaStage.innerHTML = "";
             mediaStage.hidden = true;
         }
-        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        if (restoreFocus && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
             lastFocusedBeforeModal.focus();
             lastFocusedBeforeModal = null;
         }
@@ -456,6 +491,10 @@
         if (!modal) return;
 
         lastFocusedBeforeModal = document.activeElement;
+        lastModalPayload = { category, title, desc, advice, actionHref };
+
+        const shareBtn = document.getElementById("util-modal-share-btn");
+        if (shareBtn) shareBtn.hidden = typeof window.BentoUI?.openShareModal !== "function";
 
         setText("util-modal-category", category);
         setText("util-modal-title", title);
@@ -505,9 +544,9 @@
                             modalSlideUrls.length > 1
                                 ? `
                             <div class="util-modal-media__controls">
-                                <button type="button" class="util-modal-media__slide-btn" id="util-slide-prev">&#10094; Ảnh trước</button>
+                                <button type="button" class="util-modal-media__slide-btn" id="util-slide-prev"><i class="ui-ico ui-ico--chev-left" aria-hidden="true"></i> Ảnh trước</button>
                                 <span class="util-modal-media__slide-btn">${modalSlideIdx + 1} / ${modalSlideUrls.length}</span>
-                                <button type="button" class="util-modal-media__slide-btn" id="util-slide-next">Ảnh tiếp &#10095;</button>
+                                <button type="button" class="util-modal-media__slide-btn" id="util-slide-next">Ảnh tiếp <i class="ui-ico ui-ico--chev-right" aria-hidden="true"></i></button>
                             </div>
                         `
                                 : ""
@@ -529,8 +568,10 @@
             }
         }
 
+        window.dispatchEvent(new CustomEvent("ui:close-overlays", { detail: { except: "util-detail-modal" } }));
         modal.hidden = false;
-        document.body.style.overflow = "hidden";
+        document.documentElement.classList.add("is-util-modal-open");
+        document.body.classList.add("is-util-modal-open");
         document.getElementById("util-modal-close")?.focus();
     };
 
@@ -538,25 +579,6 @@
     const syncDetailsAriaExpanded = (scopeEl) => {
         if (!scopeEl) return;
         window.BentoPicker?.bind(scopeEl);
-
-        // Giữ tương thích ngược cho các picker .bazi-picker ở Tab 5 & Tab 6 (chưa chuyển đổi)
-        scopeEl.querySelectorAll("details.bazi-picker").forEach((dd) => {
-            if (dd.dataset.ariaSynced === "true") return;
-            dd.dataset.ariaSynced = "true";
-
-            const summary = dd.querySelector("summary");
-            if (summary) summary.setAttribute("aria-expanded", String(dd.open));
-
-            dd.addEventListener("toggle", () => {
-                summary?.setAttribute("aria-expanded", String(dd.open));
-                if (dd.open) {
-                    window.BentoPicker?.closeAll();
-                    document.querySelectorAll("details.bazi-picker[open]").forEach((other) => {
-                        if (other !== dd) other.removeAttribute("open");
-                    });
-                }
-            });
-        });
     };
 
     const createBentoDatePicker = (containerId, initialDate, onChangeCallback, options = {}) => {
@@ -663,8 +685,8 @@
         const list = document.getElementById("util-primary-nav-list");
         if (!list) return;
 
-        // Chỉ trượt viên thuốc khi ở chế độ ngang (desktop > 991px)
-        if (window.innerWidth <= 991) {
+        // Chỉ trượt viên thuốc khi ở chế độ thanh ngang (> 767px, khớp @include abs.screen(md))
+        if (window.innerWidth <= 767) {
             list.classList.remove("has-indicator");
             return;
         }
@@ -920,14 +942,6 @@
         document.fonts?.ready?.then(() => updatePrimaryNavIndicator({ instant: true }));
         syncDetailsAriaExpanded(mainEl);
 
-        // Bấm ra ngoài .bazi-picker thì đóng popover (.bento-picker đã do bento-picker.js xử lý)
-        document.addEventListener("click", (e) => {
-            if (e.target.closest("details.bazi-picker")) return;
-            document.querySelectorAll("details.bazi-picker[open]").forEach((dd) => {
-                dd.removeAttribute("open");
-            });
-        });
-
         const stickyHeader = document.getElementById("util-sticky-header");
         if (stickyHeader) {
             const onScroll = () => stickyHeader.classList.toggle("util-header--scrolled", window.scrollY > 24);
@@ -1005,6 +1019,18 @@
 
         document.getElementById("util-modal-close")?.addEventListener("click", closeUtilModal);
         document.getElementById("util-modal-cancel")?.addEventListener("click", closeUtilModal);
+        document.getElementById("util-modal-share-btn")?.addEventListener("click", () => {
+            if (!lastModalPayload || typeof window.BentoUI?.openShareModal !== "function") return;
+            const shareUrl = lastModalPayload.actionHref
+                ? new URL(lastModalPayload.actionHref, window.location.href).href
+                : window.location.href;
+            window.BentoUI.openShareModal({
+                badge: lastModalPayload.category || "Tiện Ích Vạn Niên",
+                title: lastModalPayload.title || document.title,
+                text: lastModalPayload.desc || lastModalPayload.advice || "",
+                url: shareUrl,
+            });
+        });
         document.getElementById("util-modal-backdrop")?.addEventListener("click", closeUtilModal);
         document.addEventListener("keydown", (e) => {
             if (e.key !== "Escape") return;
@@ -1015,6 +1041,12 @@
             }
             const modal = document.getElementById("util-detail-modal");
             if (modal && !modal.hidden) closeUtilModal();
+        });
+
+        window.addEventListener("ui:close-overlays", (e) => {
+            const except = e.detail?.except || "";
+            if (except !== "util-card-lightbox") closeCardLightbox({ restoreFocus: false });
+            if (except !== "util-detail-modal") closeUtilModal({ restoreFocus: false });
         });
     };
 
@@ -1035,6 +1067,7 @@
         setHtml,
         setAttr,
         toSlug,
+        getDefaultBirthDate,
         getYearCanChi,
         resolveCardImageUrl,
         buildBentoTooltipHtml,
