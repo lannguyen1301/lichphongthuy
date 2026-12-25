@@ -5,16 +5,233 @@
             "name": "Thiên Y",
             "nature": "good",
             "element": "earth",
-            "pairs": ["13", "31", "68", "86", "49", "94", "27", "72"],
-            "levels": { "13": 4, "31": 4, "68": 3, "86": 3, "49": 2, "94": 2, "27": 1, "72": 1 },
+            "pairs": [
+                "13",
+                "31",
+                "68",
+                "86",
+                "49",
+                "94",
+                "27",
+                "72"
+            ],
+            "levels": {
+                "13": 4,
+                "31": 4,
+                "68": 3,
+                "86": 3,
+                "49": 2,
+                "94": 2,
+                "27": 1,
+                "72": 1
+            },
             "domain": "Tài lộc, chính duyên, sức khỏe",
-            "summary": "Thu hút tài chính bền vững, gặp quý nhân và thuận lợi tình duyên.",
-            "advice": "Rất hợp đứng ở vị trí cuối dãy số để giữ tiền và kết quả."
+            "summary": "Chủ về nguồn tài chính chân chính, nhân duyên tốt đẹp, tư duy sáng suốt và sức khỏe ổn định.",
+            "advice": "Rất đẹp khi đứng ở cuối dãy số để giữ tiền và chốt kết quả; nên tránh lạm dụng quá nhiều cấp 4 liên tiếp gây áp lực huyết áp hoặc dễ tin người."
+        },
+        "sinh_khi": {
+            "name": "Sinh Khí",
+            "nature": "good",
+            "element": "wood",
+            "pairs": [
+                "14",
+                "41",
+                "67",
+                "76",
+                "39",
+                "93",
+                "28",
+                "82"
+            ],
+            "levels": {
+                "14": 4,
+                "41": 4,
+                "67": 3,
+                "76": 3,
+                "39": 2,
+                "93": 2,
+                "28": 1,
+                "82": 1
+            },
+            "domain": "Quý nhân, lạc quan, cơ hội mở rộng",
+            "summary": "Thu hút quý nhân phù trợ, tạo tâm thế vui vẻ, rộng mở quan hệ và dễ chuyển nguy thành an.",
+            "advice": "Phát huy mạnh nhất khi đi cùng Thiên Y hoặc Diên Niên phía sau để biến quý nhân thành tài lộc và thành tựu thực tế."
+        },
+        "dien_nien": {
+            "name": "Diên Niên",
+            "nature": "good",
+            "element": "metal",
+            "pairs": [
+                "19",
+                "91",
+                "78",
+                "87",
+                "34",
+                "43",
+                "26",
+                "62"
+            ],
+            "levels": {
+                "19": 4,
+                "91": 4,
+                "78": 3,
+                "87": 3,
+                "34": 2,
+                "43": 2,
+                "26": 1,
+                "62": 1
+            },
+            "domain": "Sự nghiệp, năng lực lãnh đạo, giữ tiền",
+            "summary": "Biểu trưng cho bản lĩnh chuyên môn, ý chí trách nhiệm cao, khả năng quản trị công việc và giữ tài sản chắc chắn.",
+            "advice": "Cực kỳ phù hợp làm cặp chốt hoặc đứng sau Thiên Y để giữ của; tránh xếp quá nhiều Diên Niên mạnh dễ sinh cố chấp, áp lực công việc."
+        },
+        "phuc_vi": {
+            "name": "Phục Vị",
+            "nature": "good",
+            "element": "wood",
+            "pairs": [
+                "11",
+                "22",
+                "88",
+                "99",
+                "66",
+                "77",
+                "33",
+                "44"
+            ],
+            "levels": {
+                "11": 4,
+                "22": 4,
+                "88": 3,
+                "99": 3,
+                "66": 2,
+                "77": 2,
+                "33": 1,
+                "44": 1
+            },
+            "domain": "Ổn định, kiên trì, chờ thời",
+            "summary": "Mang năng lượng tích lũy bền bỉ, thận trọng, kéo dài trạng thái của trường năng lượng đứng ngay trước nó.",
+            "advice": "Tốt khi nối sau Cát tinh để giữ sự ổn định lâu dài; nên tránh lặp quá nhiều dễ gây do dự, bỏ lỡ thời cơ."
+        },
+        "tuyet_menh": {
+            "name": "Tuyệt Mệnh",
+            "nature": "bad",
+            "element": "metal",
+            "pairs": [
+                "12",
+                "21",
+                "69",
+                "96",
+                "48",
+                "84",
+                "37",
+                "73"
+            ],
+            "levels": {
+                "12": 4,
+                "21": 4,
+                "69": 3,
+                "96": 3,
+                "48": 2,
+                "84": 2,
+                "37": 1,
+                "73": 1
+            },
+            "domain": "Quyết liệt, đầu tư mạo hiểm, biến động tài chính",
+            "summary": "Hành động dứt khoát, dám nghĩ dám làm và nhạy bén cơ hội lớn, nhưng dễ đầu tư rủi ro, hao tài hoặc thẳng tính quá mức.",
+            "advice": "Cần có Thiên Y đi ngay phía sau để chuyển hóa bản lĩnh đầu tư thành lợi nhuận; không nên để ở 2 số cuối dãy SIM."
+        },
+        "ngu_quy": {
+            "name": "Ngũ Quỷ",
+            "nature": "bad",
+            "element": "fire",
+            "pairs": [
+                "18",
+                "81",
+                "79",
+                "97",
+                "36",
+                "63",
+                "24",
+                "42"
+            ],
+            "levels": {
+                "18": 4,
+                "81": 4,
+                "79": 3,
+                "97": 3,
+                "36": 2,
+                "63": 2,
+                "24": 1,
+                "42": 1
+            },
+            "domain": "Tư duy đột phá, biến động nhanh, đa nghi",
+            "summary": "Thông minh sắc sảo, giàu ý tưởng sáng tạo và giỏi chuyên môn đặc thù, nhưng hay suy tư về đêm, dễ thay đổi đột ngột.",
+            "advice": "Dùng Sinh Khí + Thiên Y + Diên Niên đi sau để định hướng ý tưởng thành kết quả ổn định; tránh đứng cuối dãy gây bất an."
+        },
+        "luc_sat": {
+            "name": "Lục Sát",
+            "nature": "bad",
+            "element": "water",
+            "pairs": [
+                "16",
+                "61",
+                "47",
+                "74",
+                "38",
+                "83",
+                "29",
+                "92"
+            ],
+            "levels": {
+                "16": 4,
+                "61": 4,
+                "47": 3,
+                "74": 3,
+                "38": 2,
+                "83": 2,
+                "29": 1,
+                "92": 1
+            },
+            "domain": "Khéo giao tiếp, thẩm mỹ, nhạy cảm tình cảm",
+            "summary": "Tạo sức hút cá nhân, giỏi dịch vụ – làm đẹp – đối ngoại, nhưng tâm lý nhạy cảm, dễ ưu tư hoặc vướng chuyện tình cảm phức tạp.",
+            "advice": "Cần Diên Niên đi ngay phía sau để giữ lý trí, nguyên tắc và biến sức hút giao tiếp thành uy tín nghề nghiệp."
+        },
+        "hoa_hai": {
+            "name": "Họa Hại",
+            "nature": "bad",
+            "element": "earth",
+            "pairs": [
+                "17",
+                "71",
+                "89",
+                "98",
+                "46",
+                "64",
+                "23",
+                "32"
+            ],
+            "levels": {
+                "17": 4,
+                "71": 4,
+                "89": 3,
+                "98": 3,
+                "46": 2,
+                "64": 2,
+                "23": 1,
+                "32": 1
+            },
+            "domain": "Khẩu tài, thuyết trình, dễ vướng thị phi",
+            "summary": "Ăn nói lưu loát, có duyên với nghề tư vấn, bán hàng, giảng dạy; mặt trái là dễ tranh luận, gặp tiểu nhân hoặc hao tổn sức khỏe vặt.",
+            "advice": "Kết hợp Sinh Khí hoặc Diên Niên đi sau để chuyển khẩu tài thành sức thuyết phục tích cực, giảm va chạm lời nói."
         }
     },
     "combinationRules": [
         {
-            "pattern": ["tuyet_menh", "thien_y"],
+            "pattern": [
+                "tuyet_menh",
+                "thien_y"
+            ],
             "code": "tm_ty",
             "label": "Tuyệt Mệnh + Thiên Y (Đầu tư sinh lời)",
             "tone": "good",
@@ -22,28 +239,698 @@
             "desc": "Dám ra quyết định lớn, chấp nhận rủi ro có tính toán và thu về tài lộc rõ rệt."
         },
         {
-            "pattern": ["thien_y", "tuyet_menh"],
+            "pattern": [
+                "thien_y",
+                "tuyet_menh"
+            ],
             "code": "ty_tm",
             "label": "Thiên Y + Tuyệt Mệnh (Kiếm dễ, tiêu nhanh)",
-            "tone": "warn",
+            "tone": "bad",
             "scoreDelta": -6,
-            "desc": "Có nguồn thu tốt nhưng dễ hao tán vì chi tiêu cảm tính hoặc đầu tư mạo hiểm."
+            "desc": "Có nguồn thu tốt nhưng dễ hao tán vì chi tiêu cảm tính hoặc đầu tư mạo hiểm thiếu kiểm soát."
+        },
+        {
+            "pattern": [
+                "sinh_khi",
+                "thien_y"
+            ],
+            "code": "sk_ty",
+            "label": "Sinh Khí + Thiên Y (Quý nhân mang tài lộc)",
+            "tone": "good",
+            "scoreDelta": 6,
+            "desc": "Mối quan hệ rộng mở và quý nhân trực tiếp mang lại cơ hội tăng trưởng thu nhập."
+        },
+        {
+            "pattern": [
+                "thien_y",
+                "dien_nien"
+            ],
+            "code": "ty_dn",
+            "label": "Thiên Y + Diên Niên (Vượng tài giữ của)",
+            "tone": "good",
+            "scoreDelta": 7,
+            "desc": "Tổ hợp đẹp hàng đầu: vừa kiếm tiền bền vững, vừa biết quản trị tài chính và xây dựng địa vị."
+        },
+        {
+            "pattern": [
+                "sinh_khi",
+                "dien_nien"
+            ],
+            "code": "sk_dn",
+            "label": "Sinh Khí + Diên Niên (Quý nhân trợ công danh)",
+            "tone": "good",
+            "scoreDelta": 5,
+            "desc": "Dễ nhận được sự nâng đỡ của cấp trên và cộng sự để thăng tiến vững vàng trong sự nghiệp."
+        },
+        {
+            "pattern": [
+                "dien_nien",
+                "thien_y"
+            ],
+            "code": "dn_ty",
+            "label": "Diên Niên + Thiên Y (Chuyên môn sinh tài)",
+            "tone": "good",
+            "scoreDelta": 6,
+            "desc": "Thu nhập đến từ năng lực chuyên môn vững chắc, uy tín cá nhân và kỷ luật công việc."
+        },
+        {
+            "pattern": [
+                "dien_nien",
+                "sinh_khi"
+            ],
+            "code": "dn_sk",
+            "label": "Diên Niên + Sinh Khí (Làm việc vui vẻ, đắc nhân tâm)",
+            "tone": "good",
+            "scoreDelta": 5,
+            "desc": "Giải tỏa áp lực của Diên Niên, vừa có năng lực quản trị vừa hòa đồng được lòng mọi người."
+        },
+        {
+            "pattern": [
+                "hoa_hai",
+                "dien_nien"
+            ],
+            "code": "hh_dn",
+            "label": "Họa Hại + Diên Niên (Khẩu tài chuyên nghiệp)",
+            "tone": "good",
+            "scoreDelta": 5,
+            "desc": "Chế hóa hoàn toàn thị phi của Họa Hại; rất hợp người làm bán hàng, luật sư, giảng dạy, tư vấn."
+        },
+        {
+            "pattern": [
+                "hoa_hai",
+                "sinh_khi"
+            ],
+            "code": "hh_sk",
+            "label": "Họa Hại + Sinh Khí (Ăn nói duyên dáng, gặp quý nhân)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Giao tiếp linh hoạt, hài hước và dễ nhận được thiện cảm trong các buổi gặp gỡ, đàm phán."
+        },
+        {
+            "pattern": [
+                "hoa_hai",
+                "thien_y"
+            ],
+            "code": "hh_ty",
+            "label": "Họa Hại + Thiên Y (Khẩu tài sinh lộc)",
+            "tone": "good",
+            "scoreDelta": 5,
+            "desc": "Kiếm tiền hiệu quả nhờ khả năng thuyết trình, giao tiếp và thương thảo."
+        },
+        {
+            "pattern": [
+                "luc_sat",
+                "dien_nien"
+            ],
+            "code": "ls_dn",
+            "label": "Lục Sát + Diên Niên (Chế hóa cảm xúc bằng lý trí)",
+            "tone": "good",
+            "scoreDelta": 5,
+            "desc": "Diên Niên khóa chặt sự bất ổn của Lục Sát, giúp giữ bản lĩnh trong giao tiếp và quản lý gia đạo."
+        },
+        {
+            "pattern": [
+                "luc_sat",
+                "sinh_khi"
+            ],
+            "code": "ls_sk",
+            "label": "Lục Sát + Sinh Khí (Hòa giải áp lực tinh thần)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Chuyển hóa sự nhạy cảm thành tinh thần lạc quan và khả năng mở rộng nhân duyên tốt đẹp."
+        },
+        {
+            "pattern": [
+                "ngu_quy",
+                "sinh_khi"
+            ],
+            "code": "nq_sk",
+            "label": "Ngũ Quỷ + Sinh Khí (Ý tưởng đột phá gặp quý nhân)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Tư duy sáng tạo nhạy bén được quý nhân ủng hộ, dễ xoay chuyển tình thế lúc khó khăn."
+        },
+        {
+            "pattern": [
+                "ngu_quy",
+                "thien_y"
+            ],
+            "code": "nq_ty",
+            "label": "Ngũ Quỷ + Thiên Y (Sáng tạo ra tiền tài)",
+            "tone": "good",
+            "scoreDelta": 5,
+            "desc": "Biến ý tưởng khác biệt, kiến thức chuyên sâu hoặc dự án công nghệ thành nguồn thu rõ rệt."
+        },
+        {
+            "pattern": [
+                "ngu_quy",
+                "dien_nien"
+            ],
+            "code": "nq_dn",
+            "label": "Ngũ Quỷ + Diên Niên (Mưu lược đi cùng kỷ luật)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Kiềm chế tính bốc đồng của Ngũ Quỷ, biến đầu óc chiến lược thành năng lực thực thi bền vững."
+        },
+        {
+            "pattern": [
+                "tuyet_menh",
+                "dien_nien"
+            ],
+            "code": "tm_dn",
+            "label": "Tuyệt Mệnh + Diên Niên (Bản lĩnh quản trị rủi ro)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Sức bật mạnh mẽ được kiểm soát bằng kỷ luật nghề nghiệp, hợp vai trò điều hành dự án lớn."
+        },
+        {
+            "pattern": [
+                "phuc_vi",
+                "thien_y"
+            ],
+            "code": "pv_ty",
+            "label": "Phục Vị + Thiên Y (Tích tiểu thành đại)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Nguồn tài chính đến từ sự kiên nhẫn, ổn định và tích lũy lâu dài."
+        },
+        {
+            "pattern": [
+                "thien_y",
+                "phuc_vi"
+            ],
+            "code": "ty_pv",
+            "label": "Thiên Y + Phục Vị (Tài lộc bền bỉ lâu dài)",
+            "tone": "good",
+            "scoreDelta": 4,
+            "desc": "Duy trì dòng thu nhập đều đặn, ổn định và ít biến động mạnh."
+        },
+        {
+            "pattern": [
+                "thien_y",
+                "ngu_quy"
+            ],
+            "code": "ty_nq",
+            "label": "Thiên Y + Ngũ Quỷ (Tiền bạc biến động đột ngột)",
+            "tone": "bad",
+            "scoreDelta": -5,
+            "desc": "Có tiền nhưng dễ phát sinh khoản chi bất ngờ hoặc thay đổi kế hoạch tài chính chóng vánh."
+        },
+        {
+            "pattern": [
+                "thien_y",
+                "luc_sat"
+            ],
+            "code": "ty_ls",
+            "label": "Thiên Y + Lục Sát (Chi tiêu vì cảm xúc, tình cảm)",
+            "tone": "neutral",
+            "scoreDelta": -3,
+            "desc": "Tiền bạc thường dành cho gia đình, người thân hoặc làm đẹp; cần cân đối ngân sách hợp lý."
+        },
+        {
+            "pattern": [
+                "thien_y",
+                "hoa_hai"
+            ],
+            "code": "ty_hh",
+            "label": "Thiên Y + Họa Hại (Tranh cãi vì tiền bạc)",
+            "tone": "bad",
+            "scoreDelta": -4,
+            "desc": "Dễ nảy sinh bất đồng lời nói liên quan đến tài chính hoặc chi phí phát sinh không mong muốn."
+        },
+        {
+            "pattern": [
+                "sinh_khi",
+                "tuyet_menh"
+            ],
+            "code": "sk_tm",
+            "label": "Sinh Khí + Tuyệt Mệnh (Cả tin bạn bè dễ hao tài)",
+            "tone": "bad",
+            "scoreDelta": -4,
+            "desc": "Nhiệt tình với bạn bè nhưng dễ chịu thiệt khi hùn vốn hoặc cho vay thiếu ràng buộc rõ ràng."
+        },
+        {
+            "pattern": [
+                "tuyet_menh",
+                "ngu_quy"
+            ],
+            "code": "tm_nq",
+            "label": "Tuyệt Mệnh + Ngũ Quỷ (Biến động cực mạnh)",
+            "tone": "bad",
+            "scoreDelta": -7,
+            "desc": "Hai trường hung mạnh nối tiếp làm tăng tính mạo hiểm, căng thẳng tinh thần và thất thoát nhanh."
+        },
+        {
+            "pattern": [
+                "ngu_quy",
+                "tuyet_menh"
+            ],
+            "code": "nq_tm",
+            "label": "Ngũ Quỷ + Tuyệt Mệnh (Quyết định vội vàng, rủi ro cao)",
+            "tone": "bad",
+            "scoreDelta": -7,
+            "desc": "Dễ đưa ra quyết định tài chính cực đoan trong lúc thiếu bình tĩnh; cần cát tinh chế hóa mạnh."
         }
     ],
     "linhDong80": {
-        "1": { "title": "Đại Triển Hồng Đồ", "tone": "good", "meaning": "Khởi đầu thuận lợi, công danh hanh thông." }
+        "1": {
+            "title": "Đại Triển Hồng Đồ",
+            "tone": "good",
+            "meaning": "Khởi đầu rực rỡ, nền tảng vững vàng, sự nghiệp dễ hanh thông."
+        },
+        "2": {
+            "title": "Thăng Trầm Bất Định",
+            "tone": "bad",
+            "meaning": "Nội lực còn yếu, dễ gặp biến động bất ngờ; cần kiên định và hợp tác."
+        },
+        "3": {
+            "title": "Tiến Thoái Như Ý",
+            "tone": "good",
+            "meaning": "Ý chí sáng rõ, mưu sự hanh thông, càng chủ động càng gặt kết quả đẹp."
+        },
+        "4": {
+            "title": "Nhật Bị Vân Già",
+            "tone": "bad",
+            "meaning": "Tạm thời nhiều trở ngại che khuất; nên thận trọng từng bước và tránh mạo hiểm."
+        },
+        "5": {
+            "title": "Sinh Ý Hưng Long",
+            "tone": "good",
+            "meaning": "Phúc lộc song toàn, làm ăn phát đạt, danh lợi đều có nền tảng tốt."
+        },
+        "6": {
+            "title": "An Ổn Dư Khánh",
+            "tone": "good",
+            "meaning": "Trời ban phúc đức, gặp quý nhân phò trợ, mọi việc thuận hòa an yên."
+        },
+        "7": {
+            "title": "Cương Nghị Quả Đoán",
+            "tone": "good",
+            "meaning": "Ý chí kiên cường, dám vượt qua thử thách để tự tay gặt hái thành công."
+        },
+        "8": {
+            "title": "Nỗ Lực Phát Đạt",
+            "tone": "good",
+            "meaning": "Kiên trì bền bỉ vượt qua giai đoạn đầu sẽ đạt thành tựu lớn lao."
+        },
+        "9": {
+            "title": "Độc Lập Vô Trợ",
+            "tone": "bad",
+            "meaning": "Dễ tự xoay xở một mình, công sức bỏ ra nhiều nhưng kết quả chậm đến."
+        },
+        "10": {
+            "title": "Vạn Sự Chung Cục",
+            "tone": "bad",
+            "meaning": "Dễ gặp cảnh công dã tràng nếu thiếu tính toán kỹ; cần biết dừng đúng lúc."
+        },
+        "11": {
+            "title": "Vãn Hồi Gia Vận",
+            "tone": "good",
+            "meaning": "Vững bước đi lên, từng bước khôi phục cơ nghiệp, cát tường bình an."
+        },
+        "12": {
+            "title": "Ý Chí Bạc Nhược",
+            "tone": "bad",
+            "meaning": "Dễ nản lòng khi gặp trở lực; cần người đồng hành đáng tin cậy hỗ trợ."
+        },
+        "13": {
+            "title": "Thiên Phú Cát Vận",
+            "tone": "good",
+            "meaning": "Trí tuệ mẫn tiệp, tài năng xuất chúng, khéo léo nắm bắt cơ hội lớn."
+        },
+        "14": {
+            "title": "Nhẫn Đắc Khổ Tận",
+            "tone": "bad",
+            "meaning": "Tiền vận nhiều thử thách, phải nhẫn nại tích lũy mới thấy ánh sáng."
+        },
+        "15": {
+            "title": "Đại Sự Thành Tựu",
+            "tone": "good",
+            "meaning": "Đức độ hiền hòa, được người trên nâng đỡ, phúc thọ và tài lộc đủ đầy."
+        },
+        "16": {
+            "title": "Quý Nhân Tương Trợ",
+            "tone": "good",
+            "meaning": "Đi đâu cũng dễ gặp người giúp đỡ, hóa dữ thành lành, danh vị hưng thịnh."
+        },
+        "17": {
+            "title": "Đột Phá Vạn Nan",
+            "tone": "good",
+            "meaning": "Vượt qua rào cản bằng bản lĩnh vững vàng, có quý nhân mở lối thành công."
+        },
+        "18": {
+            "title": "Hữu Chí Cánh Thành",
+            "tone": "good",
+            "meaning": "Càng bền chí càng vững vàng, thuận lợi cả kinh doanh lẫn phát triển chuyên môn."
+        },
+        "19": {
+            "title": "Nội Ngoại Bất Hòa",
+            "tone": "bad",
+            "meaning": "Dù có tài năng nhưng dễ vướng trở ngại bất ngờ; cần chú trọng hòa khí."
+        },
+        "20": {
+            "title": "Thực Bất Cam Vị",
+            "tone": "bad",
+            "meaning": "Kế hoạch lớn dễ gặp trục trặc giữa chừng; nên giữ mức an toàn và chậm chắc."
+        },
+        "21": {
+            "title": "Minh Nguyệt Quang Chiếu",
+            "tone": "good",
+            "meaning": "Tố chất thủ lĩnh rõ rệt, quang minh chính đại, danh tiếng ngày càng lan xa."
+        },
+        "22": {
+            "title": "Thu Thảo Phùng Sương",
+            "tone": "bad",
+            "meaning": "Dễ rơi vào cảm giác cô đơn hoặc thiếu thời cơ; cần kiên nhẫn dưỡng sức."
+        },
+        "23": {
+            "title": "Húc Nhật Đông Thăng",
+            "tone": "good",
+            "meaning": "Khí thế vươn lên mạnh mẽ như mặt trời mọc, đại nghiệp dễ thành."
+        },
+        "24": {
+            "title": "Cẩm Tú Tiền Trình",
+            "tone": "good",
+            "meaning": "Bạch thủ thành gia, tài nguyên dồi dào, hậu vận phú quý dư dả."
+        },
+        "25": {
+            "title": "Thiên Thời Địa Lợi",
+            "tone": "good",
+            "meaning": "Thông minh nhạy bén, chỉ cần tiết chế cái tôi sẽ gặt hái thành công lớn."
+        },
+        "26": {
+            "title": "Ba Lan Trùng Điệp",
+            "tone": "neutral",
+            "meaning": "Nhiều biến cố thăng trầm nhưng ẩn chứa cơ hội lớn cho người bản lĩnh."
+        },
+        "27": {
+            "title": "Nhất Thành Nhất Bại",
+            "tone": "neutral",
+            "meaning": "Tiền vận thuận lợi, trung vận dễ vướng thị phi; giữ chữ tín sẽ vượt qua."
+        },
+        "28": {
+            "title": "Hào Kiệt Ly Hương",
+            "tone": "bad",
+            "meaning": "Hay phải đi xa bôn ba, dễ gặp sóng gió; nên ưu tiên sự ổn định và cẩn trọng."
+        },
+        "29": {
+            "title": "Như Long Đắc Vân",
+            "tone": "good",
+            "meaning": "Tài trí vẹn toàn, gặp thời phát mạnh, danh lợi song thu."
+        },
+        "30": {
+            "title": "Cát Hung Tham Bán",
+            "tone": "neutral",
+            "meaning": "Thành bại đan xen, thắng ở sự tỉnh táo và quản trị rủi ro chắc chắn."
+        },
+        "31": {
+            "title": "Trí Dũng Đắc Chí",
+            "tone": "good",
+            "meaning": "Tâm sáng trí cao, trên dưới đồng lòng, đại cát đại lợi."
+        },
+        "32": {
+            "title": "Bình Địa Kinh Lôi",
+            "tone": "good",
+            "meaning": "Cơ hội lớn bất ngờ ập tới, có quý nhân nâng đỡ vươn lên tầm cao mới."
+        },
+        "33": {
+            "title": "Gia Môn Long Xương",
+            "tone": "good",
+            "meaning": "Uy danh hiển đạt, tài năng nổi bật, càng có tâm đức càng thịnh vượng."
+        },
+        "34": {
+            "title": "Tai Họa Nan Đoán",
+            "tone": "bad",
+            "meaning": "Dễ gặp biến động ngoài ý muốn; cần thận trọng giấy tờ, đi lại và sức khỏe."
+        },
+        "35": {
+            "title": "Ôn Hòa Bình An",
+            "tone": "good",
+            "meaning": "Điềm đạm thanh nhàn, hợp văn chương, nghệ thuật, nghiên cứu và quản trị êm ấm."
+        },
+        "36": {
+            "title": "Phong Lãng Bất Tĩnh",
+            "tone": "bad",
+            "meaning": "Tình thế hay xáo trộn, nên làm việc theo từng bước nhỏ thay vì liều lĩnh."
+        },
+        "37": {
+            "title": "Phùng Hung Hóa Cát",
+            "tone": "good",
+            "meaning": "Uy tín và chữ tín giúp vượt mọi sóng gió, tài lộc ngày càng bền vững."
+        },
+        "38": {
+            "title": "Ma Thiết Thành Châm",
+            "tone": "neutral",
+            "meaning": "Hợp chuyên môn kỹ nghệ, nghệ thuật; chịu khó rèn giũa sẽ thành danh."
+        },
+        "39": {
+            "title": "Vân Khai Kiến Nguyệt",
+            "tone": "good",
+            "meaning": "Sau thử thách sẽ đón thời vận huy hoàng, tài lộc và địa vị vững chắc."
+        },
+        "40": {
+            "title": "Cẩn Thận Bảo An",
+            "tone": "neutral",
+            "meaning": "Có trí mưu nhưng tránh kiêu ngạo; biết lui một bước sẽ giữ trọn bình an."
+        },
+        "41": {
+            "title": "Đức Vọng Cao Trọng",
+            "tone": "good",
+            "meaning": "Đức tài song toàn, sự nghiệp hanh thông, được nhiều người kính trọng."
+        },
+        "42": {
+            "title": "Thập Nghệ Bất Thành",
+            "tone": "neutral",
+            "meaning": "Đa tài nhưng dễ dàn trải; tập trung sâu vào một mũi nhọn sẽ bứt phá."
+        },
+        "43": {
+            "title": "Tán Tài Chi Tượng",
+            "tone": "neutral",
+            "meaning": "Bề ngoài rực rỡ nhưng dễ hao hụt ngầm; cần kỷ luật tài chính chặt chẽ."
+        },
+        "44": {
+            "title": "Tu Mi Bất Triển",
+            "tone": "bad",
+            "meaning": "Mưu sự hay gặp trở lực ngoài dự kiến; nên kiên trì tích lũy nội lực."
+        },
+        "45": {
+            "title": "Thuận Phong Dương Phàm",
+            "tone": "good",
+            "meaning": "Thuận buồm xuôi gió, vượt mọi chướng ngại, sự nghiệp phồn vinh."
+        },
+        "46": {
+            "title": "Lãng Lý Đào Kim",
+            "tone": "bad",
+            "meaning": "Phải trải qua nhiều vất vả mới chắt lọc được thành quả; cần bền gan."
+        },
+        "47": {
+            "title": "Khai Hoa Chi Chi",
+            "tone": "good",
+            "meaning": "Phúc khí nở rộ, gặp quý nhân đúng lúc, sự nghiệp và gia đạo đều vượng."
+        },
+        "48": {
+            "title": "Mỹ Hoa Phong Thực",
+            "tone": "good",
+            "meaning": "Tài trí hơn người, được tin tưởng giao trọng trách, danh lợi vẹn toàn."
+        },
+        "49": {
+            "title": "Chuyển Biến Cát Hung",
+            "tone": "neutral",
+            "meaning": "Số lý biến chuyển theo tâm đức: sống thiện lương, chuẩn mực sẽ gặp cát."
+        },
+        "50": {
+            "title": "Tiểu Chu Nhập Hải",
+            "tone": "neutral",
+            "meaning": "Thành bại nối tiếp nhau; cần dự phòng kỹ để đi đường dài an toàn."
+        },
+        "51": {
+            "title": "Thịnh Suy Giao Gia",
+            "tone": "neutral",
+            "meaning": "Lúc thịnh biết tích trữ, lúc khó giữ vững tâm thế sẽ vượt qua êm đẹp."
+        },
+        "52": {
+            "title": "Vũ Quá Thiên Thanh",
+            "tone": "good",
+            "meaning": "Tầm nhìn xa trông rộng, sau cơn mưa trời lại sáng, thành công rực rỡ."
+        },
+        "53": {
+            "title": "Nội Hư Ngoại Thực",
+            "tone": "neutral",
+            "meaning": "Trước vất vả sau an nhàn hoặc ngược lại; cần giữ nền tảng thực chất."
+        },
+        "54": {
+            "title": "Thạch Thượng Tài Hoa",
+            "tone": "bad",
+            "meaning": "Bỏ nhiều công sức trên nền khó; nên đổi phương pháp linh hoạt hơn."
+        },
+        "55": {
+            "title": "Ngoại Mỹ Nội Khổ",
+            "tone": "neutral",
+            "meaning": "Ngoài mặt suôn sẻ nhưng nội tâm nhiều áp lực; cần cân bằng nghỉ ngơi."
+        },
+        "56": {
+            "title": "Nỗ Lực Bất Túc",
+            "tone": "bad",
+            "meaning": "Dễ chững lại trước vạch đích; cần sự quyết tâm và đồng đội hỗ trợ."
+        },
+        "57": {
+            "title": "Hàn Tuyết Thanh Tùng",
+            "tone": "good",
+            "meaning": "Càng qua thử thách càng khẳng định giá trị, trung hậu vận phát đạt lớn."
+        },
+        "58": {
+            "title": "Tiên Khổ Hậu Cam",
+            "tone": "good",
+            "meaning": "Trước gian nan sau ngọt bùi, hậu vận an khang và vững chắc."
+        },
+        "59": {
+            "title": "Hàn Thiền Khấp Lộ",
+            "tone": "bad",
+            "meaning": "Thiếu quyết đoán dễ lỡ cơ hội; cần vạch mục tiêu rõ ràng từng giai đoạn."
+        },
+        "60": {
+            "title": "Hắc Ám Vô Quang",
+            "tone": "bad",
+            "meaning": "Phương hướng dễ mơ hồ; nên tham vấn người có kinh nghiệm trước khi làm lớn."
+        },
+        "61": {
+            "title": "Danh Lợi Song Thu",
+            "tone": "good",
+            "meaning": "Vừa có danh tiếng vừa có tài lộc; giữ đức khiêm tốn sẽ bền lâu."
+        },
+        "62": {
+            "title": "Cơ Sở Bất Ổn",
+            "tone": "bad",
+            "meaning": "Nền móng chưa chắc, cần củng cố năng lực lõi thay vì mở rộng quá nhanh."
+        },
+        "63": {
+            "title": "Vạn Vật Hóa Dục",
+            "tone": "good",
+            "meaning": "Sinh sôi nảy nở, sự nghiệp và gia đạo đều ấm êm, phú quý tự nhiên."
+        },
+        "64": {
+            "title": "Cốt Nhục Phân Ly",
+            "tone": "bad",
+            "meaning": "Dễ gặp trở ngại trong quan hệ hoặc kế hoạch; cần trân trọng sự gắn kết gia đình."
+        },
+        "65": {
+            "title": "Cát Khánh Tự Lai",
+            "tone": "good",
+            "meaning": "Phúc thọ vẹn toàn, uy tín vững vàng, việc lớn nhỏ đều thuận lợi."
+        },
+        "66": {
+            "title": "Tiến Thoái Duy Cốc",
+            "tone": "bad",
+            "meaning": "Dễ rơi vào thế lưỡng nan; cần bình tĩnh phân tích kỹ trước khi quyết định."
+        },
+        "67": {
+            "title": "Độc Doanh Thông Đạt",
+            "tone": "good",
+            "meaning": "Đường đi rộng mở, có quý nhân dìu dắt, tiền tài và công danh hưng vượng."
+        },
+        "68": {
+            "title": "Hưng Gia Lập Nghiệp",
+            "tone": "good",
+            "meaning": "Khéo tổ chức và nắm bắt cơ hội, xây dựng cơ nghiệp vững bền lâu dài."
+        },
+        "69": {
+            "title": "Động Dao Bất An",
+            "tone": "bad",
+            "meaning": "Tâm lý hay băn khoăn, hoàn cảnh biến động; nên chọn hướng đi an toàn."
+        },
+        "70": {
+            "title": "Thảm Đạm Kinh Doanh",
+            "tone": "bad",
+            "meaning": "Cần phòng tránh rủi ro tài chính và hạn chế đầu tư theo phong trào."
+        },
+        "71": {
+            "title": "Cát Hung Tham Bán",
+            "tone": "neutral",
+            "meaning": "Có năng lực nhưng cần tránh sự do dự; hành động nhất quán sẽ chuyển cát."
+        },
+        "72": {
+            "title": "Lợi Hại Tương Bán",
+            "tone": "neutral",
+            "meaning": "Đầu xuôi đuôi cần giữ chặt; quản trị tốt chi tiêu sẽ bảo toàn thành quả."
+        },
+        "73": {
+            "title": "An Nhàn Bình Ổn",
+            "tone": "good",
+            "meaning": "Ít sóng gió lớn, cuộc sống thuận hòa, biết đủ sẽ luôn sung túc bình an."
+        },
+        "74": {
+            "title": "Trầm Luân Nghịch Cảnh",
+            "tone": "bad",
+            "meaning": "Dễ gặp bế tắc nếu bảo thủ; cần học hỏi đổi mới để mở lối thoát."
+        },
+        "75": {
+            "title": "Thủ Tĩnh Đắc An",
+            "tone": "neutral",
+            "meaning": "Giữ nguyên tắc và làm chắc việc hiện có sẽ an ổn, không nên vội mở rộng."
+        },
+        "76": {
+            "title": "Khuynh Gia Đãng Sản",
+            "tone": "bad",
+            "meaning": "Cảnh báo rủi ro hao tán lớn nếu chủ quan; tuyệt đối tránh đầu cơ mạo hiểm."
+        },
+        "77": {
+            "title": "Tiên Khổ Hậu Lạc",
+            "tone": "neutral",
+            "meaning": "Nửa đầu có thử thách, nửa sau đón quý nhân và cuộc sống ổn định hơn."
+        },
+        "78": {
+            "title": "Vãn Cảnh Thê Lương",
+            "tone": "neutral",
+            "meaning": "Trung niên có thành tựu nhưng cần tích lũy sớm để giữ vững hậu vận."
+        },
+        "79": {
+            "title": "Vãn Hồi Vô Lực",
+            "tone": "bad",
+            "meaning": "Kế hoạch dễ chậm nhịp; nên ưu tiên chăm sóc sức khỏe và giảm ôm đồm."
+        },
+        "80": {
+            "title": "Đắc Nhi Phục Thất",
+            "tone": "good",
+            "meaning": "Cát hung quy về điểm khởi đầu mới: biết buông cái cũ để tái sinh mạnh mẽ (số 80 trong SIM chia hết thường ứng phúc hậu nếu tâm chính)."
+        }
     },
     "carrierPrefixes": {
+        "032": "Viettel",
+        "033": "Viettel",
+        "034": "Viettel",
+        "035": "Viettel",
+        "036": "Viettel",
+        "037": "Viettel",
+        "038": "Viettel",
+        "039": "Viettel",
+        "086": "Viettel",
         "096": "Viettel",
         "097": "Viettel",
         "098": "Viettel",
-        "086": "Viettel",
-        "032": "Viettel",
+        "070": "MobiFone",
+        "076": "MobiFone",
+        "077": "MobiFone",
+        "078": "MobiFone",
+        "079": "MobiFone",
+        "089": "MobiFone",
         "090": "MobiFone",
         "093": "MobiFone",
-        "089": "MobiFone",
+        "081": "VinaPhone",
+        "082": "VinaPhone",
+        "083": "VinaPhone",
+        "084": "VinaPhone",
+        "085": "VinaPhone",
+        "088": "VinaPhone",
         "091": "VinaPhone",
         "094": "VinaPhone",
-        "088": "VinaPhone"
+        "052": "Vietnamobile",
+        "056": "Vietnamobile",
+        "058": "Vietnamobile",
+        "092": "Vietnamobile",
+        "059": "Gmobile",
+        "099": "Gmobile",
+        "087": "iTel",
+        "055": "Wintel",
+        "0777": "VNSKY"
     }
 }

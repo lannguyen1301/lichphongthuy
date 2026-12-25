@@ -12,73 +12,92 @@
     let isReadyScheduled = false;
     const prefetchedUrls = new Set();
 
+    const ensurePhongThuyExtensions = (groups) => {
+        if (!Array.isArray(groups)) return groups;
+        const pt = groups.find((g) => g && g.id === "phongthuy");
+        if (pt && Array.isArray(pt.pages)) {
+            const hasPage = (file) => pt.pages.some((p) => String(p.file || "").toLowerCase() === file);
+            if (!hasPage("kymon.html")) {
+                pt.pages.push({ file: "kymon.html", label: "Kỳ Môn Độn Giáp" });
+            }
+            if (!hasPage("tra-cuu-phong-thuy-sim.html")) {
+                pt.pages.push({ file: "tra-cuu-phong-thuy-sim.html", label: "Phong Thủy SIM" });
+            }
+        }
+        return groups;
+    };
+
     const getNavGroups = () =>
-        window.__LPT_NAV_GROUPS || [
-            {
-                id: "home",
-                label: "Trang chủ",
-                showBar: false,
-                pages: [{ file: "index.html", label: "Tổng quan", match: ["index.html", "detail.html", "legal.html", ""] }],
-            },
-            {
-                id: "calendar",
-                label: "Lịch",
-                showBar: true,
-                pages: [
-                    { file: "day.html", label: "Lịch Ngày" },
-                    { file: "clock.html", label: "12 Canh Giờ" },
-                    { file: "week.html", label: "Lịch Tuần" },
-                    { file: "year.html", label: "Lịch Năm" },
-                    { file: "festival.html", label: "Lễ Tết" },
-                    { file: "dungsu.html", label: "Ngày Tốt" },
-                ],
-            },
-            {
-                id: "menhly",
-                label: "Mệnh lý",
-                showBar: true,
-                pages: [
-                    { file: "bazi.html", label: "Lá Số Bát Tự" },
-                    { file: "tuvi.html", label: "Tử Vi Nam Phái" },
-                    { file: "xemtuoi.html", label: "Hợp Tuổi" },
-                ],
-            },
-            {
-                id: "phongthuy",
-                label: "Phong thủy",
-                showBar: true,
-                pages: [
-                    {
-                        file: "phitinh.html",
-                        label: "Huyền Không Phi Tinh",
-                        match: ["phitinh.html", "phitinh-detail.html"],
-                    },
-                    { file: "battrach.html", label: "Hướng Nhà & Bát Trạch" },
-                ],
-            },
-            {
-                id: "vanhan",
-                label: "Vận hạn & Lễ",
-                showBar: true,
-                pages: [
-                    { file: "saohan.html", label: "Xem Sao Hạn" },
-                    { file: "xongdat.html", label: "Tuổi Xông Đất" },
-                    { file: "vankhan.html", label: "Văn Khấn", match: ["vankhan.html", "vankhan-detail.html"] },
-                ],
-            },
-            {
-                id: "utilities",
-                label: "Tiện ích",
-                showBar: false,
-                pages: [
-                    {
-                        file: "utilities.html",
-                        label: "Tiện ích",
-                        match: ["utilities.html", "iching-detail.html", "tarot-detail.html", "numerology-detail.html"],
-                    },
-                ],
-            },
-        ];
+        ensurePhongThuyExtensions(
+            window.__LPT_NAV_GROUPS || [
+                {
+                    id: "home",
+                    label: "Trang chủ",
+                    showBar: false,
+                    pages: [{ file: "index.html", label: "Tổng quan", match: ["index.html", "detail.html", "legal.html", ""] }],
+                },
+                {
+                    id: "calendar",
+                    label: "Lịch",
+                    showBar: true,
+                    pages: [
+                        { file: "day.html", label: "Lịch Ngày" },
+                        { file: "clock.html", label: "12 Canh Giờ" },
+                        { file: "week.html", label: "Lịch Tuần" },
+                        { file: "year.html", label: "Lịch Năm" },
+                        { file: "festival.html", label: "Lễ Tết" },
+                        { file: "dungsu.html", label: "Ngày Tốt" },
+                    ],
+                },
+                {
+                    id: "menhly",
+                    label: "Mệnh lý",
+                    showBar: true,
+                    pages: [
+                        { file: "bazi.html", label: "Lá Số Bát Tự" },
+                        { file: "tuvi.html", label: "Tử Vi Nam Phái" },
+                        { file: "xemtuoi.html", label: "Hợp Tuổi" },
+                    ],
+                },
+                {
+                    id: "phongthuy",
+                    label: "Phong thủy",
+                    showBar: true,
+                    pages: [
+                        {
+                            file: "phitinh.html",
+                            label: "Huyền Không Phi Tinh",
+                            match: ["phitinh.html", "phitinh-detail.html"],
+                        },
+                        { file: "battrach.html", label: "Hướng Nhà & Bát Trạch" },
+                        { file: "kymon.html", label: "Kỳ Môn Độn Giáp" },
+                        { file: "tra-cuu-phong-thuy-sim.html", label: "Phong Thủy SIM" },
+                    ],
+                },
+                {
+                    id: "vanhan",
+                    label: "Vận hạn & Lễ",
+                    showBar: true,
+                    pages: [
+                        { file: "saohan.html", label: "Xem Sao Hạn" },
+                        { file: "xongdat.html", label: "Tuổi Xông Đất" },
+                        { file: "vankhan.html", label: "Văn Khấn", match: ["vankhan.html", "vankhan-detail.html"] },
+                    ],
+                },
+                {
+                    id: "utilities",
+                    label: "Tiện ích",
+                    showBar: false,
+                    pages: [
+                        {
+                            file: "utilities.html",
+                            label: "Tiện ích",
+                            match: ["utilities.html", "iching-detail.html", "tarot-detail.html", "numerology-detail.html"],
+                        },
+                    ],
+                },
+            ],
+        );
 
     const getCurrentFile = () => {
         const raw = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
@@ -384,11 +403,15 @@
     };
 
     const syncActiveSidebarLink = () => {
-        if (typeof window.__lptSyncSidebarActive === "function") {
+        const currentFile = getCurrentFile();
+        if (
+            typeof window.__lptSyncSidebarActive === "function" &&
+            currentFile !== "kymon.html" &&
+            currentFile !== "tra-cuu-phong-thuy-sim.html"
+        ) {
             window.__lptSyncSidebarActive(document);
             return;
         }
-        const currentFile = getCurrentFile();
         const resolved = resolveCurrentGroup(currentFile);
         const activeGroupId = resolved?.group?.id || "";
 
@@ -734,3 +757,4 @@
     });
     window.addEventListener("template-loaded", initSidebar);
 })();
+

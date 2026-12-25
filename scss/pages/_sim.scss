@@ -1,0 +1,2305 @@
+// scss/pages/_sim.scss
+// Trang Tra Cứu Phong Thủy SIM — Đồng bộ 100% hệ Design Token Bento (_theme-engine & _phitinh)
+// Outer Bento card: var(--body-bg) + border + shadow | Inner recessed wells: var(--bg-surface)
+@use "../abstracts" as abs;
+
+.sim-page {
+    padding-bottom: 5.2rem;
+    overflow-x: clip;
+}
+
+// ==========================================================================
+// 1. HỆ ICON VECTOR CURRENTCOLOR (KHÔNG PHỤ THUỘC CLASS NGOÀI -> 0 Ô VUÔNG LỖI)
+// ==========================================================================
+.sim-sym {
+    display: inline-block;
+    width: 1.55rem;
+    height: 1.55rem;
+    flex-shrink: 0;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+
+    &--sparkle {
+        -webkit-mask-image: url("../icons/sparkle.svg");
+        mask-image: url("../icons/sparkle.svg");
+    }
+
+    &--chev-down {
+        -webkit-mask-image: url("../icons/arrow-down.svg");
+        mask-image: url("../icons/arrow-down.svg");
+    }
+
+    &--chev-left {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+    }
+
+    &--chev-right {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+    }
+
+    &--arrow-right {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E");
+    }
+
+    &--info {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='16' x2='12' y2='12'/%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='12' y1='16' x2='12' y2='12'/%3E%3Cline x1='12' y1='8' x2='12.01' y2='8'/%3E%3C/svg%3E");
+    }
+
+    &--close {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+    }
+
+    &--share {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cline x1='8.59' y1='13.51' x2='15.42' y2='17.49'/%3E%3Cline x1='15.41' y1='6.51' x2='8.59' y2='10.49'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='6' cy='12' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cline x1='8.59' y1='13.51' x2='15.42' y2='17.49'/%3E%3Cline x1='15.41' y1='6.51' x2='8.59' y2='10.49'/%3E%3C/svg%3E");
+    }
+
+    &--case {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2' width='14' height='20' rx='3'/%3E%3Cline x1='12' y1='18' x2='12.01' y2='18'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2' width='14' height='20' rx='3'/%3E%3Cline x1='12' y1='18' x2='12.01' y2='18'/%3E%3C/svg%3E");
+    }
+
+    &--wallpaper {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='3'/%3E%3Ccircle cx='9' cy='9' r='2'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E");
+    }
+
+    &--desk {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpolygon points='16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76'/%3E%3C/svg%3E");
+    }
+
+    &--key {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+    }
+
+    &--shield {
+        -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E");
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/%3E%3C/svg%3E");
+    }
+}
+
+// ==========================================================================
+// 2. BENTO CONTROL BAR & PROFILE STRIP (KHỚP 1:1 .pt-control)
+// ==========================================================================
+.sim-control {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 1.8rem;
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.4rem;
+    box-shadow: 0 0.8rem 2.4rem var(--shadow-color);
+    overflow: visible;
+
+    &:has(details[open]) {
+        z-index: 65;
+    }
+
+    @include abs.screen(sm) {
+        border-radius: 2rem;
+    }
+
+    &__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1.6rem;
+        padding: 1.8rem 2.2rem;
+
+        @include abs.screen(sm) {
+            padding: 1.5rem;
+            gap: 1.2rem;
+        }
+    }
+
+    &__brand {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        flex: 1 1 32rem;
+        min-width: 0;
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: fit-content;
+        padding: 0.42rem 1.15rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg);
+        border: 1px solid color-mix(in srgb, var(--primary-color) 32%, var(--border-color));
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    &__headline {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    &__title {
+        font-size: clamp(2.1rem, 2.4vw, 2.7rem);
+        font-weight: 800;
+        line-height: 1.2;
+        color: var(--text-color);
+        margin: 0;
+    }
+
+    &__summary {
+        font-size: 1.34rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    &__right {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+
+        @include abs.screen(md) {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        @include abs.screen(sm) {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+}
+
+.sim-profile-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.4rem;
+    padding: 1.1rem 2.2rem;
+    background-color: var(--bg-surface);
+    border-top: 1px dashed var(--border-color);
+    border-radius: 0 0 2.3rem 2.3rem;
+
+    @include abs.screen(sm) {
+        padding: 1rem 1.5rem;
+        border-radius: 0 0 1.9rem 1.9rem;
+    }
+
+    &__dot {
+        width: 0.85rem;
+        height: 0.85rem;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background-color: var(--primary-color);
+        box-shadow: 0 0 0 4px var(--primary-soft-bg);
+    }
+
+    &.is-linked &__dot {
+        background-color: var(--color-success);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 22%, transparent);
+    }
+
+    &__text {
+        flex: 1 1 26rem;
+        margin: 0;
+        font-size: 1.28rem;
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--text-color);
+
+        strong {
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 1.4rem;
+        flex-wrap: wrap;
+    }
+
+    &__toggle,
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 1.26rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        background: transparent;
+        border: 0;
+        padding: 0.3rem 0;
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__toggle.is-open .sim-sym--chev-down {
+        transform: rotate(180deg);
+    }
+}
+
+.sim-birth-drawer {
+    padding: 1.6rem 2.2rem 2rem;
+    background-color: var(--body-bg);
+    border-top: 1px dashed var(--border-color);
+    border-radius: 0 0 2.3rem 2.3rem;
+
+    @include abs.screen(sm) {
+        padding: 1.4rem 1.5rem 1.6rem;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: 0.9fr 0.95fr 0.95fr 1.45fr 1.15fr;
+        gap: 1.1rem;
+        align-items: end;
+
+        @include abs.screen(lg) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        @include abs.screen(sm) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__cta {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        flex-wrap: wrap;
+        margin-top: 0.4rem;
+    }
+}
+
+.sim-gender-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+}
+
+.sim-gender-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    height: 4.8rem;
+    border-radius: 1.4rem;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-color);
+    font-size: 1.36rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+    &__ico {
+        width: 1.6rem;
+        height: 1.6rem;
+        filter: var(--icon-filter);
+    }
+
+    &.is-active {
+        border-color: var(--primary-color);
+        background-color: var(--primary-soft-bg);
+        color: var(--primary-color);
+    }
+}
+
+// ==========================================================================
+// 3. BUTTONS, FORM INPUTS & SAMPLES
+// ==========================================================================
+.sim-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    height: 4.4rem;
+    padding: 0 1.6rem;
+    border-radius: 1.3rem;
+    font-size: 1.34rem;
+    font-weight: 800;
+    border: 1px solid transparent;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+
+    &:active {
+        transform: translateY(1px);
+    }
+
+    &--primary {
+        background-color: var(--primary-color);
+        color: #ffffff;
+        box-shadow: 0 0.5rem 1.4rem var(--shadow-color);
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+    }
+
+    &--ghost {
+        background-color: var(--bg-surface);
+        color: var(--text-color);
+        border-color: var(--border-color);
+
+        &:hover,
+        &:focus-visible {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &--lg {
+        height: 4.8rem;
+        padding: 0 2.2rem;
+        font-size: 1.44rem;
+    }
+}
+
+.sim-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+
+    &__label {
+        font-size: 1.16rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+    }
+}
+
+.sim-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.sim-search-card {
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.2rem;
+    padding: 1.8rem 2.2rem;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.5rem;
+        border-radius: 1.8rem;
+    }
+
+    &__main {
+        display: flex;
+        align-items: flex-end;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+    }
+}
+
+.sim-input-wrap {
+    flex: 1 1 32rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.sim-input-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.sim-input {
+    width: 100%;
+    height: 4.8rem;
+    padding: 0 4rem 0 1.6rem;
+    border-radius: 1.4rem;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-color);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background-color: var(--body-bg);
+        box-shadow: 0 0 0 3px var(--primary-soft-bg);
+    }
+}
+
+.sim-input-clear {
+    position: absolute;
+    right: 0.8rem;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &:hover {
+        color: var(--text-color);
+        background-color: var(--body-bg);
+    }
+}
+
+.sim-error {
+    margin: 0.45rem 0 0;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--status-bad-text);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.sim-samples {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-wrap: wrap;
+    margin-top: 1.2rem;
+
+    &__label {
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+}
+
+.sim-sample-chip {
+    padding: 0.48rem 1.05rem;
+    border-radius: 99.9rem;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-surface);
+    color: var(--text-color);
+    font-size: 1.24rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+
+    &:hover {
+        border-color: var(--primary-color);
+        color: var(--primary-color);
+        background-color: var(--body-bg);
+    }
+}
+
+// ==========================================================================
+// 4. BENTO RESULT GRID (5 : 7 HERO + CARDS + PILLS)
+// ==========================================================================
+.sim-result,
+.sim-compare-result {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.sim-card {
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.2rem;
+    padding: 2rem 2.2rem;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+
+    @include abs.screen(sm) {
+        padding: 1.5rem;
+        border-radius: 1.8rem;
+    }
+
+    &--compact {
+        padding: 1.7rem 2rem;
+
+        @include abs.screen(sm) {
+            padding: 1.4rem;
+        }
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.4rem;
+
+        &--tight {
+            align-items: center;
+            margin-bottom: 1.1rem;
+        }
+    }
+
+    &__eyebrow {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--primary-color);
+        margin-bottom: 0.25rem;
+    }
+
+    &__title {
+        font-size: 1.85rem;
+        font-weight: 800;
+        margin: 0;
+        color: var(--text-color);
+        line-height: 1.25;
+
+        @include abs.screen(sm) {
+            font-size: 1.65rem;
+        }
+    }
+
+    &__score {
+        padding: 0.45rem 1.1rem;
+        border-radius: 99.9rem;
+        font-size: 1.34rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        background-color: var(--primary-soft-bg);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.sim-bento-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1.8rem;
+    align-items: stretch;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+
+    &__right {
+        display: flex;
+        flex-direction: column;
+        gap: 1.6rem;
+    }
+}
+
+.sim-score-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.6rem;
+
+    &__top {
+        display: flex;
+        align-items: center;
+        gap: 1.8rem;
+        flex-wrap: wrap;
+    }
+
+    &__info {
+        flex: 1 1 18rem;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    &__badges {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    &__phone {
+        font-size: clamp(2.2rem, 2.5vw, 2.8rem);
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        color: var(--text-color);
+        margin: 0;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__palace {
+        font-size: 1.28rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__note {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        border-radius: 1.3rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.3rem;
+        font-weight: 600;
+        line-height: 1.48;
+        color: var(--text-muted);
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        flex-wrap: wrap;
+    }
+}
+
+.sim-ring {
+    position: relative;
+    width: 12.6rem;
+    height: 12.6rem;
+    flex-shrink: 0;
+
+    &__svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+    }
+
+    &__track {
+        fill: none;
+        stroke: var(--bg-surface);
+        stroke-width: 10;
+    }
+
+    &__fill {
+        fill: none;
+        stroke-width: 10;
+        stroke-linecap: round;
+        stroke: var(--primary-color);
+        transition: stroke-dashoffset 0.5s ease;
+    }
+
+    &.is-good &__fill {
+        stroke: var(--color-success);
+    }
+
+    &.is-warn &__fill {
+        stroke: var(--color-warning);
+    }
+
+    &.is-bad &__fill {
+        stroke: var(--color-danger);
+    }
+
+    &__center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    &__value {
+        font-size: 2.8rem;
+        font-weight: 800;
+        line-height: 1.05;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__max {
+        font-size: 1.14rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-top: 0.15rem;
+    }
+}
+
+.sim-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.95rem;
+    border-radius: 99.9rem;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--text-color);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    white-space: nowrap;
+
+    &.is-good {
+        color: var(--status-good-text);
+        background-color: var(--status-good-bg);
+        border-color: var(--status-good-border);
+    }
+
+    &.is-warn {
+        color: var(--status-warn-text);
+        background-color: var(--status-warn-bg);
+        border-color: var(--status-warn-border);
+    }
+
+    &.is-bad {
+        color: var(--status-bad-text);
+        background-color: var(--status-bad-bg);
+        border-color: var(--status-bad-border);
+    }
+}
+
+.sim-meters--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.8rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+        gap: 0.95rem;
+    }
+}
+
+.sim-meter {
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 1.28rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 0.45rem;
+
+        strong {
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    &__track {
+        height: 0.8rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        overflow: hidden;
+    }
+
+    &__fill {
+        height: 100%;
+        border-radius: 99.9rem;
+        background-color: var(--primary-color);
+
+        &.is-good {
+            background-color: var(--color-success);
+        }
+
+        &.is-warn {
+            background-color: var(--color-warning);
+        }
+    }
+}
+
+.sim-perspectives {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-persp-item {
+    padding: 1.15rem 1.3rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    &__school {
+        font-size: 1.24rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 1.24rem;
+        line-height: 1.48;
+        color: var(--text-muted);
+    }
+}
+
+// ==========================================================================
+// 5. GIẢI PHÁP THỰC DỤNG (5 NGÀNH NGHỀ + 4 Ô BENTO ĐIỆN THOẠI)
+// ==========================================================================
+.sim-practical {
+    &.is-remedy-focus {
+        border-color: color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+    }
+
+    &__reason {
+        margin: -0.5rem 0 1.4rem;
+        font-size: 1.36rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--text-muted);
+    }
+}
+
+.sim-career-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    padding: 0.5rem;
+    border-radius: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    margin-bottom: 1.4rem;
+
+    @include abs.screen(sm) {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+.sim-career-pill {
+    flex: 1 0 auto;
+    height: 3.6rem;
+    padding: 0 1.3rem;
+    border-radius: 1.1rem;
+    border: 0;
+    background-color: transparent;
+    color: var(--text-muted);
+    font-size: 1.28rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.18s ease, color 0.18s ease;
+
+    &:hover {
+        color: var(--primary-color);
+    }
+
+    &.is-active {
+        background-color: var(--primary-color);
+        color: #ffffff;
+        font-weight: 800;
+        box-shadow: 0 0.4rem 1rem var(--shadow-color);
+    }
+}
+
+.sim-career-box {
+    padding: 1.3rem 1.55rem;
+    border-radius: 1.5rem;
+    background-color: var(--primary-soft-bg);
+    border: 1px solid color-mix(in srgb, var(--primary-color) 28%, var(--border-color));
+    margin-bottom: 1.5rem;
+
+    &__title {
+        display: block;
+        font-size: 1.34rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 0.55rem;
+    }
+}
+
+.sim-career-notes {
+    margin: 0;
+    padding-left: 1.8rem;
+    list-style: disc;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    li {
+        font-size: 1.34rem;
+        font-weight: 600;
+        line-height: 1.5;
+        color: var(--text-color);
+    }
+}
+
+.sim-remedy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-remedy-tile {
+    padding: 1.45rem 1.6rem;
+    border-radius: 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    &__ico {
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--primary-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        .sim-sym {
+            width: 1.85rem;
+            height: 1.85rem;
+        }
+    }
+
+    &__titles {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+
+        h4 {
+            margin: 0;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--text-color);
+            line-height: 1.2;
+        }
+    }
+
+    &__badge {
+        display: inline-block;
+        width: fit-content;
+        font-size: 1.14rem;
+        font-weight: 800;
+        color: var(--primary-color);
+    }
+
+    p {
+        margin: 0;
+        font-size: 1.32rem;
+        line-height: 1.54;
+        color: var(--text-muted);
+    }
+}
+
+// ==========================================================================
+// 6. 4 TẦNG HỌC THUẬT (ACCORDION BENTO CARDS)
+// ==========================================================================
+.sim-academic-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+}
+
+.sim-accordion {
+    background-color: var(--body-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 2.2rem;
+    box-shadow: 0 0.6rem 2rem var(--shadow-color);
+    overflow: hidden;
+
+    @include abs.screen(sm) {
+        border-radius: 1.8rem;
+    }
+
+    &__summary {
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding: 1.8rem 2.2rem;
+        cursor: pointer;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        @include abs.screen(sm) {
+            padding: 1.45rem 1.5rem;
+        }
+    }
+
+    &__head {
+        min-width: 0;
+    }
+
+    &__right {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    &__chev-wrap {
+        width: 3.2rem;
+        height: 3.2rem;
+        border-radius: 50%;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &__chev {
+        width: 1.35rem;
+        height: 1.35rem;
+        transition: transform 0.2s ease;
+    }
+
+    &[open] &__chev {
+        transform: rotate(180deg);
+    }
+
+    &__body {
+        padding: 0 2.2rem 2.1rem;
+
+        @include abs.screen(sm) {
+            padding: 0 1.5rem 1.6rem;
+        }
+    }
+}
+
+.sim-subhead {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-color);
+    margin: 0 0 1rem;
+}
+
+.sim-stat-row,
+.sim-flow-row {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+}
+
+.sim-flow-row {
+    margin-top: 1.4rem;
+    margin-bottom: 0;
+}
+
+.sim-stat-chip {
+    padding: 0.45rem 1.05rem;
+    border-radius: 99.9rem;
+    font-size: 1.26rem;
+    font-weight: 600;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+
+    &.is-good strong {
+        color: var(--status-good-text);
+    }
+
+    &.is-bad strong {
+        color: var(--status-bad-text);
+    }
+}
+
+.sim-tokens-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.8rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include abs.screen(sm) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+    }
+}
+
+.sim-token {
+    padding: 1.25rem 1.35rem;
+    border-radius: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    &.is-good {
+        border-color: var(--status-good-border);
+    }
+
+    &.is-bad {
+        border-color: var(--status-bad-border);
+    }
+
+    &.is-tail {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 32%, transparent);
+    }
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    &__digits {
+        font-size: 1.95rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--text-color);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__lvl {
+        font-size: 1.1rem;
+        font-weight: 800;
+        padding: 0.18rem 0.65rem;
+        border-radius: 99.9rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+    }
+
+    &__star {
+        font-size: 1.44rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    &.is-good &__star {
+        color: var(--status-good-text);
+    }
+
+    &.is-bad &__star {
+        color: var(--status-bad-text);
+    }
+
+    &__domain {
+        font-size: 1.22rem;
+        line-height: 1.4;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    &__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.25rem;
+    }
+
+    &__tail,
+    &__mod {
+        font-size: 1.08rem;
+        font-weight: 800;
+        padding: 0.18rem 0.65rem;
+        border-radius: 99.9rem;
+        background-color: var(--primary-soft-bg);
+        color: var(--primary-color);
+    }
+}
+
+.sim-combo-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.3rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-combo-item {
+    padding: 1.2rem 1.4rem;
+    border-radius: 1.35rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left-width: 4px;
+
+    &.is-good {
+        border-left-color: var(--color-success);
+    }
+
+    &.is-bad {
+        border-left-color: var(--color-danger);
+    }
+
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 0.8rem;
+        margin-bottom: 0.35rem;
+
+        strong {
+            font-size: 1.34rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+    }
+
+    &__pairs {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    p {
+        margin: 0;
+        font-size: 1.28rem;
+        line-height: 1.48;
+        color: var(--text-muted);
+    }
+}
+
+.sim-callouts {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sim-callout {
+    padding: 1rem 1.3rem;
+    border-radius: 1.2rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.5;
+
+    &.is-good {
+        background-color: var(--status-good-bg);
+        border: 1px solid var(--status-good-border);
+        color: var(--status-good-text);
+    }
+
+    &.is-warn {
+        background-color: var(--status-warn-bg);
+        border: 1px solid var(--status-warn-border);
+        color: var(--status-warn-text);
+    }
+}
+
+.sim-empty-note {
+    margin: 0 0 1rem;
+    font-size: 1.32rem;
+    color: var(--text-muted);
+}
+
+// Quẻ Kinh Dịch 3 cột (Chủ – Hỗ – Biến)
+.sim-hex-grid--3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.3rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-hex-card {
+    padding: 1.5rem 1.6rem;
+    border-radius: 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+
+    &__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+
+    &__role {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+    }
+
+    &__symbol {
+        width: 4.4rem;
+        height: 4.4rem;
+        border-radius: 1.2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        background-color: var(--body-bg);
+        border: 1px solid var(--border-color);
+        color: var(--primary-color);
+        flex-shrink: 0;
+    }
+
+    &__name {
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin: 0 0 0.2rem;
+        color: var(--text-color);
+        line-height: 1.25;
+    }
+
+    &__trigrams {
+        margin: 0;
+        font-size: 1.22rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    &__summary,
+    &__advice {
+        margin: 0;
+        font-size: 1.3rem;
+        line-height: 1.52;
+        color: var(--text-color);
+    }
+
+    &__keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+
+        span {
+            padding: 0.25rem 0.85rem;
+            border-radius: 99.9rem;
+            font-size: 1.16rem;
+            font-weight: 700;
+            background-color: var(--body-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+        }
+    }
+
+    &__foot {
+        margin-top: auto;
+        padding-top: 0.85rem;
+        border-top: 1px dashed var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+
+        small {
+            font-size: 1.18rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 1.26rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        text-decoration: none;
+        white-space: nowrap;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+// Lưới 2 cột Tầng 2 + Tầng 4
+.sim-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8rem;
+    align-items: stretch;
+
+    &:has(> .sim-accordion:not([open])) {
+        align-items: start;
+    }
+
+    > .sim-accordion[open] {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+
+        > .sim-accordion__body {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+        align-items: start;
+    }
+}
+
+.sim-sys-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+
+    &__label {
+        font-size: 1.24rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+}
+
+.sim-sys-switch {
+    display: inline-flex;
+    padding: 0.3rem;
+    border-radius: 99.9rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    gap: 0.3rem;
+
+    &__btn {
+        padding: 0.42rem 1.15rem;
+        border-radius: 99.9rem;
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: 1.22rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease;
+
+        &.is-active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+    }
+}
+
+.sim-sys-desc {
+    margin: 0 0 1.3rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.sim-yinyang {
+    margin-bottom: 1.4rem;
+
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        font-size: 1.28rem;
+        margin-bottom: 0.45rem;
+        color: var(--text-color);
+    }
+
+    &__bar {
+        display: flex;
+        height: 0.9rem;
+        border-radius: 99.9rem;
+        overflow: hidden;
+        background-color: var(--bg-surface);
+    }
+
+    &__yin {
+        background-color: var(--el-thuy);
+    }
+
+    &__yang {
+        background-color: var(--el-hoa);
+    }
+
+    &__note {
+        margin: 0.5rem 0 0;
+        font-size: 1.24rem;
+        color: var(--text-muted);
+    }
+}
+
+.sim-el-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 1.2rem;
+    color: var(--text-color);
+}
+
+.sim-el-rel {
+    font-size: 1.24rem;
+    color: var(--text-muted);
+}
+
+.sim-el-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.28rem 0.9rem;
+    border-radius: 99.9rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+
+    &--wood {
+        color: var(--el-moc);
+        background-color: color-mix(in srgb, var(--el-moc) 14%, transparent);
+    }
+    &--fire {
+        color: var(--el-hoa);
+        background-color: color-mix(in srgb, var(--el-hoa) 14%, transparent);
+    }
+    &--earth {
+        color: var(--el-tho);
+        background-color: color-mix(in srgb, var(--el-tho) 14%, transparent);
+    }
+    &--metal {
+        color: var(--el-kim);
+        background-color: color-mix(in srgb, var(--el-kim) 16%, transparent);
+    }
+    &--water {
+        color: var(--el-thuy);
+        background-color: color-mix(in srgb, var(--el-thuy) 14%, transparent);
+    }
+}
+
+.sim-el-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.sim-el-row {
+    display: grid;
+    grid-template-columns: 6.4rem minmax(0, 1fr) 8.2rem;
+    align-items: center;
+    gap: 0.9rem;
+
+    &__track {
+        height: 0.85rem;
+        border-radius: 99.9rem;
+        background-color: var(--bg-surface);
+        overflow: hidden;
+    }
+
+    &__fill {
+        height: 100%;
+        border-radius: 99.9rem;
+    }
+
+    &__val {
+        font-size: 1.24rem;
+        font-weight: 700;
+        text-align: right;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    &.is-dominant &__val {
+        color: var(--text-color);
+    }
+}
+
+.sim-el-fill {
+    &--wood { background-color: var(--el-moc); }
+    &--fire { background-color: var(--el-hoa); }
+    &--earth { background-color: var(--el-tho); }
+    &--metal { background-color: var(--el-kim); }
+    &--water { background-color: var(--el-thuy); }
+}
+
+.sim-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+
+    @include abs.screen(sm) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-kpi {
+    padding: 1.25rem 1.35rem;
+    border-radius: 1.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    &__label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__val {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-color);
+    }
+
+    small {
+        font-size: 1.18rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+}
+
+.sim-linhdong {
+    padding: 1.45rem 1.55rem;
+    border-radius: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+
+    &.is-good {
+        border-color: var(--status-good-border);
+    }
+
+    &.is-bad {
+        border-color: var(--status-bad-border);
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.5rem;
+    }
+
+    &__num {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-muted);
+    }
+
+    &__title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        margin: 0 0 0.4rem;
+        color: var(--text-color);
+    }
+
+    &__desc {
+        margin: 0;
+        font-size: 1.34rem;
+        line-height: 1.52;
+        color: var(--text-muted);
+    }
+}
+
+// ==========================================================================
+// 7. SO SÁNH 2 SIM & MODAL HƯỚNG DẪN
+// ==========================================================================
+.sim-compare-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1.2rem;
+
+    @include abs.screen(lg) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-compare-vs {
+    height: 4.8rem;
+    padding: 0 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--primary-color);
+
+    @include abs.screen(lg) {
+        height: auto;
+        padding: 0.2rem 0;
+    }
+}
+
+.sim-compare-verdict__title {
+    font-size: 1.9rem;
+    font-weight: 800;
+    margin: 0 0 1.6rem;
+    color: var(--text-color);
+}
+
+.sim-compare-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    margin-bottom: 1.8rem;
+
+    @include abs.screen(md) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.sim-compare-card {
+    padding: 1.6rem;
+    border-radius: 1.6rem;
+    background-color: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+
+    &.is-winner {
+        border-color: var(--color-success);
+        box-shadow: 0 0 0 3px var(--status-good-bg);
+    }
+
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+
+    h3 {
+        font-size: 2.1rem;
+        font-weight: 800;
+        margin: 0;
+        color: var(--text-color);
+    }
+
+    &__score {
+        display: flex;
+        align-items: baseline;
+        gap: 0.65rem;
+
+        strong {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--text-color);
+        }
+
+        span {
+            font-size: 1.34rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+    }
+
+    &__facts {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        font-size: 1.32rem;
+        color: var(--text-color);
+    }
+}
+
+.sim-compare-table-wrap {
+    overflow-x: auto;
+}
+
+.sim-compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.35rem;
+
+    th,
+    td {
+        padding: 1rem 1.2rem;
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-color);
+    }
+
+    th {
+        font-size: 1.24rem;
+        font-weight: 800;
+        color: var(--text-muted);
+    }
+
+    td.is-win strong {
+        color: var(--status-good-text);
+    }
+}
+
+.sim-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.6rem;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background-color: var(--overlay-bg);
+        backdrop-filter: blur(5px);
+    }
+
+    &__dialog {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        max-width: 66rem;
+        max-height: calc(100dvh - 3.2rem);
+        display: flex;
+        flex-direction: column;
+        background-color: var(--body-bg);
+        border: 1.5px solid var(--border-color);
+        border-radius: 2.2rem;
+        overflow: hidden;
+        box-shadow: 0 2rem 5rem var(--shadow-color);
+    }
+
+    &__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding: 1.8rem 2.2rem;
+        border-bottom: 1px dashed var(--border-color);
+    }
+
+    &__eyebrow {
+        display: block;
+        font-size: 1.18rem;
+        font-weight: 800;
+        color: var(--primary-color);
+        margin-bottom: 0.3rem;
+    }
+
+    &__title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        margin: 0;
+        color: var(--text-color);
+    }
+
+    &__close {
+        width: 3.8rem;
+        height: 3.8rem;
+        border-radius: 1.1rem;
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-surface);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+
+        &:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+    }
+
+    &__body {
+        padding: 1.8rem 2.2rem;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.3rem;
+    }
+
+    &__foot {
+        padding: 1.3rem 2.2rem;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+.sim-guide-block {
+    padding: 1.35rem 1.55rem;
+    border-radius: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+
+    h3 {
+        font-size: 1.48rem;
+        font-weight: 800;
+        margin: 0 0 0.5rem;
+        color: var(--primary-color);
+    }
+
+    p,
+    li {
+        font-size: 1.32rem;
+        line-height: 1.58;
+        color: var(--text-muted);
+
+        strong {
+            color: var(--text-color);
+        }
+    }
+
+    p {
+        margin: 0 0 0.55rem;
+    }
+
+    ul {
+        margin: 0;
+        padding-left: 1.8rem;
+        list-style: disc;
+    }
+}
+
+@include abs.screen(sm) {
+    .sim-search-card__main .sim-btn--lg {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sim-btn,
+    .sim-gender-btn,
+    .sim-input,
+    .sim-sample-chip,
+    .sim-ring__fill,
+    .sim-career-pill,
+    .sim-accordion__chev,
+    .sim-sys-switch__btn {
+        transition: none !important;
+    }
+}
+
+// ==========================================================================
+// 8. ANIMATION, SLIDING PILLS & CÂN BẰNG CHIỀU CAO BENTO (POLISH V3)
+// ==========================================================================
+@keyframes simFloat {
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-2px) scale(1.06);
+    }
+}
+
+@keyframes simRevealUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 1rem, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes simModalPop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 1.2rem, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.sim-control__badge .sim-sym--sparkle {
+    animation: simFloat 3.2s ease-in-out infinite;
+}
+
+.sim-panel.is-anim-in,
+.sim-practical-dynamic.is-anim-in,
+.sim-result:not([hidden]) {
+    animation: simRevealUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sim-modal:not([hidden]) .sim-modal__dialog {
+    animation: simModalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sim-accordion[open] > .sim-accordion__body {
+    animation: simRevealUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+// Micro-interactions khi rê chuột trên thẻ Bento
+.sim-token,
+.sim-remedy-tile,
+.sim-hex-card,
+.sim-persp-item {
+    transition:
+        transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
+        box-shadow: 0 0.8rem 2rem var(--shadow-color);
+    }
+}
+
+.sim-remedy-tile:hover .sim-remedy-tile__ico {
+    background-color: var(--primary-soft-bg);
+    border-color: var(--primary-color);
+    transform: scale(1.06) rotate(-4deg);
+}
+
+.sim-remedy-tile__ico {
+    transition:
+        transform 0.22s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.sim-meter__fill,
+.sim-el-row__fill {
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sim-ring__fill {
+    transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Đồng bộ Sliding Pill mượt cho .sim-career-bar, .sim-sys-switch, .sim-gender-group
+.sim-career-bar.bento-pills {
+    padding: 0.45rem;
+    border-radius: 1.5rem;
+
+    .bento-pills__indicator {
+        top: 0.45rem;
+        height: calc(100% - 0.9rem);
+        border-radius: 1.1rem;
+    }
+
+    &.has-pill-indicator .sim-career-pill.is-active {
+        background-color: transparent;
+        box-shadow: none;
+        color: #ffffff;
+    }
+}
+
+.sim-sys-switch.bento-pills {
+    padding: 0.3rem;
+    border-radius: 99.9rem;
+
+    .bento-pills__indicator {
+        top: 0.3rem;
+        height: calc(100% - 0.6rem);
+        border-radius: 99.9rem;
+    }
+
+    &.has-pill-indicator .sim-sys-switch__btn {
+        height: 3.1rem;
+        padding: 0 1.2rem;
+        background-color: transparent;
+
+        &.is-active {
+            background-color: transparent;
+            color: #ffffff;
+        }
+    }
+}
+
+.sim-gender-group.bento-pills {
+    height: 4.8rem;
+    padding: 0.35rem;
+    border-radius: 1.4rem;
+    gap: 0.35rem;
+
+    .bento-pills__indicator {
+        top: 0.35rem;
+        height: calc(100% - 0.7rem);
+        border-radius: 1.05rem;
+    }
+
+    .sim-gender-btn {
+        height: 100%;
+        border: 0;
+        background-color: transparent;
+        border-radius: 1.05rem;
+
+        &.is-active {
+            background-color: transparent;
+            color: #ffffff;
+
+            .sim-gender-btn__ico {
+                filter: brightness(0) invert(1);
+            }
+        }
+    }
+}
+
+// Cân bằng mật độ Tầng 4 để ngang hàng hoàn hảo với Tầng 2
+.sim-van9-insight {
+    margin-top: auto;
+    padding-top: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+
+    &__row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.85rem 1.2rem;
+        border-radius: 1.15rem;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 1.24rem;
+
+        span {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        strong {
+            font-weight: 800;
+            color: var(--text-color);
+            text-align: right;
+        }
+    }
+}
+
+// Đảm bảo dãy Quẻ Hỗ/Chủ/Biến luôn bằng chiều cao
+.sim-hex-grid--3 {
+    align-items: stretch;
+
+    .sim-hex-card {
+        height: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sim-control__badge .sim-sym--sparkle,
+    .sim-panel.is-anim-in,
+    .sim-practical-dynamic.is-anim-in,
+    .sim-result,
+    .sim-modal__dialog,
+    .sim-accordion__body {
+        animation: none !important;
+    }
+
+    .sim-token,
+    .sim-remedy-tile,
+    .sim-hex-card,
+    .sim-persp-item,
+    .sim-remedy-tile__ico,
+    .sim-meter__fill,
+    .sim-el-row__fill {
+        transition: none !important;
+    }
+}
+
+
+// Đồng bộ chiều cao nút giới tính dùng chung BentoUI.initGenderToggle với hàng BentoPicker (4.8rem)
+.sim-gender-ctrl.bento-gender {
+    height: 4.8rem;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+
+    .bento-pills__item {
+        height: 100%;
+    }
+}
+
+// Đảm bảo khối Tầng 2 & Tầng 4 bằng chiều cao ổn định trên cả Chrome/Edge/Safari
+.sim-two-col > .sim-accordion[open] {
+    height: 100%;
+}

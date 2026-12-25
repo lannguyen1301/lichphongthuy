@@ -1,57 +1,1143 @@
 {
     "version": "1.0",
     "juBySolarTerm": {
-        "dong_chi": { "dun": "yang", "ju": [1, 7, 4] },
-        "tieu_han": { "dun": "yang", "ju": [2, 8, 5] },
-        "ha_chi": { "dun": "yin", "ju": [9, 3, 6] }
+        "dong_chi": {
+            "name": "Đông Chí",
+            "sunLon": 270,
+            "dun": "yang",
+            "ju": [
+                1,
+                7,
+                4
+            ]
+        },
+        "tieu_han": {
+            "name": "Tiểu Hàn",
+            "sunLon": 285,
+            "dun": "yang",
+            "ju": [
+                2,
+                8,
+                5
+            ]
+        },
+        "dai_han": {
+            "name": "Đại Hàn",
+            "sunLon": 300,
+            "dun": "yang",
+            "ju": [
+                3,
+                9,
+                6
+            ]
+        },
+        "lap_xuan": {
+            "name": "Lập Xuân",
+            "sunLon": 315,
+            "dun": "yang",
+            "ju": [
+                8,
+                5,
+                2
+            ]
+        },
+        "vu_thuy": {
+            "name": "Vũ Thủy",
+            "sunLon": 330,
+            "dun": "yang",
+            "ju": [
+                9,
+                6,
+                3
+            ]
+        },
+        "kinh_trap": {
+            "name": "Kinh Trập",
+            "sunLon": 345,
+            "dun": "yang",
+            "ju": [
+                1,
+                7,
+                4
+            ]
+        },
+        "xuan_phan": {
+            "name": "Xuân Phân",
+            "sunLon": 0,
+            "dun": "yang",
+            "ju": [
+                3,
+                9,
+                6
+            ]
+        },
+        "thanh_minh": {
+            "name": "Thanh Minh",
+            "sunLon": 15,
+            "dun": "yang",
+            "ju": [
+                4,
+                1,
+                7
+            ]
+        },
+        "coc_vu": {
+            "name": "Cốc Vũ",
+            "sunLon": 30,
+            "dun": "yang",
+            "ju": [
+                5,
+                2,
+                8
+            ]
+        },
+        "lap_ha": {
+            "name": "Lập Hạ",
+            "sunLon": 45,
+            "dun": "yang",
+            "ju": [
+                4,
+                1,
+                7
+            ]
+        },
+        "tieu_man": {
+            "name": "Tiểu Mãn",
+            "sunLon": 60,
+            "dun": "yang",
+            "ju": [
+                5,
+                2,
+                8
+            ]
+        },
+        "mang_chung": {
+            "name": "Mang Chủng",
+            "sunLon": 75,
+            "dun": "yang",
+            "ju": [
+                6,
+                3,
+                9
+            ]
+        },
+        "ha_chi": {
+            "name": "Hạ Chí",
+            "sunLon": 90,
+            "dun": "yin",
+            "ju": [
+                9,
+                3,
+                6
+            ]
+        },
+        "tieu_thu": {
+            "name": "Tiểu Thử",
+            "sunLon": 105,
+            "dun": "yin",
+            "ju": [
+                8,
+                2,
+                5
+            ]
+        },
+        "dai_thu": {
+            "name": "Đại Thử",
+            "sunLon": 120,
+            "dun": "yin",
+            "ju": [
+                7,
+                1,
+                4
+            ]
+        },
+        "lap_thu": {
+            "name": "Lập Thu",
+            "sunLon": 135,
+            "dun": "yin",
+            "ju": [
+                2,
+                5,
+                8
+            ]
+        },
+        "xu_thu": {
+            "name": "Xử Thử",
+            "sunLon": 150,
+            "dun": "yin",
+            "ju": [
+                1,
+                4,
+                7
+            ]
+        },
+        "bach_lo": {
+            "name": "Bạch Lộ",
+            "sunLon": 165,
+            "dun": "yin",
+            "ju": [
+                9,
+                3,
+                6
+            ]
+        },
+        "thu_phan": {
+            "name": "Thu Phân",
+            "sunLon": 180,
+            "dun": "yin",
+            "ju": [
+                7,
+                1,
+                4
+            ]
+        },
+        "han_lo": {
+            "name": "Hàn Lộ",
+            "sunLon": 195,
+            "dun": "yin",
+            "ju": [
+                6,
+                9,
+                3
+            ]
+        },
+        "suong_giang": {
+            "name": "Sương Giáng",
+            "sunLon": 210,
+            "dun": "yin",
+            "ju": [
+                5,
+                8,
+                2
+            ]
+        },
+        "lap_dong": {
+            "name": "Lập Đông",
+            "sunLon": 225,
+            "dun": "yin",
+            "ju": [
+                6,
+                9,
+                3
+            ]
+        },
+        "tieu_tuyet": {
+            "name": "Tiểu Tuyết",
+            "sunLon": 240,
+            "dun": "yin",
+            "ju": [
+                5,
+                8,
+                2
+            ]
+        },
+        "dai_tuyet": {
+            "name": "Đại Tuyết",
+            "sunLon": 255,
+            "dun": "yin",
+            "ju": [
+                4,
+                7,
+                1
+            ]
+        }
     },
     "gates8": [
         {
             "id": "huu",
             "name": "Hưu Môn",
+            "hanzi": "休門",
             "originPalace": 1,
             "element": "water",
             "nature": "good",
-            "short": "Quý nhân, nghỉ ngơi, hòa giải"
+            "short": "Quý nhân, nghỉ dưỡng, hòa giải",
+            "desc": "Một trong Tam Cát Môn, mang khí thái hòa, rất lợi cho việc cầu quý nhân, gặp gỡ đối tác, hôn nhân và điều dưỡng.",
+            "suitable": "Gặp gỡ quý nhân, đàm phán ôn hòa, cưới hỏi, nhậm chức, nghỉ dưỡng",
+            "avoid": "Tranh đấu quyết liệt hoặc việc đòi hỏi tốc độ gấp gáp"
+        },
+        {
+            "id": "sinh",
+            "name": "Sinh Môn",
+            "hanzi": "生門",
+            "originPalace": 8,
+            "element": "earth",
+            "nature": "good",
+            "short": "Tài lộc, sinh sôi, bất động sản",
+            "desc": "Đệ nhất Cát Môn về tài chính và kinh doanh, tượng trưng cho sức sống vươn lên, lợi nhuận, nhà đất và khởi sự lâu dài.",
+            "suitable": "Khai trương, cầu tài, đầu tư, mua bán bất động sản, xây dựng, xuất hành",
+            "avoid": "An táng hoặc các việc mang tính khép lại"
+        },
+        {
+            "id": "thuong",
+            "name": "Thương Môn",
+            "hanzi": "傷門",
+            "originPalace": 3,
+            "element": "wood",
+            "nature": "bad",
+            "short": "Cạnh tranh, đòi nợ, va chạm",
+            "desc": "Hung Môn mang tính xung đột và tổn thương, nhưng lại đắc dụng cho việc đòi nợ, thi đấu, săn bắt hoặc tiếp thị quyết liệt.",
+            "suitable": "Đòi nợ, thi đấu thể thao, kiểm tra, thanh tra, chốt đơn mạnh",
+            "avoid": "Cưới hỏi, xuất hành xa, động thổ, ký kết hòa giải"
+        },
+        {
+            "id": "do",
+            "name": "Đỗ Môn",
+            "hanzi": "杜門",
+            "originPalace": 4,
+            "element": "wood",
+            "nature": "neutral",
+            "short": "Che chắn, nghiên cứu kỹ thuật, bảo mật",
+            "desc": "Trung bình môn chủ về bế tắc giao thông hoặc che giấu; rất lợi cho học thuật chuyên sâu, công nghệ, bảo mật và tránh phiền phức.",
+            "suitable": "Nghiên cứu kỹ thuật, lập trình, giữ bí mật, phòng thủ, tu tập",
+            "avoid": "Mở rộng thị trường đại chúng, xuất hành cần thông suốt"
+        },
+        {
+            "id": "canh",
+            "name": "Cảnh Môn",
+            "hanzi": "景門",
+            "originPalace": 9,
+            "element": "fire",
+            "nature": "neutral",
+            "short": "Danh tiếng, truyền thông, văn thư thi cử",
+            "desc": "Trung bình nghiêng cát, chủ về ánh sáng, kế hoạch, quảng bá, tiệc tùng và giấy tờ thi cử; mặt trái là dễ nóng vội hoặc hư danh.",
+            "suitable": "Truyền thông, quảng cáo, thi cử, trình bày dự án, tổ chức sự kiện",
+            "avoid": "Kiện tụng tranh cãi gay gắt hoặc quyết định thiếu kiểm chứng"
+        },
+        {
+            "id": "tu",
+            "name": "Tử Môn",
+            "hanzi": "死門",
+            "originPalace": 2,
+            "element": "earth",
+            "nature": "bad",
+            "short": "Khép lại, cố chấp, tang lễ",
+            "desc": "Hung Môn chủ về đình trệ, chấm dứt hoặc tâm lý nặng nề; chỉ phù hợp việc tang lễ, thanh lý tồn đọng hoặc săn bắt.",
+            "suitable": "Tang lễ, dọn dẹp thanh lý, chấm dứt hợp đồng cũ không hiệu quả",
+            "avoid": "Khai trương, cưới hỏi, cầu tài, khám chữa bệnh lớn, khởi công"
+        },
+        {
+            "id": "kinh",
+            "name": "Kinh Môn",
+            "hanzi": "驚門",
+            "originPalace": 7,
+            "element": "metal",
+            "nature": "bad",
+            "short": "Khẩu thiệt, kiện tụng, lo âu bất ngờ",
+            "desc": "Hung Môn chủ về kinh động, tin đồn, tranh biện; tuy nhiên hợp với nghề luật sư, diễn thuyết, giảng dạy và ngoại giao phản biện.",
+            "suitable": "Tranh tụng pháp lý, diễn thuyết, tư vấn, đàm phán cứng rắn",
+            "avoid": "Cầu an, khai trương, cưới hỏi, ký kết hợp tác tin cậy"
+        },
+        {
+            "id": "khai",
+            "name": "Khai Môn",
+            "hanzi": "開門",
+            "originPalace": 6,
+            "element": "metal",
+            "nature": "good",
+            "short": "Công danh, mở cửa khai trương, thông suốt",
+            "desc": "Một trong Tam Cát Môn, tượng trưng cho sự mở rộng, khởi đầu sáng rõ, sự nghiệp thăng tiến và công việc hanh thông.",
+            "suitable": "Khai trương, khởi công, xin việc, thăng chức, xuất hành, ký hợp đồng",
+            "avoid": "Giữ bí mật kín đáo hoặc việc cần ẩn mình"
         }
     ],
     "stars9": [
         {
             "id": "bong",
             "name": "Thiên Bồng",
+            "hanzi": "天蓬",
             "originPalace": 1,
             "element": "water",
             "nature": "bad",
-            "short": "Mưu lược lớn, mạo hiểm"
+            "short": "Mưu lược lớn, mạo hiểm, đầu tư táo bạo",
+            "desc": "Hung tinh nhưng giàu trí lớn và tham vọng; đắc thời làm nên đại sự, thất thời dễ hao tài hoặc tiểu nhân quấy nhiễu."
+        },
+        {
+            "id": "nhue",
+            "name": "Thiên Nhuế",
+            "hanzi": "天芮",
+            "originPalace": 2,
+            "element": "earth",
+            "nature": "bad",
+            "short": "Bệnh tật, sai sót, học đạo kết bạn",
+            "desc": "Bệnh tinh chủ về điểm yếu sức khỏe hoặc lỗ hổng cần rà soát; mặt tốt là rất lợi cho học hỏi thầy giỏi và kết bạn đồng đạo."
+        },
+        {
+            "id": "xung",
+            "name": "Thiên Xung",
+            "hanzi": "天沖",
+            "originPalace": 3,
+            "element": "wood",
+            "nature": "good",
+            "short": "Hành động thần tốc, tiên phong, thẳng thắn",
+            "desc": "Cát tinh mang khí sấm xuân, quyết đoán, làm nhanh gọn; hợp khai phá thị trường, khởi sự gấp và việc cần bứt tốc."
+        },
+        {
+            "id": "phu",
+            "name": "Thiên Phụ",
+            "hanzi": "天輔",
+            "originPalace": 4,
+            "element": "wood",
+            "nature": "good",
+            "short": "Văn chương, giáo dục, quý nhân học thuật",
+            "desc": "Đại cát tinh của văn hóa, giáo dục, tư vấn và đạo đức; gặp Thiên Phụ mọi việc có người chỉ dẫn sáng suốt."
+        },
+        {
+            "id": "cam",
+            "name": "Thiên Cầm",
+            "hanzi": "天禽",
+            "originPalace": 5,
+            "element": "earth",
+            "nature": "good",
+            "short": "Trung chính, phúc đức, hóa giải bách hung",
+            "desc": "Đại cát tinh ở Trung Cung (ký Khôn 2), trung hậu ôn hòa, mang năng lượng bảo hộ và cân bằng cục diện."
+        },
+        {
+            "id": "tam",
+            "name": "Thiên Tâm",
+            "hanzi": "天心",
+            "originPalace": 6,
+            "element": "metal",
+            "nature": "good",
+            "short": "Quản trị, y dược, mưu lược chuẩn xác",
+            "desc": "Cát tinh của lãnh đạo, bác sĩ và nhà hoạch định; lợi cho quản lý hệ thống, chữa bệnh, đầu tư bài bản."
+        },
+        {
+            "id": "tru",
+            "name": "Thiên Trụ",
+            "hanzi": "天柱",
+            "originPalace": 7,
+            "element": "metal",
+            "nature": "bad",
+            "short": "Khẩu tài, phá cũ, chống đỡ áp lực",
+            "desc": "Hung tinh chủ về phá vỡ và tranh luận; có sức trụ vững phi thường, hợp diễn thuyết, kiểm toán hoặc cải tổ mạnh."
+        },
+        {
+            "id": "nham",
+            "name": "Thiên Nhậm",
+            "hanzi": "天任",
+            "originPalace": 8,
+            "element": "earth",
+            "nature": "good",
+            "short": "Kiên nhẫn, cầu tài, nhà đất bền vững",
+            "desc": "Cát tinh đôn hậu, chịu thương chịu khó, rất tốt cho tài chính dài hạn, bất động sản, xây dựng và ngoại giao tin cậy."
+        },
+        {
+            "id": "anh",
+            "name": "Thiên Anh",
+            "hanzi": "天英",
+            "originPalace": 9,
+            "element": "fire",
+            "nature": "neutral",
+            "short": "Nổi bật, nóng nảy, văn minh lễ nghi",
+            "desc": "Trung bình tinh tượng trưng cho danh tiếng, hình ảnh, sự kiện rực rỡ; cần tiết chế nóng vội để giữ kết quả lâu bền."
         }
     ],
     "deities8": [
-        { "id": "truc_phu", "name": "Trực Phù", "nature": "good", "short": "Quý nhân tối cao, bách hung tiêu tán" }
+        {
+            "id": "truc_phu",
+            "name": "Trực Phù",
+            "hanzi": "值符",
+            "element": "earth",
+            "nature": "good",
+            "short": "Quý nhân tối cao, bách hung tiêu tán",
+            "desc": "Đứng đầu Bát Thần, đại diện cho lãnh đạo cao nhất, uy tín và sự che chở mạnh mẽ nhất trên bàn Kỳ Môn."
+        },
+        {
+            "id": "dang_xa",
+            "name": "Đằng Xà",
+            "hanzi": "騰蛇",
+            "element": "fire",
+            "nature": "bad",
+            "short": "Biến hóa khó lường, lo âu, hư ảo",
+            "desc": "Chủ về sự việc quanh co, hay thay đổi bất ngờ, mộng mị hoặc tin tức chưa rõ thực hư; cần kiểm chứng kỹ."
+        },
+        {
+            "id": "thai_am",
+            "name": "Thái Âm",
+            "hanzi": "太陰",
+            "element": "metal",
+            "nature": "good",
+            "short": "Âm phù mật trợ, mưu lược kín đáo",
+            "desc": "Cát thần chủ về quý nhân giúp đỡ âm thầm, sự tinh tế, kế hoạch kín kẽ và lợi cho nữ giới."
+        },
+        {
+            "id": "luc_hop",
+            "name": "Lục Hợp",
+            "hanzi": "六合",
+            "element": "wood",
+            "nature": "good",
+            "short": "Hòa hợp, hôn nhân, trung gian ký kết",
+            "desc": "Cát thần chủ về giao dịch, hợp tác, môi giới, hôn nhân và những mối nhân duyên thuận hòa đôi bên."
+        },
+        {
+            "id": "bach_ho",
+            "name": "Bạch Hổ",
+            "hanzi": "白虎",
+            "element": "metal",
+            "nature": "bad",
+            "short": "Áp lực mạnh, quyết liệt, phòng va chạm",
+            "desc": "Hung thần mang năng lượng cực mạnh và gấp gáp; nhắc phòng tai nạn, phẫu thuật hoặc đối thủ rất cứng rắn."
+        },
+        {
+            "id": "huyen_vu",
+            "name": "Huyền Vũ",
+            "hanzi": "玄武",
+            "element": "water",
+            "nature": "bad",
+            "short": "Mơ hồ, hao thất, phòng gian dối",
+            "desc": "Chủ về sự thiếu minh bạch, dễ bị nhầm lẫn thông tin hoặc thất thoát tài sản; cần đọc kỹ điều khoản hợp đồng."
+        },
+        {
+            "id": "cuu_dia",
+            "name": "Cửu Địa",
+            "hanzi": "九地",
+            "element": "earth",
+            "nature": "good",
+            "short": "Ổn định lâu dài, ẩn thủ, tích sản",
+            "desc": "Cát thần mang tính chắc chắn, kiên định, phù hợp kế hoạch dài hạn, giữ tài sản, mua đất hoặc phòng thủ."
+        },
+        {
+            "id": "cuu_thien",
+            "name": "Cửu Thiên",
+            "hanzi": "九天",
+            "element": "metal",
+            "nature": "good",
+            "short": "Vươn cao, xuất hành xa, mở rộng quy mô",
+            "desc": "Cát thần chủ về tầm nhìn lớn, phát triển mạnh mẽ, đi xa thuận lợi và quảng bá thương hiệu rộng rãi."
+        }
     ],
     "purposeMap": [
         {
             "id": "tai_loc",
             "label": "Cầu Tài & Kinh Doanh",
-            "dungThan": { "gate": "sinh", "star": "nham", "stem": "mau" },
-            "rule": "Xét cung Sinh Môn (lợi nhuận) và cung Mậu (vốn), so sánh sinh khắc với cung Nhật Can."
+            "dungThan": {
+                "gate": "sinh",
+                "star": "nham",
+                "deity": "truc_phu",
+                "stem": "mau"
+            },
+            "rule": "Lấy Sinh Môn làm lợi nhuận, Giáp Tý Mậu làm vốn; Sinh Môn sinh hoặc tỷ hòa Nhật Can là có lời, khắc Nhật Can là tốn sức.",
+            "goodSigns": "Sinh Môn vượng tướng, Mậu không Không Vong hay Kích Hình, cung Sinh Môn sinh cung Nhật Can.",
+            "badSigns": "Mậu gặp Canh/Tân hoặc Không Vong, Sinh Môn Môn Bức, Huyền Vũ lâm cung dễ hao hụt."
         },
         {
             "id": "cong_viec",
             "label": "Công Việc & Thăng Tiến",
-            "dungThan": { "gate": "khai", "star": "tam", "stem": "nhat_can" },
-            "rule": "Xét Khai Môn (công việc) đối chiếu Nhật Can (bản thân) và Niên Can (lãnh đạo)."
+            "dungThan": {
+                "gate": "khai",
+                "star": "tam",
+                "deity": "truc_phu",
+                "stem": "nhat_can"
+            },
+            "rule": "Lấy Khai Môn làm công việc, Nhật Can làm bản thân, Niên Can/Trực Phù làm cấp trên; Khai Môn sinh Nhật Can dễ được trọng dụng.",
+            "goodSigns": "Khai Môn gặp Tam Kỳ (Ất Bính Đinh), Cửu Thiên hoặc Trực Phù chiếu trợ.",
+            "badSigns": "Khai Môn gặp Canh/Bạch Hổ/Không Vong, hoặc Khai Môn khắc Nhật Can dễ áp lực, trì trệ."
+        },
+        {
+            "id": "giao_dich",
+            "label": "Đàm Phán & Ký Hợp Đồng",
+            "dungThan": {
+                "gate": "huu",
+                "star": "phu",
+                "deity": "luc_hop",
+                "stem": "thoi_can"
+            },
+            "rule": "Lấy Lục Hợp làm hợp đồng/trung gian, Nhật Can làm mình, Thời Can làm đối tác; Lục Hợp sinh Nhật Can thì đàm phán có lợi.",
+            "goodSigns": "Lục Hợp vượng, Nhật Can và Thời Can tương sinh hoặc tỷ hòa, gặp Hưu/Sinh/Khai Môn.",
+            "badSigns": "Lục Hợp gặp Không Vong hoặc Huyền Vũ/Đằng Xà dễ thay đổi điều khoản phút chót."
+        },
+        {
+            "id": "thi_cu",
+            "label": "Thi Cử & Học Tập",
+            "dungThan": {
+                "gate": "canh",
+                "star": "phu",
+                "deity": "truc_phu",
+                "stem": "dinh"
+            },
+            "rule": "Lấy Thiên Phụ làm trường thi/giám khảo, Cảnh Môn làm bài thi, Đinh Kỳ làm văn chương và Nhật Can làm thí sinh.",
+            "goodSigns": "Nhật Can đắc Thiên Phụ, Đinh Kỳ hoặc Cảnh Môn vượng sáng tương sinh.",
+            "badSigns": "Cảnh Môn/Đinh Kỳ gặp Không Vong hoặc nhập mộ, dễ làm bài thiếu tập trung."
+        },
+        {
+            "id": "hon_nhan",
+            "label": "Tình Duyên & Hôn Nhân",
+            "dungThan": {
+                "gate": "huu",
+                "star": "phu",
+                "deity": "luc_hop",
+                "stem": "at_canh"
+            },
+            "rule": "Lấy Ất Kỳ đại diện nữ, Canh đại diện nam, Lục Hợp đại diện mối nhân duyên; cung Ất và Canh tương sinh là hòa hợp.",
+            "goodSigns": "Ất – Canh sinh hợp, Lục Hợp gặp Hưu Môn hoặc Thái Âm, không gặp Không Vong.",
+            "badSigns": "Ất – Canh xung khắc kèm Bạch Hổ/Đằng Xà dễ bất đồng, hiểu lầm."
+        },
+        {
+            "id": "xuat_hanh",
+            "label": "Xuất Hành & Đi Xa",
+            "dungThan": {
+                "gate": "khai",
+                "star": "xung",
+                "deity": "cuu_thien",
+                "stem": "nhat_can"
+            },
+            "rule": "Xét phương vị dự định đi (cung đích) so với cung Nhật Can và trạng thái Dịch Mã; ưu tiên hướng có Tam Cát Môn và Cửu Thiên.",
+            "goodSigns": "Phương đi có Khai/Hưu/Sinh Môn, gặp Tam Kỳ, không phạm Không Vong hay Môn Bức.",
+            "badSigns": "Phương đi có Canh/Bạch Hổ/Tử Môn hoặc Đỗ Môn dễ kẹt đường, trễ lịch."
+        },
+        {
+            "id": "bat_dong_san",
+            "label": "Mua Bán Nhà Đất",
+            "dungThan": {
+                "gate": "sinh",
+                "star": "nham",
+                "deity": "cuu_dia",
+                "stem": "mau"
+            },
+            "rule": "Lấy Sinh Môn làm nhà cửa, Cửu Địa làm đất đai, Thời Can làm người bán/nhà và Nhật Can làm người mua.",
+            "goodSigns": "Sinh Môn và Cửu Địa vượng tướng, sinh cung Nhật Can, gặp Lục Hợp dễ chốt giá tốt.",
+            "badSigns": "Sinh Môn gặp Không Vong, Huyền Vũ hoặc Tử Môn cần kiểm tra kỹ pháp lý."
+        },
+        {
+            "id": "suc_khoe",
+            "label": "Sức Khỏe & Khám Chữa Bệnh",
+            "dungThan": {
+                "gate": "huu",
+                "star": "tam",
+                "deity": "truc_phu",
+                "stem": "at"
+            },
+            "rule": "Lấy Thiên Nhuế làm bệnh tình, Thiên Tâm làm thầy thuốc tây y, Ất Kỳ làm thuốc đông y; Thiên Tâm/Ất Kỳ khắc được Thiên Nhuế là mau khỏi.",
+            "goodSigns": "Thiên Tâm và Ất Kỳ vượng, khắc chế Thiên Nhuế; cung Nhật Can gặp Hưu/Sinh Môn.",
+            "badSigns": "Thiên Nhuế gặp Tử Môn/Bạch Hổ và khắc ngược Thiên Tâm cần thăm khám kỹ sớm."
+        },
+        {
+            "id": "doi_no",
+            "label": "Thu Hồi Công Nợ",
+            "dungThan": {
+                "gate": "thuong",
+                "star": "nham",
+                "deity": "truc_phu",
+                "stem": "mau"
+            },
+            "rule": "Lấy Thương Môn làm người đi đòi, Trực Phù làm chủ nợ, Thiên Ất (cung gốc Trực Phù) làm con nợ, Mậu làm khoản tiền.",
+            "goodSigns": "Thương Môn khắc Thiên Ất, cung Mậu sinh Trực Phù và không gặp Không Vong.",
+            "badSigns": "Thiên Ất gặp Huyền Vũ/Đỗ Môn hoặc Không Vong thì con nợ dễ né tránh, kéo dài."
+        },
+        {
+            "id": "tim_do",
+            "label": "Tìm Đồ Thất Lạc",
+            "dungThan": {
+                "gate": "do",
+                "star": "phu",
+                "deity": "thai_am",
+                "stem": "thoi_can"
+            },
+            "rule": "Lấy Thời Can làm đồ vật thất lạc; xét cung Thời Can (nội bàn hay ngoại bàn, sinh hay khắc Nhật Can) để đoán hướng và khả năng tìm thấy.",
+            "goodSigns": "Thời Can ở nội bàn, sinh hoặc tỷ hòa Nhật Can, không Không Vong thì sớm tìm lại được.",
+            "badSigns": "Thời Can gặp Huyền Vũ ở ngoại bàn và khắc Nhật Can thì khó tìm lại."
         }
     ],
     "stemInteractions": {
-        "Mậu-Mậu": {
-            "name": "Thanh Long Phục Ngâm",
+        "Giáp-Giáp": {
+            "name": "Lục Giáp Ẩn Nghi (Phục Ngâm)",
             "tone": "neutral",
-            "desc": "Mọi việc nên giữ tĩnh, chờ thời, tránh đổi hướng đột ngột."
+            "desc": "Trong Kỳ Môn Độn Giáp, Giáp ẩn mình trong Lục Nghi (Mậu–Quý); khi xét khắc ứng cần quy đổi sang Nghi của Tuần Thủ tương ứng."
+        },
+        "Giáp-Ất": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Ất",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Ất để luận chuẩn khắc ứng."
+        },
+        "Giáp-Bính": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Bính",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Bính để luận chuẩn khắc ứng."
+        },
+        "Giáp-Đinh": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Đinh",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Đinh để luận chuẩn khắc ứng."
+        },
+        "Giáp-Mậu": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Mậu",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Mậu để luận chuẩn khắc ứng."
+        },
+        "Giáp-Kỷ": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Kỷ",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Kỷ để luận chuẩn khắc ứng."
+        },
+        "Giáp-Canh": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Canh",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Canh để luận chuẩn khắc ứng."
+        },
+        "Giáp-Tân": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Tân",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Tân để luận chuẩn khắc ứng."
+        },
+        "Giáp-Nhâm": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Nhâm",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Nhâm để luận chuẩn khắc ứng."
+        },
+        "Giáp-Quý": {
+            "name": "Thiên Bàn Giáp Ẩn Nghi lâm Quý",
+            "tone": "neutral",
+            "desc": "Thiên Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) – Quý để luận chuẩn khắc ứng."
+        },
+        "Ất-Giáp": {
+            "name": "Ất lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Ất – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Ất-Ất": {
+            "name": "Nhật Kỳ Phục Ngâm",
+            "tone": "neutral",
+            "desc": "Nên giữ tĩnh tại, không hợp gặp lãnh đạo cầu việc mới; thích hợp tự học và củng cố chuyên môn."
         },
         "Ất-Bính": {
             "name": "Kỳ Nghi Thuận Toại",
             "tone": "good",
-            "desc": "Cát lợi cho thăng tiến, hợp tác, quý nhân giúp sức."
+            "desc": "Cát cách hanh thông: thăng tiến công danh, hợp tác suôn sẻ; riêng chuyện tình cảm giữ chừng mực."
+        },
+        "Ất-Đinh": {
+            "name": "Kỳ Nghi Tương Tá",
+            "tone": "good",
+            "desc": "Văn thư, kế hoạch và nhân duyên đều cát lợi, dễ có người trợ giúp hoàn thành mục tiêu."
+        },
+        "Ất-Mậu": {
+            "name": "Âm Hại Dương Môn",
+            "tone": "neutral",
+            "desc": "Lợi cho việc âm thầm chuẩn bị; gặp cát môn thì ổn định, gặp hung môn dễ hao tài vì sơ suất."
+        },
+        "Ất-Kỷ": {
+            "name": "Nhật Kỳ Nhập Vụ",
+            "tone": "bad",
+            "desc": "Bị sương mù che phủ, sự việc chưa rõ ràng; gặp cát môn vẫn cần thời gian xác minh rồi mới làm."
+        },
+        "Ất-Canh": {
+            "name": "Nhật Kỳ Bị Hình",
+            "tone": "bad",
+            "desc": "Ất – Canh hợp nhưng mang tính hình khắc: dễ tranh chấp tài sản, gia đạo hay đối tác bất đồng."
+        },
+        "Ất-Tân": {
+            "name": "Thanh Long Đào Tẩu",
+            "tone": "bad",
+            "desc": "Thế khách lấn chủ, tài sản hoặc nhân sự dễ rời đi; nên củng cố nội lực thay vì đuổi theo."
+        },
+        "Ất-Nhâm": {
+            "name": "Nhật Kỳ Nhập Địa",
+            "tone": "bad",
+            "desc": "Tôn ti dễ xáo trộn, dễ có lời ra tiếng vào trong tập thể; cần giữ lễ nghĩa và ranh giới rõ."
+        },
+        "Ất-Quý": {
+            "name": "Hoa Cái Phùng Tinh",
+            "tone": "neutral",
+            "desc": "Hợp ẩn cư, học tập, nghiên cứu hoặc làm việc hậu trường; tránh phô trương ồn ào."
+        },
+        "Bính-Giáp": {
+            "name": "Bính lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Bính – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Bính-Ất": {
+            "name": "Nhật Nguyệt Tịnh Hành",
+            "tone": "good",
+            "desc": "Công tư đều cát, mưu sự sáng rõ, hợp tác minh bạch và dễ đạt đồng thuận cao."
+        },
+        "Bính-Bính": {
+            "name": "Nguyệt Kỳ Bội Sư",
+            "tone": "bad",
+            "desc": "Năng lượng Hỏa quá vượng dễ sinh nóng vội, văn thư sai sót hoặc hao hụt vì thiếu kiên nhẫn."
+        },
+        "Bính-Đinh": {
+            "name": "Tinh Kỳ Chu Tước",
+            "tone": "good",
+            "desc": "Quý nhân văn thư đều cát, thường dân an bình; rất thuận lợi cho truyền thông, lễ nghi, thi cử."
+        },
+        "Bính-Mậu": {
+            "name": "Phi Điểu Điệt Huyệt",
+            "tone": "good",
+            "desc": "Thượng cát cách: trăm việc hanh thông, mưu sự ít tốn công mà đạt hiệu quả lớn."
+        },
+        "Bính-Kỷ": {
+            "name": "Hỏa Bội Nhập Hình",
+            "tone": "bad",
+            "desc": "Thế bị kìm hãm, dễ sinh nóng nảy hoặc hiểu lầm với cấp trên; gặp cát môn sẽ giảm nhẹ."
+        },
+        "Bính-Canh": {
+            "name": "Huỳnh Nhập Thái Bạch",
+            "tone": "good",
+            "desc": "Môn hộ phá bại được dẹp yên, kẻ xấu tự lùi; rất tốt cho việc giải quyết đối thủ, thu hồi."
+        },
+        "Bính-Tân": {
+            "name": "Mưu Sự Tựu Thành",
+            "tone": "good",
+            "desc": "Bính – Tân tương hợp: mưu tính dễ thành công, người ốm gặp thầy thuốc tốt, hợp tác thuận."
+        },
+        "Bính-Nhâm": {
+            "name": "Hỏa Nhập Thiên La",
+            "tone": "bad",
+            "desc": "Dễ phát sinh thị phi, cạnh tranh không lành mạnh hoặc trắc trở khi đang thuận lợi."
+        },
+        "Bính-Quý": {
+            "name": "Hoa Cái Bội Sư (Nguyệt Kỳ)",
+            "tone": "bad",
+            "desc": "Âm nhân hoặc tiểu nhân dễ gây cản trở ngầm; nên giữ kín kế hoạch cho tới khi chốt xong."
+        },
+        "Đinh-Giáp": {
+            "name": "Đinh lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Đinh – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Đinh-Ất": {
+            "name": "Nhân Độn Cát Cách",
+            "tone": "good",
+            "desc": "Quý nhân giúp sức tăng tài lộc, hôn nhân và hợp tác đôi bên đều thuận lợi tốt đẹp."
+        },
+        "Đinh-Bính": {
+            "name": "Tinh Tùy Nguyệt Chuyển",
+            "tone": "good",
+            "desc": "Quý nhân vượt cấp nâng đỡ, tin vui công danh; riêng việc thường ngày tránh quá nóng vội."
+        },
+        "Đinh-Đinh": {
+            "name": "Kỳ Nhập Thái Âm",
+            "tone": "good",
+            "desc": "Văn thư, kế hoạch và công việc đều hanh thông, hỷ sự tới gần, rất hợp thi cử và ký kết."
+        },
+        "Đinh-Mậu": {
+            "name": "Thanh Long Chuyển Quang",
+            "tone": "good",
+            "desc": "Cát cách sáng sủa: người có vị thế dễ thăng tiến, người kinh doanh dễ tăng tài lộc."
+        },
+        "Đinh-Kỷ": {
+            "name": "Hỏa Nhập Câu Trần",
+            "tone": "bad",
+            "desc": "Dễ vướng chuyện riêng tư phức tạp hoặc hiểu lầm trong tình cảm; cần rõ ràng minh bạch."
+        },
+        "Đinh-Canh": {
+            "name": "Niên Nguyệt Nhật Thời Cách",
+            "tone": "neutral",
+            "desc": "Văn thư trở ngại rồi lại thông; người đi xa có tin về, hợp việc thu hồi hoặc quay lại."
+        },
+        "Đinh-Tân": {
+            "name": "Chu Tước Nhập Ngục",
+            "tone": "neutral",
+            "desc": "Kiện tụng hoặc khúc mắc có cơ hội tháo gỡ, người bị oan được sáng tỏ, cần giữ chữ tín."
+        },
+        "Đinh-Nhâm": {
+            "name": "Ngũ Thần Hỗ Hợp",
+            "tone": "good",
+            "desc": "Đinh – Nhâm tương hợp: quý nhân trợ lực, giao dịch thuận hòa, hôn nhân và hợp tác đều đẹp."
+        },
+        "Đinh-Quý": {
+            "name": "Chu Tước Đầu Giang",
+            "tone": "bad",
+            "desc": "Văn thư giấy tờ dễ thất lạc, tin tức sai lệch hoặc tranh cãi khẩu thiệt; cần lưu bản sao kỹ."
+        },
+        "Mậu-Giáp": {
+            "name": "Mậu lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Mậu – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Mậu-Ất": {
+            "name": "Thanh Long Hòa Hội",
+            "tone": "good",
+            "desc": "Cát cách hài hòa, gặp cát môn thì thêm tài thêm phúc, hợp tác đôi bên thuận lợi."
+        },
+        "Mậu-Bính": {
+            "name": "Thanh Long Phản Thủ",
+            "tone": "good",
+            "desc": "Đại cát cách: việc lớn nhỏ đều dễ thành tựu; riêng gặp Môn Bức hoặc Nhập Mộ thì giảm lực."
+        },
+        "Mậu-Đinh": {
+            "name": "Thanh Long Diệu Minh",
+            "tone": "good",
+            "desc": "Cát cách sáng sủa, rất lợi cho cầu công danh, gặp quý nhân và mở rộng sự nghiệp."
+        },
+        "Mậu-Mậu": {
+            "name": "Thanh Long Phục Ngâm",
+            "tone": "neutral",
+            "desc": "Phàm việc nên giữ tĩnh, chờ thời cơ chín muồi, tránh nóng vội thay đổi."
+        },
+        "Mậu-Kỷ": {
+            "name": "Quý Nhân Nhập Ngục",
+            "tone": "bad",
+            "desc": "Công tư đều bất lợi, dễ vướng thủ tục hoặc bị kìm hãm; cần kiên nhẫn tháo gỡ."
+        },
+        "Mậu-Canh": {
+            "name": "Trực Phù Phi Cung",
+            "tone": "bad",
+            "desc": "Cát sự bất cát, hung sự càng hung; dễ phải thay đổi nơi ở, vị trí hoặc kế hoạch."
+        },
+        "Mậu-Tân": {
+            "name": "Thanh Long Chiết Túc",
+            "tone": "bad",
+            "desc": "Cát môn sinh trợ còn mưu sự được, gặp hung môn dễ hao tài, phòng trượt ngã chân tay."
+        },
+        "Mậu-Nhâm": {
+            "name": "Thanh Long Nhập Thiên Lao",
+            "tone": "bad",
+            "desc": "Mọi việc dễ gặp cản trở, tiến độ chậm; nên cẩn trọng hợp đồng và tránh kiện tụng."
+        },
+        "Mậu-Quý": {
+            "name": "Thanh Long Hoa Cái",
+            "tone": "good",
+            "desc": "Gặp cát môn thì chiêu phúc tụ tài, gặp hung môn cần đề phòng biến động bất ngờ."
+        },
+        "Kỷ-Giáp": {
+            "name": "Kỷ lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Kỷ – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Kỷ-Ất": {
+            "name": "Mộ Thần Bất Minh",
+            "tone": "bad",
+            "desc": "Địa hộ gặp Nhật Kỳ bị che lấp, tầm nhìn chưa rõ; nên án binh bất động chờ tin xác thực."
+        },
+        "Kỷ-Bính": {
+            "name": "Hỏa Bội Địa Hộ",
+            "tone": "bad",
+            "desc": "Cẩn trọng lời nói và thái độ nóng nảy; tránh để tiểu tiết làm hỏng hòa khí đôi bên."
+        },
+        "Kỷ-Đinh": {
+            "name": "Chu Tước Nhập Mộ",
+            "tone": "neutral",
+            "desc": "Trước khúc mắc sau sáng tỏ; văn thư, kiện tụng hay đàm phán cần kiên trì mới thắng."
+        },
+        "Kỷ-Mậu": {
+            "name": "Khuyển Ngộ Thanh Long",
+            "tone": "good",
+            "desc": "Gặp cát môn thì mưu vọng dễ thành, trên dưới giúp đỡ; gặp hung môn nên giữ nguyên tắc."
+        },
+        "Kỷ-Kỷ": {
+            "name": "Địa Hộ Phùng Quỷ",
+            "tone": "bad",
+            "desc": "Tâm trí dễ phân vân, bệnh tật hoặc kế hoạch kéo dài; chỉ hợp việc kín đáo, phòng thủ."
+        },
+        "Kỷ-Canh": {
+            "name": "Hình Cách Phản Danh",
+            "tone": "bad",
+            "desc": "Dễ phát sinh tranh cãi, hiểu lầm trong hợp tác; không nên chủ động khởi xướng kiện tụng."
+        },
+        "Kỷ-Tân": {
+            "name": "Du Hồn Nhập Mộ",
+            "tone": "bad",
+            "desc": "Tinh thần dễ mệt mỏi, sự việc thiếu minh bạch; nên kiểm tra kỹ chi tiết và nghỉ ngơi."
+        },
+        "Kỷ-Nhâm": {
+            "name": "Địa Võng Cao Trương",
+            "tone": "bad",
+            "desc": "Dễ vướng thị phi hoặc rắc rối giấy tờ; không nên mạo hiểm đầu tư hay tranh chấp."
+        },
+        "Kỷ-Quý": {
+            "name": "Địa Hình Huyền Vũ",
+            "tone": "bad",
+            "desc": "Dễ hao tổn vì tin nhầm người hoặc sơ suất quản lý; cần minh bạch tài chính."
+        },
+        "Canh-Giáp": {
+            "name": "Canh lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Canh – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Canh-Ất": {
+            "name": "Thái Bạch Bồng Tinh",
+            "tone": "neutral",
+            "desc": "Lợi cho thế thủ (chủ) hơn thế công (khách); nên giữ vững vị trí hiện tại, không vội tiến."
+        },
+        "Canh-Bính": {
+            "name": "Thái Bạch Nhập Huỳnh",
+            "tone": "bad",
+            "desc": "Đề phòng mất mát tài sản, cạnh tranh ngầm; nếu gặp cát môn có thể chuyển thế chủ động."
+        },
+        "Canh-Đinh": {
+            "name": "Đình Đình Chi Cách",
+            "tone": "neutral",
+            "desc": "Dễ có chuyện liên quan tình cảm hoặc giấy tờ riêng tư; giữ mực thước và gặp cát môn sẽ hóa giải."
+        },
+        "Canh-Mậu": {
+            "name": "Thiên Ất Phục Cung",
+            "tone": "bad",
+            "desc": "Bách sự bất lợi, dễ phát sinh xung đột nội bộ hoặc thất thoát vốn; tránh khởi sự lớn."
+        },
+        "Canh-Kỷ": {
+            "name": "Hình Cách",
+            "tone": "bad",
+            "desc": "Quan tụng và tranh chấp dễ bất lợi; cần giữ bình tĩnh, tránh đối đầu trực diện."
+        },
+        "Canh-Canh": {
+            "name": "Thái Bạch Đồng Cung (Chiến Cách)",
+            "tone": "bad",
+            "desc": "Cạnh tranh gay gắt, dễ xảy ra va chạm với đối thủ ngang tài; phòng tai họa bất ngờ."
+        },
+        "Canh-Tân": {
+            "name": "Bạch Hổ Can Cách",
+            "tone": "bad",
+            "desc": "Xuất hành xa cần cẩn trọng xe cộ, công việc dễ gặp trục trặc hoặc đổi kế hoạch đột ngột."
+        },
+        "Canh-Nhâm": {
+            "name": "Tiểu Cách (Thượng Cách)",
+            "tone": "bad",
+            "desc": "Đường đi hay công việc có sự thay đổi bất ngờ, tin tức dễ thất lạc; nên kiểm tra lại lịch trình."
+        },
+        "Canh-Quý": {
+            "name": "Đại Cách",
+            "tone": "bad",
+            "desc": "Trở ngại lớn trên đường đi hoặc tiến độ dự án; không hợp khai trương hay xuất hành xa."
+        },
+        "Tân-Giáp": {
+            "name": "Tân lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Tân – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Tân-Ất": {
+            "name": "Bạch Hổ Xương Cuồng",
+            "tone": "bad",
+            "desc": "Thế khách lấn át, dễ xảy ra va chạm mạnh trong gia đạo hoặc hợp tác; cần mềm mỏng hóa giải."
+        },
+        "Tân-Bính": {
+            "name": "Can Hợp Bội Sư",
+            "tone": "neutral",
+            "desc": "Có hợp tác nhưng dễ phát sinh bất đồng lợi ích; gặp cát môn thì hòa hợp, hung môn nên thận trọng."
+        },
+        "Tân-Đinh": {
+            "name": "Ngục Thần Đắc Kỳ",
+            "tone": "good",
+            "desc": "Gặp khó có cơ hội gỡ nút thắt, kiện tụng được minh oan, kinh doanh có chuyển biến sáng."
+        },
+        "Tân-Mậu": {
+            "name": "Khốn Long Bị Thương",
+            "tone": "bad",
+            "desc": "Dễ vướng rắc rối tài chính hoặc pháp lý do sai sót nhỏ; giữ đúng quy định sẽ tránh họa."
+        },
+        "Tân-Kỷ": {
+            "name": "Nhập Ngục Tự Hình",
+            "tone": "bad",
+            "desc": "Dễ tự làm khó mình vì cố chấp hoặc mâu thuẫn nội bộ; nên lắng nghe và điều chỉnh."
+        },
+        "Tân-Canh": {
+            "name": "Bạch Hổ Xuất Lực",
+            "tone": "bad",
+            "desc": "Hai bên đều cứng rắn dễ bùng phát tranh chấp; nhượng bộ hợp lý sẽ giữ được lợi ích."
+        },
+        "Tân-Tân": {
+            "name": "Phục Ngâm Thiên Đình",
+            "tone": "bad",
+            "desc": "Công việc dễ lặp lại sai sót cũ, tiến độ chậm; nên rà soát lại quy trình từ gốc."
+        },
+        "Tân-Nhâm": {
+            "name": "Hung Xà Nhập Ngục",
+            "tone": "bad",
+            "desc": "Dễ có hai nguồn ý kiến trái chiều gây rối rắm; lợi thế nghiêng về bên giữ sự bình tĩnh."
+        },
+        "Tân-Quý": {
+            "name": "Thiên Lao Hoa Cái",
+            "tone": "bad",
+            "desc": "Tình thế bị ràng buộc, Nhật Nguyệt bị che khuất; nên thu gọn việc và chờ qua giai đoạn xấu."
+        },
+        "Nhâm-Giáp": {
+            "name": "Nhâm lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Nhâm – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Nhâm-Ất": {
+            "name": "Tiểu Xà Đắc Thế",
+            "tone": "good",
+            "desc": "Gặp thời thuận lợi, hợp tác êm đẹp, người có năng lực dễ nhận được lộc và cơ hội tốt."
+        },
+        "Nhâm-Bính": {
+            "name": "Thủy Xà Nhập Hỏa",
+            "tone": "bad",
+            "desc": "Thủy Hỏa tương xung, công việc dễ phát sinh sự cố bất ngờ hoặc tranh cãi kéo dài."
+        },
+        "Nhâm-Đinh": {
+            "name": "Can Hợp Xà Hình",
+            "tone": "good",
+            "desc": "Đinh – Nhâm tương hợp: lợi cho giao kết, hợp tác, quý nhân giúp sức nhưng tránh vội vàng."
+        },
+        "Nhâm-Mậu": {
+            "name": "Tiểu Xà Hóa Long",
+            "tone": "good",
+            "desc": "Tượng đổi vận đi lên, có cơ hội thăng tiến, sinh tài hoặc đón tin vui trong gia đình."
+        },
+        "Nhâm-Kỷ": {
+            "name": "Phản Ngâm Xà Hình (Hung Xà Nhập Ngục)",
+            "tone": "bad",
+            "desc": "Dễ gặp trở ngại lớn nếu chủ quan, lời nói dễ bị hiểu sai; cần cẩn trọng pháp lý và cam kết."
+        },
+        "Nhâm-Canh": {
+            "name": "Thái Bạch Cầm Xà",
+            "tone": "neutral",
+            "desc": "Sự việc phân minh trắng đen, kiện tụng hay thẩm định dễ đi tới kết luận công bằng."
+        },
+        "Nhâm-Tân": {
+            "name": "Đằng Xà Tương Triền",
+            "tone": "bad",
+            "desc": "Dù gặp cát môn vẫn khó yên tâm hoàn toàn vì còn dây dưa việc cũ; cần xử lý dứt điểm."
+        },
+        "Nhâm-Nhâm": {
+            "name": "Xà Nhập Địa La",
+            "tone": "bad",
+            "desc": "Nội bộ dễ rối ren, xuất hành có trở ngại; gặp cát tinh cát môn vẫn nên cẩn trọng."
+        },
+        "Nhâm-Quý": {
+            "name": "Ấu Nữ Gian Dâm",
+            "tone": "bad",
+            "desc": "Gia đạo hoặc hợp tác dễ nảy sinh điều tiếng vì chuyện riêng tư; cần giữ ranh giới minh bạch."
+        },
+        "Quý-Giáp": {
+            "name": "Quý lâm Địa Bàn Giáp Ẩn Nghi",
+            "tone": "neutral",
+            "desc": "Địa Bàn Giáp ẩn trong Lục Nghi của Tuần Thủ; hãy tra trực tiếp cặp Quý – Nghi (Mậu/Kỷ/Canh/Tân/Nhâm/Quý) để luận chuẩn khắc ứng."
+        },
+        "Quý-Ất": {
+            "name": "Hoa Cái Phùng Tinh",
+            "tone": "neutral",
+            "desc": "Thích hợp ẩn mình tu dưỡng, làm việc âm thầm hoặc gặp quý nhân kín đáo; chưa hợp phô trương."
+        },
+        "Quý-Bính": {
+            "name": "Hoa Cái Bội Sư",
+            "tone": "bad",
+            "desc": "Quý nhân và cấp trên dễ có ý kiến khác biệt; cần khéo léo dung hòa để tránh thiệt thòi."
+        },
+        "Quý-Đinh": {
+            "name": "Đằng Xà Yêu Kiều",
+            "tone": "bad",
+            "desc": "Văn thư, giấy tờ hoặc lời hứa dễ xảy ra trục trặc, cháy hỏng hoặc sai lệch thông tin."
+        },
+        "Quý-Mậu": {
+            "name": "Thiên Ất Hội Hợp",
+            "tone": "good",
+            "desc": "Mậu – Quý tương hợp: gặp cát môn rất lợi cho tài lộc, hôn nhân và ký kết; gặp hung môn nên kiểm tra kỹ."
+        },
+        "Quý-Kỷ": {
+            "name": "Hoa Cái Địa Hộ",
+            "tone": "bad",
+            "desc": "Cả người lẫn việc đều bị che khuất, tầm nhìn hạn chế; nên tạm dừng quyết định lớn."
+        },
+        "Quý-Canh": {
+            "name": "Thái Bạch Nhập Võng",
+            "tone": "bad",
+            "desc": "Tranh chấp bất lợi cho cả hai phía, dễ vướng thủ tục rườm rà; nên chọn hòa giải."
+        },
+        "Quý-Tân": {
+            "name": "Võng Cái Thiên Lao",
+            "tone": "bad",
+            "desc": "Dễ vướng sai sót giấy tờ hoặc hiểu lầm; nên kiểm soát chặt chứng từ và giữ bình tĩnh."
+        },
+        "Quý-Nhâm": {
+            "name": "Phục Kiến Đằng Xà",
+            "tone": "bad",
+            "desc": "Việc cũ chưa dứt lại nảy sinh chuyện mới, hay thay đổi kế hoạch; cần dứt khoát từng việc."
+        },
+        "Quý-Quý": {
+            "name": "Thiên Võng Tứ Trương",
+            "tone": "bad",
+            "desc": "Bốn bề có rào cản, tiến thoái lưỡng nan; thích hợp nghỉ ngơi, rà soát nội bộ hơn là hành động."
         }
     }
 }
